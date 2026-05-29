@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ t('dict_pagetitle') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <div class="page-head">
+    <p class="kicker">{{ t('dict_count').replace('{n}', total|string) }}</p>
+    <h1>{{ t('dict_h') }}</h1>
+    <p class="lede">{{ t('dict_lede') }}</p>
+  </div>
+
+  <!-- 字體 -->
+  <section class="block font-section">
+    <h2>{{ t('font_h') }}</h2>
+    <p class="font-note">{{ t('font_note') }}</p>
+    <div class="font-grid">
+      {% for fam in font_families %}
+      <div class="font-card">
+        <div class="font-name">{{ fam.name }}</div>
+        <div class="font-desc">{{ fam.desc }}</div>
+        <div class="font-files">{{ t('font_weights') }}</div>
+        <a class="dl-btn font-dl" href="{{ url_for('main.font_download', family=fam.key) }}">
+          ↓ {{ fam.total_size | filesize }}
+        </a>
+      </div>
+      {% endfor %}
+      <div class="font-card font-card-all">
+        <div class="font-name">{{ t('font_all') }}</div>
+        <div class="font-desc">{{ t('font_all_desc') }}</div>
+        <div class="font-files">&nbsp;</div>
+        <a class="dl-btn" href="{{ url_for('main.font_download_all') }}">
+          ↓ {{ font_families | sum(attribute='total_size') | filesize }}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 詞典列表 -->
+  {% for group_key in ['SA-EN','SA-DE','SA-FR','EN-SA','heritage','SA-multi','kosha','index'] %}
+  {% set books = groups.get(group_key, []) %}
+  {% if books %}
+  <section class="block">
+    <h2>{{ t('dgrp_' + group_key) }} <span class="meta">{{ books|length }} {{ t('unit_part') }}</span></h2>
+    <table class="dict-table">
+      <thead>
+        <tr>
+          <th class="col-title">{{ t('th_dict') }}</th>
+          <th class="col-author">{{ t('th_author') }}</th>
+          <th class="col-year">{{ t('th_year') }}</th>
+          <th class="col-dl">{{ t('th_dictfile') }}</th>
+          <th class="col-src">{{ t('th_source') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in books %}
+        <tr>
+          <td>
+            <div class="dt">{{ d.title }}</div>
+            {% if d.note %}<div class="dn">{{ d.note }}</div>{% endif %}
+          </td>
+          <td class="muted">{{ d.author }}</td>
+          <td class="muted">{{ d.year or '—' }}</td>
+          <td class="dl-cell">
+            <a class="dl-btn" href="{{ url_for('main.dict_download', slug=d.slug) }}" title="mdx + mdd + css">
+              ↓ {{ d.total_size | filesize }}
+            </a>
+          </td>
+          <td class="dl-cell">
+            {% if d.source_size %}
+            <a class="dl-btn secondary" href="{{ url_for('main.dict_source', slug=d.slug) }}" title="MDict 鍵值源碼">
+              ↓ {{ d.source_size | filesize }}
+            </a>
+            {% else %}
+            <span class="muted">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+  {% endfor %}
+</div>
+{% endblock %}

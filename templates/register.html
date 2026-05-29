@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ t('reg_pagetitle') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>{{ t('reg_title') }}</h1>
+    {% if first_user %}
+      <p class="sub">{{ t('reg_first') }}</p>
+    {% else %}
+      <p class="sub">{{ t('reg_need_invite') }}</p>
+    {% endif %}
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+    {% endwith %}
+    <form method="post">
+      <div class="field">
+        <label for="username">{{ t('f_username') }}</label>
+        <input id="username" name="username" autocomplete="username" autofocus required>
+        <p class="hint">{{ t('hint_username') }}</p>
+      </div>
+      <div class="field">
+        <label for="password">{{ t('f_password') }}</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" required>
+        <p class="hint">{{ t('hint_password') }}</p>
+      </div>
+      <div class="field">
+        <label for="password2">{{ t('f_password2') }}</label>
+        <input id="password2" name="password2" type="password" autocomplete="new-password" required>
+      </div>
+      {% if not first_user %}
+      <div class="field">
+        <label for="invite">{{ t('f_invite') }}</label>
+        <input id="invite" name="invite" required>
+      </div>
+      {% endif %}
+      <button class="btn" type="submit">{{ t('btn_create') }}</button>
+    </form>
+    <p class="auth-foot">{{ t('foot_have_account') }}<a href="{{ url_for('auth.login') }}">{{ t('link_login') }}</a></p>
+  </div>
+</div>
+{% endblock %}

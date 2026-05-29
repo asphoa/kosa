@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ t('login_pagetitle') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>{{ SITE_TITLE }}</h1>
+    <p class="sub">{{ SITE_SUBTITLE }} · {{ t('login_sub_suffix') }}</p>
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+    {% endwith %}
+    <form method="post">
+      <div class="field">
+        <label for="username">{{ t('f_username') }}</label>
+        <input id="username" name="username" autocomplete="username" autofocus required>
+      </div>
+      <div class="field">
+        <label for="password">{{ t('f_password') }}</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn" type="submit">{{ t('btn_login') }}</button>
+    </form>
+    <p class="auth-foot">{{ t('foot_no_account') }}<a href="{{ url_for('auth.register') }}">{{ t('link_register') }}</a></p>
+  </div>
+</div>
+{% endblock %}

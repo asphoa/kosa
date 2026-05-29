@@ -1,0 +1,39 @@
+{
+  "updated": "2026-05-29",
+  "headline": "Sanskrit OCR Corpus · Project Progress",
+  "intro": "Turning scanned Sanskrit, Indo-European comparative grammar, and Thai etymology works into searchable digital text through a five-stage pipeline; and building Sanskrit dictionary MDX from CDSL. This page reflects each book's current stage in real time.",
+  "stats": [
+    {"label": "OCR complete", "value": 40, "unit": "books", "note": "~9,500+ pages"},
+    {"label": "Readable online", "value": 31, "unit": "books", "note": "rendered into the library"},
+    {"label": "Sanskrit dictionaries", "value": 44, "unit": "titles", "note": "CDSL → MDX"},
+    {"label": "Heritage entries", "value": 30301, "unit": "entries", "note": "with Devanagari + inflection links"}
+  ],
+  "pipeline": [
+    {"stage": "Triage", "zh": "Triage", "desc": "route A/B/C/T by script composition, fix the OCR engine"},
+    {"stage": "Route", "zh": "Dispatch", "desc": "Azure DI / Opus / local, by layout and language"},
+    {"stage": "Block", "zh": "Block", "desc": "layout analysis, page cutting, column cutting"},
+    {"stage": "Reflow", "zh": "Reflow", "desc": "remove PDF hard breaks, rejoin hyphens, one paragraph per line"},
+    {"stage": "Review", "zh": "Review", "desc": "character-level proofing of diacritics against the image / anomaly detection"}
+  ],
+  "mainline": {
+    "title": "The Mayrhofer–Wackernagel comparative-grammar mainline",
+    "desc": "The main line of the doctoral research. Two foundational works of Indo-European comparative grammar, mixing Sanskrit IAST, Devanagari, Greek letters, Avestan and PIE reconstruction marks — the highest OCR difficulty; two Level-S final editions already produced.",
+    "volumes": [
+      {"name": "Mayrhofer EWAia Band I", "pages": 865, "status": "Final S"},
+      {"name": "Mayrhofer EWAia Band II", "pages": 865, "status": "Archived"},
+      {"name": "Wackernagel AiG Band I — Lautlehre", "pages": 550, "status": "Final S"},
+      {"name": "Wackernagel AiG Band II,1 — Nominalflexion", "pages": 440, "status": "Archived"},
+      {"name": "Wackernagel AiG Band II,2 — Nominalkomposition", "pages": 978, "status": "Archived"},
+      {"name": "Wackernagel AiG Band III — Verbalflexion", "pages": 618, "status": "Archived"},
+      {"name": "Hauschild AiG Register", "pages": 260, "status": "Pending review"}
+    ]
+  },
+  "issues": [
+    {"book": "Mayrhofer Band I", "issue": "missing OCR pages 694–695 (source PDF lacks the pages; awaiting a complete scan)"},
+    {"book": "Goldman", "issue": "image-heavy close-review book, 5–10 pages per session; ~549 pages still awaiting full Opus review"},
+    {"book": "Salomon", "issue": "p.203 / p.230 inscriptions may have triggered filtering; awaiting re-OCR"},
+    {"book": "Wackernagel detector", "issue": "7 anomaly-detector rules to fix, otherwise a 75% false-positive rate"},
+    {"book": "Goto 2013", "issue": "5 classes of systematic residue (small-caps names, cross-refs, italics, superscripts, Sievers) awaiting a batch pass"}
+  ],
+  "inventory_note": "Inventory not yet in OCR: 7 other Mayrhofer volumes, 3 dictionary PDFs, plus Sombat's Indology collection of 1000+ and several hundred IE comparative-linguistics items."
+}

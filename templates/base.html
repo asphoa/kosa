@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="{{ html_lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}{{ SITE_TITLE }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Serif+Thai:wght@400;600&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+</head>
+<body>
+<div class="lang-bar">
+  {% for L in lang_switch() %}<a href="{{ L.url }}" class="lang-link {{ 'active' if L.active }}" hreflang="{{ L.code }}">{{ L.name }}</a>{% endfor %}
+</div>
+{% if current_user %}
+  <header class="site-header">
+    <div class="bar">
+      <div class="brand">
+        <a href="{{ url_for('main.dashboard') }}">
+          <span class="logo">{{ SITE_TITLE }}</span>
+        </a>
+        <span class="sub">{{ SITE_SUBTITLE }}</span>
+      </div>
+      <nav class="nav">
+        <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if request.endpoint=='main.dashboard' }}">{{ t('nav_progress') }}</a>
+        <a href="{{ url_for('main.library') }}" class="{{ 'active' if request.endpoint in ['main.library','main.reader','main.book_download'] }}">{{ t('nav_library') }}</a>
+        <a href="{{ url_for('main.dictionaries') }}" class="{{ 'active' if request.endpoint in ['main.dictionaries','main.dict_download'] }}">{{ t('nav_dictionaries') }}</a>
+        <a href="{{ url_for('main.about') }}" class="{{ 'active' if request.endpoint in ['main.about','main.about_doc'] }}">{{ t('nav_about') }}</a>
+        {% if current_user['is_admin'] %}
+        <a href="{{ url_for('admin.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin.') }}">{{ t('nav_admin') }}</a>
+        {% endif %}
+        <span class="who">{{ current_user['username'] }}</span>
+        <form action="{{ url_for('auth.logout') }}" method="post" style="display:inline">
+          <button class="btn-link" type="submit">{{ t('logout') }}</button>
+        </form>
+      </nav>
+    </div>
+  </header>
+{% endif %}
+
+{% block body %}{% endblock %}
+
+</body>
+</html>

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ t('lib_pagetitle') }} · {{ SITE_TITLE }}{% endblock %}
+
+{% macro badge(status) %}
+  {% set cls = 'final' if status in ['終稿 S','已歸檔'] else ('review' if status=='校對中' else 'ocr') %}
+  <span class="badge {{ cls }}">{{ status_label(status) }}</span>
+{% endmacro %}
+
+{% block body %}
+<div class="wrap">
+  <div class="page-head">
+    <p class="kicker">{{ t('lib_total').replace('{n}', total|string) }}</p>
+    <h1>{{ t('lib_h') }}</h1>
+    <p class="lede">{{ t('lib_lede') }}</p>
+  </div>
+
+  {% for cat, books in groups.items() %}
+  <div class="cat-block">
+    <h3>{{ t('cat_' + cat) }}</h3>
+    <p class="cnt">{{ books|length }} {{ t('unit_book') }}</p>
+    <div class="book-grid">
+      {% for b in books %}
+      <a class="book-card" href="{{ url_for('main.reader', slug=b.slug) }}">
+        <div class="bt">{{ b.title }}</div>
+        {% if b.subtitle %}<div class="bs">{{ b.subtitle }}</div>{% endif %}
+        <div class="ba">{{ b.author }}{% if b.year %} · {{ b.year }}{% endif %}</div>
+        <div class="bm">
+          {{ badge(b.status) }}
+          {% if b.pages %}<span class="pp">{{ b.pages }} {{ t('unit_page') }}</span>{% endif %}
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

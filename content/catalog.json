@@ -1,0 +1,44 @@
+{
+  "_comment": "顯示用元數據，按 06_completed 的目錄名作 key。category: A=核心教材/讀本 B=Mayrhofer-Wackernagel 比較語法主線 D=已歸檔/獨立。status 為人工標注的校對階段。",
+  "books": {
+    "Goldman_Devavanipravesika":            {"title": "Devavāṇīpraveśikā", "subtitle": "An Introduction to the Sanskrit Language", "author": "R. P. Goldman & S. J. Sutherland Goldman", "year": 1999, "category": "A", "status": "校對中"},
+    "Ruppel_Cambridge_Intro":               {"title": "The Cambridge Introduction to Sanskrit", "author": "A. M. Ruppel", "year": 2017, "category": "A", "status": "已歸檔"},
+    "Lanman_Sanskrit_Reader_1884":          {"title": "A Sanskrit Reader", "author": "C. R. Lanman", "year": 1884, "category": "A", "status": "OCR 完成"},
+    "Kalidasa_Meghaduta_Kale_1947":         {"title": "Meghadūta", "subtitle": "ed. M. R. Kale", "author": "Kālidāsa", "year": 1947, "category": "A", "status": "OCR 完成"},
+    "Pancatantra_Olivelle":                 {"title": "Pañcatantra", "subtitle": "tr. Patrick Olivelle", "author": "Olivelle", "year": 2006, "category": "A", "status": "OCR 完成"},
+    "Salomon_Indian_Epigraphy":             {"title": "Indian Epigraphy", "author": "Richard Salomon", "year": 1998, "category": "A", "status": "OCR 完成"},
+    "Renou_Grammaire_Vedique":              {"title": "Grammaire de la langue védique", "author": "Louis Renou", "year": 1952, "category": "A", "status": "OCR 完成"},
+    "Stenzler_Elementarbuch_1868":          {"title": "Elementarbuch der Sanskrit-Sprache", "author": "A. F. Stenzler", "year": 1868, "category": "A", "status": "OCR 完成"},
+    "Buhler_Leitfaden_1883":                {"title": "Leitfaden für den Elementarcursus des Sanskrit", "author": "Georg Bühler", "year": 1883, "category": "A", "status": "OCR 完成"},
+    "Mayrhofer_Sanskrit_Grammar_Alabama_1972": {"title": "A Sanskrit Grammar", "author": "Manfred Mayrhofer", "year": 1972, "category": "A", "status": "OCR 完成"},
+    "Mayrhofer_Sanskrit_Grammatik_German":  {"title": "Sanskrit-Grammatik mit sprachvergleichenden Erläuterungen", "author": "Manfred Mayrhofer", "year": 1978, "category": "A", "status": "OCR 完成"},
+    "Deshpande_Sanskrit_Primer":            {"title": "Saṃskṛtasubodhinī: A Sanskrit Primer", "author": "Madhav M. Deshpande", "year": 1999, "category": "A", "status": "OCR 完成"},
+
+    "Mayrhofer_BandI":                      {"title": "Etymologisches Wörterbuch des Altindoarischen, Band I", "author": "Manfred Mayrhofer", "year": 1992, "category": "B", "status": "終稿 S"},
+    "Mayrhofer_BandII":                     {"title": "Etymologisches Wörterbuch des Altindoarischen, Band II", "author": "Manfred Mayrhofer", "year": 1996, "category": "B", "status": "已歸檔"},
+    "Wackernagel_BandI":                    {"title": "Altindische Grammatik, Band I: Lautlehre", "author": "Jacob Wackernagel", "year": 1896, "category": "B", "status": "終稿 S"},
+    "Wackernagel_BandII1":                  {"title": "Altindische Grammatik, Band II,1: Nominalflexion", "author": "Wackernagel & Debrunner", "year": 1930, "category": "B", "status": "已歸檔"},
+    "Wackernagel_BandII2":                  {"title": "Altindische Grammatik, Band II,2: Nominalkomposition", "author": "Wackernagel & Debrunner", "year": 1957, "category": "B", "status": "已歸檔"},
+    "Wackernagel_BandIII":                  {"title": "Altindische Grammatik, Band III: Verbalflexion", "author": "Wackernagel & Debrunner", "year": 1930, "category": "B", "status": "已歸檔"},
+    "Hauschild_Register":                   {"title": "Altindische Grammatik — Register", "author": "Richard Hauschild", "year": 1964, "category": "B", "status": "OCR 完成"},
+
+    "Goto_2013":                            {"title": "Old Indo-Aryan Morphology and Word-formation", "author": "Toshifumi Gotō", "year": 2013, "category": "D", "status": "已歸檔"},
+    "Perry_A_Sanskrit_Primer":             {"title": "A Sanskrit Primer", "author": "Edward D. Perry", "year": 1936, "category": "D", "status": "已歸檔"},
+
+    "BeginningSanskrit1_Ravi_Thai":         {"title": "เริ่มเรียนภาษาสันสกฤต ๑", "subtitle": "Beginning Sanskrit 1", "author": "ระวี จันทร์ส่อง", "category": "A", "status": "OCR 完成"},
+    "Sanskrit_Basic_MCRU":                  {"title": "สันสกฤตพื้นฐาน (มจร)", "author": "มหาจุฬาลงกรณราชวิทยาลัย", "category": "A", "status": "OCR 完成"},
+    "Sanskrit_LitHistory_Thai":             {"title": "ประวัติวรรณคดีสันสกฤต", "author": "(ภาษาไทย)", "category": "A", "status": "OCR 完成"},
+    "SKT_Thai_1-5":                         {"title": "แบบเรียนภาษาสันสกฤต บทที่ ๑–๕", "author": "ศ. วิสุทธ์", "category": "A", "status": "OCR 完成"},
+    "SKT_Thai_6-10":                        {"title": "แบบเรียนภาษาสันสกฤต บทที่ ๖–๑๐", "author": "ศ. วิสุทธ์", "category": "A", "status": "OCR 完成"},
+    "SKT_Thai_11-15":                       {"title": "แบบเรียนภาษาสันสกฤต บทที่ ๑๑–๑๕", "author": "ศ. วิสุทธ์", "category": "A", "status": "OCR 完成"},
+    "SKT_Thai_16-20":                       {"title": "แบบเรียนภาษาสันสกฤต บทที่ ๑๖–๒๐", "author": "ศ. วิสุทธ์", "category": "A", "status": "OCR 完成"},
+    "SKT_Thai_21-25":                       {"title": "แบบเรียนภาษาสันสกฤต บทที่ ๒๑–๒๕", "author": "ศ. วิสุทธ์", "category": "A", "status": "OCR 完成"},
+    "SKT_Thai_26-30":                       {"title": "แบบเรียนภาษาสันสกฤต บทที่ ๒๖–๓๐", "author": "ศ. วิสุทธ์", "category": "A", "status": "OCR 完成"},
+    "SKT_Thai_31-34":                       {"title": "แบบเรียนภาษาสันสกฤต บทที่ ๓๑–๓๔", "author": "ศ. วิสุทธ์", "category": "A", "status": "OCR 完成"}
+  },
+  "category_labels": {
+    "A": "核心教材與讀本",
+    "B": "Mayrhofer–Wackernagel 比較語法主線",
+    "D": "已歸檔 · 獨立成果"
+  }
+}

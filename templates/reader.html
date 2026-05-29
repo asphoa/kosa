@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.title }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <a class="back" href="{{ url_for('main.library') }}">{{ t('back_to_library') }}</a>
+  <div class="reader">
+    <aside class="toc">
+      <div class="toc-title">{{ t('toc') }}</div>
+      <ul>
+        {% for t in toc %}
+        <li class="lvl-{{ t.level }}"><a href="#{{ t.id }}">{{ t.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </aside>
+    <article class="doc">
+      <div class="doc-head">
+        <h1>{{ meta.title }}</h1>
+        <div class="da">
+          {{ meta.author }}{% if meta.year %} · {{ meta.year }}{% endif %}{% if meta.pages %} · {{ meta.pages }} {{ t('unit_page') }}{% endif %}
+          <a class="dl-btn-inline" href="{{ url_for('main.book_download', slug=meta.slug) }}" title="{{ t('dl_md_title') }}">↓ .md</a>
+        </div>
+      </div>
+      <div class="prose">
+        {{ body|safe }}
+      </div>
+    </article>
+  </div>
+</div>
+{% endblock %}

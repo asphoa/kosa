@@ -1,0 +1,252 @@
+"""文獻庫內容層：掃描 OCR 成品目錄、合並元數據、渲染單本書（帶緩存）。"""
+import json
+import functools
+from pathlib import Path
+from . import config, markdown_render
+
+_CATALOG_CACHE = None
+_DICT_CATALOG_CACHE = None
+_STATUS_ORDER = {"終稿 S": 0, "已歸檔": 1, "校對中": 2, "OCR 完成": 3}
+
+_DICT_GROUP_ORDER = ["SA-EN", "SA-DE", "SA-FR", "EN-SA", "heritage", "SA-multi", "kosha", "index"]
+
+
+def _catalog():
+    global _CATALOG_CACHE
+    if _CATALOG_CACHE is None:
+        with open(config.CONTENT_DIR / "catalog.json", encoding="utf-8") as f:
+            _CATALOG_CACHE = json.load(f)
+    return _CATALOG_CACHE
+
+
+def _dict_catalog():
+    global _DICT_CATALOG_CACHE
+    if _DICT_CATALOG_CACHE is None:
+        with open(config.CONTENT_DIR / "dict_catalog.json", encoding="utf-8") as f:
+            _DICT_CATALOG_CACHE = json.load(f)
+    return _DICT_CATALOG_CACHE
+
+
+def dict_group_labels():
+    return _dict_catalog().get("groups", {})
+
+
+def category_labels():
+    return _catalog().get("category_labels", {})
+
+
+def _pretty(slug: str) -> str:
+    return slug.replace("_", " ").replace("-", " ")
+
+
+def _main_md(book_dir: Path):
+    cands = sorted(book_dir.glob("*_complete.md"))
+    return cands[0] if cands else None
+
+
+def _read_provenance(book_dir: Path) -> dict:
+    p = book_dir / "provenance.json"
+    if p.exists():
+        try:
+            return json.loads(p.read_text(encoding="utf-8"))
+        except (ValueError, OSError):
+            return {}
+    return {}
+
+
+def list_books():
+    """返回所有可讀書的元數據列表（不渲染正文）。"""
+    cat = _catalog()["books"]
+    out = []
+    root = config.CONTENT_ROOT
+    if not root.exists():
+        return out
+    for d in sorted(root.iterdir()):
+        if not d.is_dir():
+            continue
+        md = _main_md(d)
+        if md is None:
+            continue
+        meta = cat.get(d.name, {})
+        prov = _read_provenance(d)
+        out.append({
+            "slug": d.name,
+            "title": meta.get("title") or _pretty(d.name),
+            "subtitle": meta.get("subtitle"),
+            "author": meta.get("author") or "—",
+            "year": meta.get("year") or prov.get("year"),
+            "category": meta.get("category", "D"),
+            "status": meta.get("status") or "OCR 完成",
+            "pages": prov.get("total_pages"),
+            "book_type": prov.get("book_type"),
+            "engines": _engines(prov),
+        })
+    out.sort(key=lambda b: (b["category"], _STATUS_ORDER.get(b["status"], 9), b["title"]))
+    return out
+
+
+def _engines(prov: dict):
+    eng = []
+    for step in prov.get("pipeline", []):
+        e = step.get("engine")
+        if e and e not in eng:
+            eng.append(e)
+    return eng
+
+
+def books_by_category():
+    """{category: [books...]}，供書架分區展示。"""
+    groups = {}
+    for b in list_books():
+        groups.setdefault(b["category"], []).append(b)
+    return groups
+
+
+def get_book_meta(slug: str):
+    for b in list_books():
+        if b["slug"] == slug:
+            return b
+    return None
+
+
+@functools.lru_cache(maxsize=8)
+def _render_cached(slug: str, mtime: float):
+    book_dir = config.CONTENT_ROOT / slug
+    md = _main_md(book_dir)
+    text = md.read_text(encoding="utf-8")
+    return markdown_render.render(text)
+
+
+def _trim_toc(toc):
+    """自適應目錄：默認只取 h1；h1 太少（<8）才逐級下沉到 h2、h3。
+    應對 OCR 文本標題層級不一（教材幾百個小標題 vs 大書寥寥幾個）。"""
+    for maxlvl in (1, 2, 3):
+        sub = [t for t in toc if t["level"] <= maxlvl]
+        if len(sub) >= 8 or maxlvl == 3:
+            return sub
+    return toc
+
+
+def get_book_html(slug: str):
+    """返回 (meta, html, toc) 或 None。按文件 mtime 緩存，內容變了自動重渲。"""
+    book_dir = config.CONTENT_ROOT / slug
+    if not book_dir.is_dir():
+        return None
+    md = _main_md(book_dir)
+    if md is None:
+        return None
+    meta = get_book_meta(slug)
+    html, toc = _render_cached(slug, md.stat().st_mtime)
+    return meta, html, _trim_toc(toc)
+
+
+def get_book_md_path(slug: str):
+    """返回主 Markdown 文件路徑，供下載用。"""
+    book_dir = config.CONTENT_ROOT / slug
+    if not book_dir.is_dir():
+        return None
+    return _main_md(book_dir)
+
+
+# ---- 詞典目錄 ----
+
+def list_dicts():
+    """掃描 DICT_ROOT，返回所有有 .mdx 文件的詞典元數據列表。"""
+    cat = _dict_catalog().get("dicts", {})
+    root = config.DICT_ROOT
+    if not root.exists():
+        return []
+    dicts = []
+    for d in sorted(root.iterdir()):
+        if not d.is_dir():
+            continue
+        mdx = d / f"{d.name}.mdx"
+        if not mdx.exists():
+            continue
+        mdd = d / f"{d.name}.mdd"
+        meta = cat.get(d.name, {})
+        mdx_size = mdx.stat().st_size
+        mdd_size = mdd.stat().st_size if mdd.exists() else 0
+        src = config.DICT_SOURCE_ROOT / d.name / "source.txt"
+        dicts.append({
+            "slug":        d.name,
+            "title":       meta.get("title") or d.name.replace("_", " "),
+            "author":      meta.get("author") or "—",
+            "year":        meta.get("year"),
+            "group":       meta.get("group", "SA-EN"),
+            "note":        meta.get("note"),
+            "has_mdd":     mdd.exists(),
+            "total_size":  mdx_size + mdd_size,
+            "source_size": src.stat().st_size if src.exists() else 0,
+        })
+    dicts.sort(key=lambda x: (
+        _DICT_GROUP_ORDER.index(x["group"]) if x["group"] in _DICT_GROUP_ORDER else 99,
+        x["title"],
+    ))
+    return dicts
+
+
+def list_dict_slugs():
+    """返回所有有效詞典 slug 的集合（用於下載路由校驗）。"""
+    root = config.DICT_ROOT
+    if not root.exists():
+        return set()
+    return {d.name for d in root.iterdir() if d.is_dir() and (d / f"{d.name}.mdx").exists()}
+
+
+# ---- 字體 ----
+
+_FONT_FAMILIES = {
+    "gentium_plus": {
+        "name": "Gentium Plus",
+        "desc": "IAST 變音符、拉丁、希臘字母；字典主力顯示字體",
+        "files": ["GentiumPlus-Regular.ttf", "GentiumPlus-Bold.ttf",
+                  "GentiumPlus-Italic.ttf", "GentiumPlus-BoldItalic.ttf"],
+    },
+    "charis_sil": {
+        "name": "Charis SIL",
+        "desc": "IAST 備選字體，風格更接近傳統書面排版",
+        "files": ["CharisSIL-R.ttf", "CharisSIL-B.ttf",
+                  "CharisSIL-I.ttf", "CharisSIL-BI.ttf"],
+    },
+    "noto_serif": {
+        "name": "Noto Serif",
+        "desc": "通用備選無縫字體（西文基礎）",
+        "files": ["NotoSerif-Regular.ttf", "NotoSerif-Bold.ttf",
+                  "NotoSerif-Italic.ttf", "NotoSerif-BoldItalic.ttf"],
+    },
+}
+
+
+def list_font_families():
+    root = config.FONT_ROOT
+    families = []
+    for key, meta in _FONT_FAMILIES.items():
+        total = sum(
+            (root / f).stat().st_size for f in meta["files"] if (root / f).exists()
+        )
+        families.append({
+            "key":   key,
+            "name":  meta["name"],
+            "desc":  meta["desc"],
+            "files": meta["files"],
+            "total_size": total,
+        })
+    return families
+
+
+def get_font_family(key):
+    return _FONT_FAMILIES.get(key)
+
+
+def font_root():
+    return config.FONT_ROOT
+
+
+def css_path():
+    """dict.css 路徑——全部 47 本一致，取 FONT_ROOT 下的那份。"""
+    return config.FONT_ROOT / "dict.css"
+
+
+def dict_source_root():
+    return config.DICT_SOURCE_ROOT

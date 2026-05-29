@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ t('dash_pagetitle') }} · {{ SITE_TITLE }}{% endblock %}
+
+{% macro badge(status) %}
+  {% set cls = 'final' if status in ['終稿 S','已歸檔'] else ('review' if status=='校對中' else 'ocr') %}
+  <span class="badge {{ cls }}">{{ status_label(status) }}</span>
+{% endmacro %}
+
+{% block body %}
+<div class="wrap">
+
+  <div class="page-head">
+    <p class="kicker">更新於 {{ project.updated }}</p>
+    <h1>{{ project.headline }}</h1>
+    <p class="lede">{{ project.intro }}</p>
+  </div>
+
+  <div class="stat-grid">
+    {% for s in project.stats %}
+    <div class="stat">
+      <div class="v">{{ "{:,}".format(s.value) }}<span class="u">{{ s.unit }}</span></div>
+      <div class="l">{{ s.label }}</div>
+      <div class="n">{{ s.note }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <section class="block">
+    <h2>{{ t('pipeline_h') }}<span class="meta">{{ t('pipeline_meta') }}</span></h2>
+    <div class="pipeline">
+      {% for p in project.pipeline %}
+      <div class="pl-step">
+        <div class="no">0{{ loop.index }}</div>
+        <div class="nm">{{ p.stage }}</div>
+        <div class="zh">{{ p.zh }}</div>
+        <div class="ds">{{ p.desc }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>{{ t('mainline_h') }}</h2>
+    <div class="mainline">
+      <h3>{{ project.mainline.title }}</h3>
+      <p>{{ project.mainline.desc }}</p>
+      <div class="vol-list">
+        {% for v in project.mainline.volumes %}
+        <div class="vol">
+          <span class="vn">{{ v.name }}</span>
+          <span class="vp">{{ v.pages }}p · {{ v.status }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>{{ t('matrix_h') }}<span class="meta">{{ t('matrix_meta').replace('{n}', readable|string) }}</span></h2>
+    {% for cat, books in groups.items() %}
+    <div class="cat-block">
+      <h3>{{ t('cat_' + cat) }}</h3>
+      <p class="cnt">{{ books|length }} {{ t('unit_book') }}</p>
+      <div class="book-grid">
+        {% for b in books %}
+        <a class="book-card" href="{{ url_for('main.reader', slug=b.slug) }}">
+          <div class="bt">{{ b.title }}</div>
+          {% if b.subtitle %}<div class="bs">{{ b.subtitle }}</div>{% endif %}
+          <div class="ba">{{ b.author }}{% if b.year %} · {{ b.year }}{% endif %}</div>
+          <div class="bm">
+            {{ badge(b.status) }}
+            {% if b.pages %}<span class="pp">{{ b.pages }} {{ t('unit_page') }}</span>{% endif %}
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </section>
+
+  <section class="block">
+    <h2>{{ t('issues_h') }}</h2>
+    <ul class="issues">
+      {% for i in project.issues %}
+      <li><span class="bk">{{ i.book }}</span>{{ i.issue }}</li>
+      {% endfor %}
+    </ul>
+    <p class="note-line">{{ project.inventory_note }}</p>
+  </section>
+
+</div>
+{% endblock %}

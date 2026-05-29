@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ t('about_pagetitle') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <div class="page-head">
+    <h1>{{ t('about_h') }}</h1>
+    <p class="lede">{{ t('about_lede') }}</p>
+  </div>
+  <div class="about-grid">
+    {% for d in docs %}
+    <a class="about-card" href="{{ url_for('main.about_doc', doc=d) }}">
+      <span class="an">{{ d }}</span>
+      <span class="atitle">{{ t('about_' + d) }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

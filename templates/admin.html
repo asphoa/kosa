@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}管理 · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <div class="page-head">
+    <p class="kicker">僅管理員可見</p>
+    <h1>站點管理</h1>
+  </div>
+
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}
+    <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <!-- ── 用戶管理 ── -->
+  <section class="block">
+    <h2>用戶 <span class="meta">{{ users|length }} 人</span></h2>
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>用戶名</th>
+          <th>角色</th>
+          <th>狀態</th>
+          <th>註冊時間</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td class="muted">{{ u.id }}</td>
+          <td>
+            {{ u.username }}
+            {% if u.id == current_uid %}<span class="badge ocr" style="margin-left:.4rem">我</span>{% endif %}
+          </td>
+          <td>
+            {% if u.is_admin %}<span class="badge final">管理員</span>{% else %}<span class="muted">—</span>{% endif %}
+          </td>
+          <td>
+            {% if u.is_active %}<span class="badge final">正常</span>
+            {% else %}<span class="badge review">已停用</span>{% endif %}
+          </td>
+          <td class="muted">{{ u.created_at[:10] }}</td>
+          <td class="action-cell">
+            {% if u.id != current_uid %}
+            <form method="post" action="{{ url_for('admin.toggle_active', uid=u.id) }}" class="inline-form">
+              <button type="submit" class="btn-xs">{{ '啓用' if not u.is_active else '停用' }}</button>
+            </form>
+            {% endif %}
+
+            <details class="pw-details">
+              <summary class="btn-xs">改密碼</summary>
+              <form method="post" action="{{ url_for('admin.reset_password', uid=u.id) }}" class="pw-form">
+                <input type="password" name="new_password" placeholder="新密碼（≥ 8 位）" required minlength="8">
+                <button type="submit" class="btn-xs danger">確認</button>
+              </form>
+            </details>
+
+            {% if u.id != current_uid %}
+            <form method="post" action="{{ url_for('admin.delete_user', uid=u.id) }}" class="inline-form"
+                  onsubmit="return confirm('確定刪除用戶「{{ u.username }}」？此操作不可逆。')">
+              <button type="submit" class="btn-xs danger">刪除</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ── 邀請碼 ── -->
+  <section class="block">
+    <h2>邀請碼 <span class="meta">{{ invites|length }} 枚</span></h2>
+
+    <form method="post" action="{{ url_for('admin.new_invite') }}" class="invite-gen">
+      <label>生成
+        <input type="number" name="count" value="1" min="1" max="20" class="count-input">
+        枚
+      </label>
+      <input type="text" name="note" placeholder="備注（可選，如：給張師弟）" class="note-input">
+      <button type="submit" class="btn-sm">生成</button>
+    </form>
+
+    {% if invites %}
+    <table class="admin-table invite-table">
+      <thead>
+        <tr><th>邀請碼</th><th>備注</th><th>創建時間</th><th>已使用</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        {% for inv in invites %}
+        <tr class="{{ 'used-row' if inv.used_by }}">
+          <td class="code-cell">{{ inv.code }}</td>
+          <td>{{ inv.note or '—' }}</td>
+          <td class="muted">{{ inv.created_at[:10] }}</td>
+          <td>
+            {% if inv.used_by_name %}
+              <span class="badge final">{{ inv.used_by_name }}</span>
+            {% else %}
+              <span class="muted">—</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if not inv.used_by %}
+            <form method="post" action="{{ url_for('admin.revoke_invite', code=inv.code) }}" class="inline-form"
+                  onsubmit="return confirm('撤銷邀請碼 {{ inv.code }}？')">
+              <button type="submit" class="btn-xs danger">撤銷</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted" style="margin-top:.8rem">暫無邀請碼，點上方「生成」按鈕創建。</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
