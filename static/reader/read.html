@@ -69,8 +69,17 @@
         border-radius:7px;padding:.18rem .6rem;cursor:pointer;user-select:none}
   .chip:hover{border-color:var(--accent)}
   .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-  .chip.dim{color:var(--muted);cursor:default}
-  .chip.dim:hover{border-color:var(--line)}
+  .chip.dim{color:var(--muted);border-style:dashed}
+  .chip.dim:hover{border-color:var(--accent)}
+  .chip .ctag{font-size:.62rem;color:var(--accent);margin-left:.3rem;vertical-align:.08em}
+  #pop .hbadge{background:#3C3489;color:#EEEDFE;font-size:.62rem;padding:.1rem .5rem;border-radius:99px}
+  #pop .hbtn{border:1px solid var(--line);color:#3C3489;background:var(--panel);border-radius:7px;
+       padding:.12rem .6rem;font-size:.7rem;cursor:pointer;font-family:var(--sans)}
+  #pop .hbtn:hover{border-color:#3C3489}
+  #pop .hana{font-size:.8rem;padding:.15rem 0;border-bottom:1px dashed var(--line)}
+  #pop .hana:last-child{border-bottom:0}
+  #pop .hana .hl{font-family:var(--iast);color:var(--accent);font-weight:600;margin-right:.45rem}
+  #pop .hana .hm{color:var(--muted)}
   .chip .cf{font-weight:600}
   /* 浮動詞卡 */
   #pop{position:absolute;width:min(360px,92vw);background:var(--panel);border:1px solid #c9b89a;border-radius:10px;
@@ -137,6 +146,7 @@
   <div class="ptabs" id="pTabs"></div>
   <div class="pgloss" id="pGloss"></div>
   <div class="pfoot">
+    <button class="hbtn" id="pHbtn" type="button" style="display:none"></button>
     <span class="pok" id="pOk" style="display:none"></span>
     <span class="pesc" id="pEsc"></span>
   </div>
@@ -164,7 +174,14 @@ const T={
   verses:{zh:(a,b)=>b?`${a} / ${b} 句`:`${a} 句`,en:(a,b)=>b?`${a} / ${b} sent.`:`${a} sent.`,th:(a,b)=>b?`${a} / ${b} ปย.`:`${a} ปย.`},
   none:{zh:'無匹配。',en:'No match.',th:'ไม่พบ'},indecl:{zh:'不變詞',en:'indecl.',th:'อัพยยศัพท์'},
   notin:{zh:'（此詞典未收）',en:'(not in this dictionary)',th:'(ไม่มีในพจนานุกรมนี้)'},
-  nolem:{zh:'未詞元化',en:'unlemmatised',th:'ไม่มีศัพท์มูล'},
+  nolem:{zh:'複合詞整形／未詞元化——點擊用 Heritage 即時解析',en:'compound surface form / unlemmatised — click for live Heritage analysis',th:'รูปสมาส/ไม่มีศัพท์มูล — คลิกเพื่อวิเคราะห์ด้วย Heritage'},
+  cpd:{zh:'複合',en:'cpd',th:'สมาส'},
+  hbtn:{zh:'Heritage 解析 →',en:'Heritage analysis →',th:'วิเคราะห์ Heritage →'},
+  hload:{zh:'Heritage 解析中…',en:'Analysing with Heritage…',th:'กำลังวิเคราะห์…'},
+  hnone:{zh:'Heritage 變格/變位表中査無此形（連寫的複合請手動拆分後在「解析閱讀」頁査）。',en:'Form not found in the Heritage inflection tables (for fused compounds, split manually and use the Reader page).',th:'ไม่พบรูปนี้ในตาราง Heritage (สมาสที่เขียนติดกัน โปรดแยกแล้วใช้หน้าอ่านวิเคราะห์)'},
+  hlogin:{zh:'Heritage 即時解析需登錄站點賬號。',en:'Live Heritage analysis requires signing in.',th:'ต้องล็อกอินเพื่อใช้การวิเคราะห์ Heritage'},
+  hgo:{zh:'去登錄 →',en:'Sign in →',th:'ล็อกอิน →'},
+  hsplit:{zh:'DCS 切分',en:'DCS segmentation',th:'การตัดคำ DCS'},
   add:{zh:'＋ 收',en:'+ save',th:'+ เก็บ'},added:{zh:'✓ 已加入生詞本',en:'✓ added to word bank',th:'✓ เพิ่มในคลังแล้ว'},
   inbank:{zh:'✓ 已在生詞本',en:'✓ in word bank',th:'✓ อยู่ในคลังแล้ว'},
   dicthint:{zh:'詞典（可多選）',en:'Dictionaries (multi-select)',th:'พจนานุกรม (เลือกได้หลายเล่ม)'},
@@ -177,7 +194,7 @@ function fold(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[ṛ�
 function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 const MAP={Case:{Nom:'nom.',Acc:'acc.',Ins:'instr.',Dat:'dat.',Abl:'abl.',Gen:'gen.',Loc:'loc.',Voc:'voc.',Cpd:'⟨cpd⟩'},Gender:{Masc:'m.',Fem:'f.',Neut:'n.'},Number:{Sing:'sg.',Dual:'du.',Plur:'pl.'},Tense:{Pres:'pres.',Past:'past',Fut:'fut.',Aor:'aor.',Perf:'perf.',Impf:'impf.'},Mood:{Ind:'ind.',Sub:'subj.',Opt:'opt.',Imp:'imper.',Jus:'juss.'},Person:{'1':'1','2':'2','3':'3'},Voice:{Act:'act.',Mid:'mid.',Pass:'pass.'},VerbForm:{Gdv:'gdv.',Inf:'inf.',Part:'part.',Conv:'abs.',Fin:''}};
 function morphText(m){if(!m)return T.indecl[ui];const p=[];for(const kv of m.split('|')){const[k,v]=kv.split('=');const l=(MAP[k]&&MAP[k][v])!==undefined?MAP[k][v]:v;if(l)p.push(l);}return p.join(' ')||T.indecl[ui];}
-function analyHTML(v,vi){let h='<div class="ana">';if(v.tr)h+=`<div class="tr"><b>${esc(T.trlabel[ui])}</b>${esc(v.tr)}</div>`;h+='<div class="chips">';(v.w||[]).forEach((s,wi)=>{const noL=!s.l||s.l==='_';h+=noL?`<span class="chip dim" title="${esc(T.nolem[ui])}"><span class="cf">${esc(s.f)}</span></span>`:`<span class="chip" data-vi="${vi}" data-wi="${wi}"><span class="cf">${esc(s.f)}</span></span>`;});return h+'</div></div>';}
+function analyHTML(v,vi){let h='<div class="ana">';if(v.tr)h+=`<div class="tr"><b>${esc(T.trlabel[ui])}</b>${esc(v.tr)}</div>`;h+='<div class="chips">';(v.w||[]).forEach((s,wi)=>{const noL=!s.l||s.l==='_';h+=noL?`<span class="chip dim" data-form="${esc(s.f)}" data-vi="${vi}" data-wi="${wi}" title="${esc(T.nolem[ui])}"><span class="cf">${esc(s.f)}</span><span class="ctag">${esc(T.cpd[ui])}?</span></span>`:`<span class="chip" data-vi="${vi}" data-wi="${wi}"><span class="cf">${esc(s.f)}</span></span>`;});return h+'</div></div>';}
 function disp(v){let s=v[script]||'';
   // DCS 的半頌分隔 " / " 在天城體/泰文顯示為傳統頓號（含詩節結尾雙頓）
   if(script==='d'&&s.includes(' / '))s=s.replace(/ \/ /g,' । ')+' ॥';
@@ -188,7 +205,13 @@ const out=document.getElementById('out'),count=document.getElementById('count'),
 const pop=document.getElementById('pop');
 let popWord=null;
 out.addEventListener('click',e=>{
-  const chip=e.target.closest('.chip:not(.dim)');
+  const dim=e.target.closest('.chip.dim');
+  if(dim){const vi=+dim.dataset.vi,wi=+dim.dataset.wi,v=DATA[vi]||{w:[]};
+    // DCS 複合詞成分：'_' 行之後的連續 Case=Cpd 行 + 緊接的一個屈折行
+    const mem=[];for(let j=wi+1;j<(v.w||[]).length;j++){const x=v.w[j];
+      if(!x.l||x.l==='_')break;mem.push(x.f);if(!(x.m||'').includes('Case=Cpd'))break;}
+    openLive(dim,dim.dataset.form,{vi:vi,ctx:v.t||'',members:mem});e.stopPropagation();return;}
+  const chip=e.target.closest('.chip');
   if(chip){openPop(chip);e.stopPropagation();return;}
   if(e.target.closest('.ana'))return;
   const head=e.target.closest('.vhead');if(!head)return;
@@ -196,6 +219,82 @@ out.addEventListener('click',e=>{
   if(ex){ex.remove();return;}
   v.insertAdjacentHTML('beforeend',analyHTML(DATA[+v.dataset.i],+v.dataset.i));
 });
+/* ---- Heritage 在線解析（/api/analyze，與「解析閱讀」同一後端）---- */
+const HDICTS=[['monier_williams_1899','MW 1899'],['apte_practical_1957','Apte 1957'],['apte_practical_1890','Apte 1890'],
+  ['macdonell_practical_1893','Macdonell'],['cappeller_english_1891','Cappeller'],['boehtlingk_roth_grosses_1855','Böhtlingk–Roth'],
+  ['huet_heritage_aligned_en','Heritage EN'],['huet_heritage_aligned_th','Heritage ไทย']];
+function adicts(){
+  try{const v=JSON.parse(localStorage.getItem('srsv1.adicts'));if(Array.isArray(v)&&v.length)return v;}catch(e){}
+  return [ui==='th'?'huet_heritage_aligned_th':'huet_heritage_aligned_en','monier_williams_1899'];
+}
+function hLabel(id){const m=HDICTS.find(d=>d[0]===id);return m?m[1]:id;}
+function openLive(anchor,form,fromCtx){
+  document.querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on'));
+  if(anchor.classList)anchor.classList.add('on');
+  popWord={lemma:'',form:form,morph:'',vi:(fromCtx&&fromCtx.vi)||0,ctx:(fromCtx&&fromCtx.ctx)||'',
+           members:(fromCtx&&fromCtx.members)||[]};
+  document.getElementById('pForm').textContent=form;
+  document.getElementById('pLem').textContent='';
+  const pm=document.getElementById('pMorph');pm.textContent='Heritage';pm.className='hbadge';
+  document.getElementById('pTabs').innerHTML='';
+  document.getElementById('pHbtn').style.display='none';
+  document.getElementById('pOk').style.display='none';
+  const g=document.getElementById('pGloss');
+  g.innerHTML=`<div class="pblkb">${esc(T.hload[ui])}</div>`;
+  document.getElementById('pEsc').textContent=T.esc[ui];
+  pop.style.display='block';pop.style.visibility='hidden';
+  requestAnimationFrame(()=>place(anchor.getBoundingClientRect?anchor:document.body));
+  fetch('/api/analyze?word='+encodeURIComponent(form)+'&dicts='+encodeURIComponent(adicts().join(',')),
+        {headers:{Accept:'application/json'}})
+    .then(r=>{if(r.status===401)throw 'auth';if(!r.ok)throw r.status;
+      const ct=r.headers.get('content-type')||'';if(!ct.includes('json'))throw 'auth';return r.json();})
+    .then(d=>{renderLive(d);requestAnimationFrame(()=>place(anchor));})
+    .catch(err=>{
+      g.innerHTML=err==='auth'
+        ?`<div class="pblkb">${esc(T.hlogin[ui])} <a href="/login" style="color:var(--accent)">${esc(T.hgo[ui])}</a></div>`
+        :`<div class="pblkb">⚠ ${esc(String(err))}</div>`;
+      requestAnimationFrame(()=>place(anchor));});
+}
+function renderLive(d){
+  const g=document.getElementById('pGloss');g.innerHTML='';
+  if((popWord.members||[]).length>1){
+    const sp=document.createElement('div');sp.className='hana';
+    sp.innerHTML=`<span class="hm">${esc(T.hsplit[ui])}:</span> <span class="hl">${esc(popWord.members.join(' + '))}</span>`;
+    g.appendChild(sp);
+  }
+  if(!(d.analyses||[]).length&&!(d.glosses||[]).length){
+    const dnone=document.createElement('div');dnone.className='pblkb';dnone.textContent=T.hnone[ui];
+    g.appendChild(dnone);return;}
+  if((d.analyses||[]).length){
+    const box=document.createElement('div');box.style.marginBottom='.4rem';
+    d.analyses.forEach(a=>{
+      const line=document.createElement('div');line.className='hana';
+      const vals=a.type==='noun'?[a.gender,a.case,a.number]:
+        [a.system,a.voice,a.tense,a.person&&('p'+a.person),a.number,a.vclass&&('cl.'+a.vclass)];
+      line.innerHTML=`<span class="hl">${esc(a.lemma)}</span><span class="hm">${esc(vals.filter(Boolean).join(' · '))}</span>`;
+      box.appendChild(line);});
+    g.appendChild(box);
+  }
+  const inBank=lem=>SRS.bank.has(lem);
+  (d.glosses||[]).forEach(gl=>{
+    const blk=document.createElement('div');blk.className='pblk'+(gl.dict==='huet_heritage_aligned_th'?' th':'');
+    const head=document.createElement('div');head.className='pblkh';
+    head.innerHTML=`<span class="pblkd">${esc(gl.lemma)} · ${esc(hLabel(gl.dict))}</span>`;
+    const btn=document.createElement('button');btn.className='psave';btn.type='button';
+    btn.textContent=inBank(gl.lemma)?T.inbank[ui]:T.add[ui];btn.disabled=inBank(gl.lemma);
+    btn.onclick=e=>{e.stopPropagation();
+      const tmp=document.createElement('div');tmp.innerHTML=gl.html;
+      const a=(d.analyses||[]).find(x=>x.lemma===gl.lemma);
+      const vals=a?(a.type==='noun'?[a.gender,a.case,a.number]:[a.voice,a.tense,a.number]).filter(Boolean).join(' · '):'';
+      SRS.bank.add({lemma:gl.lemma,form:popWord.form,morph:vals,text:TID,sent:popWord.vi,
+                    ctx:popWord.ctx.slice(0,200),gloss:(tmp.textContent||'').slice(0,400),dict:gl.dict});
+      renderLive(d);updateSrsLink();};
+    head.appendChild(btn);
+    const body=document.createElement('div');body.className='pblkb';
+    const tmp=document.createElement('div');tmp.innerHTML=gl.html;body.textContent=tmp.textContent||'';
+    blk.appendChild(head);blk.appendChild(body);g.appendChild(blk);
+  });
+}
 function openPop(chip){
   document.querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on'));
   chip.classList.add('on');
@@ -203,8 +302,10 @@ function openPop(chip){
   popWord={lemma:w.l,form:w.f,morph:morphText(w.m),vi:vi,ctx:v.t};
   document.getElementById('pForm').textContent=w.f;
   document.getElementById('pLem').textContent=w.l;
-  document.getElementById('pMorph').textContent=popWord.morph;
+  const pm=document.getElementById('pMorph');pm.textContent=popWord.morph;pm.className='pmorph';
   renderTabs();renderGloss();renderAdd();
+  const hb=document.getElementById('pHbtn');hb.style.display='inline';hb.textContent=T.hbtn[ui];
+  hb.onclick=e=>{e.stopPropagation();openLive(chip,popWord.form,{vi:vi,ctx:v.t});};
   document.getElementById('pEsc').textContent=T.esc[ui];
   pop.style.display='block';pop.style.visibility='hidden';
   requestAnimationFrame(()=>place(chip));
