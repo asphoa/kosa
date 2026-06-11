@@ -19,7 +19,6 @@
 <div class="lang-bar">
   {% for L in lang_switch() %}<a href="{{ L.url }}" class="lang-link {{ 'active' if L.active }}" hreflang="{{ L.code }}">{{ L.name }}</a>{% endfor %}
 </div>
-{% if current_user %}
   <header class="site-header">
     <div class="bar">
       <div class="brand">
@@ -29,6 +28,7 @@
         <span class="sub">{{ SITE_SUBTITLE }}</span>
       </div>
       <nav class="nav">
+      {% if current_user %}
         <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if request.endpoint=='main.dashboard' }}">{{ t('nav_progress') }}</a>
         <a href="{{ url_for('main.library') }}" class="{{ 'active' if request.endpoint in ['main.library','main.reader','main.book_download'] }}">{{ t('nav_library') }}</a>
         <a href="/static/reader/">{{ t('nav_readinglib') }}</a>
@@ -44,10 +44,16 @@
         <form action="{{ url_for('auth.logout') }}" method="post" style="display:inline">
           <button class="btn-link" type="submit">{{ t('logout') }}</button>
         </form>
+      {% else %}
+        <a href="/static/reader/">{{ t('nav_readinglib') }}</a>
+        <a href="/static/reader/srs.html">{{ t('nav_srs') }}</a>
+        <a href="{{ url_for('main.credits') }}" class="{{ 'active' if request.endpoint=='main.credits' }}">{{ t('foot_credits') }}</a>
+        <a href="{{ url_for('auth.login') }}" class="{{ 'active' if request.endpoint=='auth.login' }}">{{ t('login_pagetitle') }}</a>
+        <a href="{{ url_for('auth.register') }}" class="{{ 'active' if request.endpoint=='auth.register' }}">{{ t('reg_pagetitle') }}</a>
+      {% endif %}
       </nav>
     </div>
   </header>
-{% endif %}
 
 {% block body %}{% endblock %}
 

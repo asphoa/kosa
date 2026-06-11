@@ -228,7 +228,7 @@
     });
   }
 
-  /* ---- 全站導航條（靜態頁共用；Flask 頁由 base.html 渲染同款）---- */
+  /* ---- 全站導航條（靜態頁共用；完全復刻 base.html 的 lang-bar + .site-header 樣式）---- */
   var NAV = {
     zh: [['進度','/dashboard'],['文獻庫','/library'],['閱讀庫','/static/reader/'],['詞典庫','/dictionaries'],
          ['解析閱讀','/reader'],['生詞本','/static/reader/srs.html'],['理念','/about']],
@@ -237,30 +237,60 @@
     th: [['ความคืบหน้า','/dashboard'],['คลังหนังสือ','/library'],['ห้องอ่าน','/static/reader/'],['พจนานุกรม','/dictionaries'],
          ['อ่านวิเคราะห์','/reader'],['คลังคำ','/static/reader/srs.html'],['แนวคิด','/about']]
   };
-  function navbar(ui, activeHref) {
+  var LANGS = [['zh','中文'],['en','EN'],['th','ไทย']];
+  function langCookie(v) {
+    if (v !== undefined) { document.cookie = 'lang=' + v + ';path=/;max-age=31536000;SameSite=Lax'; return v; }
+    var m = document.cookie.match(/(?:^|;\s*)lang=(zh|en|th)/);
+    return m ? m[1] : null;
+  }
+  function navbar(ui, activeHref, onLang) {
     var old = document.getElementById('srsnav');
     if (old) old.remove();
+    var SANS = '"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif';
+    var root = document.createElement('div');
+    root.id = 'srsnav';
+    /* 語言條（同 base.html 的 .lang-bar） */
+    var lb = document.createElement('div');
+    lb.style.cssText = 'display:flex;gap:.25rem;justify-content:flex-end;align-items:center;' +
+      'padding:.3rem 1.5rem;background:#F4EDDE;font-family:' + SANS + ';font-size:.78rem';
+    LANGS.forEach(function (L) {
+      var a = document.createElement('a');
+      a.href = 'javascript:void(0)'; a.textContent = L[1];
+      var on = L[0] === ui;
+      a.style.cssText = 'padding:.1rem .5rem;border-radius:6px;text-decoration:none;' +
+        (on ? 'color:#6E2B2B;font-weight:600;background:#FBF6EB' : 'color:#7A715F');
+      a.onclick = function (e) { e.preventDefault(); langCookie(L[0]); if (onLang) onLang(L[0]); };
+      lb.appendChild(a);
+    });
+    root.appendChild(lb);
+    /* 頂欄（同 .site-header / .bar / .brand / .nav） */
+    var hd = document.createElement('div');
+    hd.style.cssText = 'border-bottom:1px solid #E2D7C0;background:linear-gradient(180deg,#FFFDF7,#FBF6EB)';
     var bar = document.createElement('div');
-    bar.id = 'srsnav';
-    bar.style.cssText = 'display:flex;gap:.9rem;align-items:baseline;flex-wrap:wrap;padding:.5rem 2rem;' +
-      'border-bottom:1px solid #e3dccd;background:#f4efe3;font-size:.8rem;' +
-      'font-family:"Noto Sans CJK TC","PingFang TC",system-ui,sans-serif';
+    bar.style.cssText = 'max-width:1120px;margin:0 auto;padding:.7rem 1.5rem;display:flex;align-items:baseline;gap:1.4rem;flex-wrap:wrap';
     var brand = document.createElement('a');
     brand.href = '/dashboard';
-    brand.textContent = 'Sanskrit Corpus · वाणी';
-    brand.style.cssText = 'color:#2b2722;text-decoration:none;font-weight:600;margin-right:.4rem;' +
-      'font-family:"Gentium Plus",Georgia,serif;font-size:.92rem';
+    brand.innerHTML = '<span style="font-size:1.35rem;font-weight:700;letter-spacing:.02em;color:#2E2A23;' +
+      'font-family:\'Gentium Plus\',Georgia,serif">Sanskrit Corpus</span>' +
+      '<span style="font-size:.82rem;color:#7A715F;margin-left:.6rem">वाणी · 梵典語料庫</span>';
+    brand.style.textDecoration = 'none';
     bar.appendChild(brand);
+    var nav = document.createElement('nav');
+    nav.style.cssText = 'margin-left:auto;display:flex;align-items:baseline;gap:1.3rem;flex-wrap:wrap;font-family:' + SANS;
     (NAV[ui] || NAV.zh).forEach(function (it) {
       var a = document.createElement('a');
       a.href = it[1]; a.textContent = it[0];
       var on = it[1] === activeHref;
-      a.style.cssText = 'text-decoration:none;color:' + (on ? '#7a5230;font-weight:600;border-bottom:2px solid #7a5230' : '#6f675b');
-      bar.appendChild(a);
+      a.style.cssText = 'text-decoration:none;font-size:.95rem;' +
+        (on ? 'color:#6E2B2B;font-weight:600' : 'color:#4A4337');
+      nav.appendChild(a);
     });
-    document.body.insertBefore(bar, document.body.firstChild);
+    bar.appendChild(nav);
+    hd.appendChild(bar);
+    root.appendChild(hd);
+    document.body.insertBefore(root, document.body.firstChild);
   }
 
   window.SRS = { bank: bank, cards: cards, prefs: prefs, sync: sync, exportApkg: exportApkg,
-                 human: human, navbar: navbar };
+                 human: human, navbar: navbar, langCookie: langCookie };
 })();

@@ -67,7 +67,9 @@
 <footer id="foot"></footer>
 <script src="srs-core.js"></script>
 <script>
-let CAT=[], ui='zh';
+let CAT=[];
+let ui = SRS.langCookie() || 'zh';
+function setLang(l){ui=l;SRS.langCookie(l);applyUI();}
 const T={
   title:{zh:'梵語語料閱讀庫',en:'Sanskrit Reading Library',th:'คลังอ่านสันสกฤต'},
   sub:{zh:'點任一部進入閱讀器：全文 · 三文切換（天城體/IAST/泰文）· 逐詞語法分析 · 多本詞典釋義。語料：DCS（已標註）。',
@@ -95,13 +97,15 @@ function render(){const term=fold(q.value.trim());let html='',n=0;
     html+=`<a class="card${c.feat?' feat':''}" href="read.html?t=${encodeURIComponent(c.id)}"><span class="nm">${esc(c.id)}</span><span class="n">${T.sent[ui](c.n)}</span></a>`;}
   out.innerHTML=html||'<p style="color:var(--muted)">—</p>';
   count.textContent=q.value.trim()?T.texts[ui](n,CAT.length):T.texts[ui](CAT.length);}
-function applyUI(){SRS.navbar(ui,'/static/reader/');document.documentElement.lang=ui==='zh'?'zh-Hant':ui;document.getElementById('h1').textContent=T.title[ui];document.getElementById('sub').textContent=T.sub[ui];q.placeholder=T.search[ui];document.getElementById('foot').textContent=T.foot[ui];
+function applyUI(){SRS.navbar(ui,'/static/reader/',setLang);
+  document.querySelectorAll('#uiSeg button').forEach(b=>b.classList.toggle('on',b.dataset.u===ui));
+  document.documentElement.lang=ui==='zh'?'zh-Hant':ui;document.getElementById('h1').textContent=T.title[ui];document.getElementById('sub').textContent=T.sub[ui];q.placeholder=T.search[ui];document.getElementById('foot').textContent=T.foot[ui];
   document.getElementById('goldBadge').textContent=T.gold[ui];
   document.getElementById('lead').textContent=T.lead[ui];
   document.getElementById('k1').textContent=T.k1[ui];document.getElementById('k2').textContent=T.k2[ui];document.getElementById('k3').textContent=T.k3[ui];
   document.getElementById('srsLink').textContent=T.srs[ui](SRS.bank.count(),SRS.cards.dueCount());
   render();}
-document.getElementById('uiSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui=b.dataset.u;document.querySelectorAll('#uiSeg button').forEach(x=>x.classList.toggle('on',x===b));applyUI();});
+document.getElementById('uiSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setLang(b.dataset.u);});
 q.addEventListener('input',render);
 applyUI();
 fetch('data/catalog.json').then(r=>r.json()).then(d=>{CAT=d.sort((a,b)=>(b.feat?1:0)-(a.feat?1:0)||a.id.localeCompare(b.id));

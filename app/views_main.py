@@ -34,6 +34,12 @@ def _strip_frontmatter(text: str) -> str:
 ABOUT_DOCS = ["01", "02", "03", "04", "05", "06", "07"]
 
 
+@bp.route("/static/reader/")
+def reader_lib_index():
+    # 裸目錄 → index.html（生產上 Caddy 也有同款 redir；這裡兜底，本地開發亦可用）
+    return redirect("/static/reader/index.html")
+
+
 @bp.route("/credits")
 def credits():
     # 公開頁（免登錄）：署名、引用格式、上游致謝、許可——便於他人引用與查證。
