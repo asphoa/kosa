@@ -212,15 +212,16 @@ STRINGS = {
     # ---- 理念 / About ----
     "about_pagetitle": {"zh": "理念與方法", "en": "About & Method", "th": "แนวคิดและวิธีการ"},
     "about_h": {"zh": "理念與方法", "en": "About & Method", "th": "แนวคิดและวิธีการ"},
-    "about_lede": {"zh": "本項目背後的方法論與理念——梵語教學、翻譯、OCR 數字化、文獻分流、可持續性。",
-                   "en": "The methodology and ideas behind this project — Sanskrit teaching, translation, OCR digitisation, document triage, sustainability.",
-                   "th": "ระเบียบวิธีและแนวคิดเบื้องหลังโครงการนี้ — การสอนสันสกฤต การแปล การแปลงเป็นดิจิทัล การคัดแยกเอกสาร และความยั่งยืน"},
+    "about_lede": {"zh": "本項目背後的方法論與理念——梵語教學、翻譯、OCR 數字化、文獻分流、可持續性、全文庫與線上閱讀庫。",
+                   "en": "The methodology and ideas behind this project — Sanskrit teaching, translation, OCR digitisation, document triage, sustainability, text corpora and the online reading library.",
+                   "th": "ระเบียบวิธีและแนวคิดเบื้องหลังโครงการนี้ — การสอนสันสกฤต การแปล การแปลงเป็นดิจิทัล การคัดแยกเอกสาร ความยั่งยืน คลังข้อความ และห้องอ่านออนไลน์"},
     "about_01": {"zh": "梵語教學專案", "en": "Sanskrit Teaching Project", "th": "โครงการสอนสันสกฤต"},
     "about_02": {"zh": "翻譯方案", "en": "How We Translate", "th": "วิธีการแปล"},
     "about_03": {"zh": "OCR 與數字化方案", "en": "OCR & Digitisation", "th": "แนวทาง OCR"},
     "about_04": {"zh": "OCR Triage 決策流程", "en": "OCR Triage Process", "th": "การคัดแยกงาน OCR"},
     "about_05": {"zh": "雲算力與可持續性", "en": "Compute & Sustainability", "th": "พลังประมวลผลและความยั่งยืน"},
     "about_06": {"zh": "梵語全文庫：來源與品質", "en": "Sanskrit Text Corpora: Sources & Quality", "th": "คลังข้อความสันสกฤต: แหล่งและคุณภาพ"},
+    "about_07": {"zh": "線上梵語閱讀庫：架構與方法", "en": "Online Sanskrit Reading Library: Architecture & Method", "th": "ห้องอ่านสันสกฤตออนไลน์: สถาปัตยกรรมและวิธีการ"},
 
     # ---- Reader / 解析閱讀 ----
     "reader_pagetitle": {"zh": "解析閱讀", "en": "Reader", "th": "อ่านวิเคราะห์"},

@@ -4,6 +4,10 @@
 #
 # 依賴：本地 ~/.ssh/config 裡的 do-vps / oracle-sanskrit 別名；
 # 兩台 VPS 上 /opt/corpus/{app,data,content} 路徑完全一致。
+#
+# 瘦身原則（2026-06-11）：服務器只放站點眞正讀的文件——
+#   書庫只要 *_complete.md + provenance.json（中間產物 images/archive/pages 不上服務器）；
+#   mdx_source 每本只要 source.txt + dict.css，完整字體僅 FONT_ROOT 那一份。
 set -euo pipefail
 
 ACTION="${1:-all}"
@@ -30,7 +34,8 @@ sync_code() {
   echo "▶ 同步應用代碼 → /opt/corpus/app/"
   "${RSYNC[@]}" \
     --exclude '.venv/' --exclude '.git/' --exclude '__pycache__/' \
-    --exclude 'data/' --exclude 'deploy/.secret_key.txt' \
+    --exclude 'data/' --exclude '.DS_Store' \
+    --exclude 'deploy/.secret_key.txt' --exclude 'deploy/corpus.env' \
     "$APP_DIR/" "$REMOTE:/opt/corpus/app/"
 }
 
@@ -38,13 +43,26 @@ sync_data() {
   echo "▶ 同步詞典/語法數據 → /opt/corpus/data/"
   "${RSYNC[@]}" "$LOCAL_ROOT/Dictionaries/data/dict.sqlite" "$REMOTE:/opt/corpus/data/"
   "${RSYNC[@]}" "$LOCAL_ROOT/Heritage_Platform/output/heritage_grammar.sqlite" "$REMOTE:/opt/corpus/data/"
-  "${RSYNC[@]}" "$LOCAL_ROOT/Dictionaries/mdx/" "$REMOTE:/opt/corpus/data/mdx/"
-  "${RSYNC[@]}" "$LOCAL_ROOT/Dictionaries/mdx_source/" "$REMOTE:/opt/corpus/data/mdx_source/"
+  "${RSYNC[@]}" --exclude '.DS_Store' "$LOCAL_ROOT/Dictionaries/mdx/" "$REMOTE:/opt/corpus/data/mdx/"
+  # mdx_source 瘦身：每本詞典只要 source.txt（源碼下載）+ dict.css（下載打包附帶）
+  "${RSYNC[@]}" --delete --delete-excluded --prune-empty-dirs \
+    --include='*/' --include='source.txt' --include='dict.css' --exclude='*' \
+    "$LOCAL_ROOT/Dictionaries/mdx_source/" "$REMOTE:/opt/corpus/data/mdx_source/"
+  # FONT_ROOT 用的那一份完整字體資源單獨補全（字體下載/詞典預覽 css 都取這裡）
+  "${RSYNC[@]}" \
+    "$LOCAL_ROOT/Dictionaries/mdx_source/abhidhanacintamani/_mdd_resources/" \
+    "$REMOTE:/opt/corpus/data/mdx_source/abhidhanacintamani/_mdd_resources/"
 }
 
 sync_ocr() {
-  echo "▶ 同步 OCR 文獻庫 → /opt/corpus/content/06_completed/（最大宗，約 8.4G）"
-  "${RSYNC[@]}" "$LOCAL_ROOT/ocr/06_completed/" "$REMOTE:/opt/corpus/content/06_completed/"
+  echo "▶ 同步 OCR 文獻庫（僅成品 md + provenance，約 33M）→ /opt/corpus/content/06_completed/"
+  "${RSYNC[@]}" --delete --delete-excluded --prune-empty-dirs \
+    --include='*/' \
+    --include='Higher_Sanskrit_Grammar_MR_Kale' \
+    --include='*_complete.md' \
+    --include='provenance.json' \
+    --exclude='*' \
+    "$LOCAL_ROOT/ocr/06_completed/" "$REMOTE:/opt/corpus/content/06_completed/"
 }
 
 case "$ACTION" in

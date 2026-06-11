@@ -31,7 +31,7 @@ def _strip_frontmatter(text: str) -> str:
     return text
 
 
-ABOUT_DOCS = ["01", "02", "03", "04", "05", "06"]
+ABOUT_DOCS = ["01", "02", "03", "04", "05", "06", "07"]
 
 
 @bp.route("/credits")

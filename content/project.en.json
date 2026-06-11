@@ -1,23 +1,29 @@
 {
-  "updated": "2026-06-03",
+  "updated": "2026-06-11",
   "headline": "Sanskrit OCR Corpus · Project Progress",
   "intro": "Turning scanned Sanskrit, Indo-European comparative grammar, and Thai etymology works into searchable digital text through a five-stage pipeline; and building Sanskrit dictionary MDX from CDSL. This page reflects each book's current stage in real time.",
   "stats": [
     {
       "label": "OCR complete",
-      "value": 40,
+      "value": 43,
       "unit": "books",
-      "note": "~9,500+ pages"
+      "note": "~11,000+ pages"
     },
     {
       "label": "Readable online",
-      "value": 31,
+      "value": 35,
       "unit": "books",
       "note": "rendered into the library"
     },
     {
+      "label": "Reader sentences",
+      "value": 754726,
+      "unit": "",
+      "note": "271 DCS gold-annotated texts + Bhagavad-Gītā with English"
+    },
+    {
       "label": "Sanskrit dictionaries",
-      "value": 44,
+      "value": 50,
       "unit": "titles",
       "note": "CDSL → MDX"
     },
@@ -58,7 +64,7 @@
     {
       "stage": "Review",
       "zh": "Review",
-      "desc": "character-level proofing of diacritics against the image / anomaly detection"
+      "desc": "Character-level check against page images; 3-source cross-collation for hard books"
     }
   ],
   "mainline": {
