@@ -21,9 +21,15 @@
   <p class="rd-verbnote">{{ t('reader_verbnote') }}</p>
   <p class="rd-libline">{{ t('reader_lib_pre') }} <a href="/static/reader/">{{ t('reader_lib_link') }}</a></p>
 
+  <div class="rd-dictrow">
+    <span class="rd-dictlabel">{{ t('reader_dicts_label') }}</span>
+    <span id="rd-dicts"></span>
+  </div>
+
   <div class="rd-main">
     <div id="rd-passage" class="rd-passage" data-hint="{{ t('reader_hint') }}"></div>
   </div>
+  <p class="rd-clickhint">{{ t('reader_click_hint') }}</p>
   <div id="rd-pop" class="rd-pop above" role="dialog">
     <button type="button" class="rd-pop-close" id="rd-pop-close" aria-label="close">✕</button>
     <div class="rd-pop-body" id="rd-pop-body"></div>
@@ -31,18 +37,56 @@
   </div>
 </div>
 
+<script src="/static/reader/srs-core.js"></script>
 <script>
 (function () {
   var LABELS = {{ gram_labels | tojson }};
   var SAMPLE = {{ sample | tojson }};
+  var PAGELANG = {{ lang | tojson }};
   var STR = {
     none: {{ t('reader_none') | tojson }},
     lemma: {{ t('reader_lemma') | tojson }},
     analysis: {{ t('reader_analysis') | tojson }},
     senses: {{ t('reader_senses') | tojson }},
-    empty: {{ t('reader_panel_empty') | tojson }}
+    empty: {{ t('reader_panel_empty') | tojson }},
+    save: {{ t('reader_save') | tojson }},
+    saved: {{ t('reader_saved') | tojson }}
   };
   var ANALYZE_URL = {{ url_for('main.api_analyze') | tojson }};
+
+  /* 詞典多選（持久化；默認＝按界面語言的 Heritage + MW） */
+  var ADICTS = [
+    ['monier_williams_1899', 'MW 1899'],
+    ['apte_practical_1957', 'Apte 1957'],
+    ['apte_practical_1890', 'Apte 1890'],
+    ['macdonell_practical_1893', 'Macdonell'],
+    ['cappeller_english_1891', 'Cappeller'],
+    ['boehtlingk_roth_grosses_1855', 'Böhtlingk–Roth'],
+    ['huet_heritage_aligned_en', 'Heritage EN'],
+    ['huet_heritage_aligned_th', 'Heritage ไทย']
+  ];
+  function loadSel() {
+    try { var v = JSON.parse(localStorage.getItem('srsv1.adicts')); if (Array.isArray(v) && v.length) return v; } catch (e) {}
+    return [PAGELANG === 'th' ? 'huet_heritage_aligned_th' : 'huet_heritage_aligned_en', 'monier_williams_1899'];
+  }
+  var dictSel = loadSel();
+  function renderDicts() {
+    var box = document.getElementById('rd-dicts');
+    box.innerHTML = '';
+    ADICTS.forEach(function (d) {
+      var on = dictSel.indexOf(d[0]) >= 0;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'rd-dchip' + (on ? ' on' : ''); b.textContent = d[1];
+      b.addEventListener('click', function () {
+        if (on) { if (dictSel.length > 1) dictSel = dictSel.filter(function (x) { return x !== d[0]; }); }
+        else dictSel = dictSel.concat([d[0]]);
+        localStorage.setItem('srsv1.adicts', JSON.stringify(dictSel));
+        renderDicts();
+        if (active && lastWord) pick(active, lastWord);   // 換詞典即時刷新當前詞
+      });
+      box.appendChild(b);
+    });
+  }
 
   var textEl = document.getElementById('rd-text');
   var passEl = document.getElementById('rd-passage');
@@ -82,13 +126,16 @@
     });
   }
 
-  var active = null;
+  var active = null, lastWord = null, lastCtx = '';
   function pick(el, word) {
     if (active) active.classList.remove('on');
     active = el; el.classList.add('on');
+    lastWord = word;
+    var line = el.closest('.rd-line');
+    lastCtx = line ? line.textContent.trim().slice(0, 200) : '';
     popBody.innerHTML = '<div class="rd-loading">…</div>';
     placePop(el);
-    fetch(ANALYZE_URL + '?word=' + encodeURIComponent(word))
+    fetch(ANALYZE_URL + '?word=' + encodeURIComponent(word) + '&dicts=' + encodeURIComponent(dictSel.join(',')))
       .then(function (r) { return r.json(); })
       .then(function (d) { showPanel(word, d); placePop(el); })
       .catch(function () { popBody.innerHTML = '<div class="rd-loading">⚠</div>'; });
@@ -155,14 +202,38 @@
     }
     if (d.glosses.length) {
       h += '<div class="rd-sec-t">' + STR.senses + '</div>';
-      d.glosses.forEach(function (g) {
+      d.glosses.forEach(function (g, gi) {
         h += '<div class="rd-gloss">'
            + '<div class="rd-gloss-h"><span class="rd-gloss-lem">' + esc(g.lemma) + '</span>'
-           + '<span class="rd-gloss-d">' + esc(g.dict) + (g.page ? ' · ' + esc(g.page) : '') + '</span></div>'
+           + '<span class="rd-gloss-d">' + esc(dictLabel(g.dict)) + (g.page ? ' · ' + esc(g.page) : '') + '</span>'
+           + '<button type="button" class="rd-gsave" data-gi="' + gi + '"></button></div>'
            + '<div class="rd-gloss-b">' + g.html + '</div></div>';
       });
     }
     popBody.innerHTML = h;
+    popBody.querySelectorAll('.rd-gsave').forEach(function (b) {
+      var g = d.glosses[+b.dataset.gi];
+      var saved = window.SRS && SRS.bank.has(g.lemma);
+      b.textContent = saved ? STR.saved : STR.save;
+      b.disabled = saved || !window.SRS;
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var a = (d.analyses || []).filter(function (x) { return x.lemma === g.lemma; })[0];
+        var tmp = document.createElement('div'); tmp.innerHTML = g.html;
+        SRS.bank.add({ lemma: g.lemma, form: word, morph: a ? analysisLine(a) : '',
+          text: 'Reader', sent: 0, ctx: lastCtx,
+          gloss: (tmp.textContent || '').slice(0, 400), dict: g.dict });
+        popBody.querySelectorAll('.rd-gsave').forEach(function (x) {
+          var gx = d.glosses[+x.dataset.gi];
+          if (gx.lemma === g.lemma) { x.textContent = STR.saved; x.disabled = true; }
+        });
+      });
+    });
+  }
+
+  function dictLabel(id) {
+    for (var i = 0; i < ADICTS.length; i++) if (ADICTS[i][0] === id) return ADICTS[i][1];
+    return id;
   }
 
   function esc(s) {
@@ -179,6 +250,7 @@
     textEl.value = ''; render(''); closePop();
   });
   // 初次：載入示例
+  renderDicts();
   textEl.value = SAMPLE; render(SAMPLE);
 })();
 </script>

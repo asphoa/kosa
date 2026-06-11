@@ -31,8 +31,10 @@
       <nav class="nav">
         <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if request.endpoint=='main.dashboard' }}">{{ t('nav_progress') }}</a>
         <a href="{{ url_for('main.library') }}" class="{{ 'active' if request.endpoint in ['main.library','main.reader','main.book_download'] }}">{{ t('nav_library') }}</a>
+        <a href="/static/reader/">{{ t('nav_readinglib') }}</a>
         <a href="{{ url_for('main.dictionaries') }}" class="{{ 'active' if request.endpoint in ['main.dictionaries','main.dict_download'] }}">{{ t('nav_dictionaries') }}</a>
         <a href="{{ url_for('main.reader_tool') }}" class="{{ 'active' if request.endpoint=='main.reader_tool' }}">{{ t('nav_reader') }}</a>
+        <a href="/static/reader/srs.html">{{ t('nav_srs') }}</a>
         <a href="{{ url_for('loanwords.browse') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('loanwords.') }}">{{ t('nav_loanwords') }}</a>
         <a href="{{ url_for('main.about') }}" class="{{ 'active' if request.endpoint in ['main.about','main.about_doc'] }}">{{ t('nav_about') }}</a>
         {% if current_user['is_admin'] %}

@@ -229,7 +229,7 @@ document.getElementById('btnDeck').onclick=function(){
       freq[w.l]=(freq[w.l]||0)+1;
       if(!sample[w.l])sample[w.l]={form:w.f,morph:w.m,ctx:v.t};
     });});
-    const dictPref=SRS.prefs.dict();
+    const dictPref=SRS.prefs.dicts()[0];
     const top=Object.keys(freq).sort((a,b)=>freq[b]-freq[a]).slice(0,n);
     const notes=top.map(l=>{
       const e=gl[l]||{};

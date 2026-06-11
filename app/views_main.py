@@ -261,4 +261,11 @@ def api_analyze():
     word = (request.args.get("word") or "").strip()
     if not word or len(word) > 60:
         return jsonify({"word": word, "analyses": [], "glosses": [], "lemmas": []})
-    return jsonify(sanskrit.analyze(word, getattr(g, "lang", "en")))
+    # 用戶自選詞典（逗號分隔，白名單過濾、保序去重）
+    raw = (request.args.get("dicts") or "").strip()
+    sel = None
+    if raw:
+        seen = set()
+        sel = [d for d in raw.split(",")
+               if d in sanskrit.SELECTABLE_DICTS and not (d in seen or seen.add(d))] or None
+    return jsonify(sanskrit.analyze(word, getattr(g, "lang", "en"), sel))

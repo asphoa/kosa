@@ -93,6 +93,8 @@ _GLOSS_BASE = [
     "boehtlingk_roth_grosses_1855",
 ]
 GLOSS_MAX = 4
+# 用戶可在 Reader 界面自選的詞典全集（/api/analyze 的 dicts 參數白名單）
+SELECTABLE_DICTS = set(_GLOSS_BASE) | {"huet_heritage_aligned_en", "huet_heritage_aligned_th"}
 
 
 def _gloss_order(lang):
@@ -158,9 +160,13 @@ def _conj_analyses(form, conn):
     return out
 
 
-def _glosses(lemmas, conn, lang="en"):
-    """對每個候選詞幹，按（語言相關的）優先順序取若干本詞典的釋義 HTML。"""
-    gloss_order = _gloss_order(lang)
+def _glosses(lemmas, conn, lang="en", sel=None):
+    """對每個候選詞幹取詞典釋義 HTML。
+
+    sel 為用戶自選詞典列表（已驗證的 dict id）：只取這些詞典、按用戶順序，總量上限放寬到 12；
+    不傳則沿用按界面語言的默認優先序、上限 GLOSS_MAX。"""
+    gloss_order = list(sel) if sel else _gloss_order(lang)
+    cap = 12 if sel else GLOSS_MAX
     out = []
     taken = 0
     for lemma in lemmas:
@@ -173,10 +179,13 @@ def _glosses(lemmas, conn, lang="en"):
         by_dict = {}
         for dct, page, hom, body in rows:
             by_dict.setdefault(dct, []).append((page, body))
-        order = [d for d in gloss_order if d in by_dict] + \
-                [d for d in by_dict if d not in gloss_order]
+        if sel:
+            order = [d for d in gloss_order if d in by_dict]
+        else:
+            order = [d for d in gloss_order if d in by_dict] + \
+                    [d for d in by_dict if d not in gloss_order]
         for dct in order:
-            if taken >= GLOSS_MAX:
+            if taken >= cap:
                 break
             senses = by_dict[dct]
             html = "".join(b for _, b in senses)
@@ -186,12 +195,12 @@ def _glosses(lemmas, conn, lang="en"):
                 "html": html,
             })
             taken += 1
-        if taken >= GLOSS_MAX:
+        if taken >= cap:
             break
     return out
 
 
-def analyze(word: str, lang: str = "en") -> dict:
+def analyze(word: str, lang: str = "en", sel=None) -> dict:
     w = normalize(word)
     if not w:
         return {"word": word, "analyses": [], "glosses": [], "lemmas": []}
@@ -215,7 +224,7 @@ def analyze(word: str, lang: str = "en") -> dict:
 
     dd = _ro(config.DICT_SQLITE)
     try:
-        glosses = _glosses(lemmas, dd, lang)
+        glosses = _glosses(lemmas, dd, lang, sel)
     finally:
         dd.close()
 

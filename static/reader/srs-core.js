@@ -85,6 +85,11 @@
   /* ---- 偏好 ---- */
   var prefs = {
     dict: function (v) { if (v !== undefined) save(K.dict, v); return load(K.dict, 'mw'); },
+    dicts: function (v) {     // 多選詞典（閱讀庫浮卡用）；至少一本
+      if (v !== undefined && Array.isArray(v) && v.length) save('srsv1.dicts', v);
+      var d = load('srsv1.dicts', null);
+      return Array.isArray(d) && d.length ? d : [prefs.dict()];
+    },
     recent: function (id) {
       var r = load(K.recent, []);
       if (id) { r = [id].concat(r.filter(function (x) { return x !== id; })).slice(0, 8); save(K.recent, r); }

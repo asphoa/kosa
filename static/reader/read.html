@@ -83,13 +83,16 @@
   #pop .ptab{font-size:.68rem;padding:.12rem .55rem;border-radius:99px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:#6f675b}
   #pop .ptab.on{background:var(--accent);border-color:var(--accent);color:#fff}
   #pop .ptab.off{opacity:.38;cursor:default}
-  #pop .pgloss{font-size:.84rem;line-height:1.62;color:#3a3530;background:#fbf8f2;border-left:3px solid var(--accent);
-       padding:.45rem .65rem;max-height:38vh;overflow:auto;font-family:var(--iast);overflow-wrap:anywhere}
-  #pop .pgloss.th{font-family:var(--thai)}
-  #pop .pfoot{display:flex;align-items:center;gap:.55rem;margin-top:.5rem}
-  #pop .padd{border:1px solid var(--accent);color:var(--accent);background:var(--panel);border-radius:7px;
-       padding:.16rem .65rem;font-size:.76rem;cursor:pointer;font-family:var(--sans)}
-  #pop .padd:disabled{opacity:.5;cursor:default}
+  #pop .pgloss{max-height:38vh;overflow:auto}
+  #pop .pblk{background:#fbf8f2;border-left:3px solid var(--accent);padding:.4rem .65rem;margin-bottom:.4rem;border-radius:0 5px 5px 0}
+  #pop .pblkh{display:flex;align-items:baseline;gap:.5rem;margin-bottom:.15rem}
+  #pop .pblkd{font-size:.68rem;color:var(--accent);font-family:var(--sans)}
+  #pop .psave{margin-left:auto;border:1px solid var(--accent);color:var(--accent);background:var(--panel);
+       border-radius:6px;padding:.05rem .5rem;font-size:.68rem;cursor:pointer;font-family:var(--sans)}
+  #pop .psave:disabled{opacity:.55;cursor:default;border-color:var(--line);color:var(--gold)}
+  #pop .pblkb{font-size:.84rem;line-height:1.62;color:#3a3530;font-family:var(--iast);overflow-wrap:anywhere}
+  #pop .pblk.th .pblkb{font-family:var(--thai)}
+  #pop .pfoot{display:flex;align-items:center;gap:.55rem;margin-top:.4rem}
   #pop .pok{font-size:.72rem;color:var(--gold)}
   #pop .pesc{margin-left:auto;font-size:.68rem;color:#b3a890}
   #pop .arr{position:absolute;width:12px;height:12px;background:var(--panel);transform:rotate(45deg)}
@@ -134,7 +137,7 @@
   <div class="ptabs" id="pTabs"></div>
   <div class="pgloss" id="pGloss"></div>
   <div class="pfoot">
-    <button class="padd" id="pAdd" type="button"></button><span class="pok" id="pOk" style="display:none"></span>
+    <span class="pok" id="pOk" style="display:none"></span>
     <span class="pesc" id="pEsc"></span>
   </div>
   <div class="arr" id="pArr"></div>
@@ -143,7 +146,7 @@
 <script src="srs-core.js"></script>
 <script>
 let DATA=[], GLOSSES={}, CAT=[], script='d', ui='zh', TID='';
-let dict = SRS.prefs.dict();
+let dictSel = SRS.prefs.dicts();
 const DICTS=[['mw',{zh:'Monier-Williams',en:'Monier-Williams',th:'Monier-Williams'}],
   ['apte',{zh:'Apte',en:'Apte',th:'Apte'}],['mac',{zh:'Macdonell',en:'Macdonell',th:'Macdonell'}],
   ['her_en',{zh:'Heritage 英',en:'Heritage EN',th:'Heritage EN'}],['her_th',{zh:'Heritage 泰',en:'Heritage Thai',th:'Heritage ไทย'}],
@@ -162,8 +165,9 @@ const T={
   none:{zh:'無匹配。',en:'No match.',th:'ไม่พบ'},indecl:{zh:'不變詞',en:'indecl.',th:'อัพยยศัพท์'},
   notin:{zh:'（此詞典未收）',en:'(not in this dictionary)',th:'(ไม่มีในพจนานุกรมนี้)'},
   nolem:{zh:'未詞元化',en:'unlemmatised',th:'ไม่มีศัพท์มูล'},
-  add:{zh:'＋ 生詞本',en:'+ Word bank',th:'+ คลังคำ'},added:{zh:'✓ 已加入',en:'✓ added',th:'✓ เพิ่มแล้ว'},
-  inbank:{zh:'已在生詞本',en:'in word bank',th:'อยู่ในคลังแล้ว'},
+  add:{zh:'＋ 收',en:'+ save',th:'+ เก็บ'},added:{zh:'✓ 已加入生詞本',en:'✓ added to word bank',th:'✓ เพิ่มในคลังแล้ว'},
+  inbank:{zh:'✓ 已在生詞本',en:'✓ in word bank',th:'✓ อยู่ในคลังแล้ว'},
+  dicthint:{zh:'詞典（可多選）',en:'Dictionaries (multi-select)',th:'พจนานุกรม (เลือกได้หลายเล่ม)'},
   esc:{zh:'Esc 關閉',en:'Esc to close',th:'Esc ปิด'},
   trlabel:{zh:'英譯',en:'EN',th:'แปล'},loading:{zh:'載入中…',en:'Loading…',th:'กำลังโหลด…'},
   foot:{zh:'數據 DCS（人工標註金標）· 轉寫 Aksharamukha · 6 本離線詞典 · 全靜態',
@@ -174,7 +178,12 @@ function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>'
 const MAP={Case:{Nom:'nom.',Acc:'acc.',Ins:'instr.',Dat:'dat.',Abl:'abl.',Gen:'gen.',Loc:'loc.',Voc:'voc.',Cpd:'⟨cpd⟩'},Gender:{Masc:'m.',Fem:'f.',Neut:'n.'},Number:{Sing:'sg.',Dual:'du.',Plur:'pl.'},Tense:{Pres:'pres.',Past:'past',Fut:'fut.',Aor:'aor.',Perf:'perf.',Impf:'impf.'},Mood:{Ind:'ind.',Sub:'subj.',Opt:'opt.',Imp:'imper.',Jus:'juss.'},Person:{'1':'1','2':'2','3':'3'},Voice:{Act:'act.',Mid:'mid.',Pass:'pass.'},VerbForm:{Gdv:'gdv.',Inf:'inf.',Part:'part.',Conv:'abs.',Fin:''}};
 function morphText(m){if(!m)return T.indecl[ui];const p=[];for(const kv of m.split('|')){const[k,v]=kv.split('=');const l=(MAP[k]&&MAP[k][v])!==undefined?MAP[k][v]:v;if(l)p.push(l);}return p.join(' ')||T.indecl[ui];}
 function analyHTML(v,vi){let h='<div class="ana">';if(v.tr)h+=`<div class="tr"><b>${esc(T.trlabel[ui])}</b>${esc(v.tr)}</div>`;h+='<div class="chips">';(v.w||[]).forEach((s,wi)=>{const noL=!s.l||s.l==='_';h+=noL?`<span class="chip dim" title="${esc(T.nolem[ui])}"><span class="cf">${esc(s.f)}</span></span>`:`<span class="chip" data-vi="${vi}" data-wi="${wi}"><span class="cf">${esc(s.f)}</span></span>`;});return h+'</div></div>';}
-function render(){const term=q.value.trim(),ft=fold(term);let html='',n=0;for(let i=0;i<DATA.length;i++){const v=DATA[i];if(term&&!(fold(v.t).includes(ft)||(v.d||'').includes(term)||(v.h||'').includes(term)))continue;n++;html+=`<div class="v" data-i="${i}"><div class="vhead"><div class="ref">${i+1}</div><div class="txt ${script}">${esc(v[script])}</div></div></div>`;}out.innerHTML=html||`<p style="color:var(--muted)">${esc(T.none[ui])}</p>`;count.textContent=term?T.verses[ui](n,DATA.length):T.verses[ui](DATA.length);}
+function disp(v){let s=v[script]||'';
+  // DCS 的半頌分隔 " / " 在天城體/泰文顯示為傳統頓號（含詩節結尾雙頓）
+  if(script==='d'&&s.includes(' / '))s=s.replace(/ \/ /g,' । ')+' ॥';
+  else if(script==='h'&&s.includes(' / '))s=s.replace(/ \/ /g,' ฯ ')+' ๚';
+  return s;}
+function render(){const term=q.value.trim(),ft=fold(term);let html='',n=0;for(let i=0;i<DATA.length;i++){const v=DATA[i];if(term&&!(fold(v.t).includes(ft)||(v.d||'').includes(term)||(v.h||'').includes(term)))continue;n++;html+=`<div class="v" data-i="${i}"><div class="vhead"><div class="ref">${i+1}</div><div class="txt ${script}">${esc(disp(v))}</div></div></div>`;}out.innerHTML=html||`<p style="color:var(--muted)">${esc(T.none[ui])}</p>`;count.textContent=term?T.verses[ui](n,DATA.length):T.verses[ui](DATA.length);}
 const out=document.getElementById('out'),count=document.getElementById('count'),q=document.getElementById('q');
 const pop=document.getElementById('pop');
 let popWord=null;
@@ -217,34 +226,48 @@ function renderTabs(){
   const t=document.getElementById('pTabs');t.innerHTML='';
   const entry=GLOSSES[popWord.lemma]||{};
   DICTS.forEach(([k,nm])=>{
-    const has=!!entry[k];
+    const has=!!entry[k],on=dictSel.includes(k);
     const b=document.createElement('span');
-    b.className='ptab'+(k===dict?' on':'')+(has?'':' off');b.textContent=nm[ui];
-    if(has)b.onclick=e=>{e.stopPropagation();dict=k;SRS.prefs.dict(k);renderTabs();renderGloss();};
+    b.className='ptab'+(on?' on':'')+(has?'':' off');b.textContent=nm[ui];
+    b.title=T.dicthint[ui];
+    b.onclick=e=>{e.stopPropagation();
+      if(on){if(dictSel.length>1)dictSel=dictSel.filter(x=>x!==k);}
+      else dictSel=DICTS.map(d=>d[0]).filter(x=>dictSel.includes(x)||x===k);
+      SRS.prefs.dicts(dictSel);renderTabs();renderGloss();};
     t.appendChild(b);
   });
 }
-function renderGloss(){
-  const g=document.getElementById('pGloss');
+function saveEntry(dictKey){
   const entry=GLOSSES[popWord.lemma]||{};
-  g.textContent=entry[dict]||T.notin[ui];
-  g.classList.toggle('th',dict==='her_th');
+  SRS.bank.add({lemma:popWord.lemma,form:popWord.form,morph:popWord.morph,text:TID,sent:popWord.vi,
+                ctx:popWord.ctx.slice(0,200),gloss:String(entry[dictKey]||'').slice(0,400),dict:dictKey});
+  renderGloss();renderAdd();updateSrsLink();
+}
+function renderGloss(){
+  const g=document.getElementById('pGloss');g.innerHTML='';
+  const entry=GLOSSES[popWord.lemma]||{};
+  const inBank=SRS.bank.has(popWord.lemma);
+  let shown=0;
+  dictSel.forEach(k=>{
+    if(!entry[k])return;shown++;
+    const nm=(DICTS.find(d=>d[0]===k)||[,{}])[1][ui]||k;
+    const blk=document.createElement('div');blk.className='pblk'+(k==='her_th'?' th':'');
+    const head=document.createElement('div');head.className='pblkh';
+    head.innerHTML=`<span class="pblkd">${esc(nm)}</span>`;
+    const btn=document.createElement('button');btn.className='psave';btn.type='button';
+    btn.textContent=inBank?T.inbank[ui]:T.add[ui];btn.disabled=inBank;
+    btn.onclick=e=>{e.stopPropagation();saveEntry(k);};
+    head.appendChild(btn);
+    const body=document.createElement('div');body.className='pblkb';body.textContent=entry[k];
+    blk.appendChild(head);blk.appendChild(body);g.appendChild(blk);
+  });
+  if(!shown){const d=document.createElement('div');d.className='pblkb';d.textContent=T.notin[ui];g.appendChild(d);}
 }
 function renderAdd(){
-  const b=document.getElementById('pAdd'),ok=document.getElementById('pOk');
+  const ok=document.getElementById('pOk');
   const inBank=SRS.bank.has(popWord.lemma);
-  b.textContent=T.add[ui];b.disabled=inBank;
   ok.style.display=inBank?'inline':'none';ok.textContent=inBank?T.inbank[ui]:'';
 }
-document.getElementById('pAdd').onclick=e=>{
-  e.stopPropagation();
-  const entry=GLOSSES[popWord.lemma]||{};
-  const gsrc=entry[dict]||entry.mw||entry.her_en||'';
-  SRS.bank.add({lemma:popWord.lemma,form:popWord.form,morph:popWord.morph,text:TID,sent:popWord.vi,
-                ctx:popWord.ctx.slice(0,200),gloss:String(gsrc).slice(0,400),dict:dict});
-  renderAdd();updateSrsLink();
-  document.getElementById('pOk').textContent=T.added[ui];document.getElementById('pOk').style.display='inline';
-};
 function closePop(){pop.style.display='none';document.querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on'));}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePop();closeCbx();}});
 document.addEventListener('click',e=>{

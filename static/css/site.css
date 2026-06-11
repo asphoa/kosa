@@ -431,6 +431,16 @@ section.block > h2 .meta { font-size: .82rem; color: var(--muted); font-weight: 
 .rd-main { display:block; }
 .rd-libline { font-family:var(--sans); font-size:.84rem; margin:.1rem 0 .8rem; }
 .rd-libline a { color:var(--accent); }
+.rd-dictrow { font-family:var(--sans); font-size:.78rem; margin:0 0 .7rem; display:flex; gap:.5rem;
+              align-items:baseline; flex-wrap:wrap; }
+.rd-dictlabel { color:var(--muted); white-space:nowrap; }
+.rd-dchip { border:1px solid var(--line); background:var(--surface); color:var(--muted); cursor:pointer;
+            border-radius:99px; padding:.12rem .6rem; font-size:.72rem; font-family:var(--sans); margin:0 .2rem .25rem 0; }
+.rd-dchip.on { background:var(--accent); border-color:var(--accent); color:#fbf3e6; }
+.rd-clickhint { font-family:var(--sans); font-size:.78rem; color:var(--muted); margin:.5rem 0 0; }
+.rd-gsave { margin-left:auto; border:1px solid var(--accent); color:var(--accent); background:var(--surface);
+            border-radius:6px; padding:.04rem .5rem; font-size:.68rem; cursor:pointer; font-family:var(--sans); white-space:nowrap; }
+.rd-gsave:disabled { opacity:.6; cursor:default; border-color:var(--line); }
 /* 浮動詞卡（取代右側固定面板） */
 .rd-pop {
   position:absolute; width:min(380px, 92vw); z-index:60; display:none;
