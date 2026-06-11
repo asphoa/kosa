@@ -80,6 +80,9 @@
   #pop .hana:last-child{border-bottom:0}
   #pop .hana .hl{font-family:var(--iast);color:var(--accent);font-weight:600;margin-right:.45rem}
   #pop .hana .hm{color:var(--muted)}
+  #pop .hword{font-family:var(--iast);color:var(--accent);font-weight:600;cursor:pointer;
+       border-bottom:1px dotted var(--accent)}
+  #pop .hword:hover{background:var(--soft)}
   .chip .cf{font-weight:600}
   /* 浮動詞卡 */
   #pop{position:absolute;width:min(360px,92vw);background:var(--panel);border:1px solid #c9b89a;border-radius:10px;
@@ -230,7 +233,9 @@ function adicts(){
   return [ui==='th'?'huet_heritage_aligned_th':'huet_heritage_aligned_en','monier_williams_1899'];
 }
 function hLabel(id){const m=HDICTS.find(d=>d[0]===id);return m?m[1]:id;}
+let popAnchorEl=null;
 function openLive(anchor,form,fromCtx){
+  popAnchorEl=anchor;
   document.querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on'));
   if(anchor.classList)anchor.classList.add('on');
   popWord={lemma:'',form:form,morph:'',vi:(fromCtx&&fromCtx.vi)||0,ctx:(fromCtx&&fromCtx.ctx)||'',
@@ -257,11 +262,21 @@ function openLive(anchor,form,fromCtx){
         :`<div class="pblkb">⚠ ${esc(String(err))}</div>`;
       requestAnimationFrame(()=>place(anchor));});
 }
+function liveWord(w){
+  // 浮卡內可點詞：點擊即對該詞再査 Heritage + 詞典
+  const s=document.createElement('span');s.className='hword';s.textContent=w;
+  s.onclick=e=>{e.stopPropagation();openLive(popAnchorEl,w,{vi:popWord.vi,ctx:popWord.ctx});};
+  return s;
+}
 function renderLive(d){
   const g=document.getElementById('pGloss');g.innerHTML='';
   if((popWord.members||[]).length>1){
     const sp=document.createElement('div');sp.className='hana';
-    sp.innerHTML=`<span class="hm">${esc(T.hsplit[ui])}:</span> <span class="hl">${esc(popWord.members.join(' + '))}</span>`;
+    const lab=document.createElement('span');lab.className='hm';lab.textContent=T.hsplit[ui]+': ';
+    sp.appendChild(lab);
+    popWord.members.forEach((m,i)=>{
+      if(i)sp.appendChild(document.createTextNode(' + '));
+      sp.appendChild(liveWord(m));});
     g.appendChild(sp);
   }
   if(!(d.analyses||[]).length&&!(d.glosses||[]).length){
@@ -273,7 +288,9 @@ function renderLive(d){
       const line=document.createElement('div');line.className='hana';
       const vals=a.type==='noun'?[a.gender,a.case,a.number]:
         [a.system,a.voice,a.tense,a.person&&('p'+a.person),a.number,a.vclass&&('cl.'+a.vclass)];
-      line.innerHTML=`<span class="hl">${esc(a.lemma)}</span><span class="hm">${esc(vals.filter(Boolean).join(' · '))}</span>`;
+      line.appendChild(liveWord(a.lemma));
+      const hm=document.createElement('span');hm.className='hm';hm.textContent=' '+vals.filter(Boolean).join(' · ');
+      line.appendChild(hm);
       box.appendChild(line);});
     g.appendChild(box);
   }

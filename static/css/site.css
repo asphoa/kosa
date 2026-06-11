@@ -62,14 +62,16 @@ a:hover { color: var(--link-hover); text-decoration: underline; text-underline-o
 .site-header .bar {
   max-width: var(--maxw); margin: 0 auto; padding: .7rem 1.5rem;
   display: flex; align-items: baseline; gap: 1.4rem;
+  flex-wrap: wrap; row-gap: .15rem;   /* 項目整個換行，絕不在項目內部折行疊壓 */
 }
-.brand { display: flex; align-items: baseline; gap: .6rem; }
+.brand { display: flex; align-items: baseline; gap: .6rem; white-space: nowrap; }
 .brand .logo { font-size: 1.35rem; font-weight: 700; letter-spacing: .02em; color: var(--ink); }
 .brand .sub  { font-size: .82rem; color: var(--muted); }
 .brand a { color: inherit; }
 .brand a:hover { text-decoration: none; }
-.nav { margin-left: auto; display: flex; align-items: center; gap: 1.3rem; }
-.nav a { color: var(--ink-soft); font-size: .95rem; }
+.nav { margin-left: auto; display: flex; align-items: baseline; gap: 1.1rem;
+       flex-wrap: wrap; row-gap: .15rem; }
+.nav a, .nav .who { color: var(--ink-soft); font-size: .93rem; white-space: nowrap; }
 .nav a.active { color: var(--accent); font-weight: 600; }
 .nav .who { color: var(--muted); font-size: .85rem; }
 .btn-link { background: none; border: 0; color: var(--muted); cursor: pointer; font: inherit; font-size: .85rem; padding: 0; }

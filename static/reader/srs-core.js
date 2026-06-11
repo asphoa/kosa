@@ -273,15 +273,15 @@
     brand.innerHTML = '<span style="font-size:1.35rem;font-weight:700;letter-spacing:.02em;color:#2E2A23;' +
       'font-family:\'Gentium Plus\',Georgia,serif">Sanskrit Corpus</span>' +
       '<span style="font-size:.82rem;color:#7A715F;margin-left:.6rem">वाणी · 梵典語料庫</span>';
-    brand.style.textDecoration = 'none';
+    brand.style.cssText = 'text-decoration:none;white-space:nowrap';
     bar.appendChild(brand);
     var nav = document.createElement('nav');
-    nav.style.cssText = 'margin-left:auto;display:flex;align-items:baseline;gap:1.3rem;flex-wrap:wrap;font-family:' + SANS;
+    nav.style.cssText = 'margin-left:auto;display:flex;align-items:baseline;gap:1.1rem;flex-wrap:wrap;row-gap:.15rem;font-family:' + SANS;
     (NAV[ui] || NAV.zh).forEach(function (it) {
       var a = document.createElement('a');
       a.href = it[1]; a.textContent = it[0];
       var on = it[1] === activeHref;
-      a.style.cssText = 'text-decoration:none;font-size:.95rem;' +
+      a.style.cssText = 'text-decoration:none;font-size:.93rem;white-space:nowrap;' +
         (on ? 'color:#6E2B2B;font-weight:600' : 'color:#4A4337');
       nav.appendChild(a);
     });
