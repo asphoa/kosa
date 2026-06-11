@@ -36,6 +36,11 @@ def create_app():
             "current_user": g.get("user"),
             "SITE_TITLE": config.SITE_TITLE,
             "SITE_SUBTITLE": config.SITE_SUBTITLE,
+            "SITE_AUTHOR": config.SITE_AUTHOR,
+            "SITE_YEAR": config.SITE_YEAR,
+            "SITE_URL": config.SITE_URL,
+            "SITE_LICENSE": config.SITE_LICENSE,
+            "SITE_LICENSE_URL": config.SITE_LICENSE_URL,
             "t": i18n.t,
             "lang": g.get("lang", i18n.DEFAULT_LANG),
             "html_lang": i18n.HTML_LANG.get(g.get("lang", i18n.DEFAULT_LANG), "zh-Hans"),
@@ -46,9 +51,11 @@ def create_app():
     from .views_auth import bp as auth_bp
     from .views_main import bp as main_bp
     from .views_admin import bp as admin_bp
+    from .views_loanwords import bp as loanwords_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(loanwords_bp)
 
     @app.template_filter("filesize")
     def _filesize_filter(size):

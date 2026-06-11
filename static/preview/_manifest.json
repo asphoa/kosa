@@ -1,0 +1,237 @@
+{
+  "monier_williams_1899": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "monier_williams_1872": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "apte_practical_1890": {
+    "word": "a",
+    "is_nara": false,
+    "found": true
+  },
+  "apte_practical_1957": {
+    "word": "a",
+    "is_nara": false,
+    "found": true
+  },
+  "cappeller_english_1891": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "macdonell_practical_1893": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "benfey_1866": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "goldstuecker_1856": {
+    "word": "a",
+    "is_nara": false,
+    "found": true
+  },
+  "wilson_1832": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "vaidya_standard_1889": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "yates_1846": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "lanman_sanskrit_reader_1884": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "edgerton_buddhist_hybrid_1953": {
+    "word": "a,an",
+    "is_nara": false,
+    "found": true
+  },
+  "boehtlingk_roth_grosses_1855": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "boehtlingk_kuerzere_fassung_1879": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "boehtlingk_kvn_nachtraege_2022": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "cappeller_woerterbuch_1887": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "grassmann_woerterbuch_rigveda_1873": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "schmidt_nachtraege_1928": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "burnouf_dictionnaire_1866": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "stchoupak_dictionnaire_1959": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "monier_williams_english_1851": {
+    "word": "a",
+    "is_nara": false,
+    "found": true
+  },
+  "apte_student_english_sanskrit_1884": {
+    "word": "a,an",
+    "is_nara": false,
+    "found": true
+  },
+  "borooah_english_sanskrit_1877": {
+    "word": "a",
+    "is_nara": false,
+    "found": true
+  },
+  "huet_heritage_aligned": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "huet_heritage_aligned_en": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "huet_heritage_aligned_th": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "huet_heritage_native": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "bopp_glossarium_1847": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "fris_sanskrit_czech_russian": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "abhidhanacintamani": {
+    "word": "arhan",
+    "is_nara": false,
+    "found": true
+  },
+  "abhidhanacintamani_parisistha": {
+    "word": "phalodaya",
+    "is_nara": false,
+    "found": true
+  },
+  "abhidhanacintamani_silonchha": {
+    "word": "sarvīya",
+    "is_nara": false,
+    "found": true
+  },
+  "halayudhakosha": {
+    "word": "svar",
+    "is_nara": false,
+    "found": true
+  },
+  "shabdakalpadruma_1886": {
+    "word": "a",
+    "is_nara": false,
+    "found": true
+  },
+  "vacaspatya_1873": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "vidyasagara_shabda_sagara_1900": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "aufrecht_catalogus_catalogorum_1891": {
+    "word": "aṃśadaśā",
+    "is_nara": false,
+    "found": true
+  },
+  "dikshitar_purana_index_1951": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "macdonell_keith_vedic_index_1912": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "mani_puranic_encyclopedia_1975": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "mehendale_mahabharata_cultural_index_1993": {
+    "word": "akarkara",
+    "is_nara": false,
+    "found": true
+  },
+  "meulenbeld_sanskrit_plants_1974": {
+    "word": "akṣa",
+    "is_nara": false,
+    "found": true
+  },
+  "ramasubba_sastri_krdantarupamala_1965": {
+    "word": "aka",
+    "is_nara": false,
+    "found": true
+  },
+  "sharma_gupta_inscriptions_names_1978": {
+    "word": "gupta",
+    "is_nara": false,
+    "found": true
+  },
+  "sircar_indian_epigraphical_glossary_1966": {
+    "word": "ābādha",
+    "is_nara": false,
+    "found": true
+  },
+  "soerensen_mahabharata_names_1904": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  }
+}

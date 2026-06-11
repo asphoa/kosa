@@ -1,0 +1,28 @@
+[Unit]
+Description=Sanskrit Corpus website (waitress)
+After=network.target
+
+[Service]
+Type=simple
+User=corpus
+Group=corpus
+WorkingDirectory=/opt/corpus/app
+EnvironmentFile=/opt/corpus/corpus.env
+ExecStart=/opt/corpus/venv/bin/waitress-serve --listen=127.0.0.1:8000 --threads=4 wsgi:app
+Restart=on-failure
+RestartSec=3
+
+# ── 加固：服務只能讀系統、只能寫 appdata ──
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/corpus/appdata
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

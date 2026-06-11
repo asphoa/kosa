@@ -17,6 +17,12 @@ DB_PATH = Path(os.environ.get("CORPUS_DB", str(DATA_DIR / "corpus.db")))
 PROJECT_JSON = CONTENT_DIR / "project.json"
 ABOUT_DIR = CONTENT_DIR / "about"   # 對外理念/方法五篇（zh 為 .md，en/th 為 .en.md/.th.md）
 
+# 泰-梵借詞表（隨 content/ 同步）
+LOANWORDS_CSV = Path(
+    os.environ.get("CORPUS_LOANWORDS_CSV",
+                   str(CONTENT_DIR / "datasets" / "thai_sanskrit_loanwords.csv"))
+)
+
 # MDX 詞典目錄。本地指向 ~/Claude/Dictionaries/mdx；VPS 上由 CORPUS_DICT_ROOT 覆蓋。
 DICT_ROOT = Path(
     os.environ.get("CORPUS_DICT_ROOT", str(Path.home() / "Claude/Dictionaries/mdx"))
@@ -34,9 +40,28 @@ DICT_SOURCE_ROOT = Path(
         str(Path.home() / "Claude/Dictionaries/mdx_source"))
 )
 
+# Reader 用的兩個只讀 SQLite 庫。
+# heritage_grammar：屈折形→詞幹的變格/變位表（Heritage 平台 batch_extract.py 產出）。
+HERITAGE_GRAMMAR_DB = Path(
+    os.environ.get("CORPUS_HERITAGE_DB",
+        str(Path.home() / "Claude/Heritage_Platform/output/heritage_grammar.sqlite"))
+)
+# dict.sqlite：149 萬條目、47 本詞典的統一全文庫（canonical_key 爲 IAST）。
+DICT_SQLITE = Path(
+    os.environ.get("CORPUS_DICT_SQLITE",
+        str(Path.home() / "Claude/Dictionaries/data/dict.sqlite"))
+)
+
 # 站點標識
 SITE_TITLE = os.environ.get("CORPUS_SITE_TITLE", "Sanskrit Corpus")
 SITE_SUBTITLE = "वाणी · 梵典語料庫"
+
+# 署名 / 版權 / 許可（頁腳、致謝頁、作者元數據共用）
+SITE_AUTHOR = os.environ.get("CORPUS_AUTHOR", "Khan")
+SITE_YEAR = os.environ.get("CORPUS_YEAR", "2026")
+SITE_URL = os.environ.get("CORPUS_URL", "https://corpus.asphodelus.me")
+SITE_LICENSE = "CC BY-NC-SA 4.0"
+SITE_LICENSE_URL = "https://creativecommons.org/licenses/by-nc-sa/4.0/"
 
 
 def _load_secret_key() -> str:

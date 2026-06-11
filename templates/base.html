@@ -4,6 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
+  <meta name="author" content="{{ SITE_AUTHOR }}">
+  <meta name="dcterms.creator" content="{{ SITE_AUTHOR }}">
+  <meta name="dcterms.rights" content="© {{ SITE_YEAR }} {{ SITE_AUTHOR }} · {{ SITE_LICENSE }}">
+  <meta name="dcterms.license" content="{{ SITE_LICENSE_URL }}">
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
   <title>{% block title %}{{ SITE_TITLE }}{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,6 +32,8 @@
         <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if request.endpoint=='main.dashboard' }}">{{ t('nav_progress') }}</a>
         <a href="{{ url_for('main.library') }}" class="{{ 'active' if request.endpoint in ['main.library','main.reader','main.book_download'] }}">{{ t('nav_library') }}</a>
         <a href="{{ url_for('main.dictionaries') }}" class="{{ 'active' if request.endpoint in ['main.dictionaries','main.dict_download'] }}">{{ t('nav_dictionaries') }}</a>
+        <a href="{{ url_for('main.reader_tool') }}" class="{{ 'active' if request.endpoint=='main.reader_tool' }}">{{ t('nav_reader') }}</a>
+        <a href="{{ url_for('loanwords.browse') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('loanwords.') }}">{{ t('nav_loanwords') }}</a>
         <a href="{{ url_for('main.about') }}" class="{{ 'active' if request.endpoint in ['main.about','main.about_doc'] }}">{{ t('nav_about') }}</a>
         {% if current_user['is_admin'] %}
         <a href="{{ url_for('admin.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin.') }}">{{ t('nav_admin') }}</a>
@@ -41,6 +48,19 @@
 {% endif %}
 
 {% block body %}{% endblock %}
+
+<footer class="site-footer">
+  <div class="foot-inner">
+    <span class="foot-byline">{{ t('foot_by') }} <strong>{{ SITE_AUTHOR }}</strong></span>
+    <span class="foot-sep">·</span>
+    <span class="foot-copy">© {{ SITE_YEAR }} {{ SITE_AUTHOR }}</span>
+    <span class="foot-sep">·</span>
+    <a class="foot-lic" href="{{ SITE_LICENSE_URL }}" target="_blank" rel="noopener license">{{ SITE_LICENSE }}</a>
+    <span class="foot-sep">·</span>
+    <a class="foot-credits" href="{{ url_for('main.credits') }}">{{ t('foot_credits') }}</a>
+  </div>
+  <div class="foot-upstream">{{ t('foot_upstream') }}</div>
+</footer>
 
 </body>
 </html>

@@ -35,7 +35,7 @@
   </section>
 
   <!-- 詞典列表 -->
-  {% for group_key in ['SA-EN','SA-DE','SA-FR','EN-SA','heritage','SA-multi','kosha','index'] %}
+  {% for group_key in ['SA-EN','SA-DE','SA-FR','EN-SA','heritage','SA-multi','kosha','thai','index'] %}
   {% set books = groups.get(group_key, []) %}
   {% if books %}
   <section class="block">
@@ -56,15 +56,25 @@
           <td>
             <div class="dt">{{ d.title }}</div>
             {% if d.note %}<div class="dn">{{ d.note }}</div>{% endif %}
+            {% set pv = preview_manifest.get(d.slug) %}
+            {% if pv and pv.found %}
+            <button type="button" class="preview-btn"
+                    data-src="{{ url_for('main.dict_preview', slug=d.slug) }}"
+                    data-title="{{ d.title }}"
+                    data-nara="{{ '1' if pv.is_nara else '0' }}"
+                    data-word="{{ pv.word }}">
+              ⊙ {{ t('preview_btn') }}
+            </button>
+            {% endif %}
           </td>
-          <td class="muted">{{ d.author }}</td>
-          <td class="muted">{{ d.year or '—' }}</td>
-          <td class="dl-cell">
+          <td class="muted" data-label="{{ t('th_author') }}">{{ d.author }}</td>
+          <td class="muted" data-label="{{ t('th_year') }}">{{ d.year or '—' }}</td>
+          <td class="dl-cell" data-label="{{ t('th_dictfile') }}">
             <a class="dl-btn" href="{{ url_for('main.dict_download', slug=d.slug) }}" title="mdx + mdd + css">
               ↓ {{ d.total_size | filesize }}
             </a>
           </td>
-          <td class="dl-cell">
+          <td class="dl-cell" data-label="{{ t('th_source') }}">
             {% if d.source_size %}
             <a class="dl-btn secondary" href="{{ url_for('main.dict_source', slug=d.slug) }}" title="MDict 鍵值源碼">
               ↓ {{ d.source_size | filesize }}
@@ -81,4 +91,59 @@
   {% endif %}
   {% endfor %}
 </div>
+
+<!-- nara 預覽燈箱 -->
+<div id="pv-overlay" class="pv-overlay" hidden>
+  <div class="pv-modal" role="dialog" aria-modal="true">
+    <div class="pv-head">
+      <div>
+        <div class="pv-title" id="pv-title"></div>
+        <div class="pv-sub" id="pv-sub">{{ t('preview_lede') }}</div>
+      </div>
+      <button type="button" class="pv-close" id="pv-close" aria-label="{{ t('preview_close') }}">✕</button>
+    </div>
+    <div class="pv-note" id="pv-note" hidden></div>
+    <iframe id="pv-frame" class="pv-frame" title="{{ t('preview_title') }}"></iframe>
+  </div>
+</div>
+<script>
+(function () {
+  var overlay = document.getElementById('pv-overlay');
+  var frame   = document.getElementById('pv-frame');
+  var titleEl = document.getElementById('pv-title');
+  var subEl   = document.getElementById('pv-sub');
+  var noteEl  = document.getElementById('pv-note');
+  var LEDE = {{ t('preview_lede') | tojson }};
+  var FALLBACK = {{ t('preview_fallback') | tojson }};
+
+  function open(btn) {
+    titleEl.textContent = btn.dataset.title;
+    var isNara = btn.dataset.nara === '1';
+    if (isNara) {
+      subEl.textContent = LEDE;
+      noteEl.hidden = true;
+    } else {
+      subEl.textContent = '';
+      noteEl.textContent = FALLBACK.replace('{w}', btn.dataset.word);
+      noteEl.hidden = false;
+    }
+    frame.src = btn.dataset.src;
+    overlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function close() {
+    overlay.hidden = true;
+    frame.src = 'about:blank';
+    document.body.style.overflow = '';
+  }
+  document.querySelectorAll('.preview-btn').forEach(function (b) {
+    b.addEventListener('click', function () { open(b); });
+  });
+  document.getElementById('pv-close').addEventListener('click', close);
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !overlay.hidden) close();
+  });
+})();
+</script>
 {% endblock %}

@@ -69,9 +69,41 @@ STRINGS = {
     "nav_progress":     {"zh": "進度", "en": "Progress", "th": "ความคืบหน้า"},
     "nav_library":      {"zh": "文獻庫", "en": "Library", "th": "คลังเอกสาร"},
     "nav_dictionaries": {"zh": "詞典庫", "en": "Dictionaries", "th": "พจนานุกรม"},
+    "nav_reader":       {"zh": "解析閱讀", "en": "Reader", "th": "อ่านวิเคราะห์"},
+    "nav_loanwords":    {"zh": "泰梵借詞", "en": "Thai–Skt", "th": "คำยืมสันสกฤต"},
     "nav_about":        {"zh": "理念", "en": "About", "th": "แนวคิด"},
     "nav_admin":        {"zh": "管理", "en": "Admin", "th": "จัดการ"},
     "logout":           {"zh": "登出", "en": "Log out", "th": "ออกจากระบบ"},
+
+    # ---- 泰梵借詞 ----
+    "lw_title":      {"zh": "泰-梵借詞表", "en": "Thai–Sanskrit Loanwords", "th": "คำยืมไทย–สันสกฤต"},
+    "lw_intro":      {"zh": "泰語中的梵語借詞，附 IAST 轉寫、天城體與詞源。", "en": "Sanskrit loanwords in Thai, with IAST, Devanāgarī and etymology.", "th": "คำยืมสันสกฤตในภาษาไทย พร้อม IAST เทวนาครี และที่มา"},
+    "lw_search":     {"zh": "搜索泰語 / IAST / 釋義…", "en": "Search Thai / IAST / gloss…", "th": "ค้นหา ไทย / IAST / ความหมาย…"},
+    "lw_col_thai":   {"zh": "泰語詞", "en": "Thai", "th": "คำไทย"},
+    "lw_col_skt":    {"zh": "梵語(泰文)", "en": "Skt (Thai script)", "th": "สันสกฤต (อักษรไทย)"},
+    "lw_col_iast":   {"zh": "IAST", "en": "IAST", "th": "IAST"},
+    "lw_col_dev":    {"zh": "天城體", "en": "Devanāgarī", "th": "เทวนาครี"},
+    "lw_col_gloss":  {"zh": "釋義", "en": "Gloss", "th": "ความหมาย"},
+    "lw_col_conf":   {"zh": "置信", "en": "Conf.", "th": "ความเชื่อมั่น"},
+    "lw_download":   {"zh": "下載 CSV", "en": "Download CSV", "th": "ดาวน์โหลด CSV"},
+    "lw_review_cta": {"zh": "進入人工校對", "en": "Open review workspace", "th": "ไปยังการตรวจทาน"},
+    "lw_browse":     {"zh": "瀏覽全表", "en": "Browse table", "th": "ดูตารางทั้งหมด"},
+
+    # ---- 校對工作頁 ----
+    "rv_title":     {"zh": "泰-梵借詞 · 人工校對", "en": "Thai–Skt · Review Workspace", "th": "ตรวจทานคำยืมไทย–สันสกฤต"},
+    "rv_intro":     {"zh": "機械與 AI 都拿不準的條目。請核對「梵語(泰文)」原形，確認 IAST 正確或修改。", "en": "Entries machine + AI were unsure about. Check the Thai-script Sanskrit form, then confirm or fix the IAST.", "th": "รายการที่เครื่องและ AI ไม่แน่ใจ โปรดตรวจรูปสันสกฤต (อักษรไทย) แล้วยืนยันหรือแก้ IAST"},
+    "rv_progress":  {"zh": "已校", "en": "reviewed", "th": "ตรวจแล้ว"},
+    "rv_only_todo": {"zh": "只看未校", "en": "Unreviewed only", "th": "เฉพาะที่ยังไม่ตรวจ"},
+    "rv_show_all":  {"zh": "顯示全部", "en": "Show all", "th": "แสดงทั้งหมด"},
+    "rv_correct":   {"zh": "✓ 正確", "en": "✓ Correct", "th": "✓ ถูกต้อง"},
+    "rv_save":      {"zh": "保存修改", "en": "Save edit", "th": "บันทึกการแก้ไข"},
+    "rv_iast_label":{"zh": "IAST 轉寫", "en": "IAST", "th": "IAST"},
+    "rv_note_ph":   {"zh": "備註（可選）", "en": "Note (optional)", "th": "หมายเหตุ (ถ้ามี)"},
+    "rv_saved":     {"zh": "已保存", "en": "Saved", "th": "บันทึกแล้ว"},
+    "rv_done_badge":{"zh": "已校", "en": "done", "th": "เสร็จ"},
+    "rv_export":    {"zh": "導出校對結果", "en": "Export reviews", "th": "ส่งออกผลการตรวจ"},
+    "rv_empty":     {"zh": "沒有待校條目了 🎉", "en": "Nothing left to review 🎉", "th": "ไม่มีรายการให้ตรวจแล้ว 🎉"},
+    "rv_meaning":   {"zh": "釋義", "en": "meaning", "th": "ความหมาย"},
 
     # ---- 通用單位 ----
     "unit_book":  {"zh": "本", "en": "books", "th": "เล่ม"},
@@ -93,6 +125,7 @@ STRINGS = {
     "dgrp_heritage": {"zh": "Héritage du Sanskrit（Huet）", "en": "Héritage du Sanskrit (Huet)", "th": "Héritage du Sanskrit (Huet)"},
     "dgrp_SA-multi": {"zh": "梵 → 多語", "en": "Sanskrit → multilingual", "th": "สันสกฤต → หลายภาษา"},
     "dgrp_kosha":    {"zh": "梵語古典辭書", "en": "Classical kośa lexicons", "th": "พจนานุกรมโบราณ (kośa)"},
+    "dgrp_thai":     {"zh": "泰語 · 梵巴詞源", "en": "Thai · Skt/Pali etymology", "th": "ไทย · ที่มาบาลีสันสกฤต"},
     "dgrp_index":    {"zh": "索引 · 百科", "en": "Indexes & encyclopaedic", "th": "ดัชนี · สารานุกรม"},
 
     # ---- 登錄 ----
@@ -165,6 +198,16 @@ STRINGS = {
     "th_year": {"zh": "年份", "en": "Year", "th": "ปี"},
     "th_dictfile": {"zh": "詞典檔案", "en": "Dictionary file", "th": "ไฟล์พจนานุกรม"},
     "th_source": {"zh": "源文件", "en": "Source file", "th": "ไฟล์ต้นฉบับ"},
+    "th_preview": {"zh": "預覽", "en": "Preview", "th": "ดูตัวอย่าง"},
+    "preview_btn": {"zh": "預覽 nara", "en": "Preview nara", "th": "ดู nara"},
+    "preview_title": {"zh": "詞條預覽", "en": "Entry preview", "th": "ตัวอย่างรายการ"},
+    "preview_lede": {"zh": "下方爲該詞典中「nara（人）」一條的眞實渲染效果（與下載的 MDX 樣式一致）。",
+                     "en": "Below is this dictionary's actual rendering of the entry “nara” (man) — identical to the downloaded MDX styling.",
+                     "th": "ด้านล่างคือการแสดงผลจริงของรายการ “nara” (คน) ในพจนานุกรมนี้ ตรงกับสไตล์ของ MDX ที่ดาวน์โหลด"},
+    "preview_fallback": {"zh": "本詞典無「nara」詞頭，改示首條「{w}」作樣式參考。",
+                         "en": "This dictionary has no “nara” headword; showing its first entry “{w}” as a style sample instead.",
+                         "th": "พจนานุกรมนี้ไม่มีหัวคำ “nara” จึงแสดงรายการแรก “{w}” เป็นตัวอย่างสไตล์แทน"},
+    "preview_close": {"zh": "關閉", "en": "Close", "th": "ปิด"},
 
     # ---- 理念 / About ----
     "about_pagetitle": {"zh": "理念與方法", "en": "About & Method", "th": "แนวคิดและวิธีการ"},
@@ -177,4 +220,67 @@ STRINGS = {
     "about_03": {"zh": "OCR 與數字化方案", "en": "OCR & Digitisation", "th": "แนวทาง OCR"},
     "about_04": {"zh": "OCR Triage 決策流程", "en": "OCR Triage Process", "th": "การคัดแยกงาน OCR"},
     "about_05": {"zh": "雲算力與可持續性", "en": "Compute & Sustainability", "th": "พลังประมวลผลและความยั่งยืน"},
+    "about_06": {"zh": "梵語全文庫：來源與品質", "en": "Sanskrit Text Corpora: Sources & Quality", "th": "คลังข้อความสันสกฤต: แหล่งและคุณภาพ"},
+
+    # ---- Reader / 解析閱讀 ----
+    "reader_pagetitle": {"zh": "解析閱讀", "en": "Reader", "th": "อ่านวิเคราะห์"},
+    "reader_h": {"zh": "解析閱讀", "en": "Sanskrit Reader", "th": "เครื่องอ่านสันสกฤต"},
+    "reader_lede": {"zh": "粘貼一段 IAST 轉寫的梵文，點任一詞即可查出其原形、變格／變位與各家詞典釋義。",
+                    "en": "Paste a passage of IAST Sanskrit and click any word to see its lemma, inflection, and dictionary glosses.",
+                    "th": "วางข้อความสันสกฤต (IAST) แล้วคลิกคำใดก็ได้เพื่อดูรูปเดิม การผันคำ และความหมายจากพจนานุกรม"},
+    "reader_input_label": {"zh": "梵文段落（IAST）", "en": "Sanskrit passage (IAST)", "th": "ข้อความสันสกฤต (IAST)"},
+    "reader_analyze_btn": {"zh": "解析", "en": "Analyse", "th": "วิเคราะห์"},
+    "reader_sample_btn": {"zh": "示例", "en": "Sample", "th": "ตัวอย่าง"},
+    "reader_clear_btn": {"zh": "清空", "en": "Clear", "th": "ล้าง"},
+    "reader_hint": {"zh": "點擊下方任一詞 →", "en": "Click any word below →", "th": "คลิกคำด้านล่าง →"},
+    "reader_panel_empty": {"zh": "點擊文中的詞查看分析。", "en": "Click a word in the text to see its analysis.", "th": "คลิกคำในข้อความเพื่อดูการวิเคราะห์"},
+    "reader_lemma": {"zh": "原形", "en": "Lemma", "th": "รูปเดิม"},
+    "reader_analysis": {"zh": "語法分析", "en": "Analysis", "th": "การวิเคราะห์"},
+    "reader_senses": {"zh": "詞典釋義", "en": "Dictionary", "th": "พจนานุกรม"},
+    "reader_none": {"zh": "未在變格／變位表中找到此形。可能是連寫 sandhi（試着空格拆開）、複合詞，或不在詞表內。",
+                    "en": "Not found in the inflection tables. It may be sandhi-joined (try splitting), a compound, or out of vocabulary.",
+                    "th": "ไม่พบในตารางการผันคำ อาจเป็นสนธิที่เชื่อมกัน (ลองแยกคำ) คำสมาส หรืออยู่นอกคลังคำ"},
+    "reader_verbnote": {"zh": "涵蓋名詞變格與動詞變位（基本及使役／願望／强調變位）。不拆連寫 sandhi——複合連寫的詞請用空格分開後再點。",
+                        "en": "Covers noun declension and verb conjugation (primary plus causative / desiderative / intensive). Sandhi is not split — separate run-together words with spaces before clicking.",
+                        "th": "ครอบคลุมการผันนามและกริยา (ปฐม รวมทั้งเหตุ / ปรารถนา / ย้ำ) ไม่แยกสนธิ — โปรดเว้นวรรคคำที่เชื่อมกันก่อนคลิก"},
+
+    # ---- 頁腳署名 ----
+    "foot_by": {"zh": "創建與編纂", "en": "Created & compiled by", "th": "สร้างและเรียบเรียงโดย"},
+    "foot_credits": {"zh": "引用與致謝", "en": "Cite & Credits", "th": "การอ้างอิงและกิตติกรรม"},
+    "foot_upstream": {
+        "zh": "詞典數據經科隆數字梵語詞典（CDSL）數字化；Héritage 詞典與語法引擎 © Gérard Huet。",
+        "en": "Dictionary data digitised by the Cologne Digital Sanskrit Dictionaries (CDSL); Héritage dictionary & grammatical engine © Gérard Huet.",
+        "th": "ข้อมูลพจนานุกรมแปลงเป็นดิจิทัลโดย Cologne Digital Sanskrit Dictionaries (CDSL); พจนานุกรมและเครื่องวิเคราะห์ไวยากรณ์ Héritage © Gérard Huet"},
+
+    # ---- 引用與致謝頁 ----
+    "credits_pagetitle": {"zh": "引用與致謝", "en": "Cite & Credits", "th": "การอ้างอิงและกิตติกรรม"},
+    "credits_h": {"zh": "引用與致謝", "en": "Citation & Credits", "th": "การอ้างอิงและกิตติกรรม"},
+    "credits_intro": {
+        "zh": "本資源由 {a} 選編、數字化與翻譯，匯集公有領域梵語辭書、OCR 校理的文獻，以及對 Héritage 梵語詞典的多語翻譯。",
+        "en": "This resource is compiled, digitised and translated by {a}, bringing together public-domain Sanskrit lexica, OCR-edited texts, and multilingual translations of the Héritage Sanskrit dictionary.",
+        "th": "ทรัพยากรนี้เรียบเรียง แปลงเป็นดิจิทัล และแปลโดย {a} รวบรวมพจนานุกรมสันสกฤตสาธารณสมบัติ ข้อความที่ปรับแก้ด้วย OCR และคำแปลหลายภาษาของพจนานุกรมสันสกฤต Héritage"},
+    "credits_cite_h": {"zh": "如何引用本資源", "en": "How to cite this resource", "th": "วิธีอ้างอิงทรัพยากรนี้"},
+    "credits_cite_note": {
+        "zh": "若您在研究或教學中使用了本站，敬請按下列格式引用：",
+        "en": "If you use this site in research or teaching, please cite it as follows:",
+        "th": "หากท่านใช้เว็บไซต์นี้ในการวิจัยหรือการสอน โปรดอ้างอิงตามรูปแบบต่อไปนี้:"},
+    "credits_sources_h": {"zh": "來源與致謝", "en": "Sources & acknowledgements", "th": "แหล่งที่มาและกิตติกรรมประกาศ"},
+    "credits_src_cdsl": {
+        "zh": "梵英／梵德／梵法等辭書（Monier-Williams、Apte、Böhtlingk-Roth 等）的數字化文本來自科隆數字梵語詞典（Cologne Digital Sanskrit Dictionaries, CDSL，科隆大學）。",
+        "en": "The digitised texts of the Sanskrit–English/German/French lexica (Monier-Williams, Apte, Böhtlingk-Roth, etc.) come from the Cologne Digital Sanskrit Dictionaries (CDSL), Universität zu Köln.",
+        "th": "ข้อความดิจิทัลของพจนานุกรมสันสกฤต–อังกฤษ/เยอรมัน/ฝรั่งเศส (Monier-Williams, Apte, Böhtlingk-Roth ฯลฯ) มาจาก Cologne Digital Sanskrit Dictionaries (CDSL) มหาวิทยาลัยโคโลญ"},
+    "credits_src_heritage": {
+        "zh": "Héritage du Sanskrit 梵語詞典，以及變格／變位語法引擎，係 Gérard Huet（sanskrit.inria.fr）之作品。本站的英、泰、中譯本爲在其基礎上的派生翻譯。",
+        "en": "The Héritage du Sanskrit dictionary and the declension/conjugation grammatical engine are the work of Gérard Huet (sanskrit.inria.fr). The English, Thai and Chinese versions here are derivative translations built upon it.",
+        "th": "พจนานุกรม Héritage du Sanskrit และเครื่องวิเคราะห์การผันนาม/กริยา เป็นผลงานของ Gérard Huet (sanskrit.inria.fr) ฉบับภาษาอังกฤษ ไทย และจีนในที่นี้เป็นงานแปลต่อยอด"},
+    "credits_src_public": {
+        "zh": "各部源辭書（19 世紀至 20 世紀初）本身屬公有領域學術成果，其原作者已標注於詞典庫各條目。",
+        "en": "The source lexica themselves (19th to early 20th century) are public-domain scholarship; their original authors are credited on each entry in the dictionary library.",
+        "th": "ตัวพจนานุกรมต้นฉบับ (คริสต์ศตวรรษที่ 19 ถึงต้นศตวรรษที่ 20) เป็นผลงานวิชาการสาธารณสมบัติ ผู้แต่งดั้งเดิมระบุไว้ในแต่ละรายการของคลังพจนานุกรม"},
+    "credits_license_h": {"zh": "許可協議", "en": "Licence", "th": "สัญญาอนุญาต"},
+    "credits_license_note": {
+        "zh": "本站的原創部分（網站、OCR 校理文本、多語翻譯）以 {lic} 協議發佈：可自由分享與改作，唯須署名、不得商用、衍生作品須採用相同協議。上游材料（CDSL、Héritage 等）仍受其各自許可約束。",
+        "en": "The original parts of this site (the website, OCR-edited texts, multilingual translations) are released under {lic}: free to share and adapt, with attribution, non-commercially, and derivatives under the same licence. Upstream materials (CDSL, Héritage, etc.) remain under their own licences.",
+        "th": "ส่วนที่เป็นงานต้นฉบับของเว็บไซต์นี้ (ตัวเว็บ ข้อความ OCR คำแปลหลายภาษา) เผยแพร่ภายใต้ {lic}: แบ่งปันและดัดแปลงได้ โดยต้องให้เครดิต ไม่ใช่เชิงพาณิชย์ และงานต่อยอดต้องใช้สัญญาเดียวกัน ส่วนวัสดุต้นทาง (CDSL, Héritage ฯลฯ) ยังอยู่ภายใต้สัญญาของตน"},
+    "credits_back": {"zh": "← 返回", "en": "← Back", "th": "← กลับ"},
 }

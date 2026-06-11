@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ t('credits_pagetitle') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <div class="page-head">
+    <h1>{{ t('credits_h') }}</h1>
+    <p class="lede">{{ t('credits_intro').replace('{a}', SITE_AUTHOR) }}</p>
+  </div>
+
+  <section class="block">
+    <h2>{{ t('credits_cite_h') }}</h2>
+    <p class="muted">{{ t('credits_cite_note') }}</p>
+    <pre class="cite-box">{{ SITE_AUTHOR }} ({{ SITE_YEAR }}). <i>{{ SITE_TITLE }}</i> (वाणी) [Digital Sanskrit corpus &amp; lexical database]. {{ SITE_URL }}</pre>
+  </section>
+
+  <section class="block">
+    <h2>{{ t('credits_sources_h') }}</h2>
+    <ul class="credit-list">
+      <li>{{ t('credits_src_cdsl') }}</li>
+      <li>{{ t('credits_src_heritage') }}</li>
+      <li>{{ t('credits_src_public') }}</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h2>{{ t('credits_license_h') }}</h2>
+    <p>{{ t('credits_license_note').replace('{lic}', SITE_LICENSE) }}
+      <a href="{{ SITE_LICENSE_URL }}" target="_blank" rel="noopener license">{{ SITE_LICENSE }} ↗</a>
+    </p>
+    <p class="copy-line">© {{ SITE_YEAR }} {{ SITE_AUTHOR }}</p>
+  </section>
+
+  {% if current_user %}
+  <a class="back" href="{{ url_for('main.dashboard') }}">{{ t('credits_back') }}</a>
+  {% else %}
+  <a class="back" href="{{ url_for('auth.login') }}">{{ t('credits_back') }}</a>
+  {% endif %}
+</div>
+{% endblock %}

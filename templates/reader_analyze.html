@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}{{ t('reader_pagetitle') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <div class="page-head">
+    <h1>{{ t('reader_h') }}</h1>
+    <p class="lede">{{ t('reader_lede') }}</p>
+  </div>
+
+  <div class="rd-input-block">
+    <label class="rd-label" for="rd-text">{{ t('reader_input_label') }}</label>
+    <textarea id="rd-text" class="rd-text" rows="4"
+              spellcheck="false" autocapitalize="off"></textarea>
+    <div class="rd-toolbar">
+      <button type="button" id="rd-analyze" class="dl-btn">{{ t('reader_analyze_btn') }}</button>
+      <button type="button" id="rd-sample" class="dl-btn secondary">{{ t('reader_sample_btn') }}</button>
+      <button type="button" id="rd-clear" class="dl-btn-inline">{{ t('reader_clear_btn') }}</button>
+    </div>
+  </div>
+
+  <p class="rd-verbnote">{{ t('reader_verbnote') }}</p>
+
+  <div class="rd-main">
+    <div id="rd-passage" class="rd-passage" data-hint="{{ t('reader_hint') }}"></div>
+    <aside id="rd-panel" class="rd-panel">
+      <div class="rd-panel-empty">{{ t('reader_panel_empty') }}</div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function () {
+  var LABELS = {{ gram_labels | tojson }};
+  var SAMPLE = {{ sample | tojson }};
+  var STR = {
+    none: {{ t('reader_none') | tojson }},
+    lemma: {{ t('reader_lemma') | tojson }},
+    analysis: {{ t('reader_analysis') | tojson }},
+    senses: {{ t('reader_senses') | tojson }},
+    empty: {{ t('reader_panel_empty') | tojson }}
+  };
+  var ANALYZE_URL = {{ url_for('main.api_analyze') | tojson }};
+
+  var textEl = document.getElementById('rd-text');
+  var passEl = document.getElementById('rd-passage');
+  var panelEl = document.getElementById('rd-panel');
+
+  function lab(group, key) {
+    return (LABELS[group] && LABELS[group][key]) || key;
+  }
+
+  // 把文本切成可點 token（保留換行與空白）
+  function render(text) {
+    passEl.innerHTML = '';
+    if (!text.trim()) {
+      passEl.innerHTML = '<div class="rd-empty">' + passEl.dataset.hint + '</div>';
+      return;
+    }
+    var lines = text.split('\n');
+    lines.forEach(function (line, li) {
+      var lineEl = document.createElement('div');
+      lineEl.className = 'rd-line';
+      // 按空白拆，保留分隔
+      var parts = line.split(/(\s+)/);
+      parts.forEach(function (p) {
+        if (p === '') return;
+        if (/^\s+$/.test(p)) {
+          lineEl.appendChild(document.createTextNode(p));
+        } else {
+          var w = document.createElement('span');
+          w.className = 'rd-word';
+          w.textContent = p;
+          w.addEventListener('click', function () { pick(w, p); });
+          lineEl.appendChild(w);
+        }
+      });
+      passEl.appendChild(lineEl);
+    });
+  }
+
+  var active = null;
+  function pick(el, word) {
+    if (active) active.classList.remove('on');
+    active = el; el.classList.add('on');
+    panelEl.innerHTML = '<div class="rd-loading">…</div>';
+    fetch(ANALYZE_URL + '?word=' + encodeURIComponent(word))
+      .then(function (r) { return r.json(); })
+      .then(function (d) { showPanel(word, d); })
+      .catch(function () { panelEl.innerHTML = '<div class="rd-loading">⚠</div>'; });
+  }
+
+  function analysisLine(a) {
+    if (a.type === 'noun') {
+      return [lab('gender', a.gender), lab('case', a.case), lab('number', a.number)].join(' · ');
+    }
+    var sys = lab('system', a.system);
+    var parts = [lab('voice', a.voice), lab('tense', a.tense),
+                 lab('person', a.person), lab('number', a.number), 'cl.' + a.vclass];
+    if (sys) parts.unshift(sys);   // 派生變位（使役/願望/强調）才前置標注
+    return parts.join(' · ');
+  }
+
+  function showPanel(word, d) {
+    var h = '';
+    h += '<div class="rd-head"><span class="rd-surface">' + esc(word) + '</span></div>';
+    if (!d.analyses.length && !d.glosses.length) {
+      h += '<div class="rd-note">' + STR.none + '</div>';
+      panelEl.innerHTML = h;
+      return;
+    }
+    if (d.analyses.length) {
+      h += '<div class="rd-sec-t">' + STR.analysis + '</div>';
+      h += '<ul class="rd-analyses">';
+      d.analyses.forEach(function (a) {
+        h += '<li><span class="rd-lem">' + esc(a.lemma) + '</span>'
+           + '<span class="rd-gram">' + analysisLine(a) + '</span></li>';
+      });
+      h += '</ul>';
+    }
+    if (d.glosses.length) {
+      h += '<div class="rd-sec-t">' + STR.senses + '</div>';
+      d.glosses.forEach(function (g) {
+        h += '<div class="rd-gloss">'
+           + '<div class="rd-gloss-h"><span class="rd-gloss-lem">' + esc(g.lemma) + '</span>'
+           + '<span class="rd-gloss-d">' + esc(g.dict) + (g.page ? ' · ' + esc(g.page) : '') + '</span></div>'
+           + '<div class="rd-gloss-b">' + g.html + '</div></div>';
+      });
+    }
+    panelEl.innerHTML = h;
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+    });
+  }
+
+  document.getElementById('rd-analyze').addEventListener('click', function () { render(textEl.value); });
+  document.getElementById('rd-sample').addEventListener('click', function () {
+    textEl.value = SAMPLE; render(textEl.value);
+  });
+  document.getElementById('rd-clear').addEventListener('click', function () {
+    textEl.value = ''; render(''); panelEl.innerHTML = '<div class="rd-panel-empty">' + STR.empty + '</div>';
+  });
+  // 初次：載入示例
+  textEl.value = SAMPLE; render(SAMPLE);
+})();
+</script>
+{% endblock %}

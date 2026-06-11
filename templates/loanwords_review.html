@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}{{ t('rv_title') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<style>
+  .rv-head{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap}
+  .rv-prog{font-size:.95rem;color:#6b5d48}
+  .rv-prog b{color:#7b1fa2;font-size:1.1rem}
+  .rv-track{height:8px;background:#ece3d0;border-radius:5px;overflow:hidden;margin:.4rem 0 0;width:240px}
+  .rv-fill{height:100%;background:#7b1fa2;transition:width .3s}
+  .rv-bar{display:flex;gap:.6rem;align-items:center;margin:1rem 0;flex-wrap:wrap}
+  .rv-bar a,.rv-bar button{padding:.4rem .8rem;border:1px solid #c9bda6;border-radius:6px;background:#fff;text-decoration:none;color:#4a3f30;cursor:pointer;font-size:.9rem}
+  .rv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:1rem;margin-top:1rem}
+  .card{border:1px solid #ddd1ba;border-radius:10px;padding:.9rem 1rem;background:#fffdf8;position:relative}
+  .card.done{border-color:#bcd9bf;background:#f6fbf6}
+  .card .thai{font-family:"Noto Serif Thai",serif;font-size:1.5rem;color:#3a2f22;line-height:1.2}
+  .card .skt{font-family:"Noto Serif Thai",serif;font-size:1.2rem;color:#9a3b2c;margin:.25rem 0}
+  .card .skt-label{font-size:.72rem;color:#a08a6a;text-transform:uppercase;letter-spacing:.04em}
+  .card .gloss{font-size:.85rem;color:#5a4f3d;margin:.3rem 0 .5rem}
+  .card .conf{position:absolute;top:.7rem;right:.7rem;font-size:.68rem;padding:.05rem .4rem;border-radius:9px}
+  .conf.uncertain{background:#fbe7c9;color:#9a6a1a}
+  .conf.approx{background:#f0e2e0;color:#9a4a3a}
+  .card label{display:block;font-size:.72rem;color:#a08a6a;text-transform:uppercase;letter-spacing:.04em;margin-top:.4rem}
+  .card input.iast{width:100%;box-sizing:border-box;padding:.4rem .55rem;border:1px solid #c9bda6;border-radius:6px;font-family:"Gentium Plus",serif;font-style:italic;font-size:1.05rem;color:#2c3e50;margin-top:.2rem}
+  .card input.note{width:100%;box-sizing:border-box;padding:.35rem .5rem;border:1px solid #ddd1ba;border-radius:6px;font-size:.82rem;margin-top:.2rem}
+  .card .dev{font-family:"Noto Serif Devanagari",serif;color:#555;font-size:.95rem;margin-top:.25rem;min-height:1.2em}
+  .card .acts{display:flex;gap:.5rem;margin-top:.6rem}
+  .card .acts button{flex:1;padding:.45rem;border:none;border-radius:6px;cursor:pointer;font-size:.88rem;font-weight:600}
+  .btn-ok{background:#2e6b3a;color:#fff}
+  .btn-save{background:#7b1fa2;color:#fff}
+  .card .status{font-size:.74rem;margin-top:.4rem;min-height:1em;color:#2e6b3a}
+  .card.done .status::before{content:"✓ "}
+  .rv-empty{text-align:center;padding:3rem;font-size:1.3rem;color:#6b5d48}
+</style>
+<div class="wrap">
+  <div class="page-head rv-head">
+    <div>
+      <p class="kicker"><a href="{{ url_for('loanwords.browse') }}">← {{ t('lw_browse') }}</a></p>
+      <h1>{{ t('rv_title') }}</h1>
+      <p class="lede">{{ t('rv_intro') }}</p>
+    </div>
+    <div class="rv-prog">
+      <span><b id="doneCount">{{ done }}</b> / {{ total }} {{ t('rv_progress') }}</span>
+      <div class="rv-track"><div class="rv-fill" id="progFill" style="width:{{ (done/total*100) if total else 0 }}%"></div></div>
+    </div>
+  </div>
+
+  <div class="rv-bar">
+    {% if only=='todo' %}
+      <a href="{{ url_for('loanwords.review') }}">{{ t('rv_show_all') }}</a>
+    {% else %}
+      <a href="{{ url_for('loanwords.review', only='todo') }}">{{ t('rv_only_todo') }}</a>
+    {% endif %}
+    {% if current_user['is_admin'] %}
+      <a href="{{ url_for('loanwords.review_export') }}">↓ {{ t('rv_export') }}</a>
+    {% endif %}
+  </div>
+
+  {% if not items %}
+    <div class="rv-empty">{{ t('rv_empty') }}</div>
+  {% endif %}
+
+  <div class="rv-grid">
+    {% for it in items %}
+    <div class="card {{ 'done' if it.rv_decision }}" data-thai="{{ it.thai }}">
+      <span class="conf {{ it.confidence }}">{{ it.confidence }}</span>
+      <div class="thai">{{ it.thai }}</div>
+      <div class="skt-label">{{ t('lw_col_skt') }}</div>
+      <div class="skt">{{ it.sanskrit_thai or '—' }}</div>
+      <div class="gloss">{{ it.gloss_th or it.gloss_en }}</div>
+
+      <label>{{ t('rv_iast_label') }}</label>
+      <input class="iast" type="text" value="{{ it.rv_iast or it.iast }}" spellcheck="false">
+      <div class="dev">{{ it.dev }}</div>
+
+      <input class="note" type="text" value="{{ it.rv_note }}" placeholder="{{ t('rv_note_ph') }}">
+
+      <div class="acts">
+        <button class="btn-ok" type="button">{{ t('rv_correct') }}</button>
+        <button class="btn-save" type="button">{{ t('rv_save') }}</button>
+      </div>
+      <div class="status">{% if it.rv_decision %}{{ t('rv_done_badge') }} · {{ it.rv_reviewer }}{% endif %}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+const SAVE_URL = "{{ url_for('loanwords.review_save') }}";
+const TOTAL = {{ total }};
+const SAVED_TXT = "{{ t('rv_saved') }}";
+const DONE_TXT = "{{ t('rv_done_badge') }}";
+
+async function save(card, decision){
+  const thai = card.dataset.thai;
+  const iast = card.querySelector('.iast').value.trim();
+  const note = card.querySelector('.note').value.trim();
+  const status = card.querySelector('.status');
+  status.textContent = '…';
+  try{
+    const res = await fetch(SAVE_URL, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({thai, decision, iast, note})
+    });
+    const j = await res.json();
+    if(j.ok){
+      card.classList.add('done');
+      status.textContent = SAVED_TXT + (decision==='edited' ? ' · ✎' : '');
+      document.getElementById('doneCount').textContent = j.done;
+      document.getElementById('progFill').style.width = (j.done/TOTAL*100)+'%';
+    } else {
+      status.textContent = '✗ ' + (j.error||'error');
+    }
+  }catch(e){ status.textContent = '✗ ' + e; }
+}
+
+document.querySelectorAll('.card').forEach(card=>{
+  card.querySelector('.btn-ok').addEventListener('click', ()=>save(card,'approved'));
+  card.querySelector('.btn-save').addEventListener('click', ()=>save(card,'edited'));
+});
+</script>
+{% endblock %}

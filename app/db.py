@@ -20,6 +20,14 @@ CREATE TABLE IF NOT EXISTS invites (
     used_by    INTEGER REFERENCES users(id),
     used_at    TEXT
 );
+CREATE TABLE IF NOT EXISTS loanword_reviews (
+    thai           TEXT PRIMARY KEY,
+    decision       TEXT NOT NULL,        -- 'approved' | 'edited' | 'flagged'
+    corrected_iast TEXT,                 -- 最終 IAST（approved 即原值，edited 為修改值）
+    note           TEXT,
+    reviewer       TEXT,
+    updated_at     TEXT NOT NULL
+);
 """
 
 
@@ -28,7 +36,9 @@ def now() -> str:
 
 
 def get_db() -> sqlite3.Connection:
-    config.DATA_DIR.mkdir(parents=True, exist_ok=True)
+    # 賬號庫的目錄（CORPUS_DB 可覆蓋路徑）；不假設一定在 app/data 下，
+    # 以便生產環境把賬號庫放到獨立的可寫目錄、保持 app 目錄只讀。
+    config.DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(config.DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
@@ -115,3 +125,31 @@ def gen_invite_code() -> str:
         "".join(secrets.choice(_INVITE_ALPHABET) for _ in range(4))
         for _ in range(3)
     )
+
+
+# ---- 泰-梵借詞人工校對 ----
+def upsert_loanword_review(conn, thai, decision, corrected_iast, note, reviewer):
+    conn.execute(
+        """INSERT INTO loanword_reviews (thai, decision, corrected_iast, note, reviewer, updated_at)
+           VALUES (?,?,?,?,?,?)
+           ON CONFLICT(thai) DO UPDATE SET
+             decision=excluded.decision, corrected_iast=excluded.corrected_iast,
+             note=excluded.note, reviewer=excluded.reviewer, updated_at=excluded.updated_at""",
+        (thai, decision, corrected_iast, note, reviewer, now()),
+    )
+
+
+def get_loanword_reviews(conn):
+    """返回 dict: thai -> row。"""
+    rows = conn.execute("SELECT * FROM loanword_reviews").fetchall()
+    return {r["thai"]: r for r in rows}
+
+
+def count_loanword_reviews(conn):
+    return conn.execute("SELECT COUNT(*) AS c FROM loanword_reviews").fetchone()["c"]
+
+
+def list_loanword_reviews(conn):
+    return conn.execute(
+        "SELECT * FROM loanword_reviews ORDER BY updated_at DESC"
+    ).fetchall()

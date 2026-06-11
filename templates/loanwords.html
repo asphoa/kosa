@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ t('lw_title') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<style>
+  .lw-stats{display:flex;gap:1.2rem;flex-wrap:wrap;margin:.6rem 0 1rem;font-size:.9rem;color:#6b5d48}
+  .lw-stats b{color:#4a3f30}
+  .lw-bar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+  .lw-bar input[type=search]{flex:1;min-width:220px;padding:.5rem .7rem;border:1px solid #c9bda6;border-radius:6px;font-size:.95rem}
+  .lw-bar select{padding:.5rem;border:1px solid #c9bda6;border-radius:6px}
+  table.lw{width:100%;border-collapse:collapse;font-size:.95rem}
+  table.lw th,table.lw td{text-align:left;padding:.45rem .55rem;border-bottom:1px solid #e7dec9;vertical-align:top}
+  table.lw th{color:#6b5d48;font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.03em}
+  .lw-thai{font-family:"Noto Serif Thai",serif;font-size:1.15rem;color:#3a2f22;white-space:nowrap}
+  .lw-skt{font-family:"Noto Serif Thai",serif;color:#9a3b2c}
+  .lw-iast{font-family:"Gentium Plus",serif;font-style:italic;color:#2c3e50}
+  .lw-dev{font-family:"Noto Serif Devanagari",serif}
+  .lw-gloss{color:#5a4f3d;max-width:24rem}
+  .conf{display:inline-block;padding:.05rem .45rem;border-radius:10px;font-size:.72rem;font-weight:600}
+  .conf.high{background:#dff0e0;color:#2e6b3a}
+  .conf.reviewed{background:#dce9f7;color:#2a5d8f}
+  .conf.uncertain{background:#fbe7c9;color:#9a6a1a}
+  .conf.approx{background:#f0e2e0;color:#9a4a3a}
+  .pager{display:flex;gap:.4rem;justify-content:center;margin:1.2rem 0;flex-wrap:wrap}
+  .pager a,.pager span{padding:.3rem .6rem;border:1px solid #c9bda6;border-radius:5px;text-decoration:none;color:#4a3f30}
+  .pager .cur{background:#7b1fa2;color:#fff;border-color:#7b1fa2}
+</style>
+<div class="wrap">
+  <div class="page-head">
+    <p class="kicker">{{ stats.total }} · {{ t('nav_loanwords') }}</p>
+    <h1>{{ t('lw_title') }}</h1>
+    <p class="lede">{{ t('lw_intro') }}</p>
+  </div>
+
+  <div class="lw-stats">
+    <span><b>{{ stats.total }}</b> 總計</span>
+    <span class="conf high">high {{ stats.high }}</span>
+    <span class="conf reviewed">reviewed {{ stats.reviewed }}</span>
+    <span class="conf uncertain">uncertain {{ stats.uncertain }}</span>
+    <span class="conf approx">approx {{ stats.approx }}</span>
+    <a class="dl-btn" href="{{ url_for('loanwords.review') }}">→ {{ t('lw_review_cta') }}（{{ stats.queue }}）</a>
+    <a class="dl-btn" href="{{ url_for('loanwords.download') }}">↓ {{ t('lw_download') }}</a>
+  </div>
+
+  <form class="lw-bar" method="get">
+    <input type="search" name="q" value="{{ q }}" placeholder="{{ t('lw_search') }}">
+    <select name="conf" onchange="this.form.submit()">
+      <option value="">— 全部置信 —</option>
+      {% for c in ['high','reviewed','uncertain','approx'] %}
+      <option value="{{ c }}" {{ 'selected' if conf==c }}>{{ c }}</option>
+      {% endfor %}
+    </select>
+    <button class="dl-btn" type="submit">搜索</button>
+  </form>
+
+  <table class="lw">
+    <thead><tr>
+      <th>{{ t('lw_col_thai') }}</th>
+      <th>{{ t('lw_col_skt') }}</th>
+      <th>{{ t('lw_col_iast') }}</th>
+      <th>{{ t('lw_col_dev') }}</th>
+      <th>{{ t('lw_col_gloss') }}</th>
+      <th>{{ t('lw_col_conf') }}</th>
+    </tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td class="lw-thai">{{ r.thai }}</td>
+        <td class="lw-skt">{{ r.sanskrit_thai }}</td>
+        <td class="lw-iast">{{ r.sanskrit_iast }}</td>
+        <td class="lw-dev">{{ r.sanskrit_dev }}</td>
+        <td class="lw-gloss">{{ r.gloss_en or r.gloss_th }}</td>
+        <td><span class="conf {{ r.confidence }}">{{ r.confidence }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if pages > 1 %}
+  <div class="pager">
+    {% if page > 1 %}<a href="?q={{ q }}&conf={{ conf }}&page={{ page-1 }}">‹</a>{% endif %}
+    <span class="cur">{{ page }} / {{ pages }}</span>
+    {% if page < pages %}<a href="?q={{ q }}&conf={{ conf }}&page={{ page+1 }}">›</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

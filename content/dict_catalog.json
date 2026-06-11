@@ -7,9 +7,17 @@
     "heritage": "Héritage du Sanskrit（Huet）",
     "SA-multi": "梵 → 多語",
     "kosha":    "梵語古典辭書",
+    "thai":     "泰語 · 梵巴詞源",
     "index":    "索引 · 百科"
   },
   "dicts": {
+    "royal_institute_2011": {
+      "title":  "พจนานุกรม ฉบับราชบัณฑิตยสถาน พ.ศ. ๒๕๕๔（皇家學術院詞典 2011 版）",
+      "author": "ราชบัณฑิตยสภา (Royal Society of Thailand)",
+      "year":   "2011",
+      "group":  "thai",
+      "note":   "泰泰詞典最新全本，梵源(ส.)紅、巴利(ป.)藍標記。源 chameleonTK/thai-dictionary"
+    },
     "monier_williams_1899": {
       "title":  "A Sanskrit-English Dictionary (1899 rev. ed.)",
       "author": "Monier-Williams, Monier",

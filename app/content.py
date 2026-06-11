@@ -8,7 +8,7 @@ _CATALOG_CACHE = None
 _DICT_CATALOG_CACHE = None
 _STATUS_ORDER = {"終稿 S": 0, "已歸檔": 1, "校對中": 2, "OCR 完成": 3}
 
-_DICT_GROUP_ORDER = ["SA-EN", "SA-DE", "SA-FR", "EN-SA", "heritage", "SA-multi", "kosha", "index"]
+_DICT_GROUP_ORDER = ["SA-EN", "SA-DE", "SA-FR", "EN-SA", "heritage", "SA-multi", "kosha", "thai", "index"]
 
 
 def _catalog():
@@ -250,3 +250,79 @@ def css_path():
 
 def dict_source_root():
     return config.DICT_SOURCE_ROOT
+
+
+# ---- 詞典 nara 預覽（由 scripts/build_previews.py 預生成）----
+
+_PREVIEW_DIR = config.BASE_DIR / "static" / "preview"
+_PREVIEW_MANIFEST_CACHE = None
+_PREVIEW_CSS_CACHE = None
+
+
+def preview_manifest():
+    """讀 static/preview/_manifest.json：{slug: {word, is_nara, found}}。"""
+    global _PREVIEW_MANIFEST_CACHE
+    if _PREVIEW_MANIFEST_CACHE is None:
+        f = _PREVIEW_DIR / "_manifest.json"
+        _PREVIEW_MANIFEST_CACHE = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    return _PREVIEW_MANIFEST_CACHE
+
+
+def has_preview(slug: str) -> bool:
+    return (_PREVIEW_DIR / f"{slug}.html").exists()
+
+
+def preview_fragment(slug: str) -> str:
+    """該詞典 nara 條目的 HTML 片段（不含 css）。"""
+    f = _PREVIEW_DIR / f"{slug}.html"
+    return f.read_text(encoding="utf-8") if f.exists() else ""
+
+
+def preview_css() -> str:
+    """共用 dict.css 全文（內聯進預覽 iframe 用）。"""
+    global _PREVIEW_CSS_CACHE
+    if _PREVIEW_CSS_CACHE is None:
+        css = css_path()
+        _PREVIEW_CSS_CACHE = css.read_text(encoding="utf-8") if css.exists() else ""
+    return _PREVIEW_CSS_CACHE
+
+
+# ============================================================
+#  泰-梵借詞表
+# ============================================================
+import csv as _csv
+
+_LOANWORDS_CACHE = None
+
+
+def load_loanwords():
+    """讀借詞表 CSV → list of dict（緩存）。"""
+    global _LOANWORDS_CACHE
+    if _LOANWORDS_CACHE is None:
+        path = config.LOANWORDS_CSV
+        if not path.exists():
+            _LOANWORDS_CACHE = []
+        else:
+            with open(path, encoding="utf-8") as f:
+                _LOANWORDS_CACHE = list(_csv.DictReader(f))
+    return _LOANWORDS_CACHE
+
+
+def loanword_review_queue():
+    """待人工校對子集（confidence 為 uncertain / approx）。"""
+    return [r for r in load_loanwords()
+            if r.get("confidence") in ("uncertain", "approx")]
+
+
+def loanword_stats():
+    rows = load_loanwords()
+    from collections import Counter
+    cc = Counter(r.get("confidence", "") for r in rows)
+    return {
+        "total": len(rows),
+        "high": cc.get("high", 0),
+        "reviewed": cc.get("reviewed", 0),
+        "uncertain": cc.get("uncertain", 0),
+        "approx": cc.get("approx", 0),
+        "queue": cc.get("uncertain", 0) + cc.get("approx", 0),
+    }

@@ -1,39 +1,128 @@
 {
-  "updated": "2026-05-29",
+  "updated": "2026-06-03",
   "headline": "梵語 OCR 語料庫 · 項目進度",
   "intro": "把掃描的梵語、印歐語比較語法與泰語語源學文獻，經五階段流水線轉成可檢索的數字文本；並由 CDSL 構建梵語詞典 MDX。本頁實時反映各書所處階段。",
   "stats": [
-    {"label": "已 OCR 完成", "value": 40, "unit": "本", "note": "約 9,500+ 頁"},
-    {"label": "可在線閱讀", "value": 31, "unit": "本", "note": "已渲染進文獻庫"},
-    {"label": "梵語詞典", "value": 44, "unit": "部", "note": "CDSL → MDX"},
-    {"label": "Heritage 詞條", "value": 30301, "unit": "條", "note": "含天城體 + 變格鏈接"}
+    {
+      "label": "已 OCR 完成",
+      "value": 40,
+      "unit": "本",
+      "note": "約 9,500+ 頁"
+    },
+    {
+      "label": "可在線閱讀",
+      "value": 31,
+      "unit": "本",
+      "note": "已渲染進文獻庫"
+    },
+    {
+      "label": "梵語詞典",
+      "value": 44,
+      "unit": "部",
+      "note": "CDSL → MDX"
+    },
+    {
+      "label": "Heritage 詞條",
+      "value": 30301,
+      "unit": "條",
+      "note": "含天城體 + 變格鏈接"
+    },
+    {
+      "label": "泰-梵借詞",
+      "value": 5556,
+      "unit": "條",
+      "note": "皇家詞典2011+Wiktionary，含校對工作頁"
+    }
   ],
   "pipeline": [
-    {"stage": "Triage", "zh": "分流", "desc": "按文字構成路由 A/B/C/T，定 OCR 引擎"},
-    {"stage": "Route", "zh": "派發", "desc": "Azure DI / Opus / 本地，按版面與語種"},
-    {"stage": "Block", "zh": "分塊", "desc": "版面分析、切頁、切欄"},
-    {"stage": "Reflow", "zh": "重排", "desc": "去 PDF 硬換行、連字符回接、單段一行"},
-    {"stage": "Review", "zh": "校對", "desc": "Opus 對圖逐字核校變音符 / 異常檢測"}
+    {
+      "stage": "Triage",
+      "zh": "分流",
+      "desc": "按文字構成路由 A/B/C/T，定 OCR 引擎"
+    },
+    {
+      "stage": "Route",
+      "zh": "派發",
+      "desc": "Azure DI / Opus / 本地，按版面與語種"
+    },
+    {
+      "stage": "Block",
+      "zh": "分塊",
+      "desc": "版面分析、切頁、切欄"
+    },
+    {
+      "stage": "Reflow",
+      "zh": "重排",
+      "desc": "去 PDF 硬換行、連字符回接、單段一行"
+    },
+    {
+      "stage": "Review",
+      "zh": "校對",
+      "desc": "Opus 對圖逐字核校變音符 / 異常檢測"
+    }
   ],
   "mainline": {
     "title": "Mayrhofer–Wackernagel 比較語法主線",
     "desc": "博士研究主線。印歐語比較語法的兩部奠基大書，混排梵語 IAST、天城體、希臘字母、Avestan 與 PIE 重建符號——OCR 難度最高，已產出 2 部 Level S 終稿。",
     "volumes": [
-      {"name": "Mayrhofer EWAia Band I", "pages": 865, "status": "終稿 S"},
-      {"name": "Mayrhofer EWAia Band II", "pages": 865, "status": "已歸檔"},
-      {"name": "Wackernagel AiG Band I — Lautlehre", "pages": 550, "status": "終稿 S"},
-      {"name": "Wackernagel AiG Band II,1 — Nominalflexion", "pages": 440, "status": "已歸檔"},
-      {"name": "Wackernagel AiG Band II,2 — Nominalkomposition", "pages": 978, "status": "已歸檔"},
-      {"name": "Wackernagel AiG Band III — Verbalflexion", "pages": 618, "status": "已歸檔"},
-      {"name": "Hauschild AiG Register", "pages": 260, "status": "待校對"}
+      {
+        "name": "Mayrhofer EWAia Band I",
+        "pages": 865,
+        "status": "終稿 S"
+      },
+      {
+        "name": "Mayrhofer EWAia Band II",
+        "pages": 865,
+        "status": "已歸檔"
+      },
+      {
+        "name": "Wackernagel AiG Band I — Lautlehre",
+        "pages": 550,
+        "status": "終稿 S"
+      },
+      {
+        "name": "Wackernagel AiG Band II,1 — Nominalflexion",
+        "pages": 440,
+        "status": "已歸檔"
+      },
+      {
+        "name": "Wackernagel AiG Band II,2 — Nominalkomposition",
+        "pages": 978,
+        "status": "已歸檔"
+      },
+      {
+        "name": "Wackernagel AiG Band III — Verbalflexion",
+        "pages": 618,
+        "status": "已歸檔"
+      },
+      {
+        "name": "Hauschild AiG Register",
+        "pages": 260,
+        "status": "待校對"
+      }
     ]
   },
   "issues": [
-    {"book": "Mayrhofer Band I", "issue": "缺 OCR 書頁 694–695（源 PDF 缺頁，待補完整掃描）"},
-    {"book": "Goldman", "issue": "精審書 image-heavy，每 session 5–10 頁；尚餘約 549 頁待 Opus 通審"},
-    {"book": "Salomon", "issue": "p.203 / p.230 疑碑銘觸發過濾，待重 OCR"},
-    {"book": "Wackernagel detector", "issue": "anomaly 檢測器 7 條規則待修，否則 75% 誤報率"},
-    {"book": "Goto 2013", "issue": "5 類系統性遺留（小型大寫名、cross-ref、italic、上標、Sievers）待 batch pass"}
+    {
+      "book": "Mayrhofer Band I",
+      "issue": "缺 OCR 書頁 694–695（源 PDF 缺頁，待補完整掃描）"
+    },
+    {
+      "book": "Goldman",
+      "issue": "精審書 image-heavy，每 session 5–10 頁；尚餘約 549 頁待 Opus 通審"
+    },
+    {
+      "book": "Salomon",
+      "issue": "p.203 / p.230 疑碑銘觸發過濾，待重 OCR"
+    },
+    {
+      "book": "Wackernagel detector",
+      "issue": "anomaly 檢測器 7 條規則待修，否則 75% 誤報率"
+    },
+    {
+      "book": "Goto 2013",
+      "issue": "5 類系統性遺留（小型大寫名、cross-ref、italic、上標、Sievers）待 batch pass"
+    }
   ],
   "inventory_note": "未進入 OCR 的庫存：Mayrhofer 其他 7 部、3 部詞典 PDF、以及 Sombat 印度學藏書 1000+ 與 IE 印歐語材料數百份。"
 }

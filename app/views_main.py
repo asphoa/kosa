@@ -3,8 +3,9 @@ import re
 import io
 import json
 import zipfile
-from flask import Blueprint, render_template, redirect, url_for, abort, g, send_file
-from . import config, content, markdown_render
+from flask import Blueprint, render_template, redirect, url_for, abort, g, send_file, Response
+from flask import request, jsonify
+from . import config, content, markdown_render, sanskrit
 from .auth import login_required
 
 bp = Blueprint("main", __name__)
@@ -30,7 +31,13 @@ def _strip_frontmatter(text: str) -> str:
     return text
 
 
-ABOUT_DOCS = ["01", "02", "03", "04", "05"]
+ABOUT_DOCS = ["01", "02", "03", "04", "05", "06"]
+
+
+@bp.route("/credits")
+def credits():
+    # 公開頁（免登錄）：署名、引用格式、上游致謝、許可——便於他人引用與查證。
+    return render_template("credits.html")
 
 
 @bp.route("/about")
@@ -122,6 +129,7 @@ def dictionaries():
         group_labels=content.dict_group_labels(),
         total=len(dicts),
         font_families=content.list_font_families(),
+        preview_manifest=content.preview_manifest(),
     )
 
 
@@ -206,3 +214,51 @@ def dict_source(slug):
     return send_file(src, as_attachment=True,
                      download_name=f"{slug}_source.txt",
                      mimetype="text/plain; charset=utf-8")
+
+
+@bp.route("/dictionaries/<slug>/preview")
+@login_required
+def dict_preview(slug):
+    """nara 詞條的實時渲染（內聯 dict.css）。供詞典頁 iframe 嵌入。"""
+    if not _SAFE_SLUG.match(slug):
+        abort(404)
+    if slug not in content.list_dict_slugs() or not content.has_preview(slug):
+        abort(404)
+    fragment = content.preview_fragment(slug)
+    css = content.preview_css()
+    html = (
+        "<!doctype html><html><head><meta charset='utf-8'>"
+        "<meta name='viewport' content='width=device-width, initial-scale=1'>"
+        f"<style>{css}\n"
+        "html,body{margin:0;background:transparent}"
+        "body{padding:14px 16px;font-size:15px;line-height:1.6}"
+        "</style></head><body>"
+        f"{fragment}"
+        "</body></html>"
+    )
+    return Response(html, mimetype="text/html")
+
+
+# ---- 梵語 Reader（務實版形態分析）----
+
+_SAMPLE_PASSAGE = (
+    "dharmakṣetre kurukṣetre samavetā yuyutsavaḥ\n"
+    "māmakāḥ pāṇḍavāś caiva kim akurvata saṃjaya\n"
+    "narāṇāṃ ca narādhipam"
+)
+
+
+@bp.route("/reader")
+@login_required
+def reader_tool():
+    return render_template("reader_analyze.html", sample=_SAMPLE_PASSAGE,
+                           gram_labels=sanskrit.labels_for(g.lang))
+
+
+@bp.route("/api/analyze")
+@login_required
+def api_analyze():
+    word = (request.args.get("word") or "").strip()
+    if not word or len(word) > 60:
+        return jsonify({"word": word, "analyses": [], "glosses": [], "lemmas": []})
+    return jsonify(sanskrit.analyze(word, getattr(g, "lang", "en")))
