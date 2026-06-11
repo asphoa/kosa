@@ -84,9 +84,12 @@
        border-bottom:1px dotted var(--accent)}
   #pop .hword:hover{background:var(--soft)}
   .chip .cf{font-weight:600}
-  /* 浮動詞卡 */
-  #pop{position:absolute;width:min(360px,92vw);background:var(--panel);border:1px solid #c9b89a;border-radius:10px;
-       z-index:50;padding:.6rem .75rem .5rem;display:none;box-shadow:0 8px 28px rgba(60,45,20,.16)}
+  /* 行內詞卡：在所點的詞下方展開，不遮擋原文、無須回退 */
+  #pop{display:none;background:var(--panel);border:1px solid #c9b89a;border-radius:10px;
+       margin:.5rem 0 .15rem;padding:.6rem .75rem .5rem;position:relative}
+  #pop .pclose{position:absolute;top:.3rem;right:.5rem;border:0;background:none;color:var(--muted);
+       font-size:.9rem;cursor:pointer;font-family:var(--sans);padding:.1rem .3rem}
+  #pop .pclose:hover{color:var(--hi)}
   #pop .phead{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap}
   #pop .pform{font-family:var(--iast);font-size:1.05rem;font-weight:600}
   #pop .plem{font-family:var(--iast);font-size:1rem;color:var(--accent)}
@@ -107,14 +110,8 @@
   #pop .pfoot{display:flex;align-items:center;gap:.55rem;margin-top:.4rem}
   #pop .pok{font-size:.72rem;color:var(--gold)}
   #pop .pesc{margin-left:auto;font-size:.68rem;color:#b3a890}
-  #pop .arr{position:absolute;width:12px;height:12px;background:var(--panel);transform:rotate(45deg)}
-  #pop.below .arr{top:-7px;border-left:1px solid #c9b89a;border-top:1px solid #c9b89a}
-  #pop.above .arr{bottom:-7px;border-right:1px solid #c9b89a;border-bottom:1px solid #c9b89a}
   @media (max-width:640px){
     header,.bar,main{padding-left:1rem;padding-right:1rem}
-    #pop{position:fixed;left:0!important;right:0;bottom:0;top:auto!important;width:100%;max-height:60vh;
-         border-radius:14px 14px 0 0;overflow:auto}
-    #pop .arr{display:none}
   }
   footer{padding:1rem 2rem;color:var(--muted);font-size:.74rem;border-top:1px solid var(--line);max-width:920px;margin:0 auto}
 </style>
@@ -143,7 +140,8 @@
   <span class="count" id="count"></span>
 </div>
 <main id="out"></main>
-<div id="pop" class="above" role="dialog">
+<div id="pop" role="region">
+  <button class="pclose" id="pClose" type="button" aria-label="close">✕</button>
   <div class="phead"><span class="pform" id="pForm"></span><span style="color:var(--muted);font-size:.8rem">→</span>
     <span class="plem" id="pLem"></span><span class="pmorph" id="pMorph"></span></div>
   <div class="ptabs" id="pTabs"></div>
@@ -153,7 +151,6 @@
     <span class="pok" id="pOk" style="display:none"></span>
     <span class="pesc" id="pEsc"></span>
   </div>
-  <div class="arr" id="pArr"></div>
 </div>
 <footer id="foot"></footer>
 <script src="srs-core.js"></script>
@@ -168,9 +165,9 @@ const DICTS=[['mw',{zh:'Monier-Williams',en:'Monier-Williams',th:'Monier-William
   ['cap',{zh:'Cappeller',en:'Cappeller',th:'Cappeller'}]];
 const T={
   back:{zh:'← 目錄',en:'← Library',th:'← คลัง'},
-  sub:{zh:'點任一句展開逐詞切分，點詞看語法與詞典（浮卡內可換詞典、可收進生詞本）。',
-       en:'Click a sentence for word-by-word segmentation; click a word for grammar and dictionaries (switch dictionaries or save the word inside the popup).',
-       th:'คลิกประโยคเพื่อดูการตัดคำ คลิกคำเพื่อดูไวยากรณ์และพจนานุกรม (เปลี่ยนพจนานุกรมหรือเก็บคำได้ในการ์ดลอย)'},
+  sub:{zh:'點任一句展開逐詞切分；點詞即在其下方展開語法與詞典（可換詞典、可收進生詞本，無須回退）。',
+       en:'Click a sentence for word-by-word segmentation; click a word and its grammar and dictionary entries unfold right below it (switch dictionaries, save to word bank — no need to navigate back).',
+       th:'คลิกประโยคเพื่อดูการตัดคำ คลิกคำแล้วไวยากรณ์กับพจนานุกรมจะกางออกใต้คำนั้นทันที (เปลี่ยนพจนานุกรม เก็บเข้าคลังคำได้ ไม่ต้องย้อนกลับ)'},
   gold:{zh:'DCS 金標 · 人工標註',en:'DCS gold-standard',th:'DCS มาตรฐานทอง'},
   srs:{zh:(b,d)=>`生詞本 ${b}${d?` · 待復習 ${d}`:''}`,en:(b,d)=>`Word bank ${b}${d?` · due ${d}`:''}`,th:(b,d)=>`คลังคำ ${b}${d?` · ครบกำหนด ${d}`:''}`},
   pick:{zh:'搜索文本（羅馬轉寫亦可）…',en:'Search texts (romanised ok)…',th:'ค้นหาตัวบท…'},
@@ -212,9 +209,14 @@ let popWord=null;
 out.addEventListener('click',e=>{
   const dim=e.target.closest('.chip.dim');
   if(dim){const vi=+dim.dataset.vi,wi=+dim.dataset.wi,v=DATA[vi]||{w:[]};
-    // DCS 複合詞成分：'_' 行之後的連續 Case=Cpd 行 + 緊接的一個屈折行
-    const mem=[];for(let j=wi+1;j<(v.w||[]).length;j++){const x=v.w[j];
-      if(!x.l||x.l==='_')break;mem.push(x.f);if(!(x.m||'').includes('Case=Cpd'))break;}
+    // DCS 整形（複合或連聲連寫）的成分：'_' 行之後的若干行，
+    // 收集到「成分摺疊拼長 ≥ 整形摺疊長」為止（連聲合併會使整形略短）
+    const target=fold(dim.dataset.form||'').length;
+    const mem=[];let acc=0;
+    for(let j=wi+1;j<(v.w||[]).length&&mem.length<8;j++){const x=v.w[j];
+      if(!x.l||x.l==='_')break;
+      mem.push(x.f);acc+=fold(x.f).length;
+      if(acc>=target)break;}
     openLive(dim,dim.dataset.form,{vi:vi,ctx:v.t||'',members:mem});e.stopPropagation();return;}
   const chip=e.target.closest('.chip');
   if(chip){openPop(chip);e.stopPropagation();return;}
@@ -249,18 +251,16 @@ function openLive(anchor,form,fromCtx){
   const g=document.getElementById('pGloss');
   g.innerHTML=`<div class="pblkb">${esc(T.hload[ui])}</div>`;
   document.getElementById('pEsc').textContent=T.esc[ui];
-  pop.style.display='block';pop.style.visibility='hidden';
-  requestAnimationFrame(()=>place(anchor.getBoundingClientRect?anchor:document.body));
+  place(anchor);
   fetch('/api/analyze?word='+encodeURIComponent(form)+'&dicts='+encodeURIComponent(adicts().join(',')),
         {headers:{Accept:'application/json'}})
     .then(r=>{if(r.status===401)throw 'auth';if(!r.ok)throw r.status;
       const ct=r.headers.get('content-type')||'';if(!ct.includes('json'))throw 'auth';return r.json();})
-    .then(d=>{renderLive(d);requestAnimationFrame(()=>place(anchor));})
+    .then(d=>{renderLive(d);})
     .catch(err=>{
       g.innerHTML=err==='auth'
         ?`<div class="pblkb">${esc(T.hlogin[ui])} <a href="/login" style="color:var(--accent)">${esc(T.hgo[ui])}</a></div>`
-        :`<div class="pblkb">⚠ ${esc(String(err))}</div>`;
-      requestAnimationFrame(()=>place(anchor));});
+        :`<div class="pblkb">⚠ ${esc(String(err))}</div>`;});
 }
 function liveWord(w){
   // 浮卡內可點詞：點擊即對該詞再査 Heritage + 詞典
@@ -326,21 +326,14 @@ function openPop(chip){
   const hb=document.getElementById('pHbtn');hb.style.display='inline';hb.textContent=T.hbtn[ui];
   hb.onclick=e=>{e.stopPropagation();openLive(chip,popWord.form,{vi:vi,ctx:v.t});};
   document.getElementById('pEsc').textContent=T.esc[ui];
-  pop.style.display='block';pop.style.visibility='hidden';
-  requestAnimationFrame(()=>place(chip));
+  place(chip);
 }
-function place(chip){
-  if(matchMedia('(max-width:640px)').matches){pop.style.visibility='visible';return;}
-  const r=chip.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;
-  const sx=scrollX,sy=scrollY,bar=document.querySelector('.bar').getBoundingClientRect().bottom;
-  let left=Math.max(8,Math.min(r.left+sx+r.width/2-pw/3,document.documentElement.clientWidth-pw-8+sx));
-  let above=r.top-ph-12>bar;
-  pop.classList.toggle('above',above);pop.classList.toggle('below',!above);
-  pop.style.left=left+'px';
-  pop.style.top=(above?r.top+sy-ph-10:r.bottom+sy+10)+'px';
-  const arr=document.getElementById('pArr');
-  arr.style.left=Math.max(14,Math.min(r.left+sx+r.width/2-left-6,pw-26))+'px';
-  pop.style.visibility='visible';
+function place(anchor){
+  // 行內插入：把詞卡掛到所點之詞所在分析塊的 chips 行之後（原地展開，不遮原文）
+  const ana=anchor&&anchor.closest?anchor.closest('.ana'):null;
+  const chipsRow=ana?ana.querySelector('.chips'):null;
+  if(chipsRow)chipsRow.after(pop);
+  pop.style.display='block';
 }
 function renderTabs(){
   const t=document.getElementById('pTabs');t.innerHTML='';
@@ -389,9 +382,9 @@ function renderAdd(){
   ok.style.display=inBank?'inline':'none';ok.textContent=inBank?T.inbank[ui]:'';
 }
 function closePop(){pop.style.display='none';document.querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on'));}
+document.getElementById('pClose').onclick=e=>{e.stopPropagation();closePop();};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePop();closeCbx();}});
 document.addEventListener('click',e=>{
-  if(!pop.contains(e.target)&&!e.target.closest('.chip'))closePop();
   if(!document.getElementById('cbx').contains(e.target))closeCbx();
 });
 /* ---- 文本切換 ---- */

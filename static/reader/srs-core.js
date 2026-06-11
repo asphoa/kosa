@@ -244,45 +244,53 @@
     return m ? m[1] : null;
   }
   function navbar(ui, activeHref, onLang) {
+    if (!document.getElementById('srsnav-css')) {
+      var st = document.createElement('style');
+      st.id = 'srsnav-css';
+      st.textContent =
+        '#srsnav{font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif}' +
+        '#srsnav .snv-lang{display:flex;gap:.25rem;justify-content:flex-end;align-items:center;padding:.3rem 1.5rem;background:#F4EDDE;font-size:.78rem}' +
+        '#srsnav .snv-lang a{padding:.1rem .5rem;border-radius:6px;text-decoration:none;color:#7A715F;cursor:pointer}' +
+        '#srsnav .snv-lang a.on{color:#6E2B2B;font-weight:600;background:#FBF6EB}' +
+        '#srsnav .snv-hd{border-bottom:1px solid #E2D7C0;background:linear-gradient(180deg,#FFFDF7,#FBF6EB)}' +
+        '#srsnav .snv-bar{max-width:1120px;margin:0 auto;padding:.7rem 1.5rem;display:flex;align-items:baseline;gap:1.4rem;flex-wrap:wrap;row-gap:.15rem}' +
+        '#srsnav .snv-brand{text-decoration:none;white-space:nowrap}' +
+        '#srsnav .snv-logo{font-size:1.35rem;font-weight:700;letter-spacing:.02em;color:#2E2A23;font-family:"Gentium Plus",Georgia,serif}' +
+        '#srsnav .snv-sub{font-size:.82rem;color:#7A715F;margin-left:.6rem}' +
+        '#srsnav nav{margin-left:auto;display:flex;align-items:baseline;gap:.85rem;flex-wrap:wrap;row-gap:.15rem}' +
+        '#srsnav nav a{text-decoration:none;font-size:.9rem;white-space:nowrap;color:#4A4337}' +
+        '#srsnav nav a.on{color:#6E2B2B;font-weight:600}' +
+        '@media (max-width:1080px){#srsnav .snv-sub{display:none}}';
+      document.head.appendChild(st);
+    }
     var old = document.getElementById('srsnav');
     if (old) old.remove();
-    var SANS = '"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif';
     var root = document.createElement('div');
     root.id = 'srsnav';
-    /* 語言條（同 base.html 的 .lang-bar） */
     var lb = document.createElement('div');
-    lb.style.cssText = 'display:flex;gap:.25rem;justify-content:flex-end;align-items:center;' +
-      'padding:.3rem 1.5rem;background:#F4EDDE;font-family:' + SANS + ';font-size:.78rem';
+    lb.className = 'snv-lang';
     LANGS.forEach(function (L) {
       var a = document.createElement('a');
-      a.href = 'javascript:void(0)'; a.textContent = L[1];
-      var on = L[0] === ui;
-      a.style.cssText = 'padding:.1rem .5rem;border-radius:6px;text-decoration:none;' +
-        (on ? 'color:#6E2B2B;font-weight:600;background:#FBF6EB' : 'color:#7A715F');
+      a.textContent = L[1];
+      if (L[0] === ui) a.className = 'on';
       a.onclick = function (e) { e.preventDefault(); langCookie(L[0]); if (onLang) onLang(L[0]); };
       lb.appendChild(a);
     });
     root.appendChild(lb);
-    /* 頂欄（同 .site-header / .bar / .brand / .nav） */
     var hd = document.createElement('div');
-    hd.style.cssText = 'border-bottom:1px solid #E2D7C0;background:linear-gradient(180deg,#FFFDF7,#FBF6EB)';
+    hd.className = 'snv-hd';
     var bar = document.createElement('div');
-    bar.style.cssText = 'max-width:1120px;margin:0 auto;padding:.7rem 1.5rem;display:flex;align-items:baseline;gap:1.4rem;flex-wrap:wrap';
+    bar.className = 'snv-bar';
     var brand = document.createElement('a');
     brand.href = '/dashboard';
-    brand.innerHTML = '<span style="font-size:1.35rem;font-weight:700;letter-spacing:.02em;color:#2E2A23;' +
-      'font-family:\'Gentium Plus\',Georgia,serif">Sanskrit Corpus</span>' +
-      '<span style="font-size:.82rem;color:#7A715F;margin-left:.6rem">वाणी · 梵典語料庫</span>';
-    brand.style.cssText = 'text-decoration:none;white-space:nowrap';
+    brand.className = 'snv-brand';
+    brand.innerHTML = '<span class="snv-logo">Sanskrit Corpus</span><span class="snv-sub">वाणी · 梵典語料庫</span>';
     bar.appendChild(brand);
     var nav = document.createElement('nav');
-    nav.style.cssText = 'margin-left:auto;display:flex;align-items:baseline;gap:1.1rem;flex-wrap:wrap;row-gap:.15rem;font-family:' + SANS;
     (NAV[ui] || NAV.zh).forEach(function (it) {
       var a = document.createElement('a');
       a.href = it[1]; a.textContent = it[0];
-      var on = it[1] === activeHref;
-      a.style.cssText = 'text-decoration:none;font-size:.93rem;white-space:nowrap;' +
-        (on ? 'color:#6E2B2B;font-weight:600' : 'color:#4A4337');
+      if (it[1] === activeHref) a.className = 'on';
       nav.appendChild(a);
     });
     bar.appendChild(nav);
