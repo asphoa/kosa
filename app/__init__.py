@@ -52,10 +52,12 @@ def create_app():
     from .views_main import bp as main_bp
     from .views_admin import bp as admin_bp
     from .views_loanwords import bp as loanwords_bp
+    from .views_srs import bp as srs_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(loanwords_bp)
+    app.register_blueprint(srs_bp)
 
     @app.template_filter("filesize")
     def _filesize_filter(size):

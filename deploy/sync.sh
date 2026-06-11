@@ -34,7 +34,8 @@ sync_code() {
   echo "▶ 同步應用代碼 → /opt/corpus/app/"
   "${RSYNC[@]}" \
     --exclude '.venv/' --exclude '.git/' --exclude '__pycache__/' \
-    --exclude 'data/' --exclude '.DS_Store' \
+    --exclude 'data/' --exclude '.DS_Store' --exclude '.claude/' \
+    --exclude 'static/reader/data' \
     --exclude 'deploy/.secret_key.txt' --exclude 'deploy/corpus.env' \
     "$APP_DIR/" "$REMOTE:/opt/corpus/app/"
 }

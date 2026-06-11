@@ -19,12 +19,15 @@
   </div>
 
   <p class="rd-verbnote">{{ t('reader_verbnote') }}</p>
+  <p class="rd-libline">{{ t('reader_lib_pre') }} <a href="/static/reader/">{{ t('reader_lib_link') }}</a></p>
 
   <div class="rd-main">
     <div id="rd-passage" class="rd-passage" data-hint="{{ t('reader_hint') }}"></div>
-    <aside id="rd-panel" class="rd-panel">
-      <div class="rd-panel-empty">{{ t('reader_panel_empty') }}</div>
-    </aside>
+  </div>
+  <div id="rd-pop" class="rd-pop above" role="dialog">
+    <button type="button" class="rd-pop-close" id="rd-pop-close" aria-label="close">✕</button>
+    <div class="rd-pop-body" id="rd-pop-body"></div>
+    <div class="arr" id="rd-pop-arr"></div>
   </div>
 </div>
 
@@ -43,7 +46,8 @@
 
   var textEl = document.getElementById('rd-text');
   var passEl = document.getElementById('rd-passage');
-  var panelEl = document.getElementById('rd-panel');
+  var popEl = document.getElementById('rd-pop');
+  var popBody = document.getElementById('rd-pop-body');
 
   function lab(group, key) {
     return (LABELS[group] && LABELS[group][key]) || key;
@@ -82,12 +86,44 @@
   function pick(el, word) {
     if (active) active.classList.remove('on');
     active = el; el.classList.add('on');
-    panelEl.innerHTML = '<div class="rd-loading">…</div>';
+    popBody.innerHTML = '<div class="rd-loading">…</div>';
+    placePop(el);
     fetch(ANALYZE_URL + '?word=' + encodeURIComponent(word))
       .then(function (r) { return r.json(); })
-      .then(function (d) { showPanel(word, d); })
-      .catch(function () { panelEl.innerHTML = '<div class="rd-loading">⚠</div>'; });
+      .then(function (d) { showPanel(word, d); placePop(el); })
+      .catch(function () { popBody.innerHTML = '<div class="rd-loading">⚠</div>'; });
   }
+
+  function placePop(el) {
+    popEl.style.display = 'block';
+    if (matchMedia('(max-width:640px)').matches) return;
+    popEl.style.visibility = 'hidden';
+    requestAnimationFrame(function () {
+      var r = el.getBoundingClientRect();
+      var pw = popEl.offsetWidth, ph = popEl.offsetHeight;
+      var sx = scrollX, sy = scrollY;
+      var left = Math.max(8, Math.min(r.left + sx + r.width / 2 - pw / 3,
+                  document.documentElement.clientWidth - pw - 8 + sx));
+      var above = r.top - ph - 14 > 0;
+      popEl.classList.toggle('above', above);
+      popEl.classList.toggle('below', !above);
+      popEl.style.left = left + 'px';
+      popEl.style.top = (above ? r.top + sy - ph - 10 : r.bottom + sy + 10) + 'px';
+      var arr = document.getElementById('rd-pop-arr');
+      arr.style.left = Math.max(14, Math.min(r.left + sx + r.width / 2 - left - 6, pw - 26)) + 'px';
+      popEl.style.visibility = 'visible';
+    });
+  }
+
+  function closePop() {
+    popEl.style.display = 'none';
+    if (active) { active.classList.remove('on'); active = null; }
+  }
+  document.getElementById('rd-pop-close').addEventListener('click', closePop);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePop(); });
+  document.addEventListener('click', function (e) {
+    if (!popEl.contains(e.target) && !e.target.closest('.rd-word')) closePop();
+  });
 
   function analysisLine(a) {
     if (a.type === 'noun') {
@@ -105,7 +141,7 @@
     h += '<div class="rd-head"><span class="rd-surface">' + esc(word) + '</span></div>';
     if (!d.analyses.length && !d.glosses.length) {
       h += '<div class="rd-note">' + STR.none + '</div>';
-      panelEl.innerHTML = h;
+      popBody.innerHTML = h;
       return;
     }
     if (d.analyses.length) {
@@ -126,7 +162,7 @@
            + '<div class="rd-gloss-b">' + g.html + '</div></div>';
       });
     }
-    panelEl.innerHTML = h;
+    popBody.innerHTML = h;
   }
 
   function esc(s) {
@@ -140,7 +176,7 @@
     textEl.value = SAMPLE; render(textEl.value);
   });
   document.getElementById('rd-clear').addEventListener('click', function () {
-    textEl.value = ''; render(''); panelEl.innerHTML = '<div class="rd-panel-empty">' + STR.empty + '</div>';
+    textEl.value = ''; render(''); closePop();
   });
   // 初次：載入示例
   textEl.value = SAMPLE; render(SAMPLE);

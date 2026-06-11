@@ -428,8 +428,26 @@ section.block > h2 .meta { font-size: .82rem; color: var(--muted); font-weight: 
   font-size:.8rem; color:var(--st-review); background:#fbf1dc;
   border:1px solid #ecdcbb; border-radius:8px; padding:.5rem .7rem; margin:.2rem 0 1rem;
 }
-.rd-main { display:grid; grid-template-columns: 1fr 360px; gap:1.4rem; align-items:start; }
-@media (max-width: 820px) { .rd-main { grid-template-columns:1fr; } }
+.rd-main { display:block; }
+.rd-libline { font-family:var(--sans); font-size:.84rem; margin:.1rem 0 .8rem; }
+.rd-libline a { color:var(--accent); }
+/* 浮動詞卡（取代右側固定面板） */
+.rd-pop {
+  position:absolute; width:min(380px, 92vw); z-index:60; display:none;
+  background:var(--surface); border:1px solid #c9b89a; border-radius:10px;
+  padding:.7rem .9rem .6rem; box-shadow:0 8px 28px rgba(60,45,20,.16);
+}
+.rd-pop .rd-pop-close { position:absolute; top:.35rem; right:.55rem; border:0; background:none;
+  color:var(--muted); font-size:1rem; cursor:pointer; font-family:var(--sans); }
+.rd-pop .rd-pop-body { max-height:46vh; overflow:auto; }
+.rd-pop .arr { position:absolute; width:12px; height:12px; background:var(--surface); transform:rotate(45deg); }
+.rd-pop.above .arr { bottom:-7px; border-right:1px solid #c9b89a; border-bottom:1px solid #c9b89a; }
+.rd-pop.below .arr { top:-7px; border-left:1px solid #c9b89a; border-top:1px solid #c9b89a; }
+@media (max-width: 640px) {
+  .rd-pop { position:fixed; left:0 !important; right:0; bottom:0; top:auto !important;
+            width:100%; max-height:62vh; overflow:auto; border-radius:14px 14px 0 0; }
+  .rd-pop .arr { display:none; }
+}
 
 .rd-passage {
   font-family:var(--font-body); font-size:1.25rem; line-height:2.1; color:var(--ink);

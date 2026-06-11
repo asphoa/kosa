@@ -224,6 +224,10 @@ STRINGS = {
     "about_07": {"zh": "線上梵語閱讀庫：架構與方法", "en": "Online Sanskrit Reading Library: Architecture & Method", "th": "ห้องอ่านสันสกฤตออนไลน์: สถาปัตยกรรมและวิธีการ"},
 
     # ---- Reader / 解析閱讀 ----
+    "reader_lib_pre": {"zh": "不貼文本也可以——271 部金標語料就在站內：",
+                       "en": "No need to paste — 271 gold-annotated texts live on this site:",
+                       "th": "ไม่ต้องวางข้อความก็ได้ — ตัวบทมาตรฐานทอง 271 เรื่องอยู่ในเว็บนี้:"},
+    "reader_lib_link": {"zh": "打開閱讀庫 →", "en": "open the Reading Library →", "th": "เปิดห้องอ่าน →"},
     "reader_pagetitle": {"zh": "解析閱讀", "en": "Reader", "th": "อ่านวิเคราะห์"},
     "reader_h": {"zh": "解析閱讀", "en": "Sanskrit Reader", "th": "เครื่องอ่านสันสกฤต"},
     "reader_lede": {"zh": "粘貼一段 IAST 轉寫的梵文，點任一詞即可查出其原形、變格／變位與各家詞典釋義。",

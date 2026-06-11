@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Word Bank · SRS</title>
+<style>
+  :root{--bg:#faf7f0;--panel:#fff;--ink:#2b2722;--muted:#8a8175;--line:#e3dccd;--accent:#7a5230;--soft:#f0e6d6;
+    --hi:#c8442b;--gold:#0F6E56;--goldbg:#E1F5EE;
+    --iast:"Gentium Plus","Charis SIL","Brill","Times New Roman",serif;
+    --thai:"Noto Serif Thai","Sarabun","Thonburi",serif;
+    --sans:"Noto Sans CJK TC","PingFang TC","Helvetica Neue",system-ui,sans-serif;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6}
+  header{padding:1.2rem 2rem .6rem;border-bottom:1px solid var(--line)}
+  header .hrow{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}
+  header h1{margin:0;font-family:var(--iast);font-size:1.35rem}
+  header a.back{font-size:.8rem;color:var(--accent);text-decoration:none}
+  .syncst{font-size:.7rem;color:var(--muted);margin-left:auto}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;vertical-align:middle}
+  .seg button{border:0;background:var(--panel);color:var(--ink);padding:.28rem .7rem;font-size:.78rem;cursor:pointer;border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:0}
+  .seg button.on{background:var(--accent);color:#fff}
+  main{max-width:860px;margin:0 auto;padding:1rem 2rem 4rem}
+  section{margin:1.2rem 0}
+  h2{font-size:1rem;margin:0 0 .6rem;display:flex;align-items:baseline;gap:.6rem}
+  h2 .n{font-size:.72rem;color:var(--muted);font-weight:400}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1.4rem;text-align:center;cursor:pointer;min-height:170px;display:flex;flex-direction:column;justify-content:center}
+  .card .front{font-family:var(--iast);font-size:1.9rem}
+  .card .ctx{font-family:var(--iast);font-style:italic;color:var(--muted);font-size:.92rem;margin-top:.7rem}
+  .card .morph{display:inline-block;background:var(--soft);color:#5c3e24;font-size:.74rem;padding:.14rem .65rem;border-radius:99px;margin:.5rem auto 0}
+  .card .gloss{font-family:var(--iast);font-size:.92rem;text-align:left;margin:.7rem auto 0;max-width:560px;line-height:1.6;color:#3a3530;max-height:160px;overflow:auto}
+  .card .src{font-size:.7rem;color:var(--muted);margin-top:.6rem}
+  .card .hint{font-size:.72rem;color:var(--muted);margin-top:.8rem}
+  .rates{display:flex;gap:.5rem;margin-top:.7rem}
+  .rates button{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:.45rem .3rem;font-size:.8rem;cursor:pointer;font-family:var(--sans)}
+  .rates button:hover{border-color:var(--accent)}
+  .rates .iv{display:block;font-size:.66rem;color:var(--muted)}
+  .rates .r1{color:var(--hi)} .rates .r3{color:var(--gold)}
+  .done{color:var(--gold);background:var(--goldbg);border-radius:9px;padding:.8rem 1rem;font-size:.88rem;text-align:center}
+  table{width:100%;border-collapse:collapse;font-size:.85rem;background:var(--panel);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  th,td{padding:.4rem .65rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{font-size:.7rem;color:var(--muted);font-weight:500;background:var(--bg)}
+  td.lm{font-family:var(--iast)} td.mo{font-size:.74rem;color:var(--muted)} td.sr{font-size:.72rem;color:var(--muted)}
+  td .del{color:var(--hi);cursor:pointer;border:0;background:none;font-size:.85rem;padding:0 .3rem}
+  .btnrow{display:flex;gap:.5rem;margin:.7rem 0 0;flex-wrap:wrap;align-items:center}
+  .btn{border:1px solid var(--accent);color:var(--accent);background:var(--panel);border-radius:8px;padding:.32rem .85rem;font-size:.8rem;cursor:pointer;font-family:var(--sans)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn.warn{border-color:var(--line);color:var(--muted)}
+  select,input[type=number]{padding:.3rem .5rem;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-size:.8rem;font-family:var(--sans)}
+  .note{font-size:.72rem;color:var(--muted);margin-top:.4rem}
+  .heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,12px);gap:3px;overflow-x:auto;padding:.3rem 0}
+  .heat span{width:12px;height:12px;border-radius:3px;background:var(--soft)}
+  .heat .l1{background:#cfe8de}.heat .l2{background:#8fd0b8}.heat .l3{background:#3da183}.heat .l4{background:#0F6E56}
+  .statrow{display:flex;gap:1.6rem;font-size:.82rem;color:#5a5346;margin:.3rem 0 .5rem;flex-wrap:wrap}
+  .statrow b{color:var(--accent);font-weight:500}
+  .empty{color:var(--muted);font-size:.86rem}
+  footer{padding:1rem 2rem;color:var(--muted);font-size:.72rem;border-top:1px solid var(--line);max-width:860px;margin:0 auto}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <a class="back" id="back" href="index.html">← </a>
+    <h1 id="h1"></h1>
+    <div class="seg" id="uiSeg"><button data-u="zh" class="on">中文</button><button data-u="en">EN</button><button data-u="th">ไทย</button></div>
+    <span class="syncst" id="syncst"></span>
+  </div>
+</header>
+<main>
+  <section id="secRev">
+    <h2 id="hRev"><span></span><span class="n" id="nRev"></span></h2>
+    <div id="revArea"></div>
+  </section>
+  <section>
+    <h2 id="hBank"><span></span><span class="n" id="nBank"></span></h2>
+    <div id="bankArea"></div>
+    <div class="btnrow">
+      <button class="btn" id="btnExport"></button>
+      <button class="btn warn" id="btnClear"></button>
+    </div>
+    <p class="note" id="noteBank"></p>
+  </section>
+  <section>
+    <h2 id="hDeck"></h2>
+    <div class="btnrow">
+      <select id="deckText"></select>
+      <input type="number" id="deckN" value="100" min="10" max="500" step="10" style="width:5.5em" />
+      <button class="btn" id="btnDeck"></button>
+      <span class="note" id="deckSt"></span>
+    </div>
+    <p class="note" id="noteDeck"></p>
+  </section>
+  <section>
+    <h2 id="hStat"></h2>
+    <div class="statrow" id="statrow"></div>
+    <div class="heat" id="heat"></div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="lib/ts-fsrs.umd.js"></script>
+<script src="lib/sql-wasm.js"></script>
+<script src="lib/jszip.min.js"></script>
+<script src="lib/FileSaver.min.js"></script>
+<script src="srs-core.js"></script>
+<script>
+let ui='zh', CAT=[];
+const T={
+  back:{zh:'← 閱讀庫',en:'← Library',th:'← คลัง'},
+  title:{zh:'生詞本與復習',en:'Word bank & review',th:'คลังคำและทบทวน'},
+  rev:{zh:'今日復習',en:'Review',th:'ทบทวนวันนี้'},
+  revN:{zh:(d,nw)=>`到期 ${d} · 新卡 ${nw}`,en:(d,nw)=>`due ${d} · new ${nw}`,th:(d,nw)=>`ครบกำหนด ${d} · ใหม่ ${nw}`},
+  flip:{zh:'點卡片或按空格翻面',en:'Click card or press Space to flip',th:'คลิกการ์ดหรือกด Space เพื่อพลิก'},
+  done:{zh:'今日復習完成 ✓',en:'All done for today ✓',th:'ทบทวนครบแล้ว ✓'},
+  emptyRev:{zh:'生詞本為空——去閱讀庫點詞收藏，這裡就會出現復習卡。',en:'Word bank is empty — save words while reading and review cards will appear here.',th:'คลังคำว่าง — เก็บคำระหว่างอ่าน แล้วการ์ดจะปรากฏที่นี่'},
+  r1:{zh:'重來',en:'Again',th:'อีกครั้ง'},r2:{zh:'困難',en:'Hard',th:'ยาก'},r3:{zh:'良好',en:'Good',th:'ดี'},r4:{zh:'輕鬆',en:'Easy',th:'ง่าย'},
+  keys:{zh:'鍵盤：1–4 評分',en:'Keys: 1–4 to rate',th:'คีย์ 1–4 ให้คะแนน'},
+  bank:{zh:'生詞本',en:'Word bank',th:'คลังคำ'},
+  cols:{zh:['詞元','形態','出處','操作'],en:['Lemma','Morphology','Source','—'],th:['ศัพท์มูล','วิภัตติ','ที่มา','—']},
+  emptyBank:{zh:'（空）',en:'(empty)',th:'(ว่าง)'},
+  exp:{zh:'匯出 .apkg（Anki 卡組）',en:'Export .apkg (Anki deck)',th:'ส่งออก .apkg (สำรับ Anki)'},
+  clear:{zh:'清空生詞本',en:'Clear all',th:'ล้างทั้งหมด'},
+  confirmClear:{zh:'確定清空生詞本與全部復習進度？',en:'Clear the word bank and all review progress?',th:'ล้างคลังคำและความคืบหน้าทั้งหมด?'},
+  noteBank:{zh:'未登錄時數據只存於本瀏覽器；匯出 .apkg 即是備份。登錄後自動跨設備同步。',
+            en:'Without login, data lives only in this browser; exporting .apkg doubles as a backup. Log in to sync across devices.',
+            th:'หากไม่ล็อกอิน ข้อมูลอยู่เฉพาะในเบราว์เซอร์นี้ การส่งออก .apkg คือการสำรองข้อมูล ล็อกอินเพื่อซิงก์ข้ามอุปกรณ์'},
+  deck:{zh:'文本高頻詞卡組',en:'High-frequency deck per text',th:'สำรับคำความถี่สูงตามตัวบท'},
+  gen:{zh:'生成並匯出',en:'Generate & export',th:'สร้างและส่งออก'},
+  noteDeck:{zh:'從所選文本統計最高頻的詞元，連同詞典釋義生成 Anki 卡組（正面＝詞元，背面＝形態+釋義）。',
+            en:'Counts the most frequent lemmata in the chosen text and builds an Anki deck with dictionary glosses (front = lemma, back = morphology + gloss).',
+            th:'นับศัพท์มูลที่พบบ่อยที่สุดในตัวบทที่เลือก แล้วสร้างสำรับ Anki พร้อมคำแปลจากพจนานุกรม'},
+  stat:{zh:'統計',en:'Statistics',th:'สถิติ'},
+  stTotal:{zh:n=>`累計復習 <b>${n}</b> 次`,en:n=>`<b>${n}</b> reviews total`,th:n=>`ทบทวนสะสม <b>${n}</b> ครั้ง`},
+  stDays:{zh:n=>`活躍 <b>${n}</b> 天`,en:n=>`active on <b>${n}</b> days`,th:n=>`ใช้งาน <b>${n}</b> วัน`},
+  stCards:{zh:n=>`卡片 <b>${n}</b> 張`,en:n=>`<b>${n}</b> cards`,th:n=>`การ์ด <b>${n}</b> ใบ`},
+  syncOn:{zh:'已登錄 · 跨設備同步中',en:'Signed in · syncing',th:'ล็อกอินแล้ว · ซิงก์อยู่'},
+  syncOff:{zh:'未登錄 · 僅本機',en:'Not signed in · local only',th:'ไม่ได้ล็อกอิน · เฉพาะเครื่องนี้'},
+  exporting:{zh:'生成中…',en:'Building…',th:'กำลังสร้าง…'},
+  exported:{zh:n=>`已匯出 ${n} 張卡`,en:n=>`exported ${n} cards`,th:n=>`ส่งออก ${n} ใบแล้ว`},
+  foot:{zh:'復習算法 FSRS（ts-fsrs, MIT）· .apkg 由瀏覽器本地生成（sql.js + JSZip）· 數據不離開你的設備（除非登錄同步）',
+        en:'Scheduling: FSRS (ts-fsrs, MIT) · .apkg built locally in your browser (sql.js + JSZip) · data never leaves your device unless you sign in to sync',
+        th:'อัลกอริทึม FSRS (ts-fsrs, MIT) · สร้าง .apkg ในเบราว์เซอร์ · ข้อมูลอยู่ในเครื่องของคุณ'}};
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+/* ---- 復習 ---- */
+let queue=[], curIdx=0, flipped=false;
+function buildQueue(){queue=SRS.cards.queue();curIdx=0;flipped=false;}
+function renderRev(){
+  const area=document.getElementById('revArea');
+  const q=queue.slice(curIdx);
+  const nNew=q.filter(x=>x.state==='new').length;
+  document.getElementById('nRev').textContent=T.revN[ui](q.length-nNew,nNew);
+  if(!SRS.bank.count()){area.innerHTML=`<p class="empty">${esc(T.emptyRev[ui])}</p>`;return;}
+  if(!q.length){area.innerHTML=`<div class="done">${esc(T.done[ui])}</div>`;return;}
+  const e=q[0].entry;
+  let inner=`<div class="front">${esc(e.lemma)}</div>`;
+  if(!flipped){
+    inner+=`<div class="ctx">${esc(e.ctx||'')}</div><div class="hint">${esc(T.flip[ui])}</div>`;
+  }else{
+    inner+=`<div><span class="morph">${esc(e.morph||'')}</span></div>`+
+      `<div class="gloss">${esc(e.gloss||'')}</div>`+
+      `<div class="ctx">${esc(e.ctx||'')}</div>`+
+      `<div class="src">${esc(e.text||'')} · #${(e.sent||0)+1} · ${esc(e.form||'')}</div>`;
+  }
+  let h=`<div class="card" id="revCard">${inner}</div>`;
+  if(flipped){
+    const pv=SRS.cards.preview(e.lemma);
+    h+=`<div class="rates">`+[1,2,3,4].map(r=>
+      `<button data-r="${r}" class="r${r}">${esc(T['r'+r][ui])}<span class="iv">${esc(pv[r]||'')}</span></button>`).join('')+`</div>
+      <p class="note">${esc(T.keys[ui])}</p>`;
+  }
+  area.innerHTML=h;
+  document.getElementById('revCard').onclick=()=>{flipped=!flipped;renderRev();};
+  area.querySelectorAll('.rates button').forEach(b=>{b.onclick=ev=>{ev.stopPropagation();rate(+b.dataset.r);};});
+}
+function rate(r){
+  const e=queue[curIdx].entry;
+  SRS.cards.rate(e.lemma,r);
+  if(r===1){queue.push(queue[curIdx]);}
+  curIdx++;flipped=false;renderRev();renderStat();
+}
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  if(e.key===' '){e.preventDefault();flipped=!flipped;renderRev();}
+  if(flipped&&['1','2','3','4'].includes(e.key))rate(+e.key);
+});
+/* ---- 生詞本 ---- */
+function renderBank(){
+  const list=SRS.bank.list();
+  document.getElementById('nBank').textContent=list.length;
+  const area=document.getElementById('bankArea');
+  if(!list.length){area.innerHTML=`<p class="empty">${esc(T.emptyBank[ui])}</p>`;document.getElementById('btnExport').disabled=true;return;}
+  document.getElementById('btnExport').disabled=false;
+  const c=T.cols[ui];
+  area.innerHTML=`<table><tr><th>${c[0]}</th><th>${c[1]}</th><th>${c[2]}</th><th>${c[3]}</th></tr>`+
+    list.slice().reverse().map(e=>`<tr><td class="lm">${esc(e.lemma)}</td><td class="mo">${esc(e.morph||'')}</td>`+
+      `<td class="sr">${esc(e.text||'')} · #${(e.sent||0)+1}</td>`+
+      `<td><button class="del" data-l="${esc(e.lemma)}" title="✕">✕</button></td></tr>`).join('')+'</table>';
+  area.querySelectorAll('.del').forEach(b=>{b.onclick=()=>{SRS.bank.remove(b.dataset.l);refresh();};});
+}
+function bankNotes(){
+  return SRS.bank.list().map(e=>({
+    front:`<div>${esc(e.lemma)}</div>`,
+    back:`<div class="morph">${esc(e.morph||'')}</div><div class="gloss">${esc(e.gloss||'')}</div>`+
+         `<div class="ctx">${esc(e.ctx||'')}</div><div class="src">${esc(e.text||'')} · ${esc(e.form||'')}</div>`
+  }));
+}
+document.getElementById('btnExport').onclick=function(){
+  const b=this;b.disabled=true;const old=b.textContent;b.textContent=T.exporting[ui];
+  SRS.exportApkg('Sanskrit Word Bank',bankNotes(),'sanskrit_word_bank')
+    .then(n=>{b.textContent=T.exported[ui](n);setTimeout(()=>{b.textContent=old;b.disabled=false;},2500);})
+    .catch(err=>{b.textContent='⚠ '+err;b.disabled=false;});
+};
+document.getElementById('btnClear').onclick=()=>{
+  if(confirm(T.confirmClear[ui])){SRS.bank.clear();refresh();}
+};
+/* ---- 高頻詞卡組 ---- */
+document.getElementById('btnDeck').onclick=function(){
+  const id=document.getElementById('deckText').value;
+  const n=Math.min(500,Math.max(10,+document.getElementById('deckN').value||100));
+  if(!id)return;
+  const st=document.getElementById('deckSt');st.textContent=T.exporting[ui];
+  Promise.all([
+    fetch('data/'+encodeURIComponent(id)+'.json').then(r=>r.json()),
+    fetch('data/'+encodeURIComponent(id)+'.gloss.json').then(r=>r.json()).catch(()=>({}))
+  ]).then(([data,gl])=>{
+    const freq={},sample={};
+    data.forEach((v,vi)=>{(v.w||[]).forEach(w=>{
+      if(!w.l||w.l==='_')return;
+      freq[w.l]=(freq[w.l]||0)+1;
+      if(!sample[w.l])sample[w.l]={form:w.f,morph:w.m,ctx:v.t};
+    });});
+    const dictPref=SRS.prefs.dict();
+    const top=Object.keys(freq).sort((a,b)=>freq[b]-freq[a]).slice(0,n);
+    const notes=top.map(l=>{
+      const e=gl[l]||{};
+      const g=e[dictPref]||e.mw||e.her_en||e.apte||'';
+      const s=sample[l];
+      return {front:`<div>${esc(l)}</div>`,
+        back:`<div class="gloss">${esc(String(g).slice(0,500))}</div>`+
+             `<div class="ctx">${esc((s.ctx||'').slice(0,200))}</div>`+
+             `<div class="src">${esc(id)} · ×${freq[l]}</div>`};
+    });
+    return SRS.exportApkg(id+' top '+top.length,notes,id.replace(/[^\w-]+/g,'_')+'_top'+top.length);
+  }).then(n=>{st.textContent=T.exported[ui](n);})
+    .catch(err=>{st.textContent='⚠ '+err;});
+};
+/* ---- 統計 ---- */
+function renderStat(){
+  const log=SRS.cards.log();
+  const days=Object.keys(log),total=days.reduce((s,d)=>s+log[d],0);
+  document.getElementById('statrow').innerHTML=
+    `<span>${T.stTotal[ui](total)}</span><span>${T.stDays[ui](days.length)}</span><span>${T.stCards[ui](SRS.bank.count())}</span>`;
+  const heat=document.getElementById('heat');heat.innerHTML='';
+  const today=new Date();const start=new Date(today);start.setDate(start.getDate()-7*17-today.getDay());
+  for(let d=new Date(start);d<=today;d.setDate(d.getDate()+1)){
+    const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const c=log[key]||0;
+    const s=document.createElement('span');
+    if(c)s.className=c>=30?'l4':c>=15?'l3':c>=5?'l2':'l1';
+    s.title=key+' · '+c;
+    heat.appendChild(s);
+  }
+}
+/* ---- UI ---- */
+function applyUI(){
+  document.documentElement.lang=ui==='zh'?'zh-Hant':ui;
+  document.getElementById('back').textContent=T.back[ui];
+  document.getElementById('h1').textContent=T.title[ui];document.title=T.title[ui];
+  document.querySelector('#hRev span').textContent=T.rev[ui];
+  document.querySelector('#hBank span').textContent=T.bank[ui];
+  document.getElementById('hDeck').textContent=T.deck[ui];
+  document.getElementById('hStat').textContent=T.stat[ui];
+  document.getElementById('btnExport').textContent=T.exp[ui];
+  document.getElementById('btnClear').textContent=T.clear[ui];
+  document.getElementById('btnDeck').textContent=T.gen[ui];
+  document.getElementById('noteBank').textContent=T.noteBank[ui];
+  document.getElementById('noteDeck').textContent=T.noteDeck[ui];
+  document.getElementById('foot').textContent=T.foot[ui];
+  document.getElementById('syncst').textContent=SRS.sync.state==='synced'?T.syncOn[ui]:T.syncOff[ui];
+}
+document.getElementById('uiSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui=b.dataset.u;document.querySelectorAll('#uiSeg button').forEach(x=>x.classList.toggle('on',x===b));applyUI();refresh();});
+function refresh(){buildQueue();renderRev();renderBank();renderStat();}
+fetch('data/catalog.json').then(r=>r.json()).then(d=>{
+  CAT=d.sort((a,b)=>a.id.localeCompare(b.id));
+  document.getElementById('deckText').innerHTML=CAT.map(c=>`<option value="${esc(c.id)}">${esc(c.id)} (${c.n})</option>`).join('');
+}).catch(()=>{});
+applyUI();refresh();
+SRS.sync.pull().then(()=>{applyUI();refresh();});
+</script>
+</body>
+</html>

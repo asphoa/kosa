@@ -20,6 +20,11 @@ CREATE TABLE IF NOT EXISTS invites (
     used_by    INTEGER REFERENCES users(id),
     used_at    TEXT
 );
+CREATE TABLE IF NOT EXISTS srs_data (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    data    TEXT NOT NULL,                -- 生詞本+FSRS卡片+復習日誌 的 JSON blob
+    updated INTEGER NOT NULL              -- 客戶端時間戳（ms），最後寫入勝
+);
 CREATE TABLE IF NOT EXISTS loanword_reviews (
     thai           TEXT PRIMARY KEY,
     decision       TEXT NOT NULL,        -- 'approved' | 'edited' | 'flagged'
