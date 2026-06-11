@@ -302,7 +302,8 @@ function renderCbx(term){
 }
 /* ---- UI / 載入 ---- */
 function updateSrsLink(){document.getElementById('srsLink').textContent=T.srs[ui](SRS.bank.count(),SRS.cards.dueCount());}
-function applyUI(){document.documentElement.lang=ui==='zh'?'zh-Hant':ui;
+function applyUI(){SRS.navbar(ui,'/static/reader/');
+  document.documentElement.lang=ui==='zh'?'zh-Hant':ui;
   document.getElementById('back').textContent=T.back[ui];
   document.getElementById('h1').textContent=TID;document.getElementById('cbxName').textContent=TID;
   document.getElementById('goldBadge').textContent=T.gold[ui];

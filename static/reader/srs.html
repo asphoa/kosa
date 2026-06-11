@@ -69,13 +69,18 @@
 </header>
 <main>
   <section id="secRev">
-    <h2 id="hRev"><span></span><span class="n" id="nRev"></span></h2>
+    <h2 id="hRev"><span></span><span class="n" id="nRev"></span>
+      <span class="seg" id="frontSeg" style="margin-left:auto;font-weight:400">
+        <button data-f="lemma" class="on"></button><button data-f="cloze"></button>
+      </span>
+    </h2>
     <div id="revArea"></div>
   </section>
   <section>
     <h2 id="hBank"><span></span><span class="n" id="nBank"></span></h2>
     <div id="bankArea"></div>
     <div class="btnrow">
+      <select id="expType"></select>
       <button class="btn" id="btnExport"></button>
       <button class="btn warn" id="btnClear"></button>
     </div>
@@ -111,6 +116,9 @@ const T={
   rev:{zh:'今日復習',en:'Review',th:'ทบทวนวันนี้'},
   revN:{zh:(d,nw)=>`到期 ${d} · 新卡 ${nw}`,en:(d,nw)=>`due ${d} · new ${nw}`,th:(d,nw)=>`ครบกำหนด ${d} · ใหม่ ${nw}`},
   flip:{zh:'點卡片或按空格翻面',en:'Click card or press Space to flip',th:'คลิกการ์ดหรือกด Space เพื่อพลิก'},
+  fLemma:{zh:'詞元',en:'Lemma',th:'ศัพท์มูล'},fCloze:{zh:'句子挖空',en:'Cloze',th:'เติมคำ'},
+  expStd:{zh:'卡型：詞元 → 釋義',en:'Card: lemma → gloss',th:'การ์ด: ศัพท์มูล → คำแปล'},
+  expCloze:{zh:'卡型：句子填空（cloze）',en:'Card: sentence cloze',th:'การ์ด: เติมคำในประโยค (cloze)'},
   done:{zh:'今日復習完成 ✓',en:'All done for today ✓',th:'ทบทวนครบแล้ว ✓'},
   emptyRev:{zh:'生詞本為空——去閱讀庫點詞收藏，這裡就會出現復習卡。',en:'Word bank is empty — save words while reading and review cards will appear here.',th:'คลังคำว่าง — เก็บคำระหว่างอ่าน แล้วการ์ดจะปรากฏที่นี่'},
   r1:{zh:'重來',en:'Again',th:'อีกครั้ง'},r2:{zh:'困難',en:'Hard',th:'ยาก'},r3:{zh:'良好',en:'Good',th:'ดี'},r4:{zh:'輕鬆',en:'Easy',th:'ง่าย'},
@@ -143,6 +151,21 @@ const T={
 function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 /* ---- 復習 ---- */
 let queue=[], curIdx=0, flipped=false;
+let frontMode=localStorage.getItem('srsv1.front')||'lemma';
+function clozeParts(e){
+  // 在出處句中整詞匹配詞形（退而求其次詞元）→ [前段, 被挖詞, 後段]；找不到返回 null
+  const c=e.ctx||'',B=/[\s,.;:!?()\/|"'–—-]/;
+  for(const f of [e.form,e.lemma]){
+    if(!f)continue;
+    let from=0,i;
+    while((i=c.indexOf(f,from))>=0){
+      const ok1=i===0||B.test(c[i-1]), ok2=i+f.length>=c.length||B.test(c[i+f.length]);
+      if(ok1&&ok2)return [c.slice(0,i),f,c.slice(i+f.length)];
+      from=i+1;
+    }
+  }
+  return null;
+}
 function buildQueue(){queue=SRS.cards.queue();curIdx=0;flipped=false;}
 function renderRev(){
   const area=document.getElementById('revArea');
@@ -152,9 +175,17 @@ function renderRev(){
   if(!SRS.bank.count()){area.innerHTML=`<p class="empty">${esc(T.emptyRev[ui])}</p>`;return;}
   if(!q.length){area.innerHTML=`<div class="done">${esc(T.done[ui])}</div>`;return;}
   const e=q[0].entry;
-  let inner=`<div class="front">${esc(e.lemma)}</div>`;
+  const cp=frontMode==='cloze'?clozeParts(e):null;
+  let inner=cp?'':`<div class="front">${esc(e.lemma)}</div>`;
   if(!flipped){
-    inner+=`<div class="ctx">${esc(e.ctx||'')}</div><div class="hint">${esc(T.flip[ui])}</div>`;
+    if(cp)inner+=`<div class="ctx" style="font-size:1.15rem;font-style:normal;color:var(--ink)">${esc(cp[0])}<span style="background:var(--soft);border-radius:5px;padding:0 .6em;color:var(--accent)">？</span>${esc(cp[2])}</div><div class="hint">${esc(T.flip[ui])}</div>`;
+    else inner+=`<div class="ctx">${esc(e.ctx||'')}</div><div class="hint">${esc(T.flip[ui])}</div>`;
+  }else if(cp){
+    inner+=`<div class="ctx" style="font-size:1.15rem;font-style:normal;color:var(--ink)">${esc(cp[0])}<span style="background:var(--soft);border-radius:5px;padding:0 .3em;color:var(--accent);font-weight:600">${esc(cp[1])}</span>${esc(cp[2])}</div>`+
+      `<div class="front" style="font-size:1.3rem;margin-top:.5rem">${esc(e.lemma)}</div>`+
+      `<div><span class="morph">${esc(e.morph||'')}</span></div>`+
+      `<div class="gloss">${esc(e.gloss||'')}</div>`+
+      `<div class="src">${esc(e.text||'')} · #${(e.sent||0)+1}</div>`;
   }else{
     inner+=`<div><span class="morph">${esc(e.morph||'')}</span></div>`+
       `<div class="gloss">${esc(e.gloss||'')}</div>`+
@@ -197,19 +228,32 @@ function renderBank(){
       `<td><button class="del" data-l="${esc(e.lemma)}" title="✕">✕</button></td></tr>`).join('')+'</table>';
   area.querySelectorAll('.del').forEach(b=>{b.onclick=()=>{SRS.bank.remove(b.dataset.l);refresh();};});
 }
-function bankNotes(){
-  return SRS.bank.list().map(e=>({
-    front:`<div>${esc(e.lemma)}</div>`,
-    back:`<div class="morph">${esc(e.morph||'')}</div><div class="gloss">${esc(e.gloss||'')}</div>`+
-         `<div class="ctx">${esc(e.ctx||'')}</div><div class="src">${esc(e.text||'')} · ${esc(e.form||'')}</div>`
-  }));
+function bankNotes(type){
+  return SRS.bank.list().map(e=>{
+    const back=`<div class="morph">${esc(e.morph||'')}</div><div class="gloss">${esc(e.gloss||'')}</div>`+
+         `<div class="ctx">${esc(e.ctx||'')}</div><div class="src">${esc(e.text||'')} · ${esc(e.form||'')}</div>`;
+    if(type==='cloze'){
+      const cp=clozeParts(e);
+      if(cp)return {cloze:`<div class="ctx" style="font-style:normal">${esc(cp[0])}{{c1::${esc(cp[1])}}}${esc(cp[2])}</div>`,
+        back:`<div>${esc(e.lemma)}</div>`+back};
+    }
+    return {front:`<div>${esc(e.lemma)}</div>`,back:back};
+  });
 }
 document.getElementById('btnExport').onclick=function(){
   const b=this;b.disabled=true;const old=b.textContent;b.textContent=T.exporting[ui];
-  SRS.exportApkg('Sanskrit Word Bank',bankNotes(),'sanskrit_word_bank')
+  const type=document.getElementById('expType').value;
+  const fname=type==='cloze'?'sanskrit_word_bank_cloze':'sanskrit_word_bank';
+  SRS.exportApkg('Sanskrit Word Bank'+(type==='cloze'?' (cloze)':''),bankNotes(type),fname)
     .then(n=>{b.textContent=T.exported[ui](n);setTimeout(()=>{b.textContent=old;b.disabled=false;},2500);})
     .catch(err=>{b.textContent='⚠ '+err;b.disabled=false;});
 };
+document.getElementById('frontSeg').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  frontMode=b.dataset.f;localStorage.setItem('srsv1.front',frontMode);
+  document.querySelectorAll('#frontSeg button').forEach(x=>x.classList.toggle('on',x===b));
+  flipped=false;renderRev();
+});
 document.getElementById('btnClear').onclick=()=>{
   if(confirm(T.confirmClear[ui])){SRS.bank.clear();refresh();}
 };
@@ -263,7 +307,14 @@ function renderStat(){
 }
 /* ---- UI ---- */
 function applyUI(){
+  SRS.navbar(ui,'/static/reader/srs.html');
   document.documentElement.lang=ui==='zh'?'zh-Hant':ui;
+  const fs=document.querySelectorAll('#frontSeg button');
+  fs[0].textContent=T.fLemma[ui];fs[1].textContent=T.fCloze[ui];
+  fs[0].classList.toggle('on',frontMode==='lemma');fs[1].classList.toggle('on',frontMode==='cloze');
+  const et=document.getElementById('expType');const expCur=et.value||'std';
+  et.innerHTML=`<option value="std">${esc(T.expStd[ui])}</option><option value="cloze">${esc(T.expCloze[ui])}</option>`;
+  et.value=expCur;
   document.getElementById('back').textContent=T.back[ui];
   document.getElementById('h1').textContent=T.title[ui];document.title=T.title[ui];
   document.querySelector('#hRev span').textContent=T.rev[ui];

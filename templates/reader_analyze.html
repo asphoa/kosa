@@ -185,7 +185,11 @@
 
   function showPanel(word, d) {
     var h = '';
-    h += '<div class="rd-head"><span class="rd-surface">' + esc(word) + '</span></div>';
+    var headSave = (d.analyses.length && !d.glosses.length);
+    h += '<div class="rd-head" style="display:flex;align-items:baseline;gap:.6rem">'
+       + '<span class="rd-surface">' + esc(word) + '</span>'
+       + (headSave ? '<button type="button" class="rd-gsave" id="rd-headsave"></button>' : '')
+       + '</div>';
     if (!d.analyses.length && !d.glosses.length) {
       h += '<div class="rd-note">' + STR.none + '</div>';
       popBody.innerHTML = h;
@@ -211,7 +215,21 @@
       });
     }
     popBody.innerHTML = h;
+    var hs = document.getElementById('rd-headsave');
+    if (hs) {
+      var a0 = d.analyses[0];
+      var saved0 = window.SRS && SRS.bank.has(a0.lemma);
+      hs.textContent = saved0 ? STR.saved : STR.save;
+      hs.disabled = saved0 || !window.SRS;
+      hs.addEventListener('click', function (e) {
+        e.stopPropagation();
+        SRS.bank.add({ lemma: a0.lemma, form: word, morph: analysisLine(a0),
+          text: 'Reader', sent: 0, ctx: lastCtx, gloss: '', dict: '' });
+        hs.textContent = STR.saved; hs.disabled = true;
+      });
+    }
     popBody.querySelectorAll('.rd-gsave').forEach(function (b) {
+      if (b.id === 'rd-headsave') return;
       var g = d.glosses[+b.dataset.gi];
       var saved = window.SRS && SRS.bank.has(g.lemma);
       b.textContent = saved ? STR.saved : STR.save;

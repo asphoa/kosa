@@ -161,7 +161,7 @@
       var db = new SQL.Database();
       db.run(APKG_SCHEMA);
       var nowMs = Date.now(), nowSec = Math.floor(nowMs / 1000);
-      var mid = nowMs, did = nowMs + 1;
+      var mid = nowMs, did = nowMs + 1, cmid = nowMs + 2;
       var model = {
         id: mid, name: 'Sanskrit Reader', type: 0, mod: nowSec, usn: -1, sortf: 0, did: did,
         tmpls: [{ name: 'Card 1', ord: 0, qfmt: '{{Front}}',
@@ -174,6 +174,16 @@
              ".ctx{font-size:15px;font-style:italic;color:#6f675b;margin-top:10px}.src{font-size:12px;color:#8a8175;margin-top:6px}",
         latexPre: "\\documentclass[12pt]{article}\n\\special{papersize=3in,5in}\n\\usepackage[utf8]{inputenc}\n\\usepackage{amssymb,amsmath}\n\\pagestyle{empty}\n\\setlength{\\parindent}{0in}\n\\begin{document}\n",
         latexPost: "\\end{document}", latexsvg: false, req: [[0, 'any', [0]]]
+      };
+      /* 句子填空（cloze）模型：Text 含 {{c1::…}}，Back 為補充說明 */
+      var clozeModel = {
+        id: cmid, name: 'Sanskrit Cloze', type: 1, mod: nowSec, usn: -1, sortf: 0, did: did,
+        tmpls: [{ name: 'Cloze', ord: 0, qfmt: '{{cloze:Text}}',
+                  afmt: '{{cloze:Text}}<hr id=answer>{{Back}}', bqfmt: '', bafmt: '', did: null }],
+        flds: [{ name: 'Text', ord: 0, sticky: false, rtl: false, font: 'Arial', size: 20, media: [] },
+               { name: 'Back', ord: 1, sticky: false, rtl: false, font: 'Arial', size: 20, media: [] }],
+        css: model.css + " .cloze{font-weight:bold;color:#7a5230}",
+        latexPre: model.latexPre, latexPost: model.latexPost, latexsvg: false, req: [[0, 'any', [0]]]
       };
       var deckDefaults = { mod: nowSec, usn: -1, lrnToday: [0, 0], revToday: [0, 0], newToday: [0, 0],
         timeToday: [0, 0], collapsed: false, browserCollapsed: false, desc: '', dyn: 0, conf: 1,
@@ -189,17 +199,20 @@
         lapse: { delays: [10], leechAction: 0, leechFails: 8, minInt: 1, mult: 0 },
         rev: { bury: true, ease4: 1.3, fuzz: 0.05, ivlFct: 1, maxIvl: 36500, minSpace: 1, perDay: 100 } } };
       db.run('INSERT INTO col VALUES (1,?,?,?,11,0,0,0,?,?,?,?,?)',
-        [nowSec, nowMs, nowMs, JSON.stringify(conf), JSON.stringify((function () { var m = {}; m[String(mid)] = model; return m; })()),
+        [nowSec, nowMs, nowMs, JSON.stringify(conf),
+         JSON.stringify((function () { var m = {}; m[String(mid)] = model; m[String(cmid)] = clozeModel; return m; })()),
          JSON.stringify(decks), JSON.stringify(dconf), '{}']);
       var chain = Promise.resolve();
       notes.forEach(function (n, i) {
         chain = chain.then(function () {
-          var sfld = stripHtml(n.front);
+          var isCloze = !!n.cloze;
+          var first = isCloze ? n.cloze : n.front;
+          var sfld = stripHtml(first);
           return sha1int(sfld).then(function (csum) {
             var nid = nowMs + 100 + i * 2, cid = nid + 1;
             var guid = nid.toString(36) + Math.random().toString(36).slice(2, 10);
             db.run('INSERT INTO notes VALUES (?,?,?,?,-1,"",?,?,?,0,"")',
-              [nid, guid, mid, nowSec, n.front + '\x1f' + n.back, sfld, csum]);
+              [nid, guid, isCloze ? cmid : mid, nowSec, first + '\x1f' + (n.back || ''), sfld, csum]);
             db.run('INSERT INTO cards VALUES (?,?,?,0,?,-1,0,0,?,0,0,0,0,0,0,0,0,"")',
               [cid, nid, did, nowSec, i + 1]);
           });
@@ -215,5 +228,39 @@
     });
   }
 
-  window.SRS = { bank: bank, cards: cards, prefs: prefs, sync: sync, exportApkg: exportApkg, human: human };
+  /* ---- 全站導航條（靜態頁共用；Flask 頁由 base.html 渲染同款）---- */
+  var NAV = {
+    zh: [['進度','/dashboard'],['文獻庫','/library'],['閱讀庫','/static/reader/'],['詞典庫','/dictionaries'],
+         ['解析閱讀','/reader'],['生詞本','/static/reader/srs.html'],['理念','/about']],
+    en: [['Progress','/dashboard'],['Library','/library'],['Reading Library','/static/reader/'],['Dictionaries','/dictionaries'],
+         ['Reader','/reader'],['Word bank','/static/reader/srs.html'],['About','/about']],
+    th: [['ความคืบหน้า','/dashboard'],['คลังหนังสือ','/library'],['ห้องอ่าน','/static/reader/'],['พจนานุกรม','/dictionaries'],
+         ['อ่านวิเคราะห์','/reader'],['คลังคำ','/static/reader/srs.html'],['แนวคิด','/about']]
+  };
+  function navbar(ui, activeHref) {
+    var old = document.getElementById('srsnav');
+    if (old) old.remove();
+    var bar = document.createElement('div');
+    bar.id = 'srsnav';
+    bar.style.cssText = 'display:flex;gap:.9rem;align-items:baseline;flex-wrap:wrap;padding:.5rem 2rem;' +
+      'border-bottom:1px solid #e3dccd;background:#f4efe3;font-size:.8rem;' +
+      'font-family:"Noto Sans CJK TC","PingFang TC",system-ui,sans-serif';
+    var brand = document.createElement('a');
+    brand.href = '/dashboard';
+    brand.textContent = 'Sanskrit Corpus · वाणी';
+    brand.style.cssText = 'color:#2b2722;text-decoration:none;font-weight:600;margin-right:.4rem;' +
+      'font-family:"Gentium Plus",Georgia,serif;font-size:.92rem';
+    bar.appendChild(brand);
+    (NAV[ui] || NAV.zh).forEach(function (it) {
+      var a = document.createElement('a');
+      a.href = it[1]; a.textContent = it[0];
+      var on = it[1] === activeHref;
+      a.style.cssText = 'text-decoration:none;color:' + (on ? '#7a5230;font-weight:600;border-bottom:2px solid #7a5230' : '#6f675b');
+      bar.appendChild(a);
+    });
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
+
+  window.SRS = { bank: bank, cards: cards, prefs: prefs, sync: sync, exportApkg: exportApkg,
+                 human: human, navbar: navbar };
 })();

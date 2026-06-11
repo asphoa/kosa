@@ -95,7 +95,7 @@ function render(){const term=fold(q.value.trim());let html='',n=0;
     html+=`<a class="card${c.feat?' feat':''}" href="read.html?t=${encodeURIComponent(c.id)}"><span class="nm">${esc(c.id)}</span><span class="n">${T.sent[ui](c.n)}</span></a>`;}
   out.innerHTML=html||'<p style="color:var(--muted)">—</p>';
   count.textContent=q.value.trim()?T.texts[ui](n,CAT.length):T.texts[ui](CAT.length);}
-function applyUI(){document.documentElement.lang=ui==='zh'?'zh-Hant':ui;document.getElementById('h1').textContent=T.title[ui];document.getElementById('sub').textContent=T.sub[ui];q.placeholder=T.search[ui];document.getElementById('foot').textContent=T.foot[ui];
+function applyUI(){SRS.navbar(ui,'/static/reader/');document.documentElement.lang=ui==='zh'?'zh-Hant':ui;document.getElementById('h1').textContent=T.title[ui];document.getElementById('sub').textContent=T.sub[ui];q.placeholder=T.search[ui];document.getElementById('foot').textContent=T.foot[ui];
   document.getElementById('goldBadge').textContent=T.gold[ui];
   document.getElementById('lead').textContent=T.lead[ui];
   document.getElementById('k1').textContent=T.k1[ui];document.getElementById('k2').textContent=T.k2[ui];document.getElementById('k3').textContent=T.k3[ui];
