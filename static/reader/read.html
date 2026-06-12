@@ -72,6 +72,11 @@
   .chip.dim{color:var(--muted);border-style:dashed}
   .chip.dim:hover{border-color:var(--accent)}
   .chip .ctag{font-size:.62rem;color:var(--accent);margin-left:.3rem;vertical-align:.08em}
+  .byt5row{margin-top:.35rem;padding-top:.35rem;border-top:1px dashed var(--line)}
+  .byt5lab{font-size:.66rem;color:#3C3489;background:#EEEDFE;border-radius:99px;padding:.1rem .55rem;align-self:center}
+  .chip.mc{border-color:#AFA9EC;background:#fdfdff}
+  .chip.mc:hover{border-color:#3C3489}
+  #pop .psrc{background:#3C3489;color:#EEEDFE;font-size:.62rem;padding:.1rem .5rem;border-radius:99px;display:none}
   #pop .hbadge{background:#3C3489;color:#EEEDFE;font-size:.62rem;padding:.1rem .5rem;border-radius:99px}
   #pop .hbtn{border:1px solid var(--line);color:#3C3489;background:var(--panel);border-radius:7px;
        padding:.12rem .6rem;font-size:.7rem;cursor:pointer;font-family:var(--sans)}
@@ -143,7 +148,7 @@
 <div id="pop" role="region">
   <button class="pclose" id="pClose" type="button" aria-label="close">✕</button>
   <div class="phead"><span class="pform" id="pForm"></span><span style="color:var(--muted);font-size:.8rem">→</span>
-    <span class="plem" id="pLem"></span><span class="pmorph" id="pMorph"></span></div>
+    <span class="plem" id="pLem"></span><span class="pmorph" id="pMorph"></span><span class="psrc" id="pSrc"></span></div>
   <div class="ptabs" id="pTabs"></div>
   <div class="pgloss" id="pGloss"></div>
   <div class="pfoot">
@@ -155,7 +160,7 @@
 <footer id="foot"></footer>
 <script src="srs-core.js"></script>
 <script>
-let DATA=[], GLOSSES={}, CAT=[], script='d', TID='';
+let DATA=[], GLOSSES={}, BYT5={}, CAT=[], script='d', TID='';
 let ui = SRS.langCookie() || 'zh';
 let dictSel = SRS.prefs.dicts();
 function setLang(l){ui=l;SRS.langCookie(l);applyUI();render();}
@@ -179,6 +184,10 @@ const T={
   nolem:{zh:'複合詞整形／未詞元化——點擊用 Heritage 即時解析',en:'compound surface form / unlemmatised — click for live Heritage analysis',th:'รูปสมาส/ไม่มีศัพท์มูล — คลิกเพื่อวิเคราะห์ด้วย Heritage'},
   cpd:{zh:'複合',en:'cpd',th:'สมาส'},
   noann:{zh:'未標註',en:'no ann.',th:'ยังไม่กำกับ'},
+  byt5:{zh:'ByT5 機器標註',en:'ByT5 machine annotation',th:'ByT5 (เครื่องกำกับ)'},
+  byt5hint:{zh:'機器切分標註（Dharmamitra ByT5），非金標——點詞査語法與詞典',
+            en:'Machine segmentation (Dharmamitra ByT5), not gold-standard — click a word for grammar and dictionaries',
+            th:'การกำกับโดยเครื่อง (ByT5) ไม่ใช่มาตรฐานทอง — คลิกคำเพื่อดู'},
   noannTitle:{zh:'DCS 金標未標註此詞——點擊用 Heritage 即時解析',en:'Not annotated in DCS — click for live Heritage analysis',th:'DCS ยังไม่กำกับคำนี้ — คลิกเพื่อวิเคราะห์ด้วย Heritage'},
   hbtn:{zh:'Heritage 解析 →',en:'Heritage analysis →',th:'วิเคราะห์ Heritage →'},
   hload:{zh:'Heritage 解析中…',en:'Analysing with Heritage…',th:'กำลังวิเคราะห์…'},
@@ -262,7 +271,14 @@ function extraTokens(v){
 }
 function analyHTML(v,vi){let h='<div class="ana">';if(v.tr)h+=`<div class="tr"><b>${esc(T.trlabel[ui])}</b>${esc(v.tr)}</div>`;h+='<div class="chips">';(v.w||[]).forEach((s,wi)=>{const noL=!s.l||s.l==='_';h+=noL?`<span class="chip dim" data-form="${esc(s.f)}" data-vi="${vi}" data-wi="${wi}" title="${esc(T.nolem[ui])}"><span class="cf">${esc(s.f)}</span><span class="ctag">${esc(T.cpd[ui])}?</span></span>`:`<span class="chip" data-vi="${vi}" data-wi="${wi}"><span class="cf">${esc(s.f&&s.f!=='_'?s.f:s.l)}</span></span>`;});
   extraTokens(v).forEach(tk=>{h+=`<span class="chip dim" data-form="${esc(tk)}" data-vi="${vi}" title="${esc(T.noannTitle[ui])}"><span class="cf">${esc(tk)}</span><span class="ctag">${esc(T.noann[ui])}</span></span>`;});
-  return h+'</div></div>';}
+  h+='</div>';
+  const mb=BYT5[String(vi)];
+  if(mb&&mb.length){
+    h+=`<div class="chips byt5row" title="${esc(T.byt5hint[ui])}"><span class="byt5lab">${esc(T.byt5[ui])}</span>`;
+    mb.forEach((s,bi)=>{h+=`<span class="chip mc" data-vi="${vi}" data-bi="${bi}"><span class="cf">${esc(s.f)}</span></span>`;});
+    h+='</div>';
+  }
+  return h+'</div>';}
 function disp(v){let s=v[script]||'';
   // DCS 的半頌分隔 " / " 在天城體/泰文顯示為傳統頓號（含詩節結尾雙頓）
   if(script==='d'&&s.includes(' / '))s=s.replace(/ \/ /g,' । ')+' ॥';
@@ -288,6 +304,8 @@ out.addEventListener('click',e=>{
         if(acc>=target)break;}
     }
     openLive(dim,dim.dataset.form,{vi:vi,ctx:v.t||'',members:mem});e.stopPropagation();return;}
+  const mc=e.target.closest('.chip.mc');
+  if(mc){openPopM(mc);e.stopPropagation();return;}
   const chip=e.target.closest('.chip');
   if(chip){openPop(chip);e.stopPropagation();return;}
   if(e.target.closest('.ana'))return;
@@ -316,6 +334,7 @@ function openLive(anchor,form,fromCtx){
   document.getElementById('pLem').textContent='';
   const pm=document.getElementById('pMorph');pm.textContent='Heritage';pm.className='hbadge';
   document.getElementById('pTabs').innerHTML='';
+  document.getElementById('pSrc').style.display='none';
   document.getElementById('pHbtn').style.display='none';
   document.getElementById('pOk').style.display='none';
   const g=document.getElementById('pGloss');
@@ -397,9 +416,26 @@ function openPop(chip){
   document.getElementById('pForm').textContent=w.f;
   document.getElementById('pLem').textContent=w.l;
   const pm=document.getElementById('pMorph');pm.textContent=popWord.morph;pm.className='pmorph';
+  document.getElementById('pSrc').style.display='none';
   renderTabs();renderGloss();renderAdd();
   const hb=document.getElementById('pHbtn');hb.style.display='inline';hb.textContent=T.hbtn[ui];
   hb.onclick=e=>{e.stopPropagation();openLive(chip,popWord.form,{vi:vi,ctx:v.t});};
+  document.getElementById('pEsc').textContent=T.esc[ui];
+  place(chip);
+}
+function openPopM(chip){
+  // ByT5 機器標註層的詞卡：同 DCS 模式，但掛「機器標註」徽章以示非金標
+  document.querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on'));
+  chip.classList.add('on');
+  const vi=+chip.dataset.vi,bi=+chip.dataset.bi,v=DATA[vi]||{},s=(BYT5[String(vi)]||[])[bi]||{};
+  popWord={lemma:s.l||s.f,form:s.f,morph:morphText(s.m),vi:vi,ctx:v.t||''};
+  document.getElementById('pForm').textContent=s.f;
+  document.getElementById('pLem').textContent=s.l||'';
+  const pm=document.getElementById('pMorph');pm.textContent=popWord.morph;pm.className='pmorph';
+  const ps=document.getElementById('pSrc');ps.textContent=T.byt5[ui];ps.style.display='inline';
+  renderTabs();renderGloss();renderAdd();
+  const hb=document.getElementById('pHbtn');hb.style.display='inline';hb.textContent=T.hbtn[ui];
+  hb.onclick=e=>{e.stopPropagation();openLive(chip,popWord.lemma||popWord.form,{vi:vi,ctx:v.t||''});};
   document.getElementById('pEsc').textContent=T.esc[ui];
   place(chip);
 }
@@ -509,8 +545,9 @@ function loadText(id){
   out.innerHTML=`<p style="color:var(--muted)">${T.loading[ui]}</p>`;q.value='';
   Promise.all([
     fetch('data/'+encodeURIComponent(id)+'.json').then(r=>r.json()),
-    fetch('data/'+encodeURIComponent(id)+'.gloss.json').then(r=>r.json()).catch(()=>({}))
-  ]).then(([d,g])=>{if(TID!==id)return;DATA=d;GLOSSES=g;render();scrollTo(0,0);})
+    fetch('data/'+encodeURIComponent(id)+'.gloss.json').then(r=>r.json()).catch(()=>({})),
+    fetch('data/'+encodeURIComponent(id)+'.byt5.json').then(r=>r.ok?r.json():{}).catch(()=>({}))
+  ]).then(([d,g,b])=>{if(TID!==id)return;DATA=d;GLOSSES=g;BYT5=b;render();scrollTo(0,0);})
     .catch(e=>{out.innerHTML='<p style="color:var(--hi)">load error: '+e+'</p>';});
 }
 window.addEventListener('popstate',()=>{const id=new URLSearchParams(location.search).get('t')||'';if(id&&id!==TID)loadText(id);});
