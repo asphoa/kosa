@@ -284,7 +284,7 @@ function disp(v){let s=v[script]||'';
   if(script==='d'&&s.includes(' / '))s=s.replace(/ \/ /g,' । ')+' ॥';
   else if(script==='h'&&s.includes(' / '))s=s.replace(/ \/ /g,' ฯ ')+' ๚';
   return s;}
-function render(){const term=q.value.trim(),ft=fold(term);let html='',n=0;for(let i=0;i<DATA.length;i++){const v=DATA[i];if(term&&!(fold(v.t).includes(ft)||(v.d||'').includes(term)||(v.h||'').includes(term)))continue;n++;html+=`<div class="v" data-i="${i}"><div class="vhead"><div class="ref">${i+1}</div><div class="txt ${script}">${esc(disp(v))}</div></div></div>`;}out.innerHTML=html||`<p style="color:var(--muted)">${esc(T.none[ui])}</p>`;count.textContent=term?T.verses[ui](n,DATA.length):T.verses[ui](DATA.length);}
+function render(){closePop();const term=q.value.trim(),ft=fold(term);let html='',n=0;for(let i=0;i<DATA.length;i++){const v=DATA[i];if(term&&!(fold(v.t).includes(ft)||(v.d||'').includes(term)||(v.h||'').includes(term)))continue;n++;html+=`<div class="v" data-i="${i}"><div class="vhead"><div class="ref">${i+1}</div><div class="txt ${script}">${esc(disp(v))}</div></div></div>`;}out.innerHTML=html||`<p style="color:var(--muted)">${esc(T.none[ui])}</p>`;count.textContent=term?T.verses[ui](n,DATA.length):T.verses[ui](DATA.length);}
 const out=document.getElementById('out'),count=document.getElementById('count'),q=document.getElementById('q');
 const pop=document.getElementById('pop');
 let popWord=null;
@@ -492,7 +492,13 @@ function renderAdd(){
   const inBank=SRS.bank.has(popWord.lemma);
   ok.style.display=inBank?'inline':'none';ok.textContent=inBank?T.inbank[ui]:'';
 }
-function closePop(){pop.style.display='none';document.querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on'));}
+function rescuePop(){
+  // 詞卡平時被移入句子的 .ana 裏；任何重渲染（搜索/切文字/切語言/換文本）會連 DOM 一起
+  // 銷毀它，之後點詞全失靈——關閉時一律送回 body 保命
+  if(pop.parentNode!==document.body)document.body.appendChild(pop);
+  pop.style.display='none';
+}
+function closePop(){rescuePop();document.querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on'));}
 document.getElementById('pClose').onclick=e=>{e.stopPropagation();closePop();};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePop();closeCbx();}});
 document.addEventListener('click',e=>{
