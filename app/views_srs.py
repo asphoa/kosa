@@ -12,6 +12,17 @@ bp = Blueprint("srs", __name__)
 _MAX_BLOB = 800 * 1024   # 每用戶上限 800KB（幾千張卡綽綽有餘），防爆賬號庫
 
 
+@bp.route("/api/whoami")
+def whoami():
+    """公開端點：登錄狀態（靜態頁導航條據此渲染與 Flask 頁一致的菜單）。"""
+    u = g.get("user")
+    return jsonify({
+        "auth": bool(u),
+        "admin": bool(u and u["is_admin"]),
+        "name": u["username"] if u else None,
+    })
+
+
 @bp.route("/api/srs", methods=["GET"])
 def srs_get():
     if g.get("user") is None:

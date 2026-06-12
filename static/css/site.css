@@ -70,8 +70,9 @@ a:hover { color: var(--link-hover); text-decoration: underline; text-underline-o
 .brand a { color: inherit; }
 .brand a:hover { text-decoration: none; }
 .nav { margin-left: auto; display: flex; align-items: baseline; gap: .85rem;
-       flex-wrap: wrap; row-gap: .15rem; }
-.nav a, .nav .who { color: var(--ink-soft); font-size: .9rem; white-space: nowrap; }
+       flex-wrap: wrap; row-gap: .15rem; font-family: var(--sans); }
+.nav a, .nav .who { color: var(--ink-soft); font-size: .9rem; white-space: nowrap; font-family: var(--sans); }
+.nav .btn-link { font-family: var(--sans); font-size: .85rem; white-space: nowrap; }
 /* 窄屏漸進收縮：先藏用戶名、再藏品牌副題，盡量保住單行導航 */
 @media (max-width: 1279px) { .nav .who { display: none; } }
 @media (max-width: 1080px) { .brand .sub { display: none; } }
@@ -344,7 +345,7 @@ section.block > h2 .meta { font-size: .82rem; color: var(--muted); font-weight: 
 /* ── i18n 語言切換條 ── */
 .lang-bar{display:flex;gap:.25rem;justify-content:flex-end;align-items:center;
   padding:.3rem .9rem;background:var(--surface,#FBF6EB);
-  border-bottom:1px solid rgba(0,0,0,.06);font-size:.82rem}
+  border-bottom:1px solid rgba(0,0,0,.06);font-size:.82rem;font-family:var(--sans)}
 .lang-link{color:var(--accent-2,#8A6D3B);text-decoration:none;
   padding:.12rem .55rem;border-radius:.4rem;line-height:1.4}
 .lang-link:hover{background:rgba(138,109,59,.12)}

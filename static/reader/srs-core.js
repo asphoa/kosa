@@ -228,15 +228,32 @@
     });
   }
 
-  /* ---- 全站導航條（靜態頁共用；完全復刻 base.html 的 lang-bar + .site-header 樣式）---- */
-  var NAV = {
+  /* ---- 全站導航條（靜態頁共用；菜單與 base.html 按登錄態完全一致）---- */
+  var NAV = {   // 登錄後菜單（與 base.html 同序；Search 由語義檢索功能上線後再加）
     zh: [['進度','/dashboard'],['文獻庫','/library'],['閱讀庫','/static/reader/'],['詞典庫','/dictionaries'],
-         ['解析閱讀','/reader'],['生詞本','/static/reader/srs.html'],['理念','/about']],
+         ['解析閱讀','/reader'],['生詞本','/static/reader/srs.html'],['泰梵借詞','/loanwords'],['理念','/about']],
     en: [['Progress','/dashboard'],['Library','/library'],['Reading Library','/static/reader/'],['Dictionaries','/dictionaries'],
-         ['Reader','/reader'],['Word bank','/static/reader/srs.html'],['About','/about']],
+         ['Reader','/reader'],['Word bank','/static/reader/srs.html'],['Thai–Skt','/loanwords'],['About','/about']],
     th: [['ความคืบหน้า','/dashboard'],['คลังหนังสือ','/library'],['ห้องอ่าน','/static/reader/'],['พจนานุกรม','/dictionaries'],
-         ['อ่านวิเคราะห์','/reader'],['คลังคำ','/static/reader/srs.html'],['แนวคิด','/about']]
+         ['อ่านวิเคราะห์','/reader'],['คลังคำ','/static/reader/srs.html'],['คำยืมสันสกฤต','/loanwords'],['แนวคิด','/about']]
   };
+  var NAV_ANON = {  // 未登錄菜單（同 base.html else 分支）
+    zh: [['閱讀庫','/static/reader/'],['生詞本','/static/reader/srs.html'],['引用與致謝','/credits'],['登錄','/login'],['註冊','/register']],
+    en: [['Reading Library','/static/reader/'],['Word bank','/static/reader/srs.html'],['Cite & Credits','/credits'],['Sign in','/login'],['Register','/register']],
+    th: [['ห้องอ่าน','/static/reader/'],['คลังคำ','/static/reader/srs.html'],['อ้างอิงและเครดิต','/credits'],['เข้าสู่ระบบ','/login'],['ลงทะเบียน','/register']]
+  };
+  var NAV_ADMIN = { zh: '管理', en: 'Admin', th: 'จัดการ' };
+  var NAV_LOGOUT = { zh: '登出', en: 'Log out', th: 'ออกจากระบบ' };
+  function whoCached() { return load('srsv1.who', { auth: false, admin: false, name: null }); }
+  function whoRefresh(cb) {
+    fetch('/api/whoami', { headers: { Accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (d) {
+        var old = JSON.stringify(whoCached());
+        localStorage.setItem('srsv1.who', JSON.stringify(d));
+        if (JSON.stringify(d) !== old && cb) cb(d);
+      }).catch(function () {});
+  }
   var LANGS = [['zh','中文'],['en','EN'],['th','ไทย']];
   function langCookie(v) {
     if (v !== undefined) { document.cookie = 'lang=' + v + ';path=/;max-age=31536000;SameSite=Lax'; return v; }
@@ -249,17 +266,23 @@
       st.id = 'srsnav-css';
       st.textContent =
         '#srsnav{font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif}' +
-        '#srsnav .snv-lang{display:flex;gap:.25rem;justify-content:flex-end;align-items:center;padding:.3rem 1.5rem;background:#F4EDDE;font-size:.78rem}' +
-        '#srsnav .snv-lang a{padding:.1rem .5rem;border-radius:6px;text-decoration:none;color:#7A715F;cursor:pointer}' +
-        '#srsnav .snv-lang a.on{color:#6E2B2B;font-weight:600;background:#FBF6EB}' +
+        /* 語言條 = site.css .lang-bar 同款 */
+        '#srsnav .snv-lang{display:flex;gap:.25rem;justify-content:flex-end;align-items:center;padding:.3rem .9rem;background:#FBF6EB;border-bottom:1px solid rgba(0,0,0,.06);font-size:.82rem}' +
+        '#srsnav .snv-lang a{color:#8A6D3B;text-decoration:none;padding:.12rem .55rem;border-radius:.4rem;line-height:1.4;cursor:pointer}' +
+        '#srsnav .snv-lang a:hover{background:rgba(138,109,59,.12)}' +
+        '#srsnav .snv-lang a.on{background:#6E2B2B;color:#fff}' +
+        /* 頂欄 = site.css .site-header 同款 */
         '#srsnav .snv-hd{border-bottom:1px solid #E2D7C0;background:linear-gradient(180deg,#FFFDF7,#FBF6EB)}' +
         '#srsnav .snv-bar{max-width:1120px;margin:0 auto;padding:.7rem 1.5rem;display:flex;align-items:baseline;gap:1.4rem;flex-wrap:wrap;row-gap:.15rem}' +
         '#srsnav .snv-brand{text-decoration:none;white-space:nowrap}' +
         '#srsnav .snv-logo{font-size:1.35rem;font-weight:700;letter-spacing:.02em;color:#2E2A23;font-family:"Gentium Plus",Georgia,serif}' +
         '#srsnav .snv-sub{font-size:.82rem;color:#7A715F;margin-left:.6rem}' +
         '#srsnav nav{margin-left:auto;display:flex;align-items:baseline;gap:.85rem;flex-wrap:wrap;row-gap:.15rem}' +
-        '#srsnav nav a{text-decoration:none;font-size:.9rem;white-space:nowrap;color:#4A4337}' +
+        '#srsnav nav a{text-decoration:none;font-size:.9rem;white-space:nowrap;color:#4A4337;cursor:pointer}' +
         '#srsnav nav a.on{color:#6E2B2B;font-weight:600}' +
+        '#srsnav .snv-who{font-size:.9rem;color:#7A715F;white-space:nowrap}' +
+        '#srsnav .snv-out{font-size:.85rem;color:#7A715F}' +
+        '@media (max-width:1279px){#srsnav .snv-who{display:none}}' +
         '@media (max-width:1080px){#srsnav .snv-sub{display:none}}';
       document.head.appendChild(st);
     }
@@ -287,16 +310,40 @@
     brand.innerHTML = '<span class="snv-logo">Sanskrit Corpus</span><span class="snv-sub">वाणी · 梵典語料庫</span>';
     bar.appendChild(brand);
     var nav = document.createElement('nav');
-    (NAV[ui] || NAV.zh).forEach(function (it) {
+    var who = whoCached();
+    var items = (who.auth ? NAV : NAV_ANON)[ui] || (who.auth ? NAV : NAV_ANON).zh;
+    items.forEach(function (it) {
       var a = document.createElement('a');
       a.href = it[1]; a.textContent = it[0];
       if (it[1] === activeHref) a.className = 'on';
       nav.appendChild(a);
     });
+    if (who.auth) {
+      if (who.admin) {
+        var ad = document.createElement('a');
+        ad.href = '/admin/'; ad.textContent = NAV_ADMIN[ui] || NAV_ADMIN.zh;
+        nav.appendChild(ad);
+      }
+      if (who.name) {
+        var w = document.createElement('span');
+        w.className = 'snv-who'; w.textContent = who.name;
+        nav.appendChild(w);
+      }
+      var lo = document.createElement('a');
+      lo.className = 'snv-out'; lo.textContent = NAV_LOGOUT[ui] || NAV_LOGOUT.zh;
+      lo.onclick = function (e) {
+        e.preventDefault();
+        var f = document.createElement('form');
+        f.method = 'post'; f.action = '/logout';
+        document.body.appendChild(f); f.submit();
+      };
+      nav.appendChild(lo);
+    }
     bar.appendChild(nav);
     hd.appendChild(bar);
     root.appendChild(hd);
     document.body.insertBefore(root, document.body.firstChild);
+    whoRefresh(function () { navbar(ui, activeHref, onLang); });
   }
 
   window.SRS = { bank: bank, cards: cards, prefs: prefs, sync: sync, exportApkg: exportApkg,
