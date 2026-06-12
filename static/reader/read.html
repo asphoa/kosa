@@ -53,6 +53,7 @@
   .cbx .item .n{color:var(--muted);font-size:.7rem;white-space:nowrap;font-variant-numeric:tabular-nums}
   main{padding:.6rem 2rem 4rem;max-width:920px;margin:0 auto}
   .v{padding:.5rem 0;border-bottom:1px solid var(--line)}
+  .v.anchor-hl{background:color-mix(in srgb,var(--hi) 12%,transparent);border-left:3px solid var(--hi);padding-left:.6rem;border-radius:4px}
   .vhead{display:flex;gap:.8rem;cursor:pointer}
   .vhead:hover .txt{color:var(--accent)}
   .vhead .ref{flex:0 0 3em;color:var(--muted);font-size:.72rem;font-variant-numeric:tabular-nums;padding-top:.35em}
@@ -76,6 +77,8 @@
   .byt5lab{font-size:.66rem;color:#3C3489;background:#EEEDFE;border-radius:99px;padding:.1rem .55rem;align-self:center}
   .chip.mc{border-color:#AFA9EC;background:#fdfdff}
   .chip.mc:hover{border-color:#3C3489}
+  .chip.mc.on{background:#3C3489;border-color:#3C3489;color:#fff}
+  .chip.mc.on .ctag{color:#CECBF6}
   #pop .psrc{background:#3C3489;color:#EEEDFE;font-size:.62rem;padding:.1rem .5rem;border-radius:99px;display:none}
   #pop .hbadge{background:#3C3489;color:#EEEDFE;font-size:.62rem;padding:.1rem .5rem;border-radius:99px}
   #pop .hbtn{border:1px solid var(--line);color:#3C3489;background:var(--panel);border-radius:7px;
@@ -337,11 +340,15 @@ function openLive(anchor,form,fromCtx){
   document.getElementById('pSrc').style.display='none';
   document.getElementById('pHbtn').style.display='none';
   document.getElementById('pOk').style.display='none';
-  const g=document.getElementById('pGloss');
-  g.innerHTML=`<div class="pblkb">${esc(T.hload[ui])}</div>`;
+  document.getElementById('pGloss').innerHTML=`<div class="pblkb">${esc(T.hload[ui])}</div>`;
   document.getElementById('pEsc').textContent=T.esc[ui];
   place(anchor);
-  fetch('/api/analyze?word='+encodeURIComponent(form)+'&dicts='+encodeURIComponent(adicts().join(',')),
+  liveFill(form);
+}
+function liveFill(query){
+  // 共用：調 /api/analyze 把 Heritage 分析 + 所選詞典釋義填進詞卡釋義區
+  const g=document.getElementById('pGloss');
+  fetch('/api/analyze?word='+encodeURIComponent(query)+'&dicts='+encodeURIComponent(adicts().join(',')),
         {headers:{Accept:'application/json'}})
     .then(r=>{if(r.status===401)throw 'auth';if(!r.ok)throw r.status;
       const ct=r.headers.get('content-type')||'';if(!ct.includes('json'))throw 'auth';return r.json();})
@@ -351,6 +358,7 @@ function openLive(anchor,form,fromCtx){
         ?`<div class="pblkb">${esc(T.hlogin[ui])} <a href="/login" style="color:var(--accent)">${esc(T.hgo[ui])}</a></div>`
         :`<div class="pblkb">⚠ ${esc(String(err))}</div>`;});
 }
+function authedCached(){try{return !!JSON.parse(localStorage.getItem('srsv1.who')).auth;}catch(e){return false;}}
 function liveWord(w,isParent){
   // 詞卡內可點詞：點擊即對該詞再査 Heritage + 詞典（保留整形/成分上下文作麵包屑）
   const s=document.createElement('span');s.className='hword';s.textContent=w;
@@ -422,6 +430,13 @@ function openPop(chip){
   hb.onclick=e=>{e.stopPropagation();openLive(chip,popWord.form,{vi:vi,ctx:v.t});};
   document.getElementById('pEsc').textContent=T.esc[ui];
   place(chip);
+  // 所選詞典全未收此詞元且已登錄 → 自動回退 Heritage 全庫詞典
+  const entry0=GLOSSES[popWord.lemma]||{};
+  if(!dictSel.some(k=>entry0[k])&&authedCached()){
+    popAnchorEl=chip;
+    document.getElementById('pGloss').innerHTML=`<div class="pblkb">${esc(T.hload[ui])}</div>`;
+    liveFill(popWord.lemma||popWord.form);
+  }
 }
 function openPopM(chip){
   // ByT5 機器標註層的詞卡：同 DCS 模式，但掛「機器標註」徽章以示非金標
@@ -438,6 +453,14 @@ function openPopM(chip){
   hb.onclick=e=>{e.stopPropagation();openLive(chip,popWord.lemma||popWord.form,{vi:vi,ctx:v.t||''});};
   document.getElementById('pEsc').textContent=T.esc[ui];
   place(chip);
+  // ByT5 詞元多不在本文金標詞表（gloss.json）裏——選定詞典全無此詞且已登錄時，
+  // 自動回退 Heritage 全庫詞典（149 萬條），免去再點一下
+  const entry=GLOSSES[popWord.lemma]||{};
+  if(!dictSel.some(k=>entry[k])&&authedCached()){
+    popAnchorEl=chip;
+    document.getElementById('pGloss').innerHTML=`<div class="pblkb">${esc(T.hload[ui])}</div>`;
+    liveFill((popWord.lemma||popWord.form).replace(/-$/,''));
+  }
 }
 function place(anchor){
   // 行內插入：把詞卡掛到所點之詞所在分析塊的 chips 行之後（原地展開，不遮原文）
@@ -553,8 +576,16 @@ function loadText(id){
     fetch('data/'+encodeURIComponent(id)+'.json').then(r=>r.json()),
     fetch('data/'+encodeURIComponent(id)+'.gloss.json').then(r=>r.json()).catch(()=>({})),
     fetch('data/'+encodeURIComponent(id)+'.byt5.json').then(r=>r.ok?r.json():{}).catch(()=>({}))
-  ]).then(([d,g,b])=>{if(TID!==id)return;DATA=d;GLOSSES=g;BYT5=b;render();scrollTo(0,0);})
+  ]).then(([d,g,b])=>{if(TID!==id)return;DATA=d;GLOSSES=g;BYT5=b;render();
+    const ip=parseInt(new URLSearchParams(location.search).get('i')||'',10);
+    if(ip>=1&&ip<=DATA.length)jumpToVerse(ip-1);else scrollTo(0,0);})
     .catch(e=>{out.innerHTML='<p style="color:var(--hi)">load error: '+e+'</p>';});
+}
+function jumpToVerse(i){
+  const el=out.querySelector('.v[data-i="'+i+'"]');
+  if(!el)return;
+  el.classList.add('anchor-hl');
+  requestAnimationFrame(()=>el.scrollIntoView({block:'center'}));
 }
 window.addEventListener('popstate',()=>{const id=new URLSearchParams(location.search).get('t')||'';if(id&&id!==TID)loadText(id);});
 fetch('data/catalog.json').then(r=>r.json()).then(d=>{CAT=d.sort((a,b)=>(b.feat?1:0)-(a.feat?1:0)||a.id.localeCompare(b.id));}).catch(()=>{});
