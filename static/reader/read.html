@@ -178,6 +178,8 @@ const T={
   notin:{zh:'（此詞典未收）',en:'(not in this dictionary)',th:'(ไม่มีในพจนานุกรมนี้)'},
   nolem:{zh:'複合詞整形／未詞元化——點擊用 Heritage 即時解析',en:'compound surface form / unlemmatised — click for live Heritage analysis',th:'รูปสมาส/ไม่มีศัพท์มูล — คลิกเพื่อวิเคราะห์ด้วย Heritage'},
   cpd:{zh:'複合',en:'cpd',th:'สมาส'},
+  noann:{zh:'未標註',en:'no ann.',th:'ยังไม่กำกับ'},
+  noannTitle:{zh:'DCS 金標未標註此詞——點擊用 Heritage 即時解析',en:'Not annotated in DCS — click for live Heritage analysis',th:'DCS ยังไม่กำกับคำนี้ — คลิกเพื่อวิเคราะห์ด้วย Heritage'},
   hbtn:{zh:'Heritage 解析 →',en:'Heritage analysis →',th:'วิเคราะห์ Heritage →'},
   hload:{zh:'Heritage 解析中…',en:'Analysing with Heritage…',th:'กำลังวิเคราะห์…'},
   hnone:{zh:'Heritage 變格/變位表中査無此形（連寫的複合請手動拆分後在「解析閱讀」頁査）。',en:'Form not found in the Heritage inflection tables (for fused compounds, split manually and use the Reader page).',th:'ไม่พบรูปนี้ในตาราง Heritage (สมาสที่เขียนติดกัน โปรดแยกแล้วใช้หน้าอ่านวิเคราะห์)'},
@@ -196,7 +198,71 @@ function fold(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[ṛ�
 function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 const MAP={Case:{Nom:'nom.',Acc:'acc.',Ins:'instr.',Dat:'dat.',Abl:'abl.',Gen:'gen.',Loc:'loc.',Voc:'voc.',Cpd:'⟨cpd⟩'},Gender:{Masc:'m.',Fem:'f.',Neut:'n.'},Number:{Sing:'sg.',Dual:'du.',Plur:'pl.'},Tense:{Pres:'pres.',Past:'past',Fut:'fut.',Aor:'aor.',Perf:'perf.',Impf:'impf.'},Mood:{Ind:'ind.',Sub:'subj.',Opt:'opt.',Imp:'imper.',Jus:'juss.'},Person:{'1':'1','2':'2','3':'3'},Voice:{Act:'act.',Mid:'mid.',Pass:'pass.'},VerbForm:{Gdv:'gdv.',Inf:'inf.',Part:'part.',Conv:'abs.',Fin:''}};
 function morphText(m){if(!m)return T.indecl[ui];const p=[];for(const kv of m.split('|')){const[k,v]=kv.split('=');const l=(MAP[k]&&MAP[k][v])!==undefined?MAP[k][v]:v;if(l)p.push(l);}return p.join(' ')||T.indecl[ui];}
-function analyHTML(v,vi){let h='<div class="ana">';if(v.tr)h+=`<div class="tr"><b>${esc(T.trlabel[ui])}</b>${esc(v.tr)}</div>`;h+='<div class="chips">';(v.w||[]).forEach((s,wi)=>{const noL=!s.l||s.l==='_';h+=noL?`<span class="chip dim" data-form="${esc(s.f)}" data-vi="${vi}" data-wi="${wi}" title="${esc(T.nolem[ui])}"><span class="cf">${esc(s.f)}</span><span class="ctag">${esc(T.cpd[ui])}?</span></span>`:`<span class="chip" data-vi="${vi}" data-wi="${wi}"><span class="cf">${esc(s.f)}</span></span>`;});return h+'</div></div>';}
+function extraTokens(v){
+  // 找出句面（v.t）裏 DCS 標註（v.w）完全沒覆蓋的詞——金標偶有漏標（如 AbhCint 589905 的巨複合）。
+  // 順序對齊：每個句面 token 從當前 w 指針起消耗「摺疊形作其前綴」的條目；一條都消耗不了 → 未標註。
+  const af=s=>fold(s).replace(/[-'ʼ’,;:!?.]/g,'');   // 對齊用摺疊：另剝連字符/避諱號/標點
+  const wlen=x=>{const f=af(x.f||'');return (f&&f!=='_')?f.length:af(x.l||'').length;}; // 形列缺失('_')時用詞元長度
+  // 句級虧損守門：標註行的字符合計明顯少於句面（≥4），才可能存在漏標——
+  // 全標註句（連聲只會讓行長 ≥ 句面長）一律靜默，杜絕對齊噪聲誤報
+  {
+    const toks0=(v.t||'').split(/\s+/).filter(x=>x&&x!=='/'&&x!=='//');
+    const tokLen=toks0.reduce((s,x)=>s+af(x).length,0);
+    const rowLen=(v.w||[]).reduce((s,x)=>(!x.l||x.l==='_')?s:s+wlen(x),0);
+    if(tokLen-rowLen<4)return [];
+  }
+  function ed(a,b){  // Levenshtein（雙行 DP）
+    const n=a.length,m=b.length;if(!n)return m;if(!m)return n;
+    let prev=new Array(m+1),cur=new Array(m+1);
+    for(let j=0;j<=m;j++)prev[j]=j;
+    for(let i=1;i<=n;i++){cur[0]=i;
+      for(let j=1;j<=m;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+      const t=prev;prev=cur;cur=t;}
+    return prev[m];
+  }
+  const toks=(v.t||'').split(/\s+/).filter(x=>x&&x!=='/'&&x!=='//');
+  const w=v.w||[];let wi=0;const extras=[];
+  toks.forEach((tk,ti)=>{
+    const ft=af(tk);let consumed=0;
+    const nxt=ti+1<toks.length?af(toks[ti+1]):null;
+    const futs=toks.slice(ti+1).map(af);   // 其後全部句面詞（遠程認領用）
+    if(wi<w.length&&(!w[wi].l||w[wi].l==='_')&&af(w[wi].f||'')===ft){
+      // 整形行命中：其成分行一路消耗，主邊界＝「下一個句面詞認領」（成分行恰是下個 token），
+      // 長度（target+6）與行數（12）只作脫軌兜底——多重連聲下長度法會漂移，認領法不會
+      wi++;consumed++;
+      let acc=0,guard=0;
+      while(wi<w.length&&w[wi].l&&w[wi].l!=='_'&&guard<12){
+        const wf=af((w[wi].f&&w[wi].f!=='_')?w[wi].f:(w[wi].l||''));
+        // 長度只決定「何時進入尾區」（acc ≥ 整形長-3）；尾區內唯「句面詞認領」能停：
+        // 緊鄰詞認領不限長；更遠的詞（應對下一詞本身缺標的情形）僅 ≥4 字符可認領，防 ca 類歧義。
+        // 連聲增刪令長度漂移，認領才是可靠邊界；中段不檢認領，防下一詞的巧合前綴誤停。
+        if(acc>=ft.length-3&&wf){
+          if(nxt&&(nxt===wf||nxt.startsWith(wf)))break;
+          if(wf.length>=4&&futs.some(x=>x===wf||x.startsWith(wf)))break;
+        }
+        acc+=wf.length;wi++;consumed++;guard++;
+      }
+    }else{
+      // 無整形行的烤製（如薄伽梵歌）：行形是未連聲形，與句面 token 雙側連聲差異花樣繁多，
+      // 規則法不可窮舉——改為編輯距離擇優：試吃 1~8 行，取「拼接 vs token」相似度最優的組合
+      let best=0,bestR=0.42,cat='';
+      for(let k=1;k<=8&&wi+k<=w.length;k++){
+        const row=w[wi+k-1];
+        if(!row.l||row.l==='_')break;
+        cat+=af((row.f&&row.f!=='_')?row.f:(row.l||''));
+        const d=ed(cat,ft),r=d/Math.max(cat.length,ft.length,1);
+        if(r<bestR||(ft.length<=5&&d<=2&&best===0)){bestR=Math.min(r,bestR);best=k;}
+        if(cat.length>ft.length+6)break;
+      }
+      if(best>0){wi+=best;consumed=best;}
+    }
+    if(!consumed)extras.push(tk);
+  });
+  return extras;
+}
+function analyHTML(v,vi){let h='<div class="ana">';if(v.tr)h+=`<div class="tr"><b>${esc(T.trlabel[ui])}</b>${esc(v.tr)}</div>`;h+='<div class="chips">';(v.w||[]).forEach((s,wi)=>{const noL=!s.l||s.l==='_';h+=noL?`<span class="chip dim" data-form="${esc(s.f)}" data-vi="${vi}" data-wi="${wi}" title="${esc(T.nolem[ui])}"><span class="cf">${esc(s.f)}</span><span class="ctag">${esc(T.cpd[ui])}?</span></span>`:`<span class="chip" data-vi="${vi}" data-wi="${wi}"><span class="cf">${esc(s.f&&s.f!=='_'?s.f:s.l)}</span></span>`;});
+  extraTokens(v).forEach(tk=>{h+=`<span class="chip dim" data-form="${esc(tk)}" data-vi="${vi}" title="${esc(T.noannTitle[ui])}"><span class="cf">${esc(tk)}</span><span class="ctag">${esc(T.noann[ui])}</span></span>`;});
+  return h+'</div></div>';}
 function disp(v){let s=v[script]||'';
   // DCS 的半頌分隔 " / " 在天城體/泰文顯示為傳統頓號（含詩節結尾雙頓）
   if(script==='d'&&s.includes(' / '))s=s.replace(/ \/ /g,' । ')+' ॥';
@@ -210,13 +276,17 @@ out.addEventListener('click',e=>{
   const dim=e.target.closest('.chip.dim');
   if(dim){const vi=+dim.dataset.vi,wi=+dim.dataset.wi,v=DATA[vi]||{w:[]};
     // DCS 整形（複合或連聲連寫）的成分：'_' 行之後的若干行，
-    // 收集到「成分摺疊拼長 ≥ 整形摺疊長」為止（連聲合併會使整形略短）
-    const target=fold(dim.dataset.form||'').length;
-    const mem=[];let acc=0;
-    for(let j=wi+1;j<(v.w||[]).length&&mem.length<8;j++){const x=v.w[j];
-      if(!x.l||x.l==='_')break;
-      mem.push(x.f);acc+=fold(x.f).length;
-      if(acc>=target)break;}
+    // 收集到「成分摺疊拼長 ≥ 整形摺疊長」為止（連聲合併會使整形略短）；
+    // 「未標註」chip 無 wi → 無成分可列，直接 Heritage 査整形
+    const mem=[];
+    if(!isNaN(wi)){
+      const target=fold(dim.dataset.form||'').length;
+      let acc=0;
+      for(let j=wi+1;j<(v.w||[]).length&&mem.length<8;j++){const x=v.w[j];
+        if(!x.l||x.l==='_')break;
+        mem.push(x.f);acc+=fold(x.f).length;
+        if(acc>=target)break;}
+    }
     openLive(dim,dim.dataset.form,{vi:vi,ctx:v.t||'',members:mem});e.stopPropagation();return;}
   const chip=e.target.closest('.chip');
   if(chip){openPop(chip);e.stopPropagation();return;}
