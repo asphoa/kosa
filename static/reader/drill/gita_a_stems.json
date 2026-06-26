@@ -1,0 +1,2836 @@
+{
+ "id": "gita-a-stems",
+ "source": "Bhagavadgītā",
+ "desc": "a 詞幹陽/中性名詞，按 Gītā 出現頻率取前 40",
+ "count": 40,
+ "items": [
+  {
+   "lemma": "yoga",
+   "stem": "yoga",
+   "gender": "Mas",
+   "gloss": "yoga ¦ yóg-a, m. [√ yuj] yoking; team; vehicle; 🞄equipment ( of an army ); performance, 🞄employment, use, application, of ( g. , —˚ ); 🞄reme",
+   "freq": 46,
+   "paradigm": {
+    "Ablative|Dual": "yogābhyām",
+    "Ablative|Plural": "yogebhyaḥ",
+    "Ablative|Singular": "yogāt",
+    "Accusative|Dual": "yogau",
+    "Accusative|Plural": "yogān",
+    "Accusative|Singular": "yogam",
+    "Dative|Dual": "yogābhyām",
+    "Dative|Plural": "yogebhyaḥ",
+    "Dative|Singular": "yogāya",
+    "Genitive|Dual": "yogayoḥ",
+    "Genitive|Plural": "yogānām",
+    "Genitive|Singular": "yogasya",
+    "Instrumental|Dual": "yogābhyām",
+    "Instrumental|Plural": "yogaiḥ",
+    "Instrumental|Singular": "yogena",
+    "Locative|Dual": "yogayoḥ",
+    "Locative|Plural": "yogeṣu",
+    "Locative|Singular": "yoge",
+    "Nominative|Dual": "yogau",
+    "Nominative|Plural": "yogāḥ",
+    "Nominative|Singular": "yogaḥ",
+    "Vocative|Dual": "yogau",
+    "Vocative|Plural": "yogāḥ",
+    "Vocative|Singular": "yoga"
+   },
+   "examples": [
+    {
+     "case": "Locative",
+     "number": "Singular",
+     "form": "yoge",
+     "ref": "2.39",
+     "iast": "eṣā te 'bhihitā sāṅkhye buddhir yoge tv imāṃ śṛṇu / buddhyā yukto yayā pārtha karmabandhaṃ prahāsyasi"
+    },
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "yogaḥ",
+     "ref": "2.48",
+     "iast": "yogasthaḥ kuru karmāṇi saṅgaṃ tyaktvā dhanañjaya / siddhyasiddhyoḥ samo bhūtvā samatvaṃ yoga ucyate"
+    },
+    {
+     "case": "Ablative",
+     "number": "Singular",
+     "form": "yogāt",
+     "ref": "2.49",
+     "iast": "dūreṇa hy avaraṃ karma buddhiyogād dhanañjaya / buddhau śaraṇam anviccha kṛpaṇāḥ phalahetavaḥ"
+    },
+    {
+     "case": "Dative",
+     "number": "Singular",
+     "form": "yogāya",
+     "ref": "2.50",
+     "iast": "buddhiyukto jahātīha ubhe sukṛtaduṣkṛte / tasmād yogāya yujyasva yogaḥ karmasu kauśalam"
+    },
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "yogam",
+     "ref": "2.53",
+     "iast": "śrutivipratipannā te yadā sthāsyati niścalā / samādhāv acalā buddhis tadā yogam avāpsyasi"
+    },
+    {
+     "case": "Instrumental",
+     "number": "Singular",
+     "form": "yogena",
+     "ref": "3.3",
+     "iast": "loke 'smin dvividhā niṣṭhā purā proktā mayānagha / jñānayogena sāṅkhyānāṃ karmayogena yoginām"
+    },
+    {
+     "case": "Accusative",
+     "number": "Dual",
+     "form": "yogau",
+     "ref": "5.4",
+     "iast": "sāṃkhyayogau pṛthag bālāḥ pravadanti na paṇḍitāḥ / ekam apy āsthitas samyag ubhayor vindante phalam"
+    },
+    {
+     "case": "Instrumental",
+     "number": "Plural",
+     "form": "yogaiḥ",
+     "ref": "5.5",
+     "iast": "yat sāṃkhyaiḥ prāpyate sthānaṃ tad yogair api gamyate / ekaṃ sāṃkhyaṃ ca yogaṃ ca yaḥ paśyati sa paśyati"
+    }
+   ]
+  },
+  {
+   "lemma": "bhūta",
+   "stem": "bhuuta",
+   "gender": "Neu",
+   "gloss": "bhūta ¦ bhū-tá, pp. become, having been, past; 🞄actually happened; existing, present; being 🞄( compounded with a predicate, especially a 🞄su",
+   "freq": 45,
+   "paradigm": {
+    "Ablative|Dual": "bhūtābhyām",
+    "Ablative|Plural": "bhūtebhyaḥ",
+    "Ablative|Singular": "bhūtāt",
+    "Accusative|Dual": "bhūte",
+    "Accusative|Plural": "bhūtāni",
+    "Accusative|Singular": "bhūtam",
+    "Dative|Dual": "bhūtābhyām",
+    "Dative|Plural": "bhūtebhyaḥ",
+    "Dative|Singular": "bhūtāya",
+    "Genitive|Dual": "bhūtayoḥ",
+    "Genitive|Plural": "bhūtānām",
+    "Genitive|Singular": "bhūtasya",
+    "Instrumental|Dual": "bhūtābhyām",
+    "Instrumental|Plural": "bhūtaiḥ",
+    "Instrumental|Singular": "bhūtena",
+    "Locative|Dual": "bhūtayoḥ",
+    "Locative|Plural": "bhūteṣu",
+    "Locative|Singular": "bhūte",
+    "Nominative|Dual": "bhūte",
+    "Nominative|Plural": "bhūtāni",
+    "Nominative|Singular": "bhūtam",
+    "Vocative|Dual": "bhūte",
+    "Vocative|Plural": "bhūtāni",
+    "Vocative|Singular": "bhūta"
+   },
+   "examples": [
+    {
+     "case": "Nominative",
+     "number": "Plural",
+     "form": "bhūtāni",
+     "ref": "2.28",
+     "iast": "avyaktādīni bhūtāni vyaktamadhyāni bhārata / avyaktanidhanāny eva tatra kā paridevanā"
+    },
+    {
+     "case": "Accusative",
+     "number": "Plural",
+     "form": "bhūtāni",
+     "ref": "2.30",
+     "iast": "dehī nityam avadhyo 'yaṃ dehe sarvasya bhārata / tasmāt sarvāṇi bhūtāni na tvaṃ śocitum arhasi"
+    },
+    {
+     "case": "Genitive",
+     "number": "Plural",
+     "form": "bhūtānām",
+     "ref": "2.69",
+     "iast": "yā niśā sarvabhūtānāṃ tasyāṃ jāgarti saṃyamī / yasyāṃ jāgarti bhūtāni sā niśā paśyato muneḥ"
+    },
+    {
+     "case": "Locative",
+     "number": "Plural",
+     "form": "bhūteṣu",
+     "ref": "3.18",
+     "iast": "naiva tasya kṛtenārtho nākṛteneha kaścana / na cāsya sarvabhūteṣu kaścid arthavyapāśrayaḥ"
+    }
+   ]
+  },
+  {
+   "lemma": "pārtha",
+   "stem": "paartha",
+   "gender": "Mas",
+   "gloss": "pārtha ¦ pārtha, m. met. descendant of Pṛthā, 🞄Yudhiṣṭhira, Bhīmasena, and esp. Arjuna; 🞄 N. : -ja, m. son of Pārtha.",
+   "freq": 40,
+   "paradigm": {
+    "Ablative|Dual": "pārthābhyām",
+    "Ablative|Plural": "pārthebhyaḥ",
+    "Ablative|Singular": "pārthāt",
+    "Accusative|Dual": "pārthau",
+    "Accusative|Plural": "pārthān",
+    "Accusative|Singular": "pārtham",
+    "Dative|Dual": "pārthābhyām",
+    "Dative|Plural": "pārthebhyaḥ",
+    "Dative|Singular": "pārthāya",
+    "Genitive|Dual": "pārthayoḥ",
+    "Genitive|Plural": "pārthānām",
+    "Genitive|Singular": "pārthasya",
+    "Instrumental|Dual": "pārthābhyām",
+    "Instrumental|Plural": "pārthaiḥ",
+    "Instrumental|Singular": "pārthena",
+    "Locative|Dual": "pārthayoḥ",
+    "Locative|Plural": "pārtheṣu",
+    "Locative|Singular": "pārthe",
+    "Nominative|Dual": "pārthau",
+    "Nominative|Plural": "pārthāḥ",
+    "Nominative|Singular": "pārthaḥ",
+    "Vocative|Dual": "pārthau",
+    "Vocative|Plural": "pārthāḥ",
+    "Vocative|Singular": "pārtha"
+   },
+   "examples": [
+    {
+     "case": "Vocative",
+     "number": "Singular",
+     "form": "pārtha",
+     "ref": "1.25",
+     "iast": "bhīṣmadroṇapramukhataḥ sarveṣāṃ ca mahīkṣitām / uvāca pārtha paśyaitān samavetān kurūn iti"
+    },
+    {
+     "case": "Dative",
+     "number": "Singular",
+     "form": "pārthāya",
+     "ref": "11.9",
+     "iast": "evam uktvā tato rājan mahāyogeśvaro hariḥ / darśayām āsa pārthāya paramaṃ rūpam aiśvaram"
+    },
+    {
+     "case": "Genitive",
+     "number": "Singular",
+     "form": "pārthasya",
+     "ref": "18.74",
+     "iast": "ity ahaṃ vāsudevasya pārthasya ca mahātmanaḥ / saṃvādam imam aśrauṣam adbhutaṃ romaharṣaṇam"
+    },
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "pārthaḥ",
+     "ref": "18.78",
+     "iast": "yatra yogeśvaraḥ kṛṣṇo yatra pārtho dhanurdharaḥ / tatra śrīr vijayo bhūtir dhruvā nītir matir mama"
+    }
+   ]
+  },
+  {
+   "lemma": "loka",
+   "stem": "loka",
+   "gender": "Mas",
+   "gloss": "loka ¦ lok-á, m. [ orig. probably uloká, which 🞄is almost invariably used in RV. , and perh. 🞄= (a) va-loká: √ ruc] ( free ) space, room, pl",
+   "freq": 36,
+   "paradigm": {
+    "Ablative|Dual": "lokābhyām",
+    "Ablative|Plural": "lokebhyaḥ",
+    "Ablative|Singular": "lokāt",
+    "Accusative|Dual": "lokau",
+    "Accusative|Plural": "lokān",
+    "Accusative|Singular": "lokam",
+    "Dative|Dual": "lokābhyām",
+    "Dative|Plural": "lokebhyaḥ",
+    "Dative|Singular": "lokāya",
+    "Genitive|Dual": "lokayoḥ",
+    "Genitive|Plural": "lokānām",
+    "Genitive|Singular": "lokasya",
+    "Instrumental|Dual": "lokābhyām",
+    "Instrumental|Plural": "lokaiḥ",
+    "Instrumental|Singular": "lokena",
+    "Locative|Dual": "lokayoḥ",
+    "Locative|Plural": "lokeṣu",
+    "Locative|Singular": "loke",
+    "Nominative|Dual": "lokau",
+    "Nominative|Plural": "lokāḥ",
+    "Nominative|Singular": "lokaḥ",
+    "Vocative|Dual": "lokau",
+    "Vocative|Plural": "lokāḥ",
+    "Vocative|Singular": "loka"
+   },
+   "examples": [
+    {
+     "case": "Locative",
+     "number": "Singular",
+     "form": "loke",
+     "ref": "2.5",
+     "iast": "gurūn ahatvā hi mahānubhāvān śreyaś cartuṃ bhaikṣam apīha loke / hatvārthakāmāṃs tu gurūn ihaiva bhuñjīya bhogān rudhirapradigdhān"
+    },
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "lokaḥ",
+     "ref": "3.9",
+     "iast": "yajñārthāt karmaṇo 'nyatra loko 'yaṃ karmabandhanaḥ / tadarthaṃ karma kaunteya muktasaṅgas samācara"
+    },
+    {
+     "case": "Locative",
+     "number": "Plural",
+     "form": "lokeṣu",
+     "ref": "3.22",
+     "iast": "na me pārthāsti kartavyaṃ triṣu lokeṣu kiṃcana / nānavāptam avāptavyaṃ varta eva ca karmaṇi"
+    },
+    {
+     "case": "Nominative",
+     "number": "Plural",
+     "form": "lokāḥ",
+     "ref": "3.24",
+     "iast": "utsīdeyur ime lokā na kuryāṃ karma ced aham / saṃkarasya ca kartā syām upahanyām imāḥ prajāḥ"
+    },
+    {
+     "case": "Genitive",
+     "number": "Singular",
+     "form": "lokasya",
+     "ref": "5.14",
+     "iast": "na kartṛtvaṃ na karmāṇi lokasya sṛjati prabhuḥ / na karmaphalasaṃyogaṃ svabhāvas tu pravartate"
+    },
+    {
+     "case": "Accusative",
+     "number": "Plural",
+     "form": "lokān",
+     "ref": "6.41",
+     "iast": "prāpya puṇyakṛtāṃ lokān uṣitvā śāśvatīḥ samāḥ / śucīnāṃ śrīmatāṃ gehe yogabhraṣṭo 'bhijāyate"
+    },
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "lokam",
+     "ref": "9.20",
+     "iast": "traividyā māṃ somapāḥ pūtapāpāḥ yajñair iṣṭvā svargatiṃ prārthayante / te puṇyam āsādya surendralokam aśnanti divyān divi devabhogān"
+    },
+    {
+     "case": "Ablative",
+     "number": "Singular",
+     "form": "lokāt",
+     "ref": "12.15",
+     "iast": "yasmān nodvijate loko lokān nodvijate ca yaḥ / harṣāmarṣabhayodvegair mukto yaḥ sa ca me priyaḥ"
+    }
+   ]
+  },
+  {
+   "lemma": "jñāna",
+   "stem": "j~naana",
+   "gender": "Neu",
+   "gloss": "jñāna ¦ n. knowing, becoming acquainted with, knowledge, ( esp. ) the higher knowledge (derived from meditation on the one Universal Spirit)",
+   "freq": 36,
+   "paradigm": {
+    "Ablative|Dual": "jñānābhyām",
+    "Ablative|Plural": "jñānebhyaḥ",
+    "Ablative|Singular": "jñānāt",
+    "Accusative|Dual": "jñāne",
+    "Accusative|Plural": "jñānāni",
+    "Accusative|Singular": "jñānam",
+    "Dative|Dual": "jñānābhyām",
+    "Dative|Plural": "jñānebhyaḥ",
+    "Dative|Singular": "jñānāya",
+    "Genitive|Dual": "jñānayoḥ",
+    "Genitive|Plural": "jñānānām",
+    "Genitive|Singular": "jñānasya",
+    "Instrumental|Dual": "jñānābhyām",
+    "Instrumental|Plural": "jñānaiḥ",
+    "Instrumental|Singular": "jñānena",
+    "Locative|Dual": "jñānayoḥ",
+    "Locative|Plural": "jñāneṣu",
+    "Locative|Singular": "jñāne",
+    "Nominative|Dual": "jñāne",
+    "Nominative|Plural": "jñānāni",
+    "Nominative|Singular": "jñānam",
+    "Vocative|Dual": "jñāne",
+    "Vocative|Plural": "jñānāni",
+    "Vocative|Singular": "jñāna"
+   },
+   "examples": [
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "jñānam",
+     "ref": "3.39",
+     "iast": "āvṛtaṃ jñānam etena jñānino nityavairiṇā / kāmarūpeṇa kaunteya duṣpūreṇānalena ca"
+    },
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "jñānam",
+     "ref": "3.40",
+     "iast": "indriyāṇi mano buddhir asyādhiṣṭhānam ucyate / etair vimohayaty eṣa jñānam āvṛtya dehinam"
+    },
+    {
+     "case": "Locative",
+     "number": "Singular",
+     "form": "jñāne",
+     "ref": "4.33",
+     "iast": "śreyān dravyamayād yajñāj jñānayajñaḥ parantapa / sarvaṃ karmākhilaṃ pārtha jñāne parisamāpyate"
+    },
+    {
+     "case": "Instrumental",
+     "number": "Singular",
+     "form": "jñānena",
+     "ref": "4.38",
+     "iast": "na hi jñānena sadṛśaṃ pavitram iha vidyate / tat svayaṃ yogasaṃsiddhaḥ kālenātmani vindati"
+    },
+    {
+     "case": "Ablative",
+     "number": "Singular",
+     "form": "jñānāt",
+     "ref": "12.12",
+     "iast": "śreyo hi jñānam abhyāsāj jñānād dhyānaṃ viśiṣyate / dhyānāt karmaphalatyāgaḥ tyāgāc chāntir anantaram"
+    },
+    {
+     "case": "Genitive",
+     "number": "Plural",
+     "form": "jñānānām",
+     "ref": "14.1",
+     "iast": "paraṃ bhūyaḥ pravakṣyāmi jñānānāṃ jñānam uttamam / yaj jñātvā munayaḥ sarve parāṃ siddhim ito gatāḥ"
+    },
+    {
+     "case": "Genitive",
+     "number": "Singular",
+     "form": "jñānasya",
+     "ref": "18.50",
+     "iast": "siddhiṃ prāpto yathā brahma tathāpnoti nibodha me / samāsenaiva kaunteya niṣṭhā jñānasya yā parā"
+    }
+   ]
+  },
+  {
+   "lemma": "yajña",
+   "stem": "yaj~na",
+   "gender": "Mas",
+   "gloss": "yajña ¦ yaj-ñá, m. worship ( in prayer or praise ); 🞄sacrificial rite, sacrifice (to, of, by, —˚ ).",
+   "freq": 32,
+   "paradigm": {
+    "Ablative|Dual": "yajñābhyām",
+    "Ablative|Plural": "yajñebhyaḥ",
+    "Ablative|Singular": "yajñāt",
+    "Accusative|Dual": "yajñau",
+    "Accusative|Plural": "yajñān",
+    "Accusative|Singular": "yajñam",
+    "Dative|Dual": "yajñābhyām",
+    "Dative|Plural": "yajñebhyaḥ",
+    "Dative|Singular": "yajñāya",
+    "Genitive|Dual": "yajñayoḥ",
+    "Genitive|Plural": "yajñānām",
+    "Genitive|Singular": "yajñasya",
+    "Instrumental|Dual": "yajñābhyām",
+    "Instrumental|Plural": "yajñaiḥ",
+    "Instrumental|Singular": "yajñena",
+    "Locative|Dual": "yajñayoḥ",
+    "Locative|Plural": "yajñeṣu",
+    "Locative|Singular": "yajñe",
+    "Nominative|Dual": "yajñau",
+    "Nominative|Plural": "yajñāḥ",
+    "Nominative|Singular": "yajñaḥ",
+    "Vocative|Dual": "yajñau",
+    "Vocative|Plural": "yajñāḥ",
+    "Vocative|Singular": "yajña"
+   },
+   "examples": [
+    {
+     "case": "Instrumental",
+     "number": "Plural",
+     "form": "yajñaiḥ",
+     "ref": "3.10",
+     "iast": "saha yajñaiḥ prajāḥ sṛṣṭvā purovāca prajāpatiḥ / anena prasaviṣyadhvam eṣa vo 'stv iṣṭakāmadhuk"
+    },
+    {
+     "case": "Ablative",
+     "number": "Singular",
+     "form": "yajñāt",
+     "ref": "3.14",
+     "iast": "annād bhavanti bhūtāni parjanyād annasaṃbhavaḥ / yajñād bhavati parjanyo yajñaḥ karmasamudbhavaḥ"
+    },
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "yajñaḥ",
+     "ref": "3.14",
+     "iast": "annād bhavanti bhūtāni parjanyād annasaṃbhavaḥ / yajñād bhavati parjanyo yajñaḥ karmasamudbhavaḥ"
+    },
+    {
+     "case": "Locative",
+     "number": "Singular",
+     "form": "yajñe",
+     "ref": "3.15",
+     "iast": "karma brahmodbhavaṃ viddhi brahmākṣarasamudbhavam / tasmāt sarvagataṃ brahma nityaṃ yajñe pratiṣṭhitam"
+    },
+    {
+     "case": "Dative",
+     "number": "Singular",
+     "form": "yajñāya",
+     "ref": "4.23",
+     "iast": "gatasaṅgasya muktasya jñānāvasthitacetasaḥ / yajñāyācarataḥ karma samagraṃ pravilīyate"
+    },
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "yajñam",
+     "ref": "4.25",
+     "iast": "daivam evāpare yajñaṃ yoginaḥ paryupāsate / brahmāgnāv apare yajñaṃ yajñenaivopajuhvati"
+    },
+    {
+     "case": "Instrumental",
+     "number": "Singular",
+     "form": "yajñena",
+     "ref": "4.25",
+     "iast": "daivam evāpare yajñaṃ yoginaḥ paryupāsate / brahmāgnāv apare yajñaṃ yajñenaivopajuhvati"
+    },
+    {
+     "case": "Nominative",
+     "number": "Plural",
+     "form": "yajñāḥ",
+     "ref": "4.28",
+     "iast": "dravyayajñās tapoyajñā yogayajñās tathāpare / svādhyāyajñānayajñāś ca yatayaḥ saṃśitavratāḥ"
+    },
+    {
+     "case": "Locative",
+     "number": "Plural",
+     "form": "yajñeṣu",
+     "ref": "8.28",
+     "iast": "vedeṣu yajñeṣu tapassu caiva dāne ca yat puṇyaphalaṃ pradiṣṭam / atyeti tat sarvam idaṃ viditvā yogī paraṃ sthānam upaiti cādyam"
+    },
+    {
+     "case": "Genitive",
+     "number": "Plural",
+     "form": "yajñānām",
+     "ref": "9.24",
+     "iast": "ahaṃ hi sarvayajñānāṃ bhoktā ca prabhur eva ca / na tu mām abhijānanti tattvenātaś cyavanti te"
+    }
+   ]
+  },
+  {
+   "lemma": "kaunteya",
+   "stem": "kaunteya",
+   "gender": "Mas",
+   "gloss": "kaunteya ¦ m. metron. fr. Kuntī , N. of Yudhiṣṭhira , Bhīma-sena , and Arjuna , MBh. iii, 19 ; Nal. ; Hit.",
+   "freq": 26,
+   "paradigm": {
+    "Ablative|Dual": "kaunteyābhyām",
+    "Ablative|Plural": "kaunteyebhyaḥ",
+    "Ablative|Singular": "kaunteyāt",
+    "Accusative|Dual": "kaunteyau",
+    "Accusative|Plural": "kaunteyān",
+    "Accusative|Singular": "kaunteyam",
+    "Dative|Dual": "kaunteyābhyām",
+    "Dative|Plural": "kaunteyebhyaḥ",
+    "Dative|Singular": "kaunteyāya",
+    "Genitive|Dual": "kaunteyayoḥ",
+    "Genitive|Plural": "kaunteyānām",
+    "Genitive|Singular": "kaunteyasya",
+    "Instrumental|Dual": "kaunteyābhyām",
+    "Instrumental|Plural": "kaunteyaiḥ",
+    "Instrumental|Singular": "kaunteyena",
+    "Locative|Dual": "kaunteyayoḥ",
+    "Locative|Plural": "kaunteyeṣu",
+    "Locative|Singular": "kaunteye",
+    "Nominative|Dual": "kaunteyau",
+    "Nominative|Plural": "kaunteyāḥ",
+    "Nominative|Singular": "kaunteyaḥ",
+    "Vocative|Dual": "kaunteyau",
+    "Vocative|Plural": "kaunteyāḥ",
+    "Vocative|Singular": "kaunteya"
+   },
+   "examples": [
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "kaunteyaḥ",
+     "ref": "1.27",
+     "iast": "śvaśurān suhṛdaś caiva senayor ubhayor api / tān samīkṣya sa kaunteyaḥ sarvān bandhūn avasthitān"
+    },
+    {
+     "case": "Vocative",
+     "number": "Singular",
+     "form": "kaunteya",
+     "ref": "2.3",
+     "iast": "mā klaibyaṃ gaccha kaunteya naitat tvayy upapadyate / kṣudraṃ hṛdayadaurbalyaṃ tyaktvottiṣṭha parantapa"
+    }
+   ]
+  },
+  {
+   "lemma": "arjuna",
+   "stem": "arjuna",
+   "gender": "Mas",
+   "gloss": "arjuna ¦ árj-una, a. ( ī ) white, bright; m. N. 🞄 of a son of Pāṇḍu.",
+   "freq": 25,
+   "paradigm": {
+    "Ablative|Dual": "arjunābhyām",
+    "Ablative|Plural": "arjunebhyaḥ",
+    "Ablative|Singular": "arjunāt",
+    "Accusative|Dual": "arjunau",
+    "Accusative|Plural": "arjunān",
+    "Accusative|Singular": "arjunam",
+    "Dative|Dual": "arjunābhyām",
+    "Dative|Plural": "arjunebhyaḥ",
+    "Dative|Singular": "arjunāya",
+    "Genitive|Dual": "arjunayoḥ",
+    "Genitive|Plural": "arjunānām",
+    "Genitive|Singular": "arjunasya",
+    "Instrumental|Dual": "arjunābhyām",
+    "Instrumental|Plural": "arjunaiḥ",
+    "Instrumental|Singular": "arjunena",
+    "Locative|Dual": "arjunayoḥ",
+    "Locative|Plural": "arjuneṣu",
+    "Locative|Singular": "arjune",
+    "Nominative|Dual": "arjunau",
+    "Nominative|Plural": "arjunāḥ",
+    "Nominative|Singular": "arjunaḥ",
+    "Vocative|Dual": "arjunau",
+    "Vocative|Plural": "arjunāḥ",
+    "Vocative|Singular": "arjuna"
+   },
+   "examples": [
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "arjunaḥ",
+     "ref": "1.47",
+     "iast": "evam uktvārjunaḥ saṃkhye rathopastha upāviśat / visṛjya saśaraṃ cāpaṃ śokasaṃvignamānasaḥ"
+    },
+    {
+     "case": "Vocative",
+     "number": "Singular",
+     "form": "arjuna",
+     "ref": "2.2",
+     "iast": "kutas tvā kaśmalam idaṃ viṣame samupasthitam / anāryajuṣṭam asvargyam akīrtikaram arjuna"
+    },
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "arjunam",
+     "ref": "11.50",
+     "iast": "ity arjunaṃ vāsudevas tathoktvā svakaṃ rūpaṃ darśayām āsa bhūyaḥ / āśvāsayām āsa ca bhītam enaṃ bhūtvā punas saumyavapur mahātmā"
+    },
+    {
+     "case": "Genitive",
+     "number": "Dual",
+     "form": "arjunayoḥ",
+     "ref": "18.76",
+     "iast": "rājan saṃsmṛtya saṃsmṛtya saṃvādam imam adbhutam / keśavārjunayoḥ puṇyaṃ hṛṣyāmi ca muhur muhuḥ"
+    }
+   ]
+  },
+  {
+   "lemma": "artha",
+   "stem": "artha",
+   "gender": "Mas",
+   "gloss": "artha ¦ ar-tha, n. ( V. ), m. business, work; aim, 🞄purpose; cause; meaning; advantage, profit, 🞄use, utility, the useful; reward; gain; pro",
+   "freq": 23,
+   "paradigm": {
+    "Ablative|Dual": "arthābhyām",
+    "Ablative|Plural": "arthebhyaḥ",
+    "Ablative|Singular": "arthāt",
+    "Accusative|Dual": "arthau",
+    "Accusative|Plural": "arthān",
+    "Accusative|Singular": "artham",
+    "Dative|Dual": "arthābhyām",
+    "Dative|Plural": "arthebhyaḥ",
+    "Dative|Singular": "arthāya",
+    "Genitive|Dual": "arthayoḥ",
+    "Genitive|Plural": "arthānām",
+    "Genitive|Singular": "arthasya",
+    "Instrumental|Dual": "arthābhyām",
+    "Instrumental|Plural": "arthaiḥ",
+    "Instrumental|Singular": "arthena",
+    "Locative|Dual": "arthayoḥ",
+    "Locative|Plural": "artheṣu",
+    "Locative|Singular": "arthe",
+    "Nominative|Dual": "arthau",
+    "Nominative|Plural": "arthāḥ",
+    "Nominative|Singular": "arthaḥ",
+    "Vocative|Dual": "arthau",
+    "Vocative|Plural": "arthāḥ",
+    "Vocative|Singular": "artha"
+   },
+   "examples": [
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "artham",
+     "ref": "1.7",
+     "iast": "asmākaṃ tu viśiṣṭā ye tān nibodha dvijottama / nāyakā mama sainyasya saṃjñārthaṃ tān bravīmi te"
+    },
+    {
+     "case": "Locative",
+     "number": "Singular",
+     "form": "arthe",
+     "ref": "1.9",
+     "iast": "anye ca bahavaḥ śūrā madarthe tyaktajīvitāḥ / nānāśastrapraharaṇās sarve yuddhaviśāradāḥ"
+    },
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "arthaḥ",
+     "ref": "2.46",
+     "iast": "yāvān artha udapāne sarvataḥ saṃplutodake / tāvān sarveṣu vedeṣu brāhmaṇasya vijānataḥ"
+    },
+    {
+     "case": "Ablative",
+     "number": "Plural",
+     "form": "arthebhyaḥ",
+     "ref": "2.68",
+     "iast": "tasmād yasya mahābāho nigṛhītāni sarvaśaḥ / indriyāṇīndriyārthebhyas tasya prajñā pratiṣṭhitā"
+    },
+    {
+     "case": "Accusative",
+     "number": "Plural",
+     "form": "arthān",
+     "ref": "3.6",
+     "iast": "karmendriyāṇi saṃyamya ya āste manasā smaran / indriyārthān vimūḍhātmā mithyācāraḥ sa ucyate"
+    },
+    {
+     "case": "Dative",
+     "number": "Singular",
+     "form": "arthāya",
+     "ref": "4.8",
+     "iast": "paritrāṇāya sādhūnāṃ vināśāya ca duṣkṛtām / dharmasaṃsthāpanārthāya saṃbhavāmi yuge yuge"
+    },
+    {
+     "case": "Locative",
+     "number": "Plural",
+     "form": "artheṣu",
+     "ref": "6.4",
+     "iast": "yadā hi nendriyārtheṣu na karmasv anuṣajjate / sarvasaṅkalpasaṃnyāsī yogārūḍhas tadocyate"
+    }
+   ]
+  },
+  {
+   "lemma": "bhāva",
+   "stem": "bhaava",
+   "gender": "Mas",
+   "gloss": "bhāva ¦ bhāv-a, m. becoming, arising, occurring; 🞄turning into ( —˚ ), transformation into 🞄( lc. ); being, existence; endurance, continuanc",
+   "freq": 23,
+   "paradigm": {
+    "Ablative|Dual": "bhāvābhyām",
+    "Ablative|Plural": "bhāvebhyaḥ",
+    "Ablative|Singular": "bhāvāt",
+    "Accusative|Dual": "bhāvau",
+    "Accusative|Plural": "bhāvān",
+    "Accusative|Singular": "bhāvam",
+    "Dative|Dual": "bhāvābhyām",
+    "Dative|Plural": "bhāvebhyaḥ",
+    "Dative|Singular": "bhāvāya",
+    "Genitive|Dual": "bhāvayoḥ",
+    "Genitive|Plural": "bhāvānām",
+    "Genitive|Singular": "bhāvasya",
+    "Instrumental|Dual": "bhāvābhyām",
+    "Instrumental|Plural": "bhāvaiḥ",
+    "Instrumental|Singular": "bhāvena",
+    "Locative|Dual": "bhāvayoḥ",
+    "Locative|Plural": "bhāveṣu",
+    "Locative|Singular": "bhāve",
+    "Nominative|Dual": "bhāvau",
+    "Nominative|Plural": "bhāvāḥ",
+    "Nominative|Singular": "bhāvaḥ",
+    "Vocative|Dual": "bhāvau",
+    "Vocative|Plural": "bhāvāḥ",
+    "Vocative|Singular": "bhāva"
+   },
+   "examples": [
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "bhāvaḥ",
+     "ref": "2.16",
+     "iast": "nāsato vidyate bhāvo nābhāvo vidyate sataḥ / ubhayor api dṛṣṭo 'ntas tv anayos tattvadarśibhiḥ"
+    },
+    {
+     "case": "Nominative",
+     "number": "Plural",
+     "form": "bhāvāḥ",
+     "ref": "7.12",
+     "iast": "ye caiva sāttvikā bhāvā rājasās tāmasāś ca ye / matta eveti tān viddhi na tv ahaṃ teṣu te mayi"
+    },
+    {
+     "case": "Instrumental",
+     "number": "Plural",
+     "form": "bhāvaiḥ",
+     "ref": "7.13",
+     "iast": "tribhir guṇamayair bhāvair ebhiḥ sarvam idaṃ jagat / mohitaṃ nābhijānāti mām ebhyaḥ param avyayam"
+    },
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "bhāvam",
+     "ref": "7.15",
+     "iast": "na māṃ duṣkṛtino mūḍhāḥ prapadyante narādhamāḥ / māyayāpahṛtajñānā āsuraṃ bhāvam āśritāḥ"
+    },
+    {
+     "case": "Locative",
+     "number": "Plural",
+     "form": "bhāveṣu",
+     "ref": "10.17",
+     "iast": "kathaṃ vidyām ahaṃ yogī tvāṃ sadā paricintayan / keṣu keṣu ca bhāveṣu cintyo 'si bhagavan mayā"
+    },
+    {
+     "case": "Dative",
+     "number": "Singular",
+     "form": "bhāvāya",
+     "ref": "13.18",
+     "iast": "iti kṣetraṃ tathā jñānaṃ jñeyaṃ coktaṃ samāsataḥ / madbhakta etad vijñāya madbhāvāyopapadyate"
+    },
+    {
+     "case": "Instrumental",
+     "number": "Singular",
+     "form": "bhāvena",
+     "ref": "15.19",
+     "iast": "yo mām evam asaṃmūḍho jānāti puruṣottamam / sa sarvavid bhajati māṃ sarvabhāvena bhārata"
+    },
+    {
+     "case": "Locative",
+     "number": "Singular",
+     "form": "bhāve",
+     "ref": "17.26",
+     "iast": "sadbhāve sādhubhāve ca sad ity etat prayujyate / praśaste karmaṇi tathā sacchabdaḥ pārtha yujyate"
+    },
+    {
+     "case": "Accusative",
+     "number": "Plural",
+     "form": "bhāvān",
+     "ref": "18.21",
+     "iast": "pṛthaktvena tu yaj jñānaṃ nānābhāvān pṛthagvidhān / vetti sarveṣu bhūteṣu taj jñānaṃ viddhi rājasam"
+    }
+   ]
+  },
+  {
+   "lemma": "bhārata",
+   "stem": "bhaarata",
+   "gender": "Mas",
+   "gloss": "bhārata ¦ bhā́rata, a. ( ī ) derived from the Bharata 🞄(Ṛtvij) or bearing the sacrifice (?), ep. 🞄 of Agni; descended from Bharata; belongin",
+   "freq": 22,
+   "paradigm": {
+    "Ablative|Dual": "bhāratābhyām",
+    "Ablative|Plural": "bhāratebhyaḥ",
+    "Ablative|Singular": "bhāratāt",
+    "Accusative|Dual": "bhāratau",
+    "Accusative|Plural": "bhāratān",
+    "Accusative|Singular": "bhāratam",
+    "Dative|Dual": "bhāratābhyām",
+    "Dative|Plural": "bhāratebhyaḥ",
+    "Dative|Singular": "bhāratāya",
+    "Genitive|Dual": "bhāratayoḥ",
+    "Genitive|Plural": "bhāratānām",
+    "Genitive|Singular": "bhāratasya",
+    "Instrumental|Dual": "bhāratābhyām",
+    "Instrumental|Plural": "bhārataiḥ",
+    "Instrumental|Singular": "bhāratena",
+    "Locative|Dual": "bhāratayoḥ",
+    "Locative|Plural": "bhārateṣu",
+    "Locative|Singular": "bhārate",
+    "Nominative|Dual": "bhāratau",
+    "Nominative|Plural": "bhāratāḥ",
+    "Nominative|Singular": "bhārataḥ",
+    "Vocative|Dual": "bhāratau",
+    "Vocative|Plural": "bhāratāḥ",
+    "Vocative|Singular": "bhārata"
+   },
+   "examples": [
+    {
+     "case": "Vocative",
+     "number": "Singular",
+     "form": "bhārata",
+     "ref": "1.24",
+     "iast": "evam ukto hṛṣīkeśo guḍākeśena bhārata / senayor ubhayor madhye sthāpayitvā rathottamam"
+    }
+   ]
+  },
+  {
+   "lemma": "sukha",
+   "stem": "sukha",
+   "gender": "Neu",
+   "gloss": "sukha ¦ su-khá, a. having a good axle-hole, 🞄running easily ( only of cars in RV. ); comfortable, 🞄pleasant, milk ( rare in V. , very 🞄commo",
+   "freq": 21,
+   "paradigm": {
+    "Ablative|Dual": "sukhābhyām",
+    "Ablative|Plural": "sukhebhyaḥ",
+    "Ablative|Singular": "sukhāt",
+    "Accusative|Dual": "sukhe",
+    "Accusative|Plural": "sukhāni",
+    "Accusative|Singular": "sukham",
+    "Dative|Dual": "sukhābhyām",
+    "Dative|Plural": "sukhebhyaḥ",
+    "Dative|Singular": "sukhāya",
+    "Genitive|Dual": "sukhayoḥ",
+    "Genitive|Plural": "sukhānām",
+    "Genitive|Singular": "sukhasya",
+    "Instrumental|Dual": "sukhābhyām",
+    "Instrumental|Plural": "sukhaiḥ",
+    "Instrumental|Singular": "sukhena",
+    "Locative|Dual": "sukhayoḥ",
+    "Locative|Plural": "sukheṣu",
+    "Locative|Singular": "sukhe",
+    "Nominative|Dual": "sukhe",
+    "Nominative|Plural": "sukhāni",
+    "Nominative|Singular": "sukham",
+    "Vocative|Dual": "sukhe",
+    "Vocative|Plural": "sukhāni",
+    "Vocative|Singular": "sukha"
+   },
+   "examples": [
+    {
+     "case": "Accusative",
+     "number": "Plural",
+     "form": "sukhāni",
+     "ref": "1.32",
+     "iast": "na kāṅkṣe vijayaṃ kṛṣṇa na ca rājyaṃ sukhāni ca / kiṃ no rājyena govinda kiṃ bhogair jīvitena vā"
+    },
+    {
+     "case": "Nominative",
+     "number": "Plural",
+     "form": "sukhāni",
+     "ref": "1.33",
+     "iast": "yeṣām arthe kāṅkṣitaṃ no rājyaṃ bhogāḥ sukhāni ca / ta ime 'vasthitā yuddhe prāṇāṃs tyaktvā dhanāni ca"
+    },
+    {
+     "case": "Locative",
+     "number": "Plural",
+     "form": "sukheṣu",
+     "ref": "2.56",
+     "iast": "duḥkheṣv anudvignamanāḥ sukheṣu vigataspṛhaḥ / vītarāgabhayakrodhaḥ sthitadhīr munir ucyate"
+    },
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "sukham",
+     "ref": "2.66",
+     "iast": "nāsti buddhir ayuktasya na cāyuktasya bhāvanā / na cābhāvayataḥ śāntir aśāntasya kutaḥ sukham"
+    },
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "sukham",
+     "ref": "5.21",
+     "iast": "bāhyasparśeṣv asaktātmā vindaty ātmani yaḥ sukham / sa brahmayogayuktātmā sukham akṣayam aśnute"
+    },
+    {
+     "case": "Instrumental",
+     "number": "Singular",
+     "form": "sukhena",
+     "ref": "6.28",
+     "iast": "evaṃ yuñjan sadātmānaṃ yogī vigatakalmaṣaḥ / sukhena brahmasaṃsparśam atyantaṃ sukham aśnute"
+    },
+    {
+     "case": "Locative",
+     "number": "Singular",
+     "form": "sukhe",
+     "ref": "14.9",
+     "iast": "sattvaṃ sukhe sañjayati rajaḥ karmaṇi bhārata / jñānam āvṛtya tu tamaḥ pramāde sañjayaty uta"
+    },
+    {
+     "case": "Genitive",
+     "number": "Singular",
+     "form": "sukhasya",
+     "ref": "14.27",
+     "iast": "brahmaṇo hi pratiṣṭhāham amṛtasyāvyayasya ca / śāśvatasya ca dharmasya sukhasyaikāntikasya ca"
+    }
+   ]
+  },
+  {
+   "lemma": "phala",
+   "stem": "phala",
+   "gender": "Neu",
+   "gloss": "phala ¦ phál-a, n. ( —˚ a. ā or ī ) fruit ( esp. of a 🞄tree ); kernel of a fruit ( rare ); fruit = consequence, 🞄effect, result; reward, rec",
+   "freq": 21,
+   "paradigm": {
+    "Ablative|Dual": "phalābhyām",
+    "Ablative|Plural": "phalebhyaḥ",
+    "Ablative|Singular": "phalāt",
+    "Accusative|Dual": "phale",
+    "Accusative|Plural": "phalāni",
+    "Accusative|Singular": "phalam",
+    "Dative|Dual": "phalābhyām",
+    "Dative|Plural": "phalebhyaḥ",
+    "Dative|Singular": "phalāya",
+    "Genitive|Dual": "phalayoḥ",
+    "Genitive|Plural": "phalānām",
+    "Genitive|Singular": "phalasya",
+    "Instrumental|Dual": "phalābhyām",
+    "Instrumental|Plural": "phalaiḥ",
+    "Instrumental|Singular": "phalena",
+    "Locative|Dual": "phalayoḥ",
+    "Locative|Plural": "phaleṣu",
+    "Locative|Singular": "phale",
+    "Nominative|Dual": "phale",
+    "Nominative|Plural": "phalāni",
+    "Nominative|Singular": "phalam",
+    "Vocative|Dual": "phale",
+    "Vocative|Plural": "phalāni",
+    "Vocative|Singular": "phala"
+   },
+   "examples": [
+    {
+     "case": "Locative",
+     "number": "Plural",
+     "form": "phaleṣu",
+     "ref": "2.47",
+     "iast": "karmaṇy evādhikāras te mā phaleṣu kadācana / mā karmaphalahetur bhūḥ mā te saṅgo 'stv akarmaṇi"
+    },
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "phalam",
+     "ref": "2.51",
+     "iast": "karmajaṃ buddhiyuktā hi phalaṃ tyaktvā manīṣiṇaḥ / janmabandhavinirmuktāḥ padaṃ gacchanty anāmayam"
+    },
+    {
+     "case": "Locative",
+     "number": "Singular",
+     "form": "phale",
+     "ref": "4.14",
+     "iast": "na māṃ karmāṇi limpanti na me karmaphale spṛhā / iti māṃ yo 'bhijānāti karmabhir na sa badhyate"
+    },
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "phalam",
+     "ref": "7.23",
+     "iast": "antavat tu phalaṃ teṣāṃ tad bhavaty alpamedhasām / devān devayajño yānti madbhaktā yānti mām api"
+    },
+    {
+     "case": "Instrumental",
+     "number": "Plural",
+     "form": "phalaiḥ",
+     "ref": "9.28",
+     "iast": "śubhāśubhaphalair evaṃ mokṣyase karmabandhanaiḥ / saṃnyāsayogayuktātmā vimukto mām upaiṣyasi"
+    },
+    {
+     "case": "Nominative",
+     "number": "Plural",
+     "form": "phalāni",
+     "ref": "18.6",
+     "iast": "etāny api tu karmāṇi saṅgaṃ tyaktvā phalāni ca / kartavyānīti me pārtha niścitaṃ matam uttamam"
+    }
+   ]
+  },
+  {
+   "lemma": "indriya",
+   "stem": "indriya",
+   "gender": "Neu",
+   "gloss": "indriya ¦ indriyá, a. belonging to, like or 🞄dear to Indra; m. companion of Indra; n. 🞄Indraʼs might; dominion; mighty deed; 🞄vigour, energy",
+   "freq": 20,
+   "paradigm": {
+    "Ablative|Dual": "indriyābhyām",
+    "Ablative|Plural": "indriyebhyaḥ",
+    "Ablative|Singular": "indriyāt",
+    "Accusative|Dual": "indriye",
+    "Accusative|Plural": "indriyāṇi",
+    "Accusative|Singular": "indriyam",
+    "Dative|Dual": "indriyābhyām",
+    "Dative|Plural": "indriyebhyaḥ",
+    "Dative|Singular": "indriyāya",
+    "Genitive|Dual": "indriyayoḥ",
+    "Genitive|Plural": "indriyāṇām",
+    "Genitive|Singular": "indriyasya",
+    "Instrumental|Dual": "indriyābhyām",
+    "Instrumental|Plural": "indriyaiḥ",
+    "Instrumental|Singular": "indriyeṇa",
+    "Locative|Dual": "indriyayoḥ",
+    "Locative|Plural": "indriyeṣu",
+    "Locative|Singular": "indriye",
+    "Nominative|Dual": "indriye",
+    "Nominative|Plural": "indriyāṇi",
+    "Nominative|Singular": "indriyam",
+    "Vocative|Dual": "indriye",
+    "Vocative|Plural": "indriyāṇi",
+    "Vocative|Singular": "indriya"
+   },
+   "examples": [
+    {
+     "case": "Genitive",
+     "number": "Plural",
+     "form": "indriyāṇām",
+     "ref": "2.8",
+     "iast": "na hi prapaśyāmi mamāpanudyād yac chokam ucchoṣaṇam indriyāṇām / avāpya bhūmāv asapatnam ṛddhaṃ rājyaṃ surāṇām api cādhipatyam"
+    },
+    {
+     "case": "Accusative",
+     "number": "Plural",
+     "form": "indriyāṇi",
+     "ref": "2.58",
+     "iast": "yadā saṃharate cāyaṃ kūrmo 'ṅgānīva sarvaśaḥ / indriyāṇīndriyārthebhyas tasya prajñā pratiṣṭhitā"
+    },
+    {
+     "case": "Nominative",
+     "number": "Plural",
+     "form": "indriyāṇi",
+     "ref": "2.60",
+     "iast": "yatato hy api kaunteya puruṣasya vipaścitaḥ / indriyāṇi pramāthīni haranti prasabhaṃ manaḥ"
+    },
+    {
+     "case": "Instrumental",
+     "number": "Plural",
+     "form": "indriyaiḥ",
+     "ref": "2.64",
+     "iast": "rāgadveṣaviyuktais tu viṣayān indriyaiś caran / ātmavaśyair vidheyātmā prasādam adhigacchati"
+    },
+    {
+     "case": "Genitive",
+     "number": "Singular",
+     "form": "indriyasya",
+     "ref": "3.34",
+     "iast": "indriyasyendriyasyārthe rāgadveṣau vyavasthitau / tayor na vaśam āgacchet tau hy asya paripanthinau"
+    },
+    {
+     "case": "Ablative",
+     "number": "Plural",
+     "form": "indriyebhyaḥ",
+     "ref": "3.42",
+     "iast": "indriyāṇi parāṇy āhur indriyebhyaḥ paraṃ manaḥ / manasas tu parā buddhir yo buddheḥ paratas tu saḥ"
+    }
+   ]
+  },
+  {
+   "lemma": "kāma",
+   "stem": "kaama",
+   "gender": "Mas",
+   "gloss": "kāma ¦ kā́ma, m. wish, desire, for ( d. , g. , lc. ); 🞄intention; pleasure; desired object; benefit; 🞄( sexual ) love; —˚ , a. ( often after",
+   "freq": 19,
+   "paradigm": {
+    "Ablative|Dual": "kāmābhyām",
+    "Ablative|Plural": "kāmebhyaḥ",
+    "Ablative|Singular": "kāmāt",
+    "Accusative|Dual": "kāmau",
+    "Accusative|Plural": "kāmān",
+    "Accusative|Singular": "kāmam",
+    "Dative|Dual": "kāmābhyām",
+    "Dative|Plural": "kāmebhyaḥ",
+    "Dative|Singular": "kāmāya",
+    "Genitive|Dual": "kāmayoḥ",
+    "Genitive|Plural": "kāmānām",
+    "Genitive|Singular": "kāmasya",
+    "Instrumental|Dual": "kāmābhyām",
+    "Instrumental|Plural": "kāmaiḥ",
+    "Instrumental|Singular": "kāmena",
+    "Locative|Dual": "kāmayoḥ",
+    "Locative|Plural": "kāmeṣu",
+    "Locative|Singular": "kāme",
+    "Nominative|Dual": "kāmau",
+    "Nominative|Plural": "kāmāḥ",
+    "Nominative|Singular": "kāmaḥ",
+    "Vocative|Dual": "kāmau",
+    "Vocative|Plural": "kāmāḥ",
+    "Vocative|Singular": "kāma"
+   },
+   "examples": [
+    {
+     "case": "Accusative",
+     "number": "Plural",
+     "form": "kāmān",
+     "ref": "1.22",
+     "iast": "yāvad etān nirīkṣe 'haṃ yoddhukāmān avasthitān / kair mayā saha yoddhavyam asmin raṇasamudyame"
+    },
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "kāmaḥ",
+     "ref": "2.62",
+     "iast": "dhyāyato viṣayān puṃsaḥ saṅgas teṣūpajāyate / saṅgāt saṃjāyate kāmaḥ kāmāt krodho 'bhijāyate"
+    },
+    {
+     "case": "Ablative",
+     "number": "Singular",
+     "form": "kāmāt",
+     "ref": "2.62",
+     "iast": "dhyāyato viṣayān puṃsaḥ saṅgas teṣūpajāyate / saṅgāt saṃjāyate kāmaḥ kāmāt krodho 'bhijāyate"
+    },
+    {
+     "case": "Nominative",
+     "number": "Plural",
+     "form": "kāmāḥ",
+     "ref": "2.70",
+     "iast": "āpūryamāṇam acalapratiṣṭhaṃ samudram āpaḥ praviśanti yadvat / tadvat kāmā yaṃ praviśanti sarve sa śāntim āpnoti na kāmakāmī"
+    },
+    {
+     "case": "Ablative",
+     "number": "Plural",
+     "form": "kāmebhyaḥ",
+     "ref": "6.18",
+     "iast": "yadā viniyataṃ cittam ātmany evāvatiṣṭhate / nisspṛhaḥ sarvakāmebhyo yukta ity ucyate tadā"
+    },
+    {
+     "case": "Instrumental",
+     "number": "Plural",
+     "form": "kāmaiḥ",
+     "ref": "7.20",
+     "iast": "kāmais tais tair hṛtajñānāḥ prapadyante 'nyadevatāḥ / taṃ taṃ niyamam āsthāya prakṛtyā niyatāḥ svayā"
+    },
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "kāmam",
+     "ref": "16.10",
+     "iast": "kāmam āśritya duṣpūraṃ dambhamānamadānvitāḥ / mohād gṛhītvāsadgrāhān pravartante 'śucivratāḥ"
+    }
+   ]
+  },
+  {
+   "lemma": "puruṣa",
+   "stem": "puru.sa",
+   "gender": "Mas",
+   "gloss": "puruṣa ¦ púru-ṣa, m. ( metrically often lengthened 🞄to pū́-), man; human being ( pl. people; mankind); 🞄person ( with daṇḍa, m. punishment 🞄",
+   "freq": 18,
+   "paradigm": {
+    "Ablative|Dual": "puruṣābhyām",
+    "Ablative|Plural": "puruṣebhyaḥ",
+    "Ablative|Singular": "puruṣāt",
+    "Accusative|Dual": "puruṣau",
+    "Accusative|Plural": "puruṣān",
+    "Accusative|Singular": "puruṣam",
+    "Dative|Dual": "puruṣābhyām",
+    "Dative|Plural": "puruṣebhyaḥ",
+    "Dative|Singular": "puruṣāya",
+    "Genitive|Dual": "puruṣayoḥ",
+    "Genitive|Plural": "puruṣāṇām",
+    "Genitive|Singular": "puruṣasya",
+    "Instrumental|Dual": "puruṣābhyām",
+    "Instrumental|Plural": "puruṣaiḥ",
+    "Instrumental|Singular": "puruṣeṇa",
+    "Locative|Dual": "puruṣayoḥ",
+    "Locative|Plural": "puruṣeṣu",
+    "Locative|Singular": "puruṣe",
+    "Nominative|Dual": "puruṣau",
+    "Nominative|Plural": "puruṣāḥ",
+    "Nominative|Singular": "puruṣaḥ",
+    "Vocative|Dual": "puruṣau",
+    "Vocative|Plural": "puruṣāḥ",
+    "Vocative|Singular": "puruṣa"
+   },
+   "examples": [
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "puruṣam",
+     "ref": "2.15",
+     "iast": "yaṃ hi na vyathayanty ete puruṣaṃ puruṣarṣabha / samaduḥkhasukhaṃ dhīraṃ so 'mṛtatvāya kalpate"
+    },
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "puruṣaḥ",
+     "ref": "2.21",
+     "iast": "vedāvināśinaṃ nityaṃ ya enam ajam avyayam / kathaṃ sa puruṣaḥ pārtha kaṃ ghātayati hanti kam"
+    },
+    {
+     "case": "Genitive",
+     "number": "Singular",
+     "form": "puruṣasya",
+     "ref": "2.60",
+     "iast": "yatato hy api kaunteya puruṣasya vipaścitaḥ / indriyāṇi pramāthīni haranti prasabhaṃ manaḥ"
+    },
+    {
+     "case": "Nominative",
+     "number": "Plural",
+     "form": "puruṣāḥ",
+     "ref": "9.3",
+     "iast": "aśraddadhānāḥ puruṣā dharmasyāsya parantapa / aprāpya māṃ nivartante mṛtyusaṃsāravartmani"
+    },
+    {
+     "case": "Nominative",
+     "number": "Dual",
+     "form": "puruṣau",
+     "ref": "15.16",
+     "iast": "dvāv imau puruṣau loke kṣaraś cākṣara eva ca / kṣaras sarvāṇi bhūtāni kūṭastho 'kṣara ucyate"
+    }
+   ]
+  },
+  {
+   "lemma": "guṇa",
+   "stem": "gu.na",
+   "gender": "Mas",
+   "gloss": "guṇa ¦ guṇ-á, strand, thread, string, rope; 🞄wick; bow-string; lute-string; species; constituent 🞄 of policy (of which there are six or 🞄fou",
+   "freq": 17,
+   "paradigm": {
+    "Ablative|Dual": "guṇābhyām",
+    "Ablative|Plural": "guṇebhyaḥ",
+    "Ablative|Singular": "guṇāt",
+    "Accusative|Dual": "guṇau",
+    "Accusative|Plural": "guṇān",
+    "Accusative|Singular": "guṇam",
+    "Dative|Dual": "guṇābhyām",
+    "Dative|Plural": "guṇebhyaḥ",
+    "Dative|Singular": "guṇāya",
+    "Genitive|Dual": "guṇayoḥ",
+    "Genitive|Plural": "guṇānām",
+    "Genitive|Singular": "guṇasya",
+    "Instrumental|Dual": "guṇābhyām",
+    "Instrumental|Plural": "guṇaiḥ",
+    "Instrumental|Singular": "guṇena",
+    "Locative|Dual": "guṇayoḥ",
+    "Locative|Plural": "guṇeṣu",
+    "Locative|Singular": "guṇe",
+    "Nominative|Dual": "guṇau",
+    "Nominative|Plural": "guṇāḥ",
+    "Nominative|Singular": "guṇaḥ",
+    "Vocative|Dual": "guṇau",
+    "Vocative|Plural": "guṇāḥ",
+    "Vocative|Singular": "guṇa"
+   },
+   "examples": [
+    {
+     "case": "Instrumental",
+     "number": "Plural",
+     "form": "guṇaiḥ",
+     "ref": "3.5",
+     "iast": "na hi kaścit kṣaṇam api jātu tiṣṭhaty akarmakṛt / kāryate hy avaśaḥ karma sarvaḥ prakṛtijair guṇaiḥ"
+    },
+    {
+     "case": "Nominative",
+     "number": "Plural",
+     "form": "guṇāḥ",
+     "ref": "3.28",
+     "iast": "tattvavit tu mahābāho guṇakarmavibhāgayoḥ / guṇā guṇeṣu vartanta iti matvā na sajjate"
+    },
+    {
+     "case": "Locative",
+     "number": "Plural",
+     "form": "guṇeṣu",
+     "ref": "3.28",
+     "iast": "tattvavit tu mahābāho guṇakarmavibhāgayoḥ / guṇā guṇeṣu vartanta iti matvā na sajjate"
+    },
+    {
+     "case": "Accusative",
+     "number": "Plural",
+     "form": "guṇān",
+     "ref": "13.19",
+     "iast": "prakṛtiṃ puruṣaṃ caiva viddhy anādī ubhāv api / vikārāṃś ca guṇāṃś caiva viddhi prakṛtisaṃbhavān"
+    },
+    {
+     "case": "Ablative",
+     "number": "Plural",
+     "form": "guṇebhyaḥ",
+     "ref": "14.19",
+     "iast": "nānyaṃ guṇebhyaḥ kartāraṃ yadā draṣṭānupaśyati / guṇebhyaś ca paraṃ vetti madbhāvaṃ so 'dhigacchati"
+    },
+    {
+     "case": "Ablative",
+     "number": "Singular",
+     "form": "guṇataḥ",
+     "ref": "18.29",
+     "iast": "buddher bhedaṃ dhṛteś caiva guṇatas trividhaṃ śṛṇu / procyamānam aśeṣeṇa pṛthaktvena dhanaṃjaya"
+    }
+   ]
+  },
+  {
+   "lemma": "deva",
+   "stem": "deva",
+   "gender": "Mas",
+   "gloss": "deva ¦ dev-á, a. ( ī́ ) heavenly, divine ( also fig. ); 🞄celestial, deity, god, divinity ( sts. of malevolent 🞄beings ); (god among men =) p",
+   "freq": 17,
+   "paradigm": {
+    "Ablative|Dual": "devābhyām",
+    "Ablative|Plural": "devebhyaḥ",
+    "Ablative|Singular": "devāt",
+    "Accusative|Dual": "devau",
+    "Accusative|Plural": "devān",
+    "Accusative|Singular": "devam",
+    "Dative|Dual": "devābhyām",
+    "Dative|Plural": "devebhyaḥ",
+    "Dative|Singular": "devāya",
+    "Genitive|Dual": "devayoḥ",
+    "Genitive|Plural": "devānām",
+    "Genitive|Singular": "devasya",
+    "Instrumental|Dual": "devābhyām",
+    "Instrumental|Plural": "devaiḥ",
+    "Instrumental|Singular": "devena",
+    "Locative|Dual": "devayoḥ",
+    "Locative|Plural": "deveṣu",
+    "Locative|Singular": "deve",
+    "Nominative|Dual": "devau",
+    "Nominative|Plural": "devāḥ",
+    "Nominative|Singular": "devaḥ",
+    "Vocative|Dual": "devau",
+    "Vocative|Plural": "devāḥ",
+    "Vocative|Singular": "deva"
+   },
+   "examples": [
+    {
+     "case": "Accusative",
+     "number": "Plural",
+     "form": "devān",
+     "ref": "3.11",
+     "iast": "devān bhāvayatānena te devā bhāvayantu vaḥ / parasparaṃ bhāvayantaḥ śreyaḥ param avāpsyatha"
+    },
+    {
+     "case": "Nominative",
+     "number": "Plural",
+     "form": "devāḥ",
+     "ref": "3.11",
+     "iast": "devān bhāvayatānena te devā bhāvayantu vaḥ / parasparaṃ bhāvayantaḥ śreyaḥ param avāpsyatha"
+    },
+    {
+     "case": "Genitive",
+     "number": "Plural",
+     "form": "devānām",
+     "ref": "10.2",
+     "iast": "na me viduḥ suragaṇāḥ prabhavaṃ na maharṣayaḥ / aham ādir hi devānāṃ maharṣīṇāṃ ca sarvaśaḥ"
+    },
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "devam",
+     "ref": "11.11",
+     "iast": "divyamālyāmbaradharaṃ divyagandhānulepanam / sarvāścaryamayaṃ devam anantaṃ viśvatomukham"
+    },
+    {
+     "case": "Vocative",
+     "number": "Singular",
+     "form": "deva",
+     "ref": "11.15",
+     "iast": "paśyāmi devāṃs tava deva dehe sarvāṃs tathā bhūtaviśeṣasaṅgān / brahmāṇam īśaṃ kamalāsanastham ṛṣīṃś ca sarvān uragāṃś ca dīptān"
+    },
+    {
+     "case": "Locative",
+     "number": "Plural",
+     "form": "deveṣu",
+     "ref": "18.40",
+     "iast": "na tad asti pṛthivyāṃ vā divi deveṣu vā punaḥ / sattvaṃ prakṛtijair muktaṃ yad ebhiḥ syāt tribhir guṇaiḥ"
+    }
+   ]
+  },
+  {
+   "lemma": "dharma",
+   "stem": "dharma",
+   "gender": "Mas",
+   "gloss": "dharma ¦ dhár-ma, m. established order, usage, 🞄institution, custom, prescription; rule; duty; 🞄virtue, moral merit, good works; right; just",
+   "freq": 15,
+   "paradigm": {
+    "Ablative|Dual": "dharmābhyām",
+    "Ablative|Plural": "dharmebhyaḥ",
+    "Ablative|Singular": "dharmāt",
+    "Accusative|Dual": "dharmau",
+    "Accusative|Plural": "dharmān",
+    "Accusative|Singular": "dharmam",
+    "Dative|Dual": "dharmābhyām",
+    "Dative|Plural": "dharmebhyaḥ",
+    "Dative|Singular": "dharmāya",
+    "Genitive|Dual": "dharmayoḥ",
+    "Genitive|Plural": "dharmāṇām",
+    "Genitive|Singular": "dharmasya",
+    "Instrumental|Dual": "dharmābhyām",
+    "Instrumental|Plural": "dharmaiḥ",
+    "Instrumental|Singular": "dharmeṇa",
+    "Locative|Dual": "dharmayoḥ",
+    "Locative|Plural": "dharmeṣu",
+    "Locative|Singular": "dharme",
+    "Nominative|Dual": "dharmau",
+    "Nominative|Plural": "dharmāḥ",
+    "Nominative|Singular": "dharmaḥ",
+    "Vocative|Dual": "dharmau",
+    "Vocative|Plural": "dharmāḥ",
+    "Vocative|Singular": "dharma"
+   },
+   "examples": [
+    {
+     "case": "Nominative",
+     "number": "Plural",
+     "form": "dharmāḥ",
+     "ref": "1.40",
+     "iast": "kulakṣaye praṇaśyanti kuladharmāḥ sanātanāḥ / dharme naṣṭe kulaṃ kṛtsnam adharmo 'bhibhavaty uta"
+    },
+    {
+     "case": "Locative",
+     "number": "Singular",
+     "form": "dharme",
+     "ref": "1.40",
+     "iast": "kulakṣaye praṇaśyanti kuladharmāḥ sanātanāḥ / dharme naṣṭe kulaṃ kṛtsnam adharmo 'bhibhavaty uta"
+    },
+    {
+     "case": "Genitive",
+     "number": "Plural",
+     "form": "dharmāṇām",
+     "ref": "1.44",
+     "iast": "utsannakuladharmāṇāṃ manuṣyāṇāṃ ñanārdana / narake niyataṃ vāso bhavatīty anuśuśruma"
+    },
+    {
+     "case": "Genitive",
+     "number": "Singular",
+     "form": "dharmasya",
+     "ref": "2.40",
+     "iast": "nehābhikramanāśo 'sti pratyavāyo na vidyate / svalpam apy asya dharmasya trāyate mahato bhayāt"
+    },
+    {
+     "case": "Ablative",
+     "number": "Singular",
+     "form": "dharmāt",
+     "ref": "3.35",
+     "iast": "śreyān svadharmo viguṇaḥ paradharmāt svanuṣṭhitāt / svadharme nidhanaṃ śreyaḥ paradharmo bhayāvahaḥ"
+    },
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "dharmaḥ",
+     "ref": "3.35",
+     "iast": "śreyān svadharmo viguṇaḥ paradharmāt svanuṣṭhitāt / svadharme nidhanaṃ śreyaḥ paradharmo bhayāvahaḥ"
+    },
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "dharmam",
+     "ref": "9.21",
+     "iast": "te taṃ bhuktvā svargalokaṃ viśālaṃ kṣīṇe puṇye martyalokaṃ viśanti / evaṃ trayīdharmam anuprapannāḥ gatāgataṃ kāmakāmā labhante"
+    },
+    {
+     "case": "Accusative",
+     "number": "Plural",
+     "form": "dharmān",
+     "ref": "18.66",
+     "iast": "sarvadharmān parityajya mām ekaṃ śaraṇaṃ vraja / ahaṃ tvā sarvapāpebhyo mokṣayiṣyāmi mā śucaḥ"
+    }
+   ]
+  },
+  {
+   "lemma": "saṅga",
+   "stem": "safga",
+   "gender": "Mas",
+   "gloss": "saṅga ¦ 1. saṅg-a, m. ( —˚ a. ā, ī ) sticking, 🞄obstruction; attachment (to), touch, 🞄contact, with ( lc. , —˚ ); association, intercourse, ",
+   "freq": 15,
+   "paradigm": {
+    "Ablative|Dual": "saṅgābhyām",
+    "Ablative|Plural": "saṅgebhyaḥ",
+    "Ablative|Singular": "saṅgāt",
+    "Accusative|Dual": "saṅgau",
+    "Accusative|Plural": "saṅgān",
+    "Accusative|Singular": "saṅgam",
+    "Dative|Dual": "saṅgābhyām",
+    "Dative|Plural": "saṅgebhyaḥ",
+    "Dative|Singular": "saṅgāya",
+    "Genitive|Dual": "saṅgayoḥ",
+    "Genitive|Plural": "saṅgānām",
+    "Genitive|Singular": "saṅgasya",
+    "Instrumental|Dual": "saṅgābhyām",
+    "Instrumental|Plural": "saṅgaiḥ",
+    "Instrumental|Singular": "saṅgena",
+    "Locative|Dual": "saṅgayoḥ",
+    "Locative|Plural": "saṅgeṣu",
+    "Locative|Singular": "saṅge",
+    "Nominative|Dual": "saṅgau",
+    "Nominative|Plural": "saṅgāḥ",
+    "Nominative|Singular": "saṅgaḥ",
+    "Vocative|Dual": "saṅgau",
+    "Vocative|Plural": "saṅgāḥ",
+    "Vocative|Singular": "saṅga"
+   },
+   "examples": [
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "saṅgaḥ",
+     "ref": "2.47",
+     "iast": "karmaṇy evādhikāras te mā phaleṣu kadācana / mā karmaphalahetur bhūḥ mā te saṅgo 'stv akarmaṇi"
+    },
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "saṅgam",
+     "ref": "2.48",
+     "iast": "yogasthaḥ kuru karmāṇi saṅgaṃ tyaktvā dhanañjaya / siddhyasiddhyoḥ samo bhūtvā samatvaṃ yoga ucyate"
+    },
+    {
+     "case": "Ablative",
+     "number": "Singular",
+     "form": "saṅgāt",
+     "ref": "2.62",
+     "iast": "dhyāyato viṣayān puṃsaḥ saṅgas teṣūpajāyate / saṅgāt saṃjāyate kāmaḥ kāmāt krodho 'bhijāyate"
+    },
+    {
+     "case": "Genitive",
+     "number": "Singular",
+     "form": "saṅgasya",
+     "ref": "4.23",
+     "iast": "gatasaṅgasya muktasya jñānāvasthitacetasaḥ / yajñāyācarataḥ karma samagraṃ pravilīyate"
+    },
+    {
+     "case": "Accusative",
+     "number": "Plural",
+     "form": "saṅgān",
+     "ref": "11.15",
+     "iast": "paśyāmi devāṃs tava deva dehe sarvāṃs tathā bhūtaviśeṣasaṅgān / brahmāṇam īśaṃ kamalāsanastham ṛṣīṃś ca sarvān uragāṃś ca dīptān"
+    },
+    {
+     "case": "Instrumental",
+     "number": "Singular",
+     "form": "saṅgena",
+     "ref": "14.6",
+     "iast": "tatra sattvaṃ nirmalatvāt prakāśakam anāmayam / sukhasaṅgena badhnāti jñānasaṅgena cānagha"
+    }
+   ]
+  },
+  {
+   "lemma": "bhakta",
+   "stem": "bhakta",
+   "gender": "Mas",
+   "gloss": "bhakta ¦ bhak-tá, pp. (√ bhaj) devoted, etc. ; 🞄 m. worshipper; n. food; meal: -kara, m. preparer 🞄of food, cook; -cchanda, n. appetite; 🞄 -",
+   "freq": 15,
+   "paradigm": {
+    "Ablative|Dual": "bhaktābhyām",
+    "Ablative|Plural": "bhaktebhyaḥ",
+    "Ablative|Singular": "bhaktāt",
+    "Accusative|Dual": "bhaktau",
+    "Accusative|Plural": "bhaktān",
+    "Accusative|Singular": "bhaktam",
+    "Dative|Dual": "bhaktābhyām",
+    "Dative|Plural": "bhaktebhyaḥ",
+    "Dative|Singular": "bhaktāya",
+    "Genitive|Dual": "bhaktayoḥ",
+    "Genitive|Plural": "bhaktānām",
+    "Genitive|Singular": "bhaktasya",
+    "Instrumental|Dual": "bhaktābhyām",
+    "Instrumental|Plural": "bhaktaiḥ",
+    "Instrumental|Singular": "bhaktena",
+    "Locative|Dual": "bhaktayoḥ",
+    "Locative|Plural": "bhakteṣu",
+    "Locative|Singular": "bhakte",
+    "Nominative|Dual": "bhaktau",
+    "Nominative|Plural": "bhaktāḥ",
+    "Nominative|Singular": "bhaktaḥ",
+    "Vocative|Dual": "bhaktau",
+    "Vocative|Plural": "bhaktāḥ",
+    "Vocative|Singular": "bhakta"
+   },
+   "examples": [
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "bhaktaḥ",
+     "ref": "4.3",
+     "iast": "sa evāyaṃ mayā te 'dya yogaḥ proktaḥ purātanaḥ / bhakto 'sti me sakhā ceti rahasyaṃ hy etad uttamam"
+    },
+    {
+     "case": "Nominative",
+     "number": "Plural",
+     "form": "bhaktāḥ",
+     "ref": "7.23",
+     "iast": "antavat tu phalaṃ teṣāṃ tad bhavaty alpamedhasām / devān devayajño yānti madbhaktā yānti mām api"
+    },
+    {
+     "case": "Locative",
+     "number": "Plural",
+     "form": "bhakteṣu",
+     "ref": "18.68",
+     "iast": "ya idaṃ paramaṃ guhyaṃ madbhakteṣv abhidhāsyati / bhaktiṃ mayi parāṃ kṛtvā mām evaiṣyaty asaṃśayaḥ"
+    }
+   ]
+  },
+  {
+   "lemma": "rūpa",
+   "stem": "ruupa",
+   "gender": "Neu",
+   "gloss": "rūpa ¦ rūpá, n. appearance, colour ( esp. pl. ), 🞄form, shape; dream or phantom shapes ( pl. ; 🞄 V. ); likeness, image, reflexion; grammatic",
+   "freq": 15,
+   "paradigm": {
+    "Ablative|Dual": "rūpābhyām",
+    "Ablative|Plural": "rūpebhyaḥ",
+    "Ablative|Singular": "rūpāt",
+    "Accusative|Dual": "rūpe",
+    "Accusative|Plural": "rūpāṇi",
+    "Accusative|Singular": "rūpam",
+    "Dative|Dual": "rūpābhyām",
+    "Dative|Plural": "rūpebhyaḥ",
+    "Dative|Singular": "rūpāya",
+    "Genitive|Dual": "rūpayoḥ",
+    "Genitive|Plural": "rūpāṇām",
+    "Genitive|Singular": "rūpasya",
+    "Instrumental|Dual": "rūpābhyām",
+    "Instrumental|Plural": "rūpaiḥ",
+    "Instrumental|Singular": "rūpeṇa",
+    "Locative|Dual": "rūpayoḥ",
+    "Locative|Plural": "rūpeṣu",
+    "Locative|Singular": "rūpe",
+    "Nominative|Dual": "rūpe",
+    "Nominative|Plural": "rūpāṇi",
+    "Nominative|Singular": "rūpam",
+    "Vocative|Dual": "rūpe",
+    "Vocative|Plural": "rūpāṇi",
+    "Vocative|Singular": "rūpa"
+   },
+   "examples": [
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "rūpam",
+     "ref": "11.3",
+     "iast": "evam etad yathāttha tvam ātmānaṃ parameśvara / draṣṭum icchāmi te rūpam aiśvaraṃ puruṣottama"
+    },
+    {
+     "case": "Accusative",
+     "number": "Plural",
+     "form": "rūpāṇi",
+     "ref": "11.5",
+     "iast": "paśya me pārtha rūpāṇi śataśo 'tha sahasraśaḥ / nānāvidhāni divyāni nānāvarṇākṛtīni ca"
+    },
+    {
+     "case": "Instrumental",
+     "number": "Singular",
+     "form": "rūpeṇa",
+     "ref": "11.46",
+     "iast": "kirīṭinaṃ gadinaṃ cakrahastam icchāmi tvāṃ draṣṭum ahaṃ tathaiva / tenaiva rūpeṇa caturbhujena sahasrabāho bhava viśvamūrte"
+    },
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "rūpam",
+     "ref": "11.47",
+     "iast": "mayā prasannena tavārjunedaṃ rūpaṃ paraṃ darśitam ātmayogāt / tejomayaṃ viśvam anantam ādyaṃ yan me tvadanyena na dṛṣṭapūrvam"
+    },
+    {
+     "case": "Genitive",
+     "number": "Singular",
+     "form": "rūpasya",
+     "ref": "11.52",
+     "iast": "sudurdarśam idaṃ rūpaṃ dṛṣṭavān asi yan mama / devā apy asya rūpasya nityaṃ darśanakāṅkṣiṇaḥ"
+    }
+   ]
+  },
+  {
+   "lemma": "stha",
+   "stem": "stha",
+   "gender": "Mas",
+   "gloss": "stha ¦ stha, ṣṭha ṣṭha, a. —˚ [√ sthā] standing, 🞄sitting, situated, staying, abiding, existing 🞄(in, on, among); being in ( an age or coudi",
+   "freq": 14,
+   "paradigm": {
+    "Ablative|Dual": "sthābhyām",
+    "Ablative|Plural": "sthebhyaḥ",
+    "Ablative|Singular": "sthāt",
+    "Accusative|Dual": "sthau",
+    "Accusative|Plural": "sthān",
+    "Accusative|Singular": "stham",
+    "Dative|Dual": "sthābhyām",
+    "Dative|Plural": "sthebhyaḥ",
+    "Dative|Singular": "sthāya",
+    "Genitive|Dual": "sthayoḥ",
+    "Genitive|Plural": "sthānām",
+    "Genitive|Singular": "sthasya",
+    "Instrumental|Dual": "sthābhyām",
+    "Instrumental|Plural": "sthaiḥ",
+    "Instrumental|Singular": "sthena",
+    "Locative|Dual": "sthayoḥ",
+    "Locative|Plural": "stheṣu",
+    "Locative|Singular": "sthe",
+    "Nominative|Dual": "sthau",
+    "Nominative|Plural": "sthāḥ",
+    "Nominative|Singular": "sthaḥ",
+    "Vocative|Dual": "sthau",
+    "Vocative|Plural": "sthāḥ",
+    "Vocative|Singular": "stha"
+   },
+   "examples": [
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "sthaḥ",
+     "ref": "2.45",
+     "iast": "traiguṇyaviṣayā vedā nistraiguṇyo bhavārjuna / nirdvandvo nityasattvastho niryogakṣema ātmavān"
+    },
+    {
+     "case": "Genitive",
+     "number": "Singular",
+     "form": "sthasya",
+     "ref": "2.54",
+     "iast": "sthitaprajñasya kā bhāṣā samādhisthasya keśava / sthitadhīḥ kiṃ prabhāṣate kim āsīta vrajeta kim"
+    },
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "stham",
+     "ref": "4.42",
+     "iast": "tasmād ajñānasaṃbhūtaṃ hṛtsthaṃ jñānāsinātmanaḥ / chittvainaṃ saṃśayaṃ yogam ātiṣṭhottiṣṭha bhārata"
+    },
+    {
+     "case": "Nominative",
+     "number": "Plural",
+     "form": "sthāḥ",
+     "ref": "14.18",
+     "iast": "ūrdhvaṃ gacchanti sattvasthā madhye tiṣṭhanti rājasāḥ / jaghanyaguṇavṛttisthā adho gacchanti tāmasāḥ"
+    }
+   ]
+  },
+  {
+   "lemma": "priya",
+   "stem": "priya",
+   "gender": "Mas",
+   "gloss": "priya ¦ priy-á, a. [√ prī] dear, beloved, of ( d. , 🞄 g. , lc. , —˚ ); favourite, cherished; pleasing, 🞄agreeable; dear, expensive ( very ra",
+   "freq": 14,
+   "paradigm": {
+    "Ablative|Dual": "priyābhyām",
+    "Ablative|Plural": "priyebhyaḥ",
+    "Ablative|Singular": "priyāt",
+    "Accusative|Dual": "priyau",
+    "Accusative|Plural": "priyān",
+    "Accusative|Singular": "priyam",
+    "Dative|Dual": "priyābhyām",
+    "Dative|Plural": "priyebhyaḥ",
+    "Dative|Singular": "priyāya",
+    "Genitive|Dual": "priyayoḥ",
+    "Genitive|Plural": "priyāṇām",
+    "Genitive|Singular": "priyasya",
+    "Instrumental|Dual": "priyābhyām",
+    "Instrumental|Plural": "priyaiḥ",
+    "Instrumental|Singular": "priyeṇa",
+    "Locative|Dual": "priyayoḥ",
+    "Locative|Plural": "priyeṣu",
+    "Locative|Singular": "priye",
+    "Nominative|Dual": "priyau",
+    "Nominative|Plural": "priyāḥ",
+    "Nominative|Singular": "priyaḥ",
+    "Vocative|Dual": "priyau",
+    "Vocative|Plural": "priyāḥ",
+    "Vocative|Singular": "priya"
+   },
+   "examples": [
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "priyaḥ",
+     "ref": "7.17",
+     "iast": "teṣāṃ jñānī nityayuktaḥ ekabhaktir viśiṣyate / priyo hi jñānino 'tyartham ahaṃ sa ca mama priyaḥ"
+    },
+    {
+     "case": "Dative",
+     "number": "Singular",
+     "form": "priyāya",
+     "ref": "11.44",
+     "iast": "tasmāt praṇamya praṇidhāya kāryaṃ prasādaye tvām aham īśam īḍyam / piteva putrasya sakheva sakhyuḥ priyaḥ priyāyārhasi deva soḍhum"
+    },
+    {
+     "case": "Nominative",
+     "number": "Plural",
+     "form": "priyāḥ",
+     "ref": "12.20",
+     "iast": "ye tu dharmyāmṛtam idaṃ yathoktaṃ paryupāsate / śraddadhānā matparamā bhaktās te 'tīva me priyāḥ"
+    }
+   ]
+  },
+  {
+   "lemma": "sattva",
+   "stem": "sattva",
+   "gender": "Neu",
+   "gloss": "sattva ¦ sat-tvá, n. [being-ness] V. , C. : being, 🞄existence, reality; essence, nature, innate disposition, 🞄character; C. : strong charact",
+   "freq": 14,
+   "paradigm": {
+    "Ablative|Dual": "sattvābhyām",
+    "Ablative|Plural": "sattvebhyaḥ",
+    "Ablative|Singular": "sattvāt",
+    "Accusative|Dual": "sattve",
+    "Accusative|Plural": "sattvāni",
+    "Accusative|Singular": "sattvam",
+    "Dative|Dual": "sattvābhyām",
+    "Dative|Plural": "sattvebhyaḥ",
+    "Dative|Singular": "sattvāya",
+    "Genitive|Dual": "sattvayoḥ",
+    "Genitive|Plural": "sattvānām",
+    "Genitive|Singular": "sattvasya",
+    "Instrumental|Dual": "sattvābhyām",
+    "Instrumental|Plural": "sattvaiḥ",
+    "Instrumental|Singular": "sattvena",
+    "Locative|Dual": "sattvayoḥ",
+    "Locative|Plural": "sattveṣu",
+    "Locative|Singular": "sattve",
+    "Nominative|Dual": "sattve",
+    "Nominative|Plural": "sattvāni",
+    "Nominative|Singular": "sattvam",
+    "Vocative|Dual": "sattve",
+    "Vocative|Plural": "sattvāni",
+    "Vocative|Singular": "sattva"
+   },
+   "examples": [
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "sattvam",
+     "ref": "10.36",
+     "iast": "dyūtaṃ chalayatām asmi tejas tejasvinām aham / jayo 'smi vyavasāyo 'smi sattvaṃ sattvavatām aham"
+    },
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "sattvam",
+     "ref": "14.6",
+     "iast": "tatra sattvaṃ nirmalatvāt prakāśakam anāmayam / sukhasaṅgena badhnāti jñānasaṅgena cānagha"
+    },
+    {
+     "case": "Locative",
+     "number": "Singular",
+     "form": "sattve",
+     "ref": "14.14",
+     "iast": "yadā sattve pravṛddhe tu pralayaṃ yāti dehabhṛt / tadottamavidāṃ lokān amalān pratipadyate"
+    },
+    {
+     "case": "Ablative",
+     "number": "Singular",
+     "form": "sattvāt",
+     "ref": "14.17",
+     "iast": "sattvāt saṃjāyate jñānaṃ rajaso lobha eva ca / pramādamohau tamaso bhavato 'jñānam eva ca"
+    }
+   ]
+  },
+  {
+   "lemma": "jana",
+   "stem": "jana",
+   "gender": "Mas",
+   "gloss": "jana ¦ ján-a, m. creature; man; person; race, 🞄tribe; people, subjects; folks, -kind ( often 🞄 —˚ with coll. mg. ); low person; this person;",
+   "freq": 13,
+   "paradigm": {
+    "Ablative|Dual": "janābhyām",
+    "Ablative|Plural": "janebhyaḥ",
+    "Ablative|Singular": "janāt",
+    "Accusative|Dual": "janau",
+    "Accusative|Plural": "janān",
+    "Accusative|Singular": "janam",
+    "Dative|Dual": "janābhyām",
+    "Dative|Plural": "janebhyaḥ",
+    "Dative|Singular": "janāya",
+    "Genitive|Dual": "janayoḥ",
+    "Genitive|Plural": "janānām",
+    "Genitive|Singular": "janasya",
+    "Instrumental|Dual": "janābhyām",
+    "Instrumental|Plural": "janaiḥ",
+    "Instrumental|Singular": "janena",
+    "Locative|Dual": "janayoḥ",
+    "Locative|Plural": "janeṣu",
+    "Locative|Singular": "jane",
+    "Nominative|Dual": "janau",
+    "Nominative|Plural": "janāḥ",
+    "Nominative|Singular": "janaḥ",
+    "Vocative|Dual": "janau",
+    "Vocative|Plural": "janāḥ",
+    "Vocative|Singular": "jana"
+   },
+   "examples": [
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "janam",
+     "ref": "1.28",
+     "iast": "kṛpayā parayāviṣṭo viṣīdann idam abravīt / dṛṣṭvemaṃ svajanaṃ kṛṣṇa yuyutsuṃ samupasthitam"
+    },
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "janaḥ",
+     "ref": "3.21",
+     "iast": "yad yad ācarati śreṣṭhas tat tad evetaro janaḥ / sa yat pramāṇaṃ kurute lokas tad anuvartate"
+    },
+    {
+     "case": "Nominative",
+     "number": "Plural",
+     "form": "janāḥ",
+     "ref": "7.16",
+     "iast": "caturvidhā bhajante mām janāḥ sukṛtino 'rjuna / ārto jijñāsur arthārthī jñānī ca bharatarṣabha"
+    },
+    {
+     "case": "Genitive",
+     "number": "Plural",
+     "form": "janānām",
+     "ref": "7.28",
+     "iast": "yeṣāṃ tv antagataṃ pāpaṃ janānāṃ puṇyakarmaṇām / te dvandvamohanirmuktāḥ bhajante māṃ dṛḍhavratāḥ"
+    }
+   ]
+  },
+  {
+   "lemma": "kṛṣṇa",
+   "stem": "k.r.s.na",
+   "gender": "Mas",
+   "gloss": "kr̥ṣṇa ¦ kṛṣ-ṇá, n. black; dark; w. pakṣa, 🞄dark half of the month ( from full new moon ); 🞄 m. ( kṛṣṇa ) black antelope; N. of a god (incar",
+   "freq": 13,
+   "paradigm": {
+    "Ablative|Dual": "kṛṣṇābhyām",
+    "Ablative|Plural": "kṛṣṇebhyaḥ",
+    "Ablative|Singular": "kṛṣṇāt",
+    "Accusative|Dual": "kṛṣṇau",
+    "Accusative|Plural": "kṛṣṇān",
+    "Accusative|Singular": "kṛṣṇam",
+    "Dative|Dual": "kṛṣṇābhyām",
+    "Dative|Plural": "kṛṣṇebhyaḥ",
+    "Dative|Singular": "kṛṣṇāya",
+    "Genitive|Dual": "kṛṣṇayoḥ",
+    "Genitive|Plural": "kṛṣṇānām",
+    "Genitive|Singular": "kṛṣṇasya",
+    "Instrumental|Dual": "kṛṣṇābhyām",
+    "Instrumental|Plural": "kṛṣṇaiḥ",
+    "Instrumental|Singular": "kṛṣṇena",
+    "Locative|Dual": "kṛṣṇayoḥ",
+    "Locative|Plural": "kṛṣṇeṣu",
+    "Locative|Singular": "kṛṣṇe",
+    "Nominative|Dual": "kṛṣṇau",
+    "Nominative|Plural": "kṛṣṇāḥ",
+    "Nominative|Singular": "kṛṣṇaḥ",
+    "Vocative|Dual": "kṛṣṇau",
+    "Vocative|Plural": "kṛṣṇāḥ",
+    "Vocative|Singular": "kṛṣṇa"
+   },
+   "examples": [
+    {
+     "case": "Vocative",
+     "number": "Singular",
+     "form": "kṛṣṇa",
+     "ref": "1.28",
+     "iast": "kṛpayā parayāviṣṭo viṣīdann idam abravīt / dṛṣṭvemaṃ svajanaṃ kṛṣṇa yuyutsuṃ samupasthitam"
+    },
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "kṛṣṇaḥ",
+     "ref": "8.25",
+     "iast": "dhūmo rātris tathā kṛṣṇaḥ ṣaṇmāsā dakṣiṇāyaṇam / tatra cāndramasaṃ jyotir yogī prāpya nivartate"
+    },
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "kṛṣṇam",
+     "ref": "11.35",
+     "iast": "etac chrutvā vacanaṃ keśavasya kṛtāñjalir vepamānaḥ kirīṭī / namaskṛtvā bhūya evāha kṛṣṇaṃ sagadgadaṃ bhītabhītaḥ praṇamya"
+    },
+    {
+     "case": "Ablative",
+     "number": "Singular",
+     "form": "kṛṣṇāt",
+     "ref": "18.75",
+     "iast": "vyāsaprasādāc chrutavān etad guhyam ahaṃ param / yogaṃ yogeśvarāt kṛṣṇāt sākṣāt kathayataḥ svayam"
+    }
+   ]
+  },
+  {
+   "lemma": "duḥkha",
+   "stem": "du.hkha",
+   "gender": "Neu",
+   "gloss": "",
+   "freq": 13,
+   "paradigm": {
+    "Ablative|Dual": "duḥkhābhyām",
+    "Ablative|Plural": "duḥkhebhyaḥ",
+    "Ablative|Singular": "duḥkhāt",
+    "Accusative|Dual": "duḥkhe",
+    "Accusative|Plural": "duḥkhāni",
+    "Accusative|Singular": "duḥkham",
+    "Dative|Dual": "duḥkhābhyām",
+    "Dative|Plural": "duḥkhebhyaḥ",
+    "Dative|Singular": "duḥkhāya",
+    "Genitive|Dual": "duḥkhayoḥ",
+    "Genitive|Plural": "duḥkhānām",
+    "Genitive|Singular": "duḥkhasya",
+    "Instrumental|Dual": "duḥkhābhyām",
+    "Instrumental|Plural": "duḥkhaiḥ",
+    "Instrumental|Singular": "duḥkhena",
+    "Locative|Dual": "duḥkhayoḥ",
+    "Locative|Plural": "duḥkheṣu",
+    "Locative|Singular": "duḥkhe",
+    "Nominative|Dual": "duḥkhe",
+    "Nominative|Plural": "duḥkhāni",
+    "Nominative|Singular": "duḥkham",
+    "Vocative|Dual": "duḥkhe",
+    "Vocative|Plural": "duḥkhāni",
+    "Vocative|Singular": "duḥkha"
+   },
+   "examples": [
+    {
+     "case": "Accusative",
+     "number": "Dual",
+     "form": "duḥkhe",
+     "ref": "2.38",
+     "iast": "sukhaduḥkhe same kṛtvā lābhālābhau jayājayau / tato yuddhāya yujyasva naivaṃ pāpam avāpsyasi"
+    },
+    {
+     "case": "Locative",
+     "number": "Plural",
+     "form": "duḥkheṣu",
+     "ref": "2.56",
+     "iast": "duḥkheṣv anudvignamanāḥ sukheṣu vigataspṛhaḥ / vītarāgabhayakrodhaḥ sthitadhīr munir ucyate"
+    },
+    {
+     "case": "Genitive",
+     "number": "Plural",
+     "form": "duḥkhānām",
+     "ref": "2.65",
+     "iast": "prasāde sarvaduḥkhānāṃ hānir asyopajāyate / prasannacetaso hy āśu buddhiḥ paryavatiṣṭhate"
+    },
+    {
+     "case": "Instrumental",
+     "number": "Singular",
+     "form": "duḥkhena",
+     "ref": "6.22",
+     "iast": "yaṃ labdhvā cāparaṃ lābhaṃ manyate nādhikaṃ tataḥ / yasmin sthito na duḥkhena guruṇāpi vicālyate"
+    },
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "duḥkham",
+     "ref": "6.32",
+     "iast": "ātmaupamyena sarvatra samaṃ paśyati yo 'rjuna / sukhaṃ vā yadi vā duḥkhaṃ sa yogī paramo mataḥ"
+    },
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "duḥkham",
+     "ref": "10.4",
+     "iast": "buddhir jñānam asaṃmohaḥ kṣamā satyaṃ damaḥ śamaḥ / sukhaṃ duḥkhaṃ bhavo 'bhāvo bhayaṃ cābhayam eva ca"
+    },
+    {
+     "case": "Instrumental",
+     "number": "Plural",
+     "form": "duḥkhaiḥ",
+     "ref": "14.20",
+     "iast": "guṇān etān atītya trīn dehī dehasamudbhavān / janmamṛtyujarāduḥkhair vimukto 'mṛtam aśnute"
+    }
+   ]
+  },
+  {
+   "lemma": "deha",
+   "stem": "deha",
+   "gender": "Mas",
+   "gloss": "deha ¦ deh-a, m. n. [envelope of the soul : √ dih] 🞄body; mass, bulk; person: -kara, m. procreator, 🞄father; -kṛt, m. id. ; -cara . a. bodil",
+   "freq": 12,
+   "paradigm": {
+    "Ablative|Dual": "dehābhyām",
+    "Ablative|Plural": "dehebhyaḥ",
+    "Ablative|Singular": "dehāt",
+    "Accusative|Dual": "dehau",
+    "Accusative|Plural": "dehān",
+    "Accusative|Singular": "deham",
+    "Dative|Dual": "dehābhyām",
+    "Dative|Plural": "dehebhyaḥ",
+    "Dative|Singular": "dehāya",
+    "Genitive|Dual": "dehayoḥ",
+    "Genitive|Plural": "dehānām",
+    "Genitive|Singular": "dehasya",
+    "Instrumental|Dual": "dehābhyām",
+    "Instrumental|Plural": "dehaiḥ",
+    "Instrumental|Singular": "dehena",
+    "Locative|Dual": "dehayoḥ",
+    "Locative|Plural": "deheṣu",
+    "Locative|Singular": "dehe",
+    "Nominative|Dual": "dehau",
+    "Nominative|Plural": "dehāḥ",
+    "Nominative|Singular": "dehaḥ",
+    "Vocative|Dual": "dehau",
+    "Vocative|Plural": "dehāḥ",
+    "Vocative|Singular": "deha"
+   },
+   "examples": [
+    {
+     "case": "Nominative",
+     "number": "Plural",
+     "form": "dehāḥ",
+     "ref": "2.18",
+     "iast": "antavanta ime dehā nityasyoktāḥ śarīriṇaḥ / anāśino 'prameyasya tasmād yudhyasva bhārata"
+    },
+    {
+     "case": "Locative",
+     "number": "Singular",
+     "form": "dehe",
+     "ref": "2.30",
+     "iast": "dehī nityam avadhyo 'yaṃ dehe sarvasya bhārata / tasmāt sarvāṇi bhūtāni na tvaṃ śocitum arhasi"
+    },
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "deham",
+     "ref": "4.9",
+     "iast": "janma karmaṃ ca me divyam evaṃ yo vetti tattvataḥ / tyaktvā dehaṃ punarjanma naiti mām eti so 'rjuna"
+    },
+    {
+     "case": "Locative",
+     "number": "Plural",
+     "form": "deheṣu",
+     "ref": "16.18",
+     "iast": "ahaṃkāraṃ balaṃ darpaṃ kāmaṃ krodhaṃ ca saṃśritāḥ / mām ātmaparadeheṣu pradviṣanto 'bhyasūyakāḥ"
+    }
+   ]
+  },
+  {
+   "lemma": "moha",
+   "stem": "moha",
+   "gender": "Mas",
+   "gloss": "móha ¦ m. (√ 1. muh ; ifc. f( ā ). ) loss of consciousness, bewilderment, perplexity, distraction, infatuation, delusion, error, folly, AV.",
+   "freq": 12,
+   "paradigm": {
+    "Ablative|Dual": "mohābhyām",
+    "Ablative|Plural": "mohebhyaḥ",
+    "Ablative|Singular": "mohāt",
+    "Accusative|Dual": "mohau",
+    "Accusative|Plural": "mohān",
+    "Accusative|Singular": "moham",
+    "Dative|Dual": "mohābhyām",
+    "Dative|Plural": "mohebhyaḥ",
+    "Dative|Singular": "mohāya",
+    "Genitive|Dual": "mohayoḥ",
+    "Genitive|Plural": "mohānām",
+    "Genitive|Singular": "mohasya",
+    "Instrumental|Dual": "mohābhyām",
+    "Instrumental|Plural": "mohaiḥ",
+    "Instrumental|Singular": "mohena",
+    "Locative|Dual": "mohayoḥ",
+    "Locative|Plural": "moheṣu",
+    "Locative|Singular": "mohe",
+    "Nominative|Dual": "mohau",
+    "Nominative|Plural": "mohāḥ",
+    "Nominative|Singular": "mohaḥ",
+    "Vocative|Dual": "mohau",
+    "Vocative|Plural": "mohāḥ",
+    "Vocative|Singular": "moha"
+   },
+   "examples": [
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "moham",
+     "ref": "4.35",
+     "iast": "yaj jñātvā na punar moham evaṃ yāsyasi pāṇḍava / yena bhūtāny aśeṣeṇa drakṣyasy ātmany atho mayi"
+    },
+    {
+     "case": "Instrumental",
+     "number": "Singular",
+     "form": "mohena",
+     "ref": "7.27",
+     "iast": "icchādveṣasamutthena dvandvamohena bhārata / sarvabhūtāni saṃmohaṃ sarge yānti parantapa"
+    },
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "mohaḥ",
+     "ref": "11.1",
+     "iast": "madanugrahāya paramaṃ guhyam adhyātmasaṃjñitam / yat tvayoktaṃ vacas tena moho 'yaṃ vigato mama"
+    },
+    {
+     "case": "Nominative",
+     "number": "Dual",
+     "form": "mohau",
+     "ref": "14.17",
+     "iast": "sattvāt saṃjāyate jñānaṃ rajaso lobha eva ca / pramādamohau tamaso bhavato 'jñānam eva ca"
+    },
+    {
+     "case": "Nominative",
+     "number": "Plural",
+     "form": "mohāḥ",
+     "ref": "15.5",
+     "iast": "nirmānamohā jitasaṅgadoṣā adhyātmanityā vinivṛttakāmāḥ / dvandvair vimuktās sukhaduḥkhasaṃjñair gacchanty amūḍhāḥ padam avyayaṃ tat"
+    },
+    {
+     "case": "Ablative",
+     "number": "Singular",
+     "form": "mohāt",
+     "ref": "16.10",
+     "iast": "kāmam āśritya duṣpūraṃ dambhamānamadānvitāḥ / mohād gṛhītvāsadgrāhān pravartante 'śucivratāḥ"
+    }
+   ]
+  },
+  {
+   "lemma": "sama",
+   "stem": "sama",
+   "gender": "Mas",
+   "gloss": "sama ¦ 1. sama, encl. prn. ( RV. ) any; every.",
+   "freq": 11,
+   "paradigm": {
+    "Ablative|Dual": "samābhyām",
+    "Ablative|Plural": "samebhyaḥ",
+    "Ablative|Singular": "samāt",
+    "Accusative|Dual": "samau",
+    "Accusative|Plural": "samān",
+    "Accusative|Singular": "samam",
+    "Dative|Dual": "samābhyām",
+    "Dative|Plural": "samebhyaḥ",
+    "Dative|Singular": "samāya",
+    "Genitive|Dual": "samayoḥ",
+    "Genitive|Plural": "samānām",
+    "Genitive|Singular": "samasya",
+    "Instrumental|Dual": "samābhyām",
+    "Instrumental|Plural": "samaiḥ",
+    "Instrumental|Singular": "samena",
+    "Locative|Dual": "samayoḥ",
+    "Locative|Plural": "sameṣu",
+    "Locative|Singular": "same",
+    "Nominative|Dual": "samau",
+    "Nominative|Plural": "samāḥ",
+    "Nominative|Singular": "samaḥ",
+    "Vocative|Dual": "samau",
+    "Vocative|Plural": "samāḥ",
+    "Vocative|Singular": "sama"
+   },
+   "examples": [
+    {
+     "case": "Nominative",
+     "number": "Plural",
+     "form": "samāḥ",
+     "ref": "1.4",
+     "iast": "atra śūrā maheṣvāsā bhīmārjunasamā yudhi / yuyudhāno virāṭaś ca drupadaś ca mahārathaḥ"
+    },
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "samaḥ",
+     "ref": "2.48",
+     "iast": "yogasthaḥ kuru karmāṇi saṅgaṃ tyaktvā dhanañjaya / siddhyasiddhyoḥ samo bhūtvā samatvaṃ yoga ucyate"
+    },
+    {
+     "case": "Accusative",
+     "number": "Dual",
+     "form": "samau",
+     "ref": "5.27",
+     "iast": "sparśān kṛtvā bahir bāhyāṃś cakṣuś caivāntare bhruvoḥ / prāṇāpānau samau kṛtvā nāsābhyantaracāriṇau"
+    },
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "samam",
+     "ref": "13.27",
+     "iast": "samaṃ sarveṣu bhūteṣu tiṣṭhantaṃ parameśvaram / vinaśyatsv avinaśyantaṃ yaḥ paśyati sa paśyati"
+    }
+   ]
+  },
+  {
+   "lemma": "pāpa",
+   "stem": "paapa",
+   "gender": "Neu",
+   "gloss": "pāpa ¦ pāpá, a. ( ī́, V. ā́ ) evil, bad, wicked, 🞄criminal, sinful; inauspicious ( planets, omens ); 🞄 m. wicked man, villain, sinner; n. ev",
+   "freq": 11,
+   "paradigm": {
+    "Ablative|Dual": "pāpābhyām",
+    "Ablative|Plural": "pāpebhyaḥ",
+    "Ablative|Singular": "pāpāt",
+    "Accusative|Dual": "pāpe",
+    "Accusative|Plural": "pāpāni",
+    "Accusative|Singular": "pāpam",
+    "Dative|Dual": "pāpābhyām",
+    "Dative|Plural": "pāpebhyaḥ",
+    "Dative|Singular": "pāpāya",
+    "Genitive|Dual": "pāpayoḥ",
+    "Genitive|Plural": "pāpānām",
+    "Genitive|Singular": "pāpasya",
+    "Instrumental|Dual": "pāpābhyām",
+    "Instrumental|Plural": "pāpaiḥ",
+    "Instrumental|Singular": "pāpena",
+    "Locative|Dual": "pāpayoḥ",
+    "Locative|Plural": "pāpeṣu",
+    "Locative|Singular": "pāpe",
+    "Nominative|Dual": "pāpe",
+    "Nominative|Plural": "pāpāni",
+    "Nominative|Singular": "pāpam",
+    "Vocative|Dual": "pāpe",
+    "Vocative|Plural": "pāpāni",
+    "Vocative|Singular": "pāpa"
+   },
+   "examples": [
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "pāpam",
+     "ref": "1.36",
+     "iast": "nihatya dhārtarāṣṭrān naḥ kā prītiḥ syāj janārdana / pāpam evāśrayed asmān hatvaitān ātatāyinaḥ"
+    },
+    {
+     "case": "Ablative",
+     "number": "Singular",
+     "form": "pāpāt",
+     "ref": "1.39",
+     "iast": "kathaṃ na jñeyam asmābhiḥ pāpād asmān nivartitum / kulakṣayakṛtaṃ doṣaṃ prapaśyadbhir ñanārdana"
+    },
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "pāpam",
+     "ref": "1.45",
+     "iast": "aho bata mahat pāpaṃ kartuṃ vyavasitā vayam / yad rājyasukhalābhena hantuṃ svajanam udyatāḥ"
+    },
+    {
+     "case": "Instrumental",
+     "number": "Singular",
+     "form": "pāpena",
+     "ref": "5.10",
+     "iast": "brahmaṇy ādhāya karmāṇi saṅgaṃ tyaktvā karoti yaḥ / lipyate na sa pāpena padmapatram ivāmbhasā"
+    },
+    {
+     "case": "Instrumental",
+     "number": "Plural",
+     "form": "pāpaiḥ",
+     "ref": "10.3",
+     "iast": "yo mām ajam anādiṃ ca vetti lokamaheśvaram / asaṃmūḍhas sa martyeṣu sarvapāpaiḥ pramucyate"
+    },
+    {
+     "case": "Ablative",
+     "number": "Plural",
+     "form": "pāpebhyaḥ",
+     "ref": "18.66",
+     "iast": "sarvadharmān parityajya mām ekaṃ śaraṇaṃ vraja / ahaṃ tvā sarvapāpebhyo mokṣayiṣyāmi mā śucaḥ"
+    }
+   ]
+  },
+  {
+   "lemma": "dāna",
+   "stem": "daana",
+   "gender": "Neu",
+   "gloss": "dāna ¦ 1. dā‿aná, n. [√ 1. dā] giving, — away 🞄( a daughter ), presenting, offering ( a sacrifice ), 🞄teaching (of, g. , —˚ to lc. , —˚ ); a",
+   "freq": 11,
+   "paradigm": {
+    "Ablative|Dual": "dānābhyām",
+    "Ablative|Plural": "dānebhyaḥ",
+    "Ablative|Singular": "dānāt",
+    "Accusative|Dual": "dāne",
+    "Accusative|Plural": "dānāni",
+    "Accusative|Singular": "dānam",
+    "Dative|Dual": "dānābhyām",
+    "Dative|Plural": "dānebhyaḥ",
+    "Dative|Singular": "dānāya",
+    "Genitive|Dual": "dānayoḥ",
+    "Genitive|Plural": "dānānām",
+    "Genitive|Singular": "dānasya",
+    "Instrumental|Dual": "dānābhyām",
+    "Instrumental|Plural": "dānaiḥ",
+    "Instrumental|Singular": "dānena",
+    "Locative|Dual": "dānayoḥ",
+    "Locative|Plural": "dāneṣu",
+    "Locative|Singular": "dāne",
+    "Nominative|Dual": "dāne",
+    "Nominative|Plural": "dānāni",
+    "Nominative|Singular": "dānam",
+    "Vocative|Dual": "dāne",
+    "Vocative|Plural": "dānāni",
+    "Vocative|Singular": "dāna"
+   },
+   "examples": [
+    {
+     "case": "Locative",
+     "number": "Singular",
+     "form": "dāne",
+     "ref": "8.28",
+     "iast": "vedeṣu yajñeṣu tapassu caiva dāne ca yat puṇyaphalaṃ pradiṣṭam / atyeti tat sarvam idaṃ viditvā yogī paraṃ sthānam upaiti cādyam"
+    },
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "dānam",
+     "ref": "10.5",
+     "iast": "ahiṃsā samatā tuṣṭhis tapo dānaṃ yaśo 'yaśaḥ / bhavanti bhāvā bhūtānāṃ matta eva pṛthagvidhāḥ"
+    },
+    {
+     "case": "Instrumental",
+     "number": "Plural",
+     "form": "dānaiḥ",
+     "ref": "11.48",
+     "iast": "na vedayajñādhyayanair na dānair na ca kriyābhir na tapobhir ugraiḥ / evaṃrūpaś śakya ahaṃ nṛloke draṣṭuṃ tvadanyena kurupravīra"
+    },
+    {
+     "case": "Instrumental",
+     "number": "Singular",
+     "form": "dānena",
+     "ref": "11.53",
+     "iast": "nāhaṃ vedair na tapasā na dānena na cejyayā / śakya evaṃvidho draṣṭuṃ dṛṣṭavān asi mām yathā"
+    }
+   ]
+  },
+  {
+   "lemma": "tyāga",
+   "stem": "tyaaga",
+   "gender": "Mas",
+   "gloss": "tyāga ¦ tyāg-á, m. abandonment, desertion; 🞄quitting; giving up, sacrifice, renunciation; 🞄liberality: -karma-samanvita, pp. linked 🞄with ch",
+   "freq": 11,
+   "paradigm": {
+    "Ablative|Dual": "tyāgābhyām",
+    "Ablative|Plural": "tyāgebhyaḥ",
+    "Ablative|Singular": "tyāgāt",
+    "Accusative|Dual": "tyāgau",
+    "Accusative|Plural": "tyāgān",
+    "Accusative|Singular": "tyāgam",
+    "Dative|Dual": "tyāgābhyām",
+    "Dative|Plural": "tyāgebhyaḥ",
+    "Dative|Singular": "tyāgāya",
+    "Genitive|Dual": "tyāgayoḥ",
+    "Genitive|Plural": "tyāgānām",
+    "Genitive|Singular": "tyāgasya",
+    "Instrumental|Dual": "tyāgābhyām",
+    "Instrumental|Plural": "tyāgaiḥ",
+    "Instrumental|Singular": "tyāgena",
+    "Locative|Dual": "tyāgayoḥ",
+    "Locative|Plural": "tyāgeṣu",
+    "Locative|Singular": "tyāge",
+    "Nominative|Dual": "tyāgau",
+    "Nominative|Plural": "tyāgāḥ",
+    "Nominative|Singular": "tyāgaḥ",
+    "Vocative|Dual": "tyāgau",
+    "Vocative|Plural": "tyāgāḥ",
+    "Vocative|Singular": "tyāga"
+   },
+   "examples": [
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "tyāgam",
+     "ref": "12.11",
+     "iast": "athaitad apy aśakto 'si kartuṃ madyogam āśritaḥ / sarvakarmaphalatyāgaṃ tataḥ kuru yatātmavān"
+    },
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "tyāgaḥ",
+     "ref": "12.12",
+     "iast": "śreyo hi jñānam abhyāsāj jñānād dhyānaṃ viśiṣyate / dhyānāt karmaphalatyāgaḥ tyāgāc chāntir anantaram"
+    },
+    {
+     "case": "Ablative",
+     "number": "Singular",
+     "form": "tyāgāt",
+     "ref": "12.12",
+     "iast": "śreyo hi jñānam abhyāsāj jñānād dhyānaṃ viśiṣyate / dhyānāt karmaphalatyāgaḥ tyāgāc chāntir anantaram"
+    },
+    {
+     "case": "Genitive",
+     "number": "Singular",
+     "form": "tyāgasya",
+     "ref": "18.1",
+     "iast": "saṃnyāsasya mahābāho tattvam icchāmi veditum / tyāgasya ca hṛṣīkeśa pṛthak keśiniṣūdana"
+    },
+    {
+     "case": "Locative",
+     "number": "Singular",
+     "form": "tyāge",
+     "ref": "18.4",
+     "iast": "niścayaṃ śṛṇu me tatra tyāge bharatasattama / tyāgo hi puruṣavyāghra trividhas saṃprakīrtitaḥ"
+    }
+   ]
+  },
+  {
+   "lemma": "dhanaṃjaya",
+   "stem": "dhana.mjaya",
+   "gender": "Mas",
+   "gloss": "dhanaṃjaya ¦ dhanaṃ-jayá, a. winning booty; 🞄victorious in fight; m. fire; vital air that fattens; 🞄 ep. of Arjuna; N. : -vijaya, m. Victory",
+   "freq": 10,
+   "paradigm": {
+    "Ablative|Dual": "dhanañjayābhyām",
+    "Ablative|Plural": "dhanañjayebhyaḥ",
+    "Ablative|Singular": "dhanañjayāt",
+    "Accusative|Dual": "dhanañjayau",
+    "Accusative|Plural": "dhanañjayān",
+    "Accusative|Singular": "dhanañjayam",
+    "Dative|Dual": "dhanañjayābhyām",
+    "Dative|Plural": "dhanañjayebhyaḥ",
+    "Dative|Singular": "dhanañjayāya",
+    "Genitive|Dual": "dhanañjayayoḥ",
+    "Genitive|Plural": "dhanañjayānām",
+    "Genitive|Singular": "dhanañjayasya",
+    "Instrumental|Dual": "dhanañjayābhyām",
+    "Instrumental|Plural": "dhanañjayaiḥ",
+    "Instrumental|Singular": "dhanañjayena",
+    "Locative|Dual": "dhanañjayayoḥ",
+    "Locative|Plural": "dhanañjayeṣu",
+    "Locative|Singular": "dhanañjaye",
+    "Nominative|Dual": "dhanañjayau",
+    "Nominative|Plural": "dhanañjayāḥ",
+    "Nominative|Singular": "dhanañjayaḥ",
+    "Vocative|Dual": "dhanañjayau",
+    "Vocative|Plural": "dhanañjayāḥ",
+    "Vocative|Singular": "dhanañjaya"
+   },
+   "examples": [
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "dhanañjayaḥ",
+     "ref": "1.15",
+     "iast": "pāñcajanyaṃ hṛṣīkeśo devadattaṃ dhanañjayaḥ / pauṇḍraṃ dadhmau mahāśaṅkhaṃ bhīmakarmā vṛkodaraḥ"
+    },
+    {
+     "case": "Vocative",
+     "number": "Singular",
+     "form": "dhanañjaya",
+     "ref": "2.48",
+     "iast": "yogasthaḥ kuru karmāṇi saṅgaṃ tyaktvā dhanañjaya / siddhyasiddhyoḥ samo bhūtvā samatvaṃ yoga ucyate"
+    }
+   ]
+  },
+  {
+   "lemma": "paraṃtapa",
+   "stem": "para.mtapa",
+   "gender": "Mas",
+   "gloss": "paraṃtapa ¦ paraṃ-tapa, a. vexing the foe; N. of 🞄a prince of Magadha .",
+   "freq": 10,
+   "paradigm": {
+    "Ablative|Dual": "parantapābhyām",
+    "Ablative|Plural": "parantapebhyaḥ",
+    "Ablative|Singular": "parantapāt",
+    "Accusative|Dual": "parantapau",
+    "Accusative|Plural": "parantapān",
+    "Accusative|Singular": "parantapam",
+    "Dative|Dual": "parantapābhyām",
+    "Dative|Plural": "parantapebhyaḥ",
+    "Dative|Singular": "parantapāya",
+    "Genitive|Dual": "parantapayoḥ",
+    "Genitive|Plural": "parantapānām",
+    "Genitive|Singular": "parantapasya",
+    "Instrumental|Dual": "parantapābhyām",
+    "Instrumental|Plural": "parantapaiḥ",
+    "Instrumental|Singular": "parantapena",
+    "Locative|Dual": "parantapayoḥ",
+    "Locative|Plural": "parantapeṣu",
+    "Locative|Singular": "parantape",
+    "Nominative|Dual": "parantapau",
+    "Nominative|Plural": "parantapāḥ",
+    "Nominative|Singular": "parantapaḥ",
+    "Vocative|Dual": "parantapau",
+    "Vocative|Plural": "parantapāḥ",
+    "Vocative|Singular": "parantapa"
+   },
+   "examples": [
+    {
+     "case": "Vocative",
+     "number": "Singular",
+     "form": "parantapa",
+     "ref": "2.3",
+     "iast": "mā klaibyaṃ gaccha kaunteya naitat tvayy upapadyate / kṣudraṃ hṛdayadaurbalyaṃ tyaktvottiṣṭha parantapa"
+    },
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "parantapaḥ",
+     "ref": "2.9",
+     "iast": "evam uktvā hṛśīkeśaṃ guḍākeśaḥ parantapaḥ / na yotsya iti govindam uktvā tūṣṇīṃ babhūva ha"
+    }
+   ]
+  },
+  {
+   "lemma": "anta",
+   "stem": "anta",
+   "gender": "Mas",
+   "gloss": "anta ¦ ánta, m. ( n. ) border, edge, limit; proximity; 🞄end; death; final letter, last word ( gr. ); 🞄acme, height (of, g. ); conclusion; so",
+   "freq": 10,
+   "paradigm": {
+    "Ablative|Dual": "antābhyām",
+    "Ablative|Plural": "antebhyaḥ",
+    "Ablative|Singular": "antāt",
+    "Accusative|Dual": "antau",
+    "Accusative|Plural": "antān",
+    "Accusative|Singular": "antam",
+    "Dative|Dual": "antābhyām",
+    "Dative|Plural": "antebhyaḥ",
+    "Dative|Singular": "antāya",
+    "Genitive|Dual": "antayoḥ",
+    "Genitive|Plural": "antānām",
+    "Genitive|Singular": "antasya",
+    "Instrumental|Dual": "antābhyām",
+    "Instrumental|Plural": "antaiḥ",
+    "Instrumental|Singular": "antena",
+    "Locative|Dual": "antayoḥ",
+    "Locative|Plural": "anteṣu",
+    "Locative|Singular": "ante",
+    "Nominative|Dual": "antau",
+    "Nominative|Plural": "antāḥ",
+    "Nominative|Singular": "antaḥ",
+    "Vocative|Dual": "antau",
+    "Vocative|Plural": "antāḥ",
+    "Vocative|Singular": "anta"
+   },
+   "examples": [
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "antaḥ",
+     "ref": "2.16",
+     "iast": "nāsato vidyate bhāvo nābhāvo vidyate sataḥ / ubhayor api dṛṣṭo 'ntas tv anayos tattvadarśibhiḥ"
+    },
+    {
+     "case": "Locative",
+     "number": "Singular",
+     "form": "ante",
+     "ref": "7.19",
+     "iast": "bahūnāṃ janmanām ante jñānavān māṃ prapadyate / vāsudevas sarvam iti sa mahātmā sudurlabhaḥ"
+    },
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "antam",
+     "ref": "11.16",
+     "iast": "anekabāhūdaravaktranetraṃ paśyāmi tvāṃ sarvato 'nantarūpam / nāntaṃ na madhyaṃ na punas tavādiṃ paśyāmi viśveśvara viśvarūpa"
+    }
+   ]
+  },
+  {
+   "lemma": "krodha",
+   "stem": "krodha",
+   "gender": "Mas",
+   "gloss": "krodha ¦ kródh-a, m. anger: -calṣus, n. angry 🞄eye; -ja, a. springing from wrath; -mukah, 🞄 a. ( ī ) angry-faced; -vaśa, m. power of anger.",
+   "freq": 10,
+   "paradigm": {
+    "Ablative|Dual": "krodhābhyām",
+    "Ablative|Plural": "krodhebhyaḥ",
+    "Ablative|Singular": "krodhāt",
+    "Accusative|Dual": "krodhau",
+    "Accusative|Plural": "krodhān",
+    "Accusative|Singular": "krodham",
+    "Dative|Dual": "krodhābhyām",
+    "Dative|Plural": "krodhebhyaḥ",
+    "Dative|Singular": "krodhāya",
+    "Genitive|Dual": "krodhayoḥ",
+    "Genitive|Plural": "krodhānām",
+    "Genitive|Singular": "krodhasya",
+    "Instrumental|Dual": "krodhābhyām",
+    "Instrumental|Plural": "krodhaiḥ",
+    "Instrumental|Singular": "krodhena",
+    "Locative|Dual": "krodhayoḥ",
+    "Locative|Plural": "krodheṣu",
+    "Locative|Singular": "krodhe",
+    "Nominative|Dual": "krodhau",
+    "Nominative|Plural": "krodhāḥ",
+    "Nominative|Singular": "krodhaḥ",
+    "Vocative|Dual": "krodhau",
+    "Vocative|Plural": "krodhāḥ",
+    "Vocative|Singular": "krodha"
+   },
+   "examples": [
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "krodhaḥ",
+     "ref": "2.56",
+     "iast": "duḥkheṣv anudvignamanāḥ sukheṣu vigataspṛhaḥ / vītarāgabhayakrodhaḥ sthitadhīr munir ucyate"
+    },
+    {
+     "case": "Ablative",
+     "number": "Singular",
+     "form": "krodhāt",
+     "ref": "2.63",
+     "iast": "krodhād bhavati saṃmohaḥ saṃmohāt smṛtivibhramaḥ / smṛtibhraṃśād buddhināśo buddhināśāt praṇaśyati"
+    },
+    {
+     "case": "Nominative",
+     "number": "Plural",
+     "form": "krodhāḥ",
+     "ref": "4.10",
+     "iast": "vītarāgabhayakrodhā manmayā mām upāśritāḥ / bahavo jñānatapasā pūtā madbhāvan āgatāḥ"
+    },
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "krodham",
+     "ref": "16.18",
+     "iast": "ahaṃkāraṃ balaṃ darpaṃ kāmaṃ krodhaṃ ca saṃśritāḥ / mām ātmaparadeheṣu pradviṣanto 'bhyasūyakāḥ"
+    }
+   ]
+  },
+  {
+   "lemma": "pāṇḍava",
+   "stem": "paa.n.dava",
+   "gender": "Mas",
+   "gloss": "pāṇḍava ¦ pāṇḍav-a, m. pat. of Pāṇḍu: pl. the 🞄 five sons of Pāṇḍu or the adherents of the 🞄Pāṇḍavas; a. ( ī ) belonging to the sons of 🞄Pāṇ",
+   "freq": 9,
+   "paradigm": {
+    "Ablative|Dual": "pāṇḍavābhyām",
+    "Ablative|Plural": "pāṇḍavebhyaḥ",
+    "Ablative|Singular": "pāṇḍavāt",
+    "Accusative|Dual": "pāṇḍavau",
+    "Accusative|Plural": "pāṇḍavān",
+    "Accusative|Singular": "pāṇḍavam",
+    "Dative|Dual": "pāṇḍavābhyām",
+    "Dative|Plural": "pāṇḍavebhyaḥ",
+    "Dative|Singular": "pāṇḍavāya",
+    "Genitive|Dual": "pāṇḍavayoḥ",
+    "Genitive|Plural": "pāṇḍavānām",
+    "Genitive|Singular": "pāṇḍavasya",
+    "Instrumental|Dual": "pāṇḍavābhyām",
+    "Instrumental|Plural": "pāṇḍavaiḥ",
+    "Instrumental|Singular": "pāṇḍavena",
+    "Locative|Dual": "pāṇḍavayoḥ",
+    "Locative|Plural": "pāṇḍaveṣu",
+    "Locative|Singular": "pāṇḍave",
+    "Nominative|Dual": "pāṇḍavau",
+    "Nominative|Plural": "pāṇḍavāḥ",
+    "Nominative|Singular": "pāṇḍavaḥ",
+    "Vocative|Dual": "pāṇḍavau",
+    "Vocative|Plural": "pāṇḍavāḥ",
+    "Vocative|Singular": "pāṇḍava"
+   },
+   "examples": [
+    {
+     "case": "Nominative",
+     "number": "Plural",
+     "form": "pāṇḍavāḥ",
+     "ref": "1.1",
+     "iast": "dharmakṣetre kurukṣetre samavetā yuyutsavaḥ / māmakāḥ pāṇḍavāś caiva kim akurvata sañjaya"
+    },
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "pāṇḍavaḥ",
+     "ref": "1.14",
+     "iast": "tataḥ śvetair hayair yukte mahati syandane sthitau / mādhavaḥ pāṇḍavaś caiva divyau śaṅkhau pradadhmatuḥ"
+    },
+    {
+     "case": "Vocative",
+     "number": "Singular",
+     "form": "pāṇḍava",
+     "ref": "4.35",
+     "iast": "yaj jñātvā na punar moham evaṃ yāsyasi pāṇḍava / yena bhūtāny aśeṣeṇa drakṣyasy ātmany atho mayi"
+    },
+    {
+     "case": "Genitive",
+     "number": "Plural",
+     "form": "pāṇḍavānām",
+     "ref": "10.37",
+     "iast": "vṛṣṇīnāṃ vāsudevo 'smi pāṇḍavānāṃ dhanañjayaḥ / munīnām apy ahaṃ vyāsaḥ kavīnām uśanā kaviḥ"
+    }
+   ]
+  },
+  {
+   "lemma": "madhya",
+   "stem": "madhya",
+   "gender": "Neu",
+   "gloss": "madhya ¦ mádhya, a. middle ( in V. like Latin 🞄 medius = mid-, the middle of); central; middling, 🞄mediocre, of medium kind; middle-sized; 🞄",
+   "freq": 9,
+   "paradigm": {
+    "Ablative|Dual": "madhyābhyām",
+    "Ablative|Plural": "madhyebhyaḥ",
+    "Ablative|Singular": "madhyāt",
+    "Accusative|Dual": "madhye",
+    "Accusative|Plural": "madhyāni",
+    "Accusative|Singular": "madhyam",
+    "Dative|Dual": "madhyābhyām",
+    "Dative|Plural": "madhyebhyaḥ",
+    "Dative|Singular": "madhyāya",
+    "Genitive|Dual": "madhyayoḥ",
+    "Genitive|Plural": "madhyānām",
+    "Genitive|Singular": "madhyasya",
+    "Instrumental|Dual": "madhyābhyām",
+    "Instrumental|Plural": "madhyaiḥ",
+    "Instrumental|Singular": "madhyena",
+    "Locative|Dual": "madhyayoḥ",
+    "Locative|Plural": "madhyeṣu",
+    "Locative|Singular": "madhye",
+    "Nominative|Dual": "madhye",
+    "Nominative|Plural": "madhyāni",
+    "Nominative|Singular": "madhyam",
+    "Vocative|Dual": "madhye",
+    "Vocative|Plural": "madhyāni",
+    "Vocative|Singular": "madhya"
+   },
+   "examples": [
+    {
+     "case": "Locative",
+     "number": "Singular",
+     "form": "madhye",
+     "ref": "1.21",
+     "iast": "hṛṣīkeśaṃ tadā vākyam idam āha mahīpate / senayor ubhayor madhye rathaṃ sthāpaya me 'cyuta"
+    },
+    {
+     "case": "Nominative",
+     "number": "Plural",
+     "form": "madhyāni",
+     "ref": "2.28",
+     "iast": "avyaktādīni bhūtāni vyaktamadhyāni bhārata / avyaktanidhanāny eva tatra kā paridevanā"
+    },
+    {
+     "case": "Nominative",
+     "number": "Singular",
+     "form": "madhyam",
+     "ref": "10.20",
+     "iast": "aham ātmā guḍākeśa sarvabhūtāśayasthitaḥ / aham ādiś ca madhyaṃ ca bhūtānām anta eva ca"
+    },
+    {
+     "case": "Accusative",
+     "number": "Singular",
+     "form": "madhyam",
+     "ref": "11.16",
+     "iast": "anekabāhūdaravaktranetraṃ paśyāmi tvāṃ sarvato 'nantarūpam / nāntaṃ na madhyaṃ na punas tavādiṃ paśyāmi viśveśvara viśvarūpa"
+    }
+   ]
+  }
+ ]
+}

@@ -16,9 +16,6 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
 </head>
 <body>
-<div class="lang-bar">
-  {% for L in lang_switch() %}<a href="{{ L.url }}" class="lang-link {{ 'active' if L.active }}" hreflang="{{ L.code }}">{{ L.name }}</a>{% endfor %}
-</div>
   <header class="site-header">
     <div class="bar">
       <div class="brand">
@@ -27,6 +24,9 @@
         </a>
         <span class="sub">{{ SITE_SUBTITLE }}</span>
       </div>
+      <div class="lang-bar">
+        {% for L in lang_switch() %}<a href="{{ L.url }}" class="lang-link {{ 'active' if L.active }}" hreflang="{{ L.code }}">{{ L.name }}</a>{% endfor %}
+      </div>
       <nav class="nav">
       {% if current_user %}
         <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if request.endpoint=='main.dashboard' }}">{{ t('nav_progress') }}</a>
@@ -34,12 +34,20 @@
         <a href="/static/reader/">{{ t('nav_readinglib') }}</a>
         <a href="{{ url_for('main.dictionaries') }}" class="{{ 'active' if request.endpoint in ['main.dictionaries','main.dict_download'] }}">{{ t('nav_dictionaries') }}</a>
         <a href="{{ url_for('main.reader_tool') }}" class="{{ 'active' if request.endpoint=='main.reader_tool' }}">{{ t('nav_reader') }}</a>
+        <a href="{{ url_for('search.page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('search.') }}">{{ t('nav_search') }}</a>
+        <a href="{{ url_for('refs.page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('refs.') }}">{{ t('nav_refs') }}</a>
         <a href="/static/reader/srs.html">{{ t('nav_srs') }}</a>
+        <a href="/static/reader/drill.html">{{ t('nav_drill') }}</a>
         <a href="{{ url_for('loanwords.browse') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('loanwords.') }}">{{ t('nav_loanwords') }}</a>
+        <a href="{{ url_for('main.capsule') }}" class="{{ 'active' if request.endpoint in ['main.capsule','main.capsule_doc'] }}">{{ t('nav_capsule') }}</a>
+        <a href="{{ url_for('main.achievements') }}" class="{{ 'active' if request.endpoint=='main.achievements' }}">{{ t('nav_achievements') }}</a>
+        <a href="{{ url_for('main.cost') }}" class="{{ 'active' if request.endpoint=='main.cost' }}">{{ t('nav_cost') }}</a>
+        <a href="{{ url_for('main.roadmap') }}" class="{{ 'active' if request.endpoint=='main.roadmap' }}">{{ t('nav_roadmap') }}</a>
         <a href="{{ url_for('main.about') }}" class="{{ 'active' if request.endpoint in ['main.about','main.about_doc'] }}">{{ t('nav_about') }}</a>
         {% if current_user['is_admin'] %}
         <a href="{{ url_for('admin.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin.') }}">{{ t('nav_admin') }}</a>
         {% endif %}
+        <a href="{{ url_for('main.preferences') }}" class="nav-prefs{{ ' active' if request.endpoint=='main.preferences' }}" title="{{ t('nav_prefs') }}">⚙</a>
         <span class="who">{{ current_user['username'] }}</span>
         <form action="{{ url_for('auth.logout') }}" method="post" style="display:inline">
           <button class="btn-link" type="submit">{{ t('logout') }}</button>

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_achievements') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <article class="doc about-doc">
+    <div class="prose">
+      {{ body|safe }}
+    </div>
+  </article>
+</div>
+{% endblock %}

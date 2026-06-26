@@ -1,325 +1,339 @@
 {
-  "groups": {
-    "SA-EN":    "梵 → 英",
-    "SA-DE":    "梵 → 德",
-    "SA-FR":    "梵 → 法",
-    "EN-SA":    "英 → 梵",
-    "heritage": "Héritage du Sanskrit（Huet）",
-    "SA-multi": "梵 → 多語",
-    "kosha":    "梵語古典辭書",
-    "thai":     "泰語 · 梵巴詞源",
-    "index":    "索引 · 百科"
+ "groups": {
+  "SA-EN": "梵 → 英",
+  "SA-DE": "梵 → 德",
+  "SA-FR": "梵 → 法",
+  "EN-SA": "英 → 梵",
+  "heritage": "Héritage du Sanskrit（Huet）",
+  "SA-multi": "梵 → 多語",
+  "kosha": "梵語古典辭書",
+  "thai": "泰語 · 梵巴詞源",
+  "index": "索引 · 百科"
+ },
+ "dicts": {
+  "royal_institute_2011": {
+   "title": "พจนานุกรม ฉบับราชบัณฑิตยสถาน พ.ศ. ๒๕๕๔（皇家學術院詞典 2011 版）",
+   "author": "ราชบัณฑิตยสภา (Royal Society of Thailand)",
+   "year": "2011",
+   "group": "thai",
+   "note": "泰泰詞典最新全本，梵源(ส.)紅、巴利(ป.)藍標記。源 chameleonTK/thai-dictionary"
   },
-  "dicts": {
-    "royal_institute_2011": {
-      "title":  "พจนานุกรม ฉบับราชบัณฑิตยสถาน พ.ศ. ๒๕๕๔（皇家學術院詞典 2011 版）",
-      "author": "ราชบัณฑิตยสภา (Royal Society of Thailand)",
-      "year":   "2011",
-      "group":  "thai",
-      "note":   "泰泰詞典最新全本，梵源(ส.)紅、巴利(ป.)藍標記。源 chameleonTK/thai-dictionary"
-    },
-    "monier_williams_1899": {
-      "title":  "A Sanskrit-English Dictionary (1899 rev. ed.)",
-      "author": "Monier-Williams, Monier",
-      "year":   "1899",
-      "group":  "SA-EN",
-      "note":   "現代梵英辭書標準本"
-    },
-    "monier_williams_1872": {
-      "title":  "A Sanskrit-English Dictionary",
-      "author": "Monier-Williams, Monier",
-      "year":   "1872",
-      "group":  "SA-EN"
-    },
-    "apte_practical_1890": {
-      "title":  "The Practical Sanskrit-English Dictionary",
-      "author": "Apte, Vaman Shivram",
-      "year":   "1890",
-      "group":  "SA-EN"
-    },
-    "apte_practical_1957": {
-      "title":  "The Practical Sanskrit-English Dictionary (rev. ed.)",
-      "author": "Apte, Vaman Shivram",
-      "year":   "1957",
-      "group":  "SA-EN",
-      "note":   "增補修訂版"
-    },
-    "cappeller_english_1891": {
-      "title":  "A Sanskrit-English Dictionary",
-      "author": "Cappeller, Carl",
-      "year":   "1891",
-      "group":  "SA-EN"
-    },
-    "macdonell_practical_1893": {
-      "title":  "A Practical Sanskrit Dictionary",
-      "author": "Macdonell, Arthur Anthony",
-      "year":   "1893",
-      "group":  "SA-EN"
-    },
-    "benfey_1866": {
-      "title":  "A Sanskrit-English Dictionary",
-      "author": "Benfey, Theodor",
-      "year":   "1866",
-      "group":  "SA-EN"
-    },
-    "goldstuecker_1856": {
-      "title":  "A Sanskrit-English Dictionary",
-      "author": "Goldstücker, Theodor",
-      "year":   "1856",
-      "group":  "SA-EN"
-    },
-    "wilson_1832": {
-      "title":  "A Dictionary in Sanscrit and English",
-      "author": "Wilson, Horace Hayman",
-      "year":   "1832",
-      "group":  "SA-EN"
-    },
-    "vaidya_standard_1889": {
-      "title":  "A Standard Sanskrit-English Dictionary",
-      "author": "Vaidya, C. V.",
-      "year":   "1889",
-      "group":  "SA-EN"
-    },
-    "yates_1846": {
-      "title":  "A Dictionary in Sanskrit and English",
-      "author": "Yates, William",
-      "year":   "1846",
-      "group":  "SA-EN"
-    },
-    "lanman_sanskrit_reader_1884": {
-      "title":  "A Sanskrit Reader (vocabulary)",
-      "author": "Lanman, Charles Rockwell",
-      "year":   "1884",
-      "group":  "SA-EN",
-      "note":   "隨附教材詞匯表"
-    },
-    "edgerton_buddhist_hybrid_1953": {
-      "title":  "Buddhist Hybrid Sanskrit Grammar and Dictionary",
-      "author": "Edgerton, Franklin",
-      "year":   "1953",
-      "group":  "SA-EN",
-      "note":   "佛教混合梵語專科詞典"
-    },
-    "boehtlingk_roth_grosses_1855": {
-      "title":  "Sanskrit-Wörterbuch (Petersburger Wörterbuch)",
-      "author": "Böhtlingk, Otto; Roth, Rudolf",
-      "year":   "1855–1875",
-      "group":  "SA-DE",
-      "note":   "大彼得堡梵德詞典"
-    },
-    "boehtlingk_kuerzere_fassung_1879": {
-      "title":  "Sanskrit-Wörterbuch in kürzerer Fassung",
-      "author": "Böhtlingk, Otto",
-      "year":   "1879–1889",
-      "group":  "SA-DE",
-      "note":   "大詞典節縮本"
-    },
-    "boehtlingk_kvn_nachtraege_2022": {
-      "title":  "Nachträge zum Sanskrit-Wörterbuch (KVN)",
-      "author": "Böhtlingk (KVN 整理)",
-      "year":   "2022",
-      "group":  "SA-DE",
-      "note":   "補遺現代整理本"
-    },
-    "cappeller_woerterbuch_1887": {
-      "title":  "Sanskrit-Wörterbuch",
-      "author": "Cappeller, Carl",
-      "year":   "1887",
-      "group":  "SA-DE"
-    },
-    "grassmann_woerterbuch_rigveda_1873": {
-      "title":  "Wörterbuch zum Rig-Veda",
-      "author": "Grassmann, Hermann",
-      "year":   "1873",
-      "group":  "SA-DE",
-      "note":   "梨俱吠陀專科詞典"
-    },
-    "schmidt_nachtraege_1928": {
-      "title":  "Nachträge zum Sanskrit-Wörterbuch in kürzerer Fassung",
-      "author": "Schmidt, Richard",
-      "year":   "1928",
-      "group":  "SA-DE"
-    },
-    "burnouf_dictionnaire_1866": {
-      "title":  "Dictionnaire classique sanscrit-français",
-      "author": "Burnouf, Émile",
-      "year":   "1866",
-      "group":  "SA-FR"
-    },
-    "stchoupak_dictionnaire_1959": {
-      "title":  "Dictionnaire Sanskrit-Français",
-      "author": "Stchoupak, N.; Nitti, L.; Renou, Louis",
-      "year":   "1959",
-      "group":  "SA-FR"
-    },
-    "monier_williams_english_1851": {
-      "title":  "A Dictionary, English and Sanskrit",
-      "author": "Monier-Williams, Monier",
-      "year":   "1851",
-      "group":  "EN-SA"
-    },
-    "apte_student_english_sanskrit_1884": {
-      "title":  "The Student's English-Sanskrit Dictionary",
-      "author": "Apte, Vaman Shivram",
-      "year":   "1884",
-      "group":  "EN-SA"
-    },
-    "borooah_english_sanskrit_1877": {
-      "title":  "English Contributions to Sanskrit Lexicography",
-      "author": "Borooah, Anundoram",
-      "year":   "1877",
-      "group":  "EN-SA"
-    },
-    "huet_heritage_aligned": {
-      "title":  "Héritage du Sanskrit (trilingual, aligned)",
-      "author": "Huet, Gérard",
-      "year":   "2022",
-      "group":  "heritage",
-      "note":   "法英泰三語對齊版"
-    },
-    "huet_heritage_aligned_en": {
-      "title":  "Héritage du Sanskrit (EN aligned)",
-      "author": "Huet, Gérard",
-      "year":   "2022",
-      "group":  "heritage",
-      "note":   "英語對齊版"
-    },
-    "huet_heritage_aligned_th": {
-      "title":  "Héritage du Sanskrit (TH aligned)",
-      "author": "Huet, Gérard",
-      "year":   "2022",
-      "group":  "heritage",
-      "note":   "泰語對齊版"
-    },
-    "huet_heritage_native": {
-      "title":  "Héritage du Sanskrit (native French)",
-      "author": "Huet, Gérard",
-      "year":   "2022",
-      "group":  "heritage",
-      "note":   "原始法語版"
-    },
-    "bopp_glossarium_1847": {
-      "title":  "Glossarium Sanscritum",
-      "author": "Bopp, Franz",
-      "year":   "1847",
-      "group":  "SA-multi",
-      "note":   "梵語→拉丁語詞匯表"
-    },
-    "fris_sanskrit_czech_russian": {
-      "title":  "Sanskrit-Czech-Russian Dictionary",
-      "author": "Friš, Oldřich",
-      "group":  "SA-multi",
-      "note":   "梵→捷克→俄語"
-    },
-    "abhidhanacintamani": {
-      "title":  "Abhidhānacintāmaṇi",
-      "author": "Hemacandra",
-      "year":   "12th c.",
-      "group":  "kosha",
-      "note":   "海馬旃陀羅梵語同義詞典"
-    },
-    "abhidhanacintamani_parisistha": {
-      "title":  "Abhidhānacintāmaṇi Pariśiṣṭha",
-      "author": "Hemacandra",
-      "year":   "12th c.",
-      "group":  "kosha"
-    },
-    "abhidhanacintamani_silonchha": {
-      "title":  "Abhidhānacintāmaṇi Śilonchha",
-      "author": "Hemacandra",
-      "year":   "12th c.",
-      "group":  "kosha"
-    },
-    "halayudhakosha": {
-      "title":  "Halāyudhakośa (Abhidhānaratnamālā)",
-      "author": "Halāyudha",
-      "year":   "10th c.",
-      "group":  "kosha"
-    },
-    "shabdakalpadruma_1886": {
-      "title":  "Śabdakalpadruma",
-      "author": "Rādhākāntadeva",
-      "year":   "1886",
-      "group":  "kosha",
-      "note":   "梵語大百科辭典"
-    },
-    "vacaspatya_1873": {
-      "title":  "Vācaspatyam",
-      "author": "Tārānātha Tarkavācaspati",
-      "year":   "1873",
-      "group":  "kosha",
-      "note":   "梵語百科辭典"
-    },
-    "vidyasagara_shabda_sagara_1900": {
-      "title":  "Śabdasāgara",
-      "author": "Vidyāsāgara",
-      "year":   "1900",
-      "group":  "kosha"
-    },
-    "aufrecht_catalogus_catalogorum_1891": {
-      "title":  "Catalogus Catalogorum",
-      "author": "Aufrecht, Theodor",
-      "year":   "1891",
-      "group":  "index",
-      "note":   "梵語手稿目錄之目錄"
-    },
-    "dikshitar_purana_index_1951": {
-      "title":  "Purāṇa Index",
-      "author": "Dikshitar, V. R. Ramachandra",
-      "year":   "1951",
-      "group":  "index"
-    },
-    "macdonell_keith_vedic_index_1912": {
-      "title":  "Vedic Index of Names and Subjects",
-      "author": "Macdonell, A. A.; Keith, A. B.",
-      "year":   "1912",
-      "group":  "index"
-    },
-    "mani_puranic_encyclopedia_1975": {
-      "title":  "Puranic Encyclopaedia",
-      "author": "Mani, Vettam",
-      "year":   "1975",
-      "group":  "index"
-    },
-    "mehendale_mahabharata_cultural_index_1993": {
-      "title":  "Mahābhārata Cultural Index",
-      "author": "Mehendale, M. A.",
-      "year":   "1993",
-      "group":  "index"
-    },
-    "meulenbeld_sanskrit_plants_1974": {
-      "title":  "Sanskrit Names of Plants",
-      "author": "Meulenbeld, G. J.",
-      "year":   "1974",
-      "group":  "index",
-      "note":   "植物梵名與植物學名對照"
-    },
-    "ramasubba_sastri_krdantarupamala_1965": {
-      "title":  "Kṛdantarūpamālā",
-      "author": "Rāmasubba Śāstri",
-      "year":   "1965",
-      "group":  "index",
-      "note":   "kṛt 詞尾形態表"
-    },
-    "sharma_gupta_inscriptions_names_1978": {
-      "title":  "Inscriptions Names",
-      "author": "Sharma; Gupta",
-      "year":   "1978",
-      "group":  "index",
-      "note":   "碑銘專名索引"
-    },
-    "sircar_indian_epigraphical_glossary_1966": {
-      "title":  "Indian Epigraphical Glossary",
-      "author": "Sircar, D. C.",
-      "year":   "1966",
-      "group":  "index",
-      "note":   "印度碑銘術語詞匯"
-    },
-    "soerensen_mahabharata_names_1904": {
-      "title":  "An Index to the Names in the Mahābhārata",
-      "author": "Sørensen, Søren",
-      "year":   "1904",
-      "group":  "index"
-    }
+  "monier_williams_1899": {
+   "title": "A Sanskrit-English Dictionary (1899 rev. ed.)",
+   "author": "Monier-Williams, Monier",
+   "year": "1899",
+   "group": "SA-EN",
+   "note": "現代梵英辭書標準本"
+  },
+  "monier_williams_1872": {
+   "title": "A Sanskrit-English Dictionary",
+   "author": "Monier-Williams, Monier",
+   "year": "1872",
+   "group": "SA-EN"
+  },
+  "apte_practical_1890": {
+   "title": "The Practical Sanskrit-English Dictionary",
+   "author": "Apte, Vaman Shivram",
+   "year": "1890",
+   "group": "SA-EN"
+  },
+  "apte_practical_1957": {
+   "title": "The Practical Sanskrit-English Dictionary (rev. ed.)",
+   "author": "Apte, Vaman Shivram",
+   "year": "1957",
+   "group": "SA-EN",
+   "note": "增補修訂版"
+  },
+  "apte_practical_1957_th": {
+   "title": "พจนานุกรมสันสกฤต–ไทย ฉบับ Apte (1957)",
+   "author": "Apte, Vaman Shivram (泰譯)",
+   "year": "2026",
+   "group": "thai",
+   "note": "Apte 1957 全本泰譯：Gemini 初譯 + DeepSeek‖Sonnet 雙血統校對 + Opus 裁定"
+  },
+  "cappeller_english_1891": {
+   "title": "A Sanskrit-English Dictionary",
+   "author": "Cappeller, Carl",
+   "year": "1891",
+   "group": "SA-EN"
+  },
+  "macdonell_practical_1893": {
+   "title": "A Practical Sanskrit Dictionary",
+   "author": "Macdonell, Arthur Anthony",
+   "year": "1893",
+   "group": "SA-EN"
+  },
+  "benfey_1866": {
+   "title": "A Sanskrit-English Dictionary",
+   "author": "Benfey, Theodor",
+   "year": "1866",
+   "group": "SA-EN"
+  },
+  "goldstuecker_1856": {
+   "title": "A Sanskrit-English Dictionary",
+   "author": "Goldstücker, Theodor",
+   "year": "1856",
+   "group": "SA-EN"
+  },
+  "wilson_1832": {
+   "title": "A Dictionary in Sanscrit and English",
+   "author": "Wilson, Horace Hayman",
+   "year": "1832",
+   "group": "SA-EN"
+  },
+  "vaidya_standard_1889": {
+   "title": "A Standard Sanskrit-English Dictionary",
+   "author": "Vaidya, C. V.",
+   "year": "1889",
+   "group": "SA-EN"
+  },
+  "yates_1846": {
+   "title": "A Dictionary in Sanskrit and English",
+   "author": "Yates, William",
+   "year": "1846",
+   "group": "SA-EN"
+  },
+  "lanman_sanskrit_reader_1884": {
+   "title": "A Sanskrit Reader (vocabulary)",
+   "author": "Lanman, Charles Rockwell",
+   "year": "1884",
+   "group": "SA-EN",
+   "note": "隨附教材詞匯表"
+  },
+  "edgerton_buddhist_hybrid_1953": {
+   "title": "Buddhist Hybrid Sanskrit Grammar and Dictionary",
+   "author": "Edgerton, Franklin",
+   "year": "1953",
+   "group": "SA-EN",
+   "note": "佛教混合梵語專科詞典"
+  },
+  "boehtlingk_roth_grosses_1855": {
+   "title": "Sanskrit-Wörterbuch (Petersburger Wörterbuch)",
+   "author": "Böhtlingk, Otto; Roth, Rudolf",
+   "year": "1855–1875",
+   "group": "SA-DE",
+   "note": "大彼得堡梵德詞典"
+  },
+  "boehtlingk_kuerzere_fassung_1879": {
+   "title": "Sanskrit-Wörterbuch in kürzerer Fassung",
+   "author": "Böhtlingk, Otto",
+   "year": "1879–1889",
+   "group": "SA-DE",
+   "note": "大詞典節縮本"
+  },
+  "boehtlingk_kvn_nachtraege_2022": {
+   "title": "Nachträge zum Sanskrit-Wörterbuch (KVN)",
+   "author": "Böhtlingk (KVN 整理)",
+   "year": "2022",
+   "group": "SA-DE",
+   "note": "補遺現代整理本"
+  },
+  "cappeller_woerterbuch_1887": {
+   "title": "Sanskrit-Wörterbuch",
+   "author": "Cappeller, Carl",
+   "year": "1887",
+   "group": "SA-DE"
+  },
+  "grassmann_woerterbuch_rigveda_1873": {
+   "title": "Wörterbuch zum Rig-Veda",
+   "author": "Grassmann, Hermann",
+   "year": "1873",
+   "group": "SA-DE",
+   "note": "梨俱吠陀專科詞典"
+  },
+  "schmidt_nachtraege_1928": {
+   "title": "Nachträge zum Sanskrit-Wörterbuch in kürzerer Fassung",
+   "author": "Schmidt, Richard",
+   "year": "1928",
+   "group": "SA-DE"
+  },
+  "burnouf_dictionnaire_1866": {
+   "title": "Dictionnaire classique sanscrit-français",
+   "author": "Burnouf, Émile",
+   "year": "1866",
+   "group": "SA-FR"
+  },
+  "stchoupak_dictionnaire_1959": {
+   "title": "Dictionnaire Sanskrit-Français",
+   "author": "Stchoupak, N.; Nitti, L.; Renou, Louis",
+   "year": "1959",
+   "group": "SA-FR"
+  },
+  "monier_williams_english_1851": {
+   "title": "A Dictionary, English and Sanskrit",
+   "author": "Monier-Williams, Monier",
+   "year": "1851",
+   "group": "EN-SA"
+  },
+  "apte_student_english_sanskrit_1884": {
+   "title": "The Student's English-Sanskrit Dictionary",
+   "author": "Apte, Vaman Shivram",
+   "year": "1884",
+   "group": "EN-SA"
+  },
+  "borooah_english_sanskrit_1877": {
+   "title": "English Contributions to Sanskrit Lexicography",
+   "author": "Borooah, Anundoram",
+   "year": "1877",
+   "group": "EN-SA"
+  },
+  "huet_heritage_aligned": {
+   "title": "Héritage du Sanskrit (trilingual, aligned)",
+   "author": "Huet, Gérard",
+   "year": "2022",
+   "group": "heritage",
+   "note": "法英泰三語對齊版"
+  },
+  "huet_heritage_aligned_en": {
+   "title": "Héritage du Sanskrit (EN aligned)",
+   "author": "Huet, Gérard",
+   "year": "2022",
+   "group": "heritage",
+   "note": "英語對齊版"
+  },
+  "huet_heritage_aligned_th": {
+   "title": "Héritage du Sanskrit (TH aligned)",
+   "author": "Huet, Gérard",
+   "year": "2022",
+   "group": "heritage",
+   "note": "泰語對齊版"
+  },
+  "huet_heritage_native": {
+   "title": "Héritage du Sanskrit (native French)",
+   "author": "Huet, Gérard",
+   "year": "2022",
+   "group": "heritage",
+   "note": "原始法語版"
+  },
+  "bopp_glossarium_1847": {
+   "title": "Glossarium Sanscritum",
+   "author": "Bopp, Franz",
+   "year": "1847",
+   "group": "SA-multi",
+   "note": "梵語→拉丁語詞匯表"
+  },
+  "fris_sanskrit_czech_russian": {
+   "title": "Sanskrit-Czech-Russian Dictionary",
+   "author": "Friš, Oldřich",
+   "group": "SA-multi",
+   "note": "梵→捷克→俄語"
+  },
+  "abhidhanacintamani": {
+   "title": "Abhidhānacintāmaṇi",
+   "author": "Hemacandra",
+   "year": "12th c.",
+   "group": "kosha",
+   "note": "海馬旃陀羅梵語同義詞典"
+  },
+  "abhidhanacintamani_parisistha": {
+   "title": "Abhidhānacintāmaṇi Pariśiṣṭha",
+   "author": "Hemacandra",
+   "year": "12th c.",
+   "group": "kosha"
+  },
+  "abhidhanacintamani_silonchha": {
+   "title": "Abhidhānacintāmaṇi Śilonchha",
+   "author": "Hemacandra",
+   "year": "12th c.",
+   "group": "kosha"
+  },
+  "halayudhakosha": {
+   "title": "Halāyudhakośa (Abhidhānaratnamālā)",
+   "author": "Halāyudha",
+   "year": "10th c.",
+   "group": "kosha"
+  },
+  "shabdakalpadruma_1886": {
+   "title": "Śabdakalpadruma",
+   "author": "Rādhākāntadeva",
+   "year": "1886",
+   "group": "kosha",
+   "note": "梵語大百科辭典"
+  },
+  "vacaspatya_1873": {
+   "title": "Vācaspatyam",
+   "author": "Tārānātha Tarkavācaspati",
+   "year": "1873",
+   "group": "kosha",
+   "note": "梵語百科辭典"
+  },
+  "vidyasagara_shabda_sagara_1900": {
+   "title": "Śabdasāgara",
+   "author": "Vidyāsāgara",
+   "year": "1900",
+   "group": "kosha"
+  },
+  "aufrecht_catalogus_catalogorum_1891": {
+   "title": "Catalogus Catalogorum",
+   "author": "Aufrecht, Theodor",
+   "year": "1891",
+   "group": "index",
+   "note": "梵語手稿目錄之目錄"
+  },
+  "dikshitar_purana_index_1951": {
+   "title": "Purāṇa Index",
+   "author": "Dikshitar, V. R. Ramachandra",
+   "year": "1951",
+   "group": "index"
+  },
+  "macdonell_keith_vedic_index_1912": {
+   "title": "Vedic Index of Names and Subjects",
+   "author": "Macdonell, A. A.; Keith, A. B.",
+   "year": "1912",
+   "group": "index"
+  },
+  "mani_puranic_encyclopedia_1975": {
+   "title": "Puranic Encyclopaedia",
+   "author": "Mani, Vettam",
+   "year": "1975",
+   "group": "index"
+  },
+  "mehendale_mahabharata_cultural_index_1993": {
+   "title": "Mahābhārata Cultural Index",
+   "author": "Mehendale, M. A.",
+   "year": "1993",
+   "group": "index"
+  },
+  "meulenbeld_sanskrit_plants_1974": {
+   "title": "Sanskrit Names of Plants",
+   "author": "Meulenbeld, G. J.",
+   "year": "1974",
+   "group": "index",
+   "note": "植物梵名與植物學名對照"
+  },
+  "ramasubba_sastri_krdantarupamala_1965": {
+   "title": "Kṛdantarūpamālā",
+   "author": "Rāmasubba Śāstri",
+   "year": "1965",
+   "group": "index",
+   "note": "kṛt 詞尾形態表"
+  },
+  "sharma_gupta_inscriptions_names_1978": {
+   "title": "Inscriptions Names",
+   "author": "Sharma; Gupta",
+   "year": "1978",
+   "group": "index",
+   "note": "碑銘專名索引"
+  },
+  "sircar_indian_epigraphical_glossary_1966": {
+   "title": "Indian Epigraphical Glossary",
+   "author": "Sircar, D. C.",
+   "year": "1966",
+   "group": "index",
+   "note": "印度碑銘術語詞匯"
+  },
+  "soerensen_mahabharata_names_1904": {
+   "title": "An Index to the Names in the Mahābhārata",
+   "author": "Sørensen, Søren",
+   "year": "1904",
+   "group": "index"
+  },
+  "monier_williams_1899_th": {
+   "title": "พจนานุกรมสันสกฤต–ไทย (Monier-Williams 1899)",
+   "author": "Monier-Williams, Monier (泰譯)",
+   "year": "2026",
+   "group": "thai",
+   "note": "MW 1899 全本泰譯：Gemini 初譯 + DeepSeek‖Sonnet 雙血統校對 + Opus 裁定"
   }
+ }
 }

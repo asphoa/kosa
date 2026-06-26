@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>梵語語料閱讀庫 · Sanskrit Reading Library</title>
 <style>
-  :root{--bg:#faf7f0;--panel:#fff;--ink:#2b2722;--muted:#8a8175;--line:#e3dccd;--accent:#7a5230;--soft:#f0e6d6;--hi:#c8442b;
-    --iast:"Gentium Plus","Charis SIL","Brill","Times New Roman",serif;--sans:"Noto Sans CJK TC","PingFang TC","Helvetica Neue",system-ui,sans-serif;}
+  :root{--bg:#faf7f0;--panel:#fff;--ink:#2b2722;--muted:#8a8175;--line:#e3dccd;--accent:#7a5230;--soft:#f0e6d6;--hi:#c8442b;--green:#0F6E56;
+    --iast:"Gentium Plus","Charis SIL","Brill","Times New Roman",serif;
+    --sans:"Noto Sans CJK KR","PingFang TC","Helvetica Neue",system-ui,sans-serif;}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6}
   header{padding:1.4rem 2rem .6rem;border-bottom:1px solid var(--line)}
   header .hrow{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}
   header h1{margin:0;font-family:var(--iast);font-size:1.5rem;letter-spacing:.02em}
   header .sub{margin:.3rem 0 0;color:var(--muted);font-size:.84rem}
-  .badge{background:#0F6E56;color:#E1F5EE;font-size:.68rem;padding:.16rem .65rem;border-radius:99px;white-space:nowrap}
+  .badge{background:var(--green);color:#E1F5EE;font-size:.68rem;padding:.16rem .65rem;border-radius:99px;white-space:nowrap}
   .srslink{margin-left:auto;font-size:.78rem;color:var(--accent);text-decoration:none;border:1px solid var(--line);
            border-radius:99px;padding:.2rem .75rem;background:var(--panel)}
   .srslink:hover{border-color:var(--accent)}
@@ -30,14 +31,46 @@
   .seg button.on{background:var(--accent);color:#fff}
   #q{flex:1;min-width:180px;padding:.4rem .7rem;border:1px solid var(--line);border-radius:8px;font-size:.9rem;background:var(--panel);font-family:var(--iast)}
   .count{color:var(--muted);font-size:.78rem;white-space:nowrap}
-  main{padding:1rem 2rem 4rem;max-width:1000px;margin:0 auto;
-       display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.6rem}
+
+  /* ── 分類佈局 ── */
+  #out{padding:0 2rem 4rem;max-width:1000px;margin:0 auto}
+
+  /* 初學者區域 */
+  .sec-beginner{margin:1.2rem 0 1rem}
+  .sec-beginner .sec-head{display:flex;align-items:center;gap:.6rem;margin-bottom:.75rem}
+  .sec-beginner .sec-head h2{margin:0;font-size:1.15rem;color:var(--accent);font-family:var(--sans)}
+  .sec-beginner .sec-head .badge-sec{background:var(--accent);color:#fff;font-size:.65rem;padding:.14rem .55rem;border-radius:99px}
+  .beginner-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.85rem}
+  a.card-beginner{display:flex;flex-direction:column;gap:.3rem;text-decoration:none;color:var(--ink);
+    background:var(--panel);border:2px solid var(--accent);border-radius:12px;padding:1rem 1.1rem;
+    box-shadow:0 2px 8px rgba(122,82,48,.08)}
+  a.card-beginner:hover{background:var(--soft);box-shadow:0 4px 16px rgba(122,82,48,.14)}
+  a.card-beginner .ctitle{font-family:var(--iast);font-size:1.12rem;font-weight:500}
+  a.card-beginner .csub{color:var(--muted);font-size:.8rem}
+  a.card-beginner .cbadges{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.25rem}
+  .cbadge{font-size:.65rem;padding:.12rem .5rem;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+  .cbadge.audio{border-color:#0F6E56;color:#0F6E56}
+  .cbadge.gloss{border-color:var(--accent);color:var(--accent)}
+  .cbadge.tr{border-color:#4a6fa5;color:#4a6fa5}
+
+  /* 普通分類區域 */
+  .sec{margin:1.4rem 0 .4rem}
+  .sec-head{display:flex;align-items:baseline;gap:.5rem;margin-bottom:.5rem;cursor:pointer}
+  .sec-head h2{margin:0;font-size:.95rem;font-weight:600;color:var(--ink);font-family:var(--sans);letter-spacing:.01em}
+  .sec-head .sec-count{font-size:.74rem;color:var(--muted)}
+  .sec-head .toggle{font-size:.7rem;color:var(--muted);margin-left:auto;user-select:none}
+  .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.5rem}
+  .card-grid.collapsed{display:none}
   a.card{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;text-decoration:none;color:var(--ink);
-         background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:.6rem .85rem}
+         background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.55rem .8rem}
   a.card:hover{border-color:var(--accent);background:var(--soft)}
-  a.card .nm{font-family:var(--iast);font-size:1.02rem}
-  a.card .n{color:var(--muted);font-size:.74rem;white-space:nowrap;font-variant-numeric:tabular-nums}
-  a.card.feat{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+  a.card .nm{font-family:var(--iast);font-size:.98rem}
+  a.card .n{color:var(--muted);font-size:.72rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+  /* 搜索時扁平顯示 */
+  #flat{display:none;padding:.5rem 0}
+  #flat .flat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.5rem}
+
   footer{padding:1.2rem 2rem;color:var(--muted);font-size:.76rem;border-top:1px solid var(--line);max-width:1000px;margin:0 auto}
 </style>
 </head>
@@ -63,55 +96,176 @@
   <input id="q" type="search" autocomplete="off" />
   <span class="count" id="count"></span>
 </div>
-<main id="out"></main>
+<main id="out">
+  <!-- 初學者區 -->
+  <div class="sec-beginner" id="sec-beginner"></div>
+  <!-- 分類區（動態生成） -->
+  <div id="sections"></div>
+  <!-- 搜索結果（平鋪） -->
+  <div id="flat"><div class="flat-grid" id="flatGrid"></div></div>
+</main>
 <footer id="foot"></footer>
 <script src="srs-core.js"></script>
 <script>
-let CAT=[];
-let ui = SRS.langCookie() || 'zh';
+let CAT = [], LABELS = {}, ORDER = [], ui = SRS.langCookie() || 'zh';
 function setLang(l){ui=l;SRS.langCookie(l);applyUI();}
-const T={
+
+const T = {
   title:{zh:'梵語語料閱讀庫',en:'Sanskrit Reading Library',th:'คลังอ่านสันสกฤต'},
-  sub:{zh:'點任一部進入閱讀器：全文 · 三文切換（天城體/IAST/泰文）· 逐詞語法分析 · 多本詞典釋義。語料：DCS（已標註）。',
-       en:'Open any text in the reader: full text · script switch (Devanagari/IAST/Thai) · word-by-word grammatical analysis · multi-dictionary glosses. Corpus: DCS (annotated).',
-       th:'เปิดข้อความใดก็ได้: เต็มเรื่อง · สลับอักษร (เทวนาครี/IAST/ไทย) · วิเคราะห์ไวยากรณ์รายคำ · พจนานุกรมหลายเล่ม. คลัง: DCS (วิเคราะห์แล้ว)'},
+  sub:{zh:'點任一部進入閱讀器：全文 · 三文切換（天城體/IAST/泰文）· 逐詞語法分析 · 多本詞典釋義。',
+       en:'Open any text: full text · script switch · word-by-word grammatical analysis · multi-dictionary glosses.',
+       th:'เปิดข้อความ: เต็มเรื่อง · สลับอักษร · วิเคราะห์ไวยากรณ์รายคำ · พจนานุกรมหลายเล่ม'},
   gold:{zh:'DCS 金標 · 人工標註',en:'DCS gold-standard',th:'DCS มาตรฐานทอง'},
   srs:{zh:(b,d)=>`生詞本 ${b}${d?` · 待復習 ${d}`:''}`,en:(b,d)=>`Word bank ${b}${d?` · due ${d}`:''}`,th:(b,d)=>`คลังคำ ${b}${d?` · ครบกำหนด ${d}`:''}`},
   lead:{zh:'每一句的連聲切分、詞元與形態，均來自學者逐詞人工校訂——不是機器即時的猜測。',
-        en:'Every sentence’s sandhi segmentation, lemmata and morphology come from word-by-word scholarly annotation — not on-the-fly machine guesses.',
-        th:'การตัดสนธิ ศัพท์มูล และวิภัตติของทุกประโยค มาจากการกำกับโดยนักวิชาการทีละคำ ไม่ใช่การเดาของเครื่อง'},
+        en:'Every sentence\'s sandhi segmentation, lemmata and morphology come from scholarly word-by-word annotation.',
+        th:'การตัดสนธิ ศัพท์มูล และวิภัตติของทุกประโยค มาจากการกำกับโดยนักวิชาการทีละคำ'},
   k1:{zh:'已標註句子',en:'Annotated sentences',th:'ประโยคที่กำกับแล้ว'},
   k2:{zh:'文本',en:'Texts',th:'ตัวบท'},
   k3:{zh:'離線詞典',en:'Offline dictionaries',th:'พจนานุกรมออฟไลน์'},
-  search:{zh:'搜索書名（可輸羅馬轉寫，如 ramayana）…',en:'Search title (romanised ok, e.g. ramayana)…',th:'ค้นชื่อเรื่อง (โรมันได้ เช่น ramayana)…'},
+  search:{zh:'搜索書名（可輸羅馬轉寫，如 ramayana）…',en:'Search title (romanised ok, e.g. ramayana)…',th:'ค้นชื่อเรื่อง (โรมันได้)…'},
   texts:{zh:(a,b)=>b?`${a} / ${b} 部`:`${a} 部`,en:(a,b)=>b?`${a} / ${b} texts`:`${a} texts`,th:(a,b)=>b?`${a} / ${b} เรื่อง`:`${a} เรื่อง`},
-  sent:{zh:n=>`${n} 句`,en:n=>`${n} sent.`,th:n=>`${n} ปย.`},
-  foot:{zh:'語料 Digital Corpus of Sanskrit（已標註）· 轉寫 Aksharamukha · 釋義 6 本離線詞典 · 全靜態零後端',
-        en:'Corpus: Digital Corpus of Sanskrit (annotated) · transliteration Aksharamukha · 6 offline dictionaries · fully static',
-        th:'คลัง Digital Corpus of Sanskrit · ปริวรรต Aksharamukha · พจนานุกรม 6 เล่ม · สถิตทั้งหมด'}};
-function fold(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[ṛṝ]/g,'r').replace(/[ḷḹ]/g,'l').replace(/[ṭḍṇ]/g,m=>({'ṭ':'t','ḍ':'d','ṇ':'n'}[m])).replace(/[śṣ]/g,'s').replace(/[ṅñ]/g,'n').replace(/[ṃḥ]/g,m=>m==='ṃ'?'m':'h').replace(/[āīūṝḷ]/g,m=>({'ā':'a','ī':'i','ū':'u','ṝ':'r','ḷ':'l'}[m])).toLowerCase();}
-function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-const out=document.getElementById('out'),count=document.getElementById('count'),q=document.getElementById('q');
-function render(){const term=fold(q.value.trim());let html='',n=0;
-  for(const c of CAT){if(term&&!fold(c.id).includes(term))continue;n++;
-    html+=`<a class="card${c.feat?' feat':''}" href="read.html?t=${encodeURIComponent(c.id)}"><span class="nm">${esc(c.id)}</span><span class="n">${T.sent[ui](c.n)}</span></a>`;}
-  out.innerHTML=html||'<p style="color:var(--muted)">—</p>';
-  count.textContent=q.value.trim()?T.texts[ui](n,CAT.length):T.texts[ui](CAT.length);}
-function applyUI(){SRS.navbar(ui,'/static/reader/',setLang);
+  sent:{zh:n=>`${n} 頌`,en:n=>`${n}`,th:n=>`${n}`},
+  foot:{zh:'語料 DCS（人工標註）· 轉寫 Aksharamukha · 釋義 6 本離線詞典 · 全靜態',
+        en:'Corpus: DCS (annotated) · transliteration Aksharamukha · 6 offline dictionaries · fully static',
+        th:'คลัง DCS · ปริวรรต Aksharamukha · พจนานุกรม 6 เล่ม · สถิตทั้งหมด'},
+  beginnersec:{zh:'初學者推薦',en:'Beginner',th:'เริ่มต้น'},
+  bgRec:{zh:'推薦入門',en:'Recommended',th:'แนะนำ'},
+  bgGloss:{zh:'逐詞分析',en:'Word-by-word',th:'วิเคราะห์รายคำ'},
+  bgAudio:{zh:'▶ 音頻',en:'▶ Audio',th:'▶ เสียง'},
+  bgTr:{zh:'英譯',en:'Translation',th:'คำแปล'},
+  beginnerDesc:{
+    Nala:{zh:'Nalopākhyāna 試點版（MBh 3.49–54，186頌）· 逐詞分析 · 英譯 · 合成音頻',
+          en:'Nalopākhyāna pilot (MBh 3.49–54, 186 ślokas) · word analysis · English crib · audio',
+          th:'Nalopākhyāna (MBh 3.49–54) · วิเคราะห์คำ · แปลอังกฤษ · เสียง'},
+    Bhagavadgītā:{zh:'薄伽梵歌完整版（700頌）· 逐詞分析 · MITRA 英譯 · 合成音頻',
+                  en:'Bhagavadgītā complete (700 ślokas) · word analysis · MITRA translation · audio',
+                  th:'ภควัทคีตา ครบถ้วน (700 โศลก) · วิเคราะห์คำ · แปล · เสียง'},
+  },
+  collapse:{zh:'收起',en:'collapse',th:'ย่อ'},
+  expand:{zh:'展開',en:'expand',th:'ขยาย'},
+};
+
+function fold(s){return s.normalize('NFD').replace(/\p{M}/gu,'').replace(/[ṛṝ]/g,'r').replace(/[ḷḹ]/g,'l').replace(/[ṭḍṇ]/g,m=>({ṭ:'t',ḍ:'d',ṇ:'n'}[m])).replace(/[śṣ]/g,'s').replace(/[ṅñ]/g,'n').replace(/[ṃḥ]/g,m=>m==='ṃ'?'m':'h').replace(/[āīūṝḷ]/g,m=>({ā:'a',ī:'i',ū:'u',ṝ:'r',ḷ:'l'}[m])).toLowerCase();}
+function esc(s){return(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+const out=document.getElementById('out'),flatGrid=document.getElementById('flatGrid');
+const flatDiv=document.getElementById('flat'), sections=document.getElementById('sections');
+const beginnerSec=document.getElementById('sec-beginner');
+const q=document.getElementById('q'),countEl=document.getElementById('count');
+
+function catLabel(cat){
+  const l=(LABELS[cat]||{})[ui]||(LABELS[cat]||{}).zh||cat;
+  return esc(l);
+}
+
+function renderBeginner(){
+  const items=CAT.filter(c=>c.cat==='beginner');
+  if(!items.length){beginnerSec.innerHTML='';return;}
+  let html=`<div class="sec-head"><h2>${T.beginnersec[ui]}</h2><span class="badge-sec">${T.bgRec[ui]}</span></div>`;
+  html+=`<div class="beginner-grid">`;
+  for(const c of items){
+    const desc=(T.beginnerDesc[c.id]||{})[ui]||'';
+    html+=`<a class="card-beginner" href="read.html?t=${encodeURIComponent(c.id)}">
+      <div class="ctitle">${esc(c.id)}</div>
+      <div class="csub">${esc(desc)}</div>
+      <div class="cbadges">
+        <span class="cbadge gloss">${T.bgGloss[ui]}</span>
+        <span class="cbadge audio">${T.bgAudio[ui]}</span>
+        <span class="cbadge tr">${T.bgTr[ui]}</span>
+      </div>
+    </a>`;
+  }
+  html+=`</div>`;
+  beginnerSec.innerHTML=html;
+}
+
+function renderSections(){
+  const collapsed=new Set(JSON.parse(localStorage.getItem('rdColl')||'[]'));
+  let html='';
+  for(const cat of ORDER){
+    if(cat==='beginner') continue;
+    const items=CAT.filter(c=>c.cat===cat);
+    if(!items.length) continue;
+    const coll=collapsed.has(cat);
+    const label=catLabel(cat);
+    html+=`<div class="sec" data-cat="${cat}">
+      <div class="sec-head" onclick="toggleSec('${cat}')">
+        <h2>${label}</h2>
+        <span class="sec-count">${items.length}</span>
+        <span class="toggle" id="tgl-${cat}">${coll?T.expand[ui]:T.collapse[ui]}</span>
+      </div>
+      <div class="card-grid${coll?' collapsed':''}" id="grid-${cat}">`;
+    for(const c of items.sort((a,b)=>a.id.localeCompare(b.id))){
+      html+=`<a class="card" href="read.html?t=${encodeURIComponent(c.id)}"><span class="nm">${esc(c.id)}</span><span class="n">${T.sent[ui](c.n)}</span></a>`;
+    }
+    html+=`</div></div>`;
+  }
+  sections.innerHTML=html;
+}
+
+function toggleSec(cat){
+  const grid=document.getElementById('grid-'+cat);
+  const tgl=document.getElementById('tgl-'+cat);
+  const coll=grid.classList.toggle('collapsed');
+  tgl.textContent=coll?T.expand[ui]:T.collapse[ui];
+  let saved=JSON.parse(localStorage.getItem('rdColl')||'[]');
+  if(coll) saved=[...new Set([...saved,cat])];
+  else saved=saved.filter(x=>x!==cat);
+  localStorage.setItem('rdColl',JSON.stringify(saved));
+}
+window.toggleSec=toggleSec;
+
+function renderSearch(term){
+  const t=fold(term);
+  const hits=CAT.filter(c=>fold(c.id).includes(t));
+  flatGrid.innerHTML=hits.map(c=>`<a class="card" href="read.html?t=${encodeURIComponent(c.id)}"><span class="nm">${esc(c.id)}</span><span class="n">${T.sent[ui](c.n)}</span></a>`).join('');
+  flatDiv.style.display='block';
+  beginnerSec.style.display='none';
+  sections.style.display='none';
+  countEl.textContent=T.texts[ui](hits.length,CAT.length);
+}
+
+function renderAll(){
+  flatDiv.style.display='none';
+  beginnerSec.style.display='';
+  sections.style.display='';
+  countEl.textContent=T.texts[ui](CAT.length);
+  renderBeginner();
+  renderSections();
+}
+
+function applyUI(){
+  SRS.navbar(ui,'/static/reader/',setLang);
   document.querySelectorAll('#uiSeg button').forEach(b=>b.classList.toggle('on',b.dataset.u===ui));
-  document.documentElement.lang=ui==='zh'?'zh-Hant':ui;document.getElementById('h1').textContent=T.title[ui];document.getElementById('sub').textContent=T.sub[ui];q.placeholder=T.search[ui];document.getElementById('foot').textContent=T.foot[ui];
+  document.documentElement.lang=ui==='zh'?'zh-Hant':ui;
+  document.getElementById('h1').textContent=T.title[ui];
+  document.getElementById('sub').textContent=T.sub[ui];
+  q.placeholder=T.search[ui];
+  document.getElementById('foot').textContent=T.foot[ui];
   document.getElementById('goldBadge').textContent=T.gold[ui];
   document.getElementById('lead').textContent=T.lead[ui];
-  document.getElementById('k1').textContent=T.k1[ui];document.getElementById('k2').textContent=T.k2[ui];document.getElementById('k3').textContent=T.k3[ui];
+  document.getElementById('k1').textContent=T.k1[ui];
+  document.getElementById('k2').textContent=T.k2[ui];
+  document.getElementById('k3').textContent=T.k3[ui];
   document.getElementById('srsLink').textContent=T.srs[ui](SRS.bank.count(),SRS.cards.dueCount());
-  render();}
+  if(q.value.trim()) renderSearch(q.value.trim()); else renderAll();
+}
+
 document.getElementById('uiSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setLang(b.dataset.u);});
-q.addEventListener('input',render);
-applyUI();
-fetch('data/catalog.json').then(r=>r.json()).then(d=>{CAT=d.sort((a,b)=>(b.feat?1:0)-(a.feat?1:0)||a.id.localeCompare(b.id));
+q.addEventListener('input',()=>{const t=q.value.trim();if(t)renderSearch(t);else renderAll();});
+
+Promise.all([
+  fetch('data/catalog.json').then(r=>r.json()),
+  fetch('data/cat_labels.json').then(r=>r.json()),
+]).then(([cat,cl])=>{
+  CAT=cat;
+  LABELS=cl.labels;
+  ORDER=cl.order;
   document.getElementById('v1').textContent=CAT.reduce((s,c)=>s+(c.n||0),0).toLocaleString();
   document.getElementById('v2').textContent=CAT.length.toLocaleString();
-  render();}).catch(e=>{out.innerHTML='<p style="color:var(--hi)">catalog load error: '+e+'</p>';});
+  applyUI();
+}).catch(e=>{sections.innerHTML='<p style="color:var(--hi)">load error: '+e+'</p>';});
+
 SRS.sync.pull().then(()=>{document.getElementById('srsLink').textContent=T.srs[ui](SRS.bank.count(),SRS.cards.dueCount());});
 </script>
 </body>

@@ -229,13 +229,19 @@
   }
 
   /* ---- 全站導航條（靜態頁共用；菜單與 base.html 按登錄態完全一致）---- */
-  var NAV = {   // 登錄後菜單（與 base.html 同序；Search 由語義檢索功能上線後再加）
+  var NAV = {   // 登錄後菜單（與 base.html nav 完全同序同標籤，2026-06-22 補齊 搜索/參考/教材/成果/成本/進行中）
     zh: [['進度','/dashboard'],['文獻庫','/library'],['閱讀庫','/static/reader/'],['詞典庫','/dictionaries'],
-         ['解析閱讀','/reader'],['生詞本','/static/reader/srs.html'],['泰梵借詞','/loanwords'],['理念','/about']],
+         ['解析閱讀','/reader'],['語義檢索','/search'],['參考書','/refs'],['生詞本','/static/reader/srs.html'],
+         ['詞形操練','/static/reader/drill.html'],['泰梵借詞','/loanwords'],['教材','/capsule'],['成果','/achievements'],
+         ['成本','/cost'],['進行中','/roadmap'],['理念','/about']],
     en: [['Progress','/dashboard'],['Library','/library'],['Reading Library','/static/reader/'],['Dictionaries','/dictionaries'],
-         ['Reader','/reader'],['Word bank','/static/reader/srs.html'],['Thai–Skt','/loanwords'],['About','/about']],
-    th: [['ความคืบหน้า','/dashboard'],['คลังหนังสือ','/library'],['ห้องอ่าน','/static/reader/'],['พจนานุกรม','/dictionaries'],
-         ['อ่านวิเคราะห์','/reader'],['คลังคำ','/static/reader/srs.html'],['คำยืมสันสกฤต','/loanwords'],['แนวคิด','/about']]
+         ['Reader','/reader'],['Search','/search'],['Reference','/refs'],['Word bank','/static/reader/srs.html'],
+         ['Drill','/static/reader/drill.html'],['Thai–Skt','/loanwords'],['Lessons','/capsule'],['Achievements','/achievements'],
+         ['Cost','/cost'],['Roadmap','/roadmap'],['About','/about']],
+    th: [['ความคืบหน้า','/dashboard'],['คลังเอกสาร','/library'],['ห้องอ่าน','/static/reader/'],['พจนานุกรม','/dictionaries'],
+         ['อ่านวิเคราะห์','/reader'],['ค้นหา','/search'],['หนังสืออ้างอิง','/refs'],['คลังคำ','/static/reader/srs.html'],
+         ['ฝึกผันรูป','/static/reader/drill.html'],['คำยืมสันสกฤต','/loanwords'],['บทเรียน','/capsule'],['ผลงาน','/achievements'],
+         ['ต้นทุน','/cost'],['แผนงาน','/roadmap'],['แนวคิด','/about']]
   };
   var NAV_ANON = {  // 未登錄菜單（同 base.html else 分支）
     zh: [['閱讀庫','/static/reader/'],['生詞本','/static/reader/srs.html'],['引用與致謝','/credits'],['登錄','/login'],['註冊','/register']],
@@ -266,18 +272,18 @@
       st.id = 'srsnav-css';
       st.textContent =
         '#srsnav{font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif}' +
-        /* 語言條 = site.css .lang-bar 同款 */
-        '#srsnav .snv-lang{display:flex;gap:.25rem;justify-content:flex-end;align-items:center;padding:.3rem .9rem;background:#FBF6EB;border-bottom:1px solid rgba(0,0,0,.06);font-size:.82rem}' +
+        /* 語言切換併入 sticky 導航條右側（不再單佔頂部一條） */
+        '#srsnav .snv-lang{margin-left:auto;display:flex;gap:.2rem;align-items:baseline;font-size:.82rem}' +
         '#srsnav .snv-lang a{color:#8A6D3B;text-decoration:none;padding:.12rem .55rem;border-radius:.4rem;line-height:1.4;cursor:pointer}' +
         '#srsnav .snv-lang a:hover{background:rgba(138,109,59,.12)}' +
         '#srsnav .snv-lang a.on{background:#6E2B2B;color:#fff}' +
         /* 頂欄 = site.css .site-header 同款 */
-        '#srsnav .snv-hd{border-bottom:1px solid #E2D7C0;background:linear-gradient(180deg,#FFFDF7,#FBF6EB)}' +
+        '#srsnav .snv-hd{border-bottom:1px solid #E2D7C0;background:linear-gradient(180deg,#FFFDF7,#FBF6EB);position:sticky;top:0;z-index:50}' +
         '#srsnav .snv-bar{max-width:1120px;margin:0 auto;padding:.7rem 1.5rem;display:flex;align-items:baseline;gap:1.4rem;flex-wrap:wrap;row-gap:.15rem}' +
         '#srsnav .snv-brand{text-decoration:none;white-space:nowrap}' +
         '#srsnav .snv-logo{font-size:1.35rem;font-weight:700;letter-spacing:.02em;color:#2E2A23;font-family:"Gentium Plus",Georgia,serif}' +
         '#srsnav .snv-sub{font-size:.82rem;color:#7A715F;margin-left:.6rem}' +
-        '#srsnav nav{margin-left:auto;display:flex;align-items:baseline;gap:.85rem;flex-wrap:wrap;row-gap:.15rem}' +
+        '#srsnav nav{flex-basis:100%;display:flex;align-items:baseline;gap:.85rem;flex-wrap:wrap;row-gap:.15rem}' +
         '#srsnav nav a{text-decoration:none;font-size:.9rem;white-space:nowrap;color:#4A4337;cursor:pointer}' +
         '#srsnav nav a.on{color:#6E2B2B;font-weight:600}' +
         '#srsnav .snv-who{font-size:.9rem;color:#7A715F;white-space:nowrap}' +
@@ -299,7 +305,6 @@
       a.onclick = function (e) { e.preventDefault(); langCookie(L[0]); if (onLang) onLang(L[0]); };
       lb.appendChild(a);
     });
-    root.appendChild(lb);
     var hd = document.createElement('div');
     hd.className = 'snv-hd';
     var bar = document.createElement('div');
@@ -309,6 +314,7 @@
     brand.className = 'snv-brand';
     brand.innerHTML = '<span class="snv-logo">Sanskrit Corpus</span><span class="snv-sub">वाणी · 梵典語料庫</span>';
     bar.appendChild(brand);
+    bar.appendChild(lb);
     var nav = document.createElement('nav');
     var who = whoCached();
     var items = (who.auth ? NAV : NAV_ANON)[ui] || (who.auth ? NAV : NAV_ANON).zh;

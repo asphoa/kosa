@@ -25,6 +25,11 @@ CREATE TABLE IF NOT EXISTS srs_data (
     data    TEXT NOT NULL,                -- 生詞本+FSRS卡片+復習日誌 的 JSON blob
     updated INTEGER NOT NULL              -- 客戶端時間戳（ms），最後寫入勝
 );
+CREATE TABLE IF NOT EXISTS drill_data (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    data    TEXT NOT NULL,                -- 詞形操練 FSRS 卡片+日誌 的 JSON blob（與 srs_data 隔離）
+    updated INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS loanword_reviews (
     thai           TEXT PRIMARY KEY,
     decision       TEXT NOT NULL,        -- 'approved' | 'edited' | 'flagged'

@@ -11,6 +11,7 @@
     --deva:"Noto Serif Devanagari","Kohinoor Devanagari","Devanagari Sangam MN",serif;
     --thai:"Noto Serif Thai","Sarabun","Thonburi",serif;
     --iast:"Gentium Plus","Charis SIL","Brill","Times New Roman",serif;
+    --read:"Seravek","Gentium Plus","Charis SIL","Brill",sans-serif;
     --sans:"Noto Sans CJK TC","PingFang TC","Helvetica Neue",system-ui,sans-serif;
   }
   *{box-sizing:border-box}
@@ -58,13 +59,28 @@
   .vhead:hover .txt{color:var(--accent)}
   .vhead .ref{flex:0 0 3em;color:var(--muted);font-size:.72rem;font-variant-numeric:tabular-nums;padding-top:.35em}
   .vhead .txt{flex:1}
+  /* 朗讀播放按鈕（有 audio manifest 才渲染） */
+  .vhead .play{flex:0 0 auto;background:var(--panel);border:1px solid var(--line);border-radius:99px;
+       width:1.55em;height:1.55em;display:flex;align-items:center;justify-content:center;
+       cursor:pointer;color:var(--accent);font-size:.62rem;padding:0;margin-top:.25em;
+       transition:background .12s ease,color .12s ease,border-color .12s ease;line-height:1}
+  .vhead .play::before{content:"\25B6";display:inline-block;margin-left:1px}
+  .vhead .play:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .vhead .play.playing{background:var(--hi);color:#fff;border-color:var(--hi)}
+  .vhead .play.playing::before{content:"\25A0";margin-left:0}
   .txt.d{font-family:var(--deva);font-size:1.45rem;line-height:2.05}
   .txt.t{font-family:var(--iast);font-size:1.12rem;line-height:1.85}
   .txt.h{font-family:var(--thai);font-size:1.35rem;line-height:2}
   mark{background:#ffe08a;border-radius:3px;padding:0 1px}
   .ana{margin:.5rem 0 .3rem 3em;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.55rem .7rem;font-size:.86rem}
-  .tr{font-family:var(--iast);font-style:italic;color:#3a3530;margin-bottom:.45rem;padding-bottom:.45rem;border-bottom:1px solid var(--line)}
+  .tr{font-family:var(--read);font-size:1.02rem;font-style:italic;color:#3a3530;margin-bottom:.45rem;padding-bottom:.45rem;border-bottom:1px solid var(--line)}
   .tr b{font-style:normal;color:var(--accent);font-size:.72rem;font-family:var(--sans);margin-right:.4em}
+  .tr-ctrl{display:inline-flex;align-items:center;gap:.25em;margin-left:.5em;vertical-align:.05em}
+  .tr-lang{font-size:.68rem;font-family:var(--sans);font-style:normal;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:.05rem .2rem;cursor:pointer;max-width:8em}
+  .tr-btn{font-size:.68rem;font-family:var(--sans);font-style:normal;color:var(--accent);background:transparent;border:1px solid var(--accent);border-radius:99px;padding:.05rem .45rem;cursor:pointer;line-height:1.5;user-select:none;white-space:nowrap}
+  .tr-btn:hover{background:var(--accent);color:#fff}
+  .tr-btn.loading{opacity:.5;cursor:default}
+  .tr-res{display:block;margin-top:.3rem;font-size:.93rem;font-style:normal;color:#555;font-family:var(--sans);line-height:1.5;white-space:pre-wrap}
   .chips{display:flex;flex-wrap:wrap;gap:.4rem}
   .chip{font-family:var(--iast);font-size:.95rem;background:var(--bg);border:1px solid var(--line);
         border-radius:7px;padding:.18rem .6rem;cursor:pointer;user-select:none}
@@ -113,13 +129,55 @@
   #pop .psave{margin-left:auto;border:1px solid var(--accent);color:var(--accent);background:var(--panel);
        border-radius:6px;padding:.05rem .5rem;font-size:.68rem;cursor:pointer;font-family:var(--sans)}
   #pop .psave:disabled{opacity:.55;cursor:default;border-color:var(--line);color:var(--gold)}
-  #pop .pblkb{font-size:.84rem;line-height:1.62;color:#3a3530;font-family:var(--iast);overflow-wrap:anywhere}
+  #pop .pblkb{font-size:.9rem;line-height:1.64;color:#3a3530;font-family:var(--read);overflow-wrap:anywhere}
   #pop .pblk.th .pblkb{font-family:var(--thai)}
   #pop .pfoot{display:flex;align-items:center;gap:.55rem;margin-top:.4rem}
   #pop .pok{font-size:.72rem;color:var(--gold)}
   #pop .pesc{margin-left:auto;font-size:.68rem;color:#b3a890}
+  /* 擴展腳本字體 */
+  .txt.bn{font-family:"Noto Serif Bengali","Noto Sans Bengali",sans-serif;font-size:1.35rem;line-height:2.1}
+  .txt.gu{font-family:"Noto Serif Gujarati","Noto Sans Gujarati",sans-serif;font-size:1.3rem;line-height:2}
+  .txt.pa{font-family:"Noto Serif Gurmukhi","Noto Sans Gurmukhi",sans-serif;font-size:1.3rem;line-height:2}
+  .txt.kn{font-family:"Noto Serif Kannada","Noto Sans Kannada",sans-serif;font-size:1.35rem;line-height:2.1}
+  .txt.ml{font-family:"Noto Serif Malayalam","Noto Sans Malayalam",sans-serif;font-size:1.35rem;line-height:2.1}
+  .txt.or{font-family:"Noto Serif Oriya","Noto Sans Oriya",sans-serif;font-size:1.3rem;line-height:2}
+  .txt.te{font-family:"Noto Serif Telugu","Noto Sans Telugu",sans-serif;font-size:1.35rem;line-height:2.1}
+  .txt.ta{font-family:"Noto Serif Tamil","Noto Sans Tamil",sans-serif;font-size:1.3rem;line-height:2}
+  .txt.si{font-family:"Noto Serif Sinhala","Noto Sans Sinhala",sans-serif;font-size:1.3rem;line-height:2}
+  .txt.gran{font-family:"Noto Sans Grantha","Noto Serif","serif";font-size:1.4rem;line-height:2.1}
+  .txt.hk,.txt.slp1,.txt.itrans,.txt.vel{font-family:var(--iast);font-size:1.12rem;line-height:1.85}
+  .txt.tib_u{font-family:"Noto Serif Tibetan","Noto Sans Tibetan","Jomolhari",serif;font-size:1.35rem;line-height:2.5}
+  .txt.tib_w{font-family:var(--iast);font-size:1.12rem;line-height:1.85}
+  .txt.my,.txt.km,.txt.ba,.txt.jv,.txt.mn_t,.txt.sharada,.txt.brahmi,.txt.siddham{font-size:1.3rem;line-height:2.1}
+  /* 齒輪按鈕 */
+  .gear-btn{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;padding:.3rem .65rem;cursor:pointer;font-size:.95rem;line-height:1;transition:color .12s,border-color .12s}
+  .gear-btn:hover{border-color:var(--accent);color:var(--accent)}
+  /* 設置面板 */
+  .smod{position:fixed;inset:0;z-index:300;display:none;align-items:flex-start;justify-content:flex-end;background:rgba(43,39,34,.45);padding:4.8rem 1rem 1rem}
+  .smod.open{display:flex}
+  .smod-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(400px,96vw);max-height:calc(100vh - 6rem);overflow-y:auto;box-shadow:0 8px 32px rgba(60,45,20,.18)}
+  .smod-head{display:flex;align-items:center;padding:.75rem 1rem .65rem;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:1}
+  .smod-title{font-size:.9rem;font-weight:700;flex:1;color:var(--ink)}
+  .smod-close{border:0;background:none;color:var(--muted);font-size:1rem;cursor:pointer;padding:.1rem .35rem}
+  .smod-close:hover{color:var(--hi)}
+  .smod-sec{padding:.75rem 1rem;border-bottom:1px solid var(--line)}
+  .smod-sec:last-child{border-bottom:0}
+  .smod-seclabel{font-size:.66rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.6rem;font-family:var(--sans)}
+  .smod-grp{margin-bottom:.5rem}
+  .smod-grplabel{font-size:.67rem;color:#a09880;margin-bottom:.3rem;font-family:var(--sans)}
+  .smod-opts{display:flex;flex-wrap:wrap;gap:.28rem}
+  .smod-opt{display:inline-flex;align-items:center;gap:.3em;cursor:pointer;padding:.2rem .55rem;border:1px solid var(--line);border-radius:6px;font-size:.82rem;background:var(--bg);transition:border-color .1s}
+  .smod-opt:hover{border-color:var(--accent)}
+  .smod-opt.sel{border-color:var(--accent);background:var(--soft)}
+  .smod-opt input[type=radio]{accent-color:var(--accent);width:11px;height:11px;margin:0;cursor:pointer}
+  .smod-opt .sc-d{font-family:var(--iast)}
+  .smod-opt .sc-n{font-size:.68rem;color:var(--muted);margin-left:.15em}
+  .smod-opt.async-sc .sc-n::after{content:" *";color:#b09060}
+  .smod-note{font-size:.7rem;color:var(--muted);margin-top:.4rem;line-height:1.55}
+  #smodLangSel{width:100%;padding:.35rem .6rem;border:1px solid var(--line);border-radius:7px;font-size:.85rem;background:var(--bg);font-family:var(--sans);color:var(--ink)}
   @media (max-width:640px){
     header,.bar,main{padding-left:1rem;padding-right:1rem}
+    .smod{padding-top:4rem;padding-left:.5rem;padding-right:.5rem}
   }
   footer{padding:1rem 2rem;color:var(--muted);font-size:.74rem;border-top:1px solid var(--line);max-width:920px;margin:0 auto}
 </style>
@@ -146,6 +204,7 @@
   <div class="seg" id="scriptSeg"><button data-s="d" class="on">देव</button><button data-s="t">IAST</button><button data-s="h">ไทย</button></div>
   <input id="q" type="search" autocomplete="off" />
   <span class="count" id="count"></span>
+  <button class="gear-btn" id="gearBtn" type="button" title="偏好設置">⚙</button>
 </div>
 <main id="out"></main>
 <div id="pop" role="region">
@@ -156,14 +215,87 @@
   <div class="pgloss" id="pGloss"></div>
   <div class="pfoot">
     <button class="hbtn" id="pHbtn" type="button" style="display:none"></button>
+    <a class="hbtn" id="pDrill" target="_blank" rel="noopener" style="display:none"></a>
     <span class="pok" id="pOk" style="display:none"></span>
     <span class="pesc" id="pEsc"></span>
   </div>
 </div>
 <footer id="foot"></footer>
+<div class="smod" id="settingsModal" role="dialog" aria-modal="true">
+  <div class="smod-box">
+    <div class="smod-head">
+      <span class="smod-title" id="smodTitle">偏好設置</span>
+      <button class="smod-close" id="smodClose" type="button">✕</button>
+    </div>
+    <div class="smod-sec">
+      <div class="smod-seclabel" id="smodScriptLabel">文字顯示方式</div>
+      <div id="smodScripts"></div>
+      <p class="smod-note" id="smodNote"></p>
+    </div>
+    <div class="smod-sec">
+      <div class="smod-seclabel" id="smodLangLabel">預設翻譯語言</div>
+      <select id="smodLangSel"></select>
+    </div>
+    <div class="smod-sec">
+      <div class="smod-seclabel" id="smodDictLabel">詞典（可多選 · 全部詞庫）</div>
+      <div id="smodDicts" style="max-height:44vh;overflow-y:auto"></div>
+      <p class="smod-note" id="smodDictNote"></p>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@indic-transliteration/sanscript/sanscript.js"></script>
 <script src="srs-core.js"></script>
 <script>
-let DATA=[], GLOSSES={}, BYT5={}, CAT=[], script='d', TID='';
+const PREF_KEY='rdPref';
+let pref={};
+function loadPref(){try{return JSON.parse(localStorage.getItem(PREF_KEY))||{};}catch(e){return {};}}
+function savePref(){localStorage.setItem(PREF_KEY,JSON.stringify(pref));}
+pref=loadPref();
+let DATA=[], GLOSSES={}, BYT5={}, CAT=[], script=pref.script||'d', TID='', AUDIO_MAP={};
+let convCache={}, akshaLoading=false;
+
+const SCRIPT_GROUPS=[
+  {label:{zh:'標準',en:'Standard',th:'มาตรฐาน'},scripts:[
+    {id:'d',display:'देव',name:{zh:'天城體',en:'Devanagari',th:'เทวนาครี'},type:'pre'},
+    {id:'t',display:'IAST',name:{zh:'IAST（拉丁）',en:'IAST (Latin)',th:'IAST'},type:'pre'},
+    {id:'h',display:'ไทย',name:{zh:'泰文（巴利）',en:'Thai (Pali)',th:'ไทย'},type:'pre'},
+  ]},
+  {label:{zh:'印度語支',en:'Indic Scripts',th:'อักษรอินเดีย'},scripts:[
+    {id:'bn',display:'বাংলা',name:{zh:'孟加拉文',en:'Bengali',th:'เบงกาลี'},type:'sans',sans:'bengali'},
+    {id:'gu',display:'ગુ',name:{zh:'古吉拉特文',en:'Gujarati',th:'คุชราต'},type:'sans',sans:'gujarati'},
+    {id:'pa',display:'ਪੰਜਾਬੀ',name:{zh:'古木基文',en:'Gurmukhi',th:'คุรมุขี'},type:'sans',sans:'gurmukhi'},
+    {id:'kn',display:'ಕ',name:{zh:'卡納達文',en:'Kannada',th:'กันนาดา'},type:'sans',sans:'kannada'},
+    {id:'ml',display:'മ',name:{zh:'馬拉雅拉姆文',en:'Malayalam',th:'มาลายาลัม'},type:'sans',sans:'malayalam'},
+    {id:'or',display:'ଓ',name:{zh:'奧里亞文',en:'Oriya',th:'โอเดีย'},type:'sans',sans:'oriya'},
+    {id:'te',display:'తె',name:{zh:'泰盧固文',en:'Telugu',th:'เตลูกู'},type:'sans',sans:'telugu'},
+    {id:'ta',display:'தமி',name:{zh:'泰米爾文',en:'Tamil',th:'ทมิฬ'},type:'sans',sans:'tamil'},
+    {id:'si',display:'සිං',name:{zh:'僧伽羅文',en:'Sinhala',th:'สิงหล'},type:'sans',sans:'sinhala'},
+  ]},
+  {label:{zh:'學術羅馬轉寫',en:'Academic Romanization',th:'โรมันวิชาการ'},scripts:[
+    {id:'hk',display:'HK',name:{zh:'Harvard-Kyoto',en:'Harvard-Kyoto',th:'Harvard-Kyoto'},type:'sans',sans:'hk'},
+    {id:'slp1',display:'SLP1',name:{zh:'SLP1',en:'SLP1',th:'SLP1'},type:'sans',sans:'slp1'},
+    {id:'itrans',display:'ITRANS',name:{zh:'ITRANS',en:'ITRANS',th:'ITRANS'},type:'sans',sans:'itrans'},
+    {id:'vel',display:'VEL',name:{zh:'Velthuis',en:'Velthuis',th:'Velthuis'},type:'sans',sans:'velthuis'},
+  ]},
+  {label:{zh:'延伸（需聯網）',en:'Extended (online)',th:'ขยาย (ออนไลน์)'},scripts:[
+    {id:'tib_u',display:'ཀ',name:{zh:'藏文烏金體',en:'Tibetan Uchen',th:'ทิเบต'},type:'aksha',aksha:'TibetanUchen'},
+    {id:'tib_w',display:'TIB',name:{zh:'藏文 Wylie',en:'Tibetan Wylie',th:'ไวลี'},type:'aksha',aksha:'TibetanWylie'},
+    {id:'my',display:'မ',name:{zh:'緬甸文',en:'Burmese',th:'พม่า'},type:'aksha',aksha:'Burmese'},
+    {id:'km',display:'ក',name:{zh:'高棉文',en:'Khmer',th:'เขมร'},type:'aksha',aksha:'Khmer'},
+    {id:'ba',display:'ᬩ',name:{zh:'峇里文',en:'Balinese',th:'บาหลี'},type:'aksha',aksha:'Balinese'},
+    {id:'jv',display:'ꦗ',name:{zh:'爪哇文',en:'Javanese',th:'ชวา'},type:'aksha',aksha:'Javanese'},
+    {id:'gran',display:'𑌗',name:{zh:'格蘭塔文',en:'Grantha',th:'กรันถะ'},type:'aksha',aksha:'Grantha'},
+    {id:'sharada',display:'𑆯',name:{zh:'夏拉達文',en:'Sharada',th:'ชาราดา'},type:'aksha',aksha:'Sharada'},
+    {id:'siddham',display:'𑖭',name:{zh:'悉曇文',en:'Siddham',th:'สิทธัม'},type:'aksha',aksha:'Siddham'},
+    {id:'brahmi',display:'𑀩',name:{zh:'婆羅米文',en:'Brahmi',th:'พราหมี'},type:'aksha',aksha:'Brahmi'},
+    {id:'mn_t',display:'ᠮ',name:{zh:'蒙古文（傳統）',en:'Mongolian',th:'มองโกล'},type:'aksha',aksha:'Mongolian'},
+  ]},
+];
+const SANS_MAP={}, AKSHA_MAP={};
+SCRIPT_GROUPS.forEach(g=>g.scripts.forEach(s=>{
+  if(s.type==='sans') SANS_MAP[s.id]=s.sans;
+  if(s.type==='aksha') AKSHA_MAP[s.id]=s.aksha;
+}));
 let ui = SRS.langCookie() || 'zh';
 let dictSel = SRS.prefs.dicts();
 function setLang(l){ui=l;SRS.langCookie(l);applyUI();render();}
@@ -171,6 +303,13 @@ const DICTS=[['mw',{zh:'Monier-Williams',en:'Monier-Williams',th:'Monier-William
   ['apte',{zh:'Apte',en:'Apte',th:'Apte'}],['mac',{zh:'Macdonell',en:'Macdonell',th:'Macdonell'}],
   ['her_en',{zh:'Heritage 英',en:'Heritage EN',th:'Heritage EN'}],['her_th',{zh:'Heritage 泰',en:'Heritage Thai',th:'Heritage ไทย'}],
   ['cap',{zh:'Cappeller',en:'Cappeller',th:'Cappeller'}]];
+// 全部詞典（dict.sqlite 全庫，供「詞典多選」選擇器；登錄後可取，失敗則靜默退回預計算）
+let DICT_ALL=[], DICT_GROUPS={}, DLABELS={};
+fetch('/api/dicts',{headers:{Accept:'application/json'}})
+  .then(r=>(r.ok&&(r.headers.get('content-type')||'').includes('json'))?r.json():null)
+  .then(d=>{if(!d)return;DICT_ALL=d.dicts||[];DICT_GROUPS=d.groups||{};
+    DLABELS={};DICT_ALL.forEach(x=>DLABELS[x.id]=x.title);})
+  .catch(()=>{});
 const T={
   back:{zh:'← 目錄',en:'← Library',th:'← คลัง'},
   sub:{zh:'點任一句展開逐詞切分；點詞即在其下方展開語法與詞典（可換詞典、可收進生詞本，無須回退）。',
@@ -202,7 +341,11 @@ const T={
   inbank:{zh:'✓ 已在生詞本',en:'✓ in word bank',th:'✓ อยู่ในคลังแล้ว'},
   dicthint:{zh:'詞典（可多選）',en:'Dictionaries (multi-select)',th:'พจนานุกรม (เลือกได้หลายเล่ม)'},
   esc:{zh:'Esc 關閉',en:'Esc to close',th:'Esc ปิด'},
-  trlabel:{zh:'英譯',en:'EN',th:'แปล'},loading:{zh:'載入中…',en:'Loading…',th:'กำลังโหลด…'},
+  drill:{zh:'操練詞形 →',en:'Drill forms →',th:'ฝึกผันรูป →'},
+  trlabel:{zh:'英譯',en:'EN',th:'แปล'},
+  trLoading:{zh:'翻譯中…',en:'translating…',th:'กำลังแปล…'},
+  trErr:{zh:'翻譯失敗',en:'translation failed',th:'แปลไม่สำเร็จ'},
+  loading:{zh:'載入中…',en:'Loading…',th:'กำลังโหลด…'},
   foot:{zh:'數據 DCS（人工標註金標）· 轉寫 Aksharamukha · 6 本離線詞典 · 全靜態',
         en:'Data: DCS (gold-standard manual annotation) · transliteration Aksharamukha · 6 offline dictionaries · fully static',
         th:'ข้อมูล DCS (มาตรฐานทอง) · ปริวรรต Aksharamukha · พจนานุกรม 6 เล่ม · สถิต'}};
@@ -272,7 +415,9 @@ function extraTokens(v){
   });
   return extras;
 }
-function analyHTML(v,vi){let h='<div class="ana">';if(v.tr)h+=`<div class="tr"><b>${esc(T.trlabel[ui])}</b>${esc(v.tr)}</div>`;h+='<div class="chips">';(v.w||[]).forEach((s,wi)=>{const noL=!s.l||s.l==='_';h+=noL?`<span class="chip dim" data-form="${esc(s.f)}" data-vi="${vi}" data-wi="${wi}" title="${esc(T.nolem[ui])}"><span class="cf">${esc(s.f)}</span><span class="ctag">${esc(T.cpd[ui])}?</span></span>`:`<span class="chip" data-vi="${vi}" data-wi="${wi}"><span class="cf">${esc(s.f&&s.f!=='_'?s.f:s.l)}</span></span>`;});
+const TR_LANGS=[['zh-CN','中文（简）'],['zh-TW','中文（繁）'],['th','ภาษาไทย'],['ja','日本語'],['ko','한국어'],['fr','Français'],['de','Deutsch'],['es','Español'],['ar','العربية'],['fa','فارسی'],['ru','Русский'],['mn','Монгол'],['bo','བོད་སྐད།'],['tr','Türkçe'],['vi','Tiếng Việt'],['hi','हिन्दी'],['pt','Português'],['it','Italiano'],['id','Indonesia']];
+function trDefLang(){return pref.trLang||(ui==='th'?'th':ui==='en'?'fr':'zh-CN');}
+function analyHTML(v,vi){let h='<div class="ana">';if(v.tr){const def=trDefLang();const sel='<select class="tr-lang">'+TR_LANGS.map(([c,n])=>`<option value="${c}"${c===def?' selected':''}>${n}</option>`).join('')+'</select>';h+=`<div class="tr"><b>${esc(T.trlabel[ui])}</b>${esc(v.tr)}<span class="tr-ctrl">${sel}<button class="tr-btn" data-en="${esc(v.tr)}">🌐</button></span><span class="tr-res"></span></div>`;}h+='<div class="chips">';(v.w||[]).forEach((s,wi)=>{const noL=!s.l||s.l==='_';h+=noL?`<span class="chip dim" data-form="${esc(s.f)}" data-vi="${vi}" data-wi="${wi}" title="${esc(T.nolem[ui])}"><span class="cf">${esc(s.f)}</span><span class="ctag">${esc(T.cpd[ui])}?</span></span>`:`<span class="chip" data-vi="${vi}" data-wi="${wi}"><span class="cf">${esc(s.f&&s.f!=='_'?s.f:s.l)}</span></span>`;});
   extraTokens(v).forEach(tk=>{h+=`<span class="chip dim" data-form="${esc(tk)}" data-vi="${vi}" title="${esc(T.noannTitle[ui])}"><span class="cf">${esc(tk)}</span><span class="ctag">${esc(T.noann[ui])}</span></span>`;});
   h+='</div>';
   const mb=BYT5[String(vi)];
@@ -282,16 +427,84 @@ function analyHTML(v,vi){let h='<div class="ana">';if(v.tr)h+=`<div class="tr"><
     h+='</div>';
   }
   return h+'</div>';}
-function disp(v){let s=v[script]||'';
-  // DCS 的半頌分隔 " / " 在天城體/泰文顯示為傳統頓號（含詩節結尾雙頓）
-  if(script==='d'&&s.includes(' / '))s=s.replace(/ \/ /g,' । ')+' ॥';
-  else if(script==='h'&&s.includes(' / '))s=s.replace(/ \/ /g,' ฯ ')+' ๚';
-  return s;}
-function render(){closePop();const term=q.value.trim(),ft=fold(term);let html='',n=0;for(let i=0;i<DATA.length;i++){const v=DATA[i];if(term&&!(fold(v.t).includes(ft)||(v.d||'').includes(term)||(v.h||'').includes(term)))continue;n++;html+=`<div class="v" data-i="${i}"><div class="vhead"><div class="ref">${i+1}</div><div class="txt ${script}">${esc(disp(v))}</div></div></div>`;}out.innerHTML=html||`<p style="color:var(--muted)">${esc(T.none[ui])}</p>`;count.textContent=term?T.verses[ui](n,DATA.length):T.verses[ui](DATA.length);}
+function disp(v){
+  if(script==='d'||script==='t'||script==='h'){
+    let s=v[script]||'';
+    if(script==='d'&&s.includes(' / '))s=s.replace(/ \/ /g,' । ')+' ॥';
+    else if(script==='h'&&s.includes(' / '))s=s.replace(/ \/ /g,' ฯ ')+' ๚';
+    return s;
+  }
+  const iast=v.t||'';
+  if(SANS_MAP[script]){
+    const key=script+':'+iast;
+    if(!convCache[key]) convCache[key]=(typeof Sanscript!=='undefined')?Sanscript.t(iast,'iast',SANS_MAP[script]):iast;
+    return convCache[key];
+  }
+  if(AKSHA_MAP[script]) return convCache[script+':'+iast]||iast;
+  return iast;
+}
+async function fetchAkshaScript(sc){
+  if(!AKSHA_MAP[sc]||akshaLoading)return;
+  akshaLoading=true;
+  const texts=DATA.map(v=>v.t||'');
+  const CHUNK=80;
+  try{
+    for(let i=0;i<texts.length;i+=CHUNK){
+      const chunk=texts.slice(i,i+CHUNK);
+      const r=await fetch(`https://aksharamukha.appspot.com/api/public?source=IAST&target=${AKSHA_MAP[sc]}&text=${encodeURIComponent(chunk.join('\n'))}`);
+      if(!r.ok)break;
+      const lines=(await r.text()).split('\n');
+      chunk.forEach((iast,j)=>{convCache[sc+':'+iast]=lines[j]||iast;});
+    }
+  }catch(e){console.warn('Aksharamukha API error',e);}
+  akshaLoading=false;
+  if(script===sc)render();
+}
+function setScript(s){
+  script=s;pref.script=s;savePref();
+  document.querySelectorAll('#scriptSeg button').forEach(x=>x.classList.toggle('on',x.dataset.s===s));
+  render();
+  if(AKSHA_MAP[s]&&DATA.length&&!convCache[s+':'+(DATA[0].t||'')]) fetchAkshaScript(s);
+}
+function render(){closePop();stopAudio();const term=q.value.trim(),ft=fold(term);let html='',n=0;for(let i=0;i<DATA.length;i++){const v=DATA[i];if(term&&!(fold(v.t).includes(ft)||(v.d||'').includes(term)||(v.h||'').includes(term)))continue;n++;const pb=AUDIO_MAP[i]?`<button class="play" type="button" data-i="${i}" aria-label="play"></button>`:'';html+=`<div class="v" data-i="${i}"><div class="vhead"><div class="ref">${i+1}</div>${pb}<div class="txt ${script}">${esc(disp(v))}</div></div></div>`;}out.innerHTML=html||`<p style="color:var(--muted)">${esc(T.none[ui])}</p>`;count.textContent=term?T.verses[ui](n,DATA.length):T.verses[ui](DATA.length);}
 const out=document.getElementById('out'),count=document.getElementById('count'),q=document.getElementById('q');
 const pop=document.getElementById('pop');
 let popWord=null;
+/* ---- 朗讀播放（單例 audio，再點同節即停） ---- */
+let _audio=null,_playI=-1,_playBtn=null;
+function stopAudio(){if(_audio){_audio.pause();_audio.currentTime=0;}if(_playBtn)_playBtn.classList.remove('playing');_audio=null;_playI=-1;_playBtn=null;}
+function playVerse(i,btn){
+  if(_playI===i){stopAudio();return;}
+  stopAudio();
+  const fname=AUDIO_MAP[i];if(!fname)return;
+  _audio=new Audio('audio/'+encodeURIComponent(TID)+'/'+fname);
+  _playI=i;_playBtn=btn;btn.classList.add('playing');
+  const cleanup=()=>{if(_playBtn===btn){btn.classList.remove('playing');_playI=-1;_playBtn=null;_audio=null;}};
+  _audio.onended=cleanup;_audio.onerror=cleanup;
+  _audio.play().catch(cleanup);
+}
+async function translateVerse(btn){
+  if(btn.classList.contains('loading'))return;
+  const ctrl=btn.closest('.tr-ctrl');
+  const sel=ctrl.querySelector('.tr-lang');
+  const res=btn.closest('.tr').querySelector('.tr-res');
+  const tgt=sel.value;
+  if(res.textContent&&res.dataset.lang===tgt){res.textContent='';res.dataset.lang='';return;}
+  btn.classList.add('loading');btn.textContent=T.trLoading[ui];
+  try{
+    const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(btn.dataset.en)}&langpair=en|${tgt}`);
+    const d=await r.json();
+    const t=d&&d.responseData&&d.responseData.translatedText;
+    if(t&&d.responseStatus===200){res.textContent=t;res.dataset.lang=tgt;}
+    else{res.textContent=T.trErr[ui];res.dataset.lang='';}
+  }catch(err){res.textContent=T.trErr[ui];res.dataset.lang='';}
+  btn.classList.remove('loading');btn.textContent='🌐';
+}
 out.addEventListener('click',e=>{
+  const trBtn=e.target.closest('.tr-btn');
+  if(trBtn){translateVerse(trBtn);e.stopPropagation();return;}
+  const playBtn=e.target.closest('.play');
+  if(playBtn){playVerse(+playBtn.dataset.i,playBtn);e.stopPropagation();return;}
   const dim=e.target.closest('.chip.dim');
   if(dim){const vi=+dim.dataset.vi,wi=+dim.dataset.wi,v=DATA[vi]||{w:[]};
     // DCS 整形（複合或連聲連寫）的成分：'_' 行之後的若干行，
@@ -318,14 +531,14 @@ out.addEventListener('click',e=>{
   v.insertAdjacentHTML('beforeend',analyHTML(DATA[+v.dataset.i],+v.dataset.i));
 });
 /* ---- Heritage 在線解析（/api/analyze，與「解析閱讀」同一後端）---- */
-const HDICTS=[['monier_williams_1899','MW 1899'],['apte_practical_1957','Apte 1957'],['apte_practical_1890','Apte 1890'],
+const HDICTS=[['monier_williams_1899','MW 1899'],['monier_williams_1899_th','MW 1899 ไทย'],['apte_practical_1957','Apte 1957'],['apte_practical_1890','Apte 1890'],
   ['macdonell_practical_1893','Macdonell'],['cappeller_english_1891','Cappeller'],['boehtlingk_roth_grosses_1855','Böhtlingk–Roth'],
   ['huet_heritage_aligned_en','Heritage EN'],['huet_heritage_aligned_th','Heritage ไทย']];
 function adicts(){
   try{const v=JSON.parse(localStorage.getItem('srsv1.adicts'));if(Array.isArray(v)&&v.length)return v;}catch(e){}
-  return [ui==='th'?'huet_heritage_aligned_th':'huet_heritage_aligned_en','monier_williams_1899'];
+  return ui==='th'?['huet_heritage_aligned_th','monier_williams_1899_th','monier_williams_1899']:['huet_heritage_aligned_en','monier_williams_1899'];
 }
-function hLabel(id){const m=HDICTS.find(d=>d[0]===id);return m?m[1]:id;}
+function hLabel(id){const m=HDICTS.find(d=>d[0]===id);if(m)return m[1];return DLABELS[id]||id;}
 let popAnchorEl=null;
 function openLive(anchor,form,fromCtx){
   popAnchorEl=anchor;
@@ -339,6 +552,7 @@ function openLive(anchor,form,fromCtx){
   document.getElementById('pTabs').innerHTML='';
   document.getElementById('pSrc').style.display='none';
   document.getElementById('pHbtn').style.display='none';
+  {const _pd=document.getElementById('pDrill');if(_pd)_pd.style.display='none';}
   document.getElementById('pOk').style.display='none';
   document.getElementById('pGloss').innerHTML=`<div class="pblkb">${esc(T.hload[ui])}</div>`;
   document.getElementById('pEsc').textContent=T.esc[ui];
@@ -416,11 +630,20 @@ function renderLive(d){
     blk.appendChild(head);blk.appendChild(body);g.appendChild(blk);
   });
 }
+function genderFromMorph(m){const x=/Gender=(Masc|Fem|Neut)/.exec(m||'');return x?({Masc:'Mas',Fem:'Fem',Neut:'Neu'})[x[1]]:'';}
+function declinableNoun(m){return /Case=(Nom|Acc|Ins|Dat|Abl|Gen|Loc|Voc)(\||$)/.test(m||'')&&/Gender=(Masc|Fem|Neut)/.test(m||'');}
+function renderDrillLink(){
+  const a=document.getElementById('pDrill');if(!a)return;
+  if(popWord.lemma&&popWord.gender&&popWord.declinable){
+    a.href='drill.html?lemma='+encodeURIComponent(popWord.lemma)+'&gender='+encodeURIComponent(popWord.gender);
+    a.textContent=T.drill[ui];a.style.display='inline';
+  }else a.style.display='none';
+}
 function openPop(chip){
   document.querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on'));
   chip.classList.add('on');
   const vi=+chip.dataset.vi,wi=+chip.dataset.wi,v=DATA[vi],w=v.w[wi];
-  popWord={lemma:w.l,form:w.f,morph:morphText(w.m),vi:vi,ctx:v.t};
+  popWord={lemma:w.l,form:w.f,morph:morphText(w.m),vi:vi,ctx:v.t,gender:genderFromMorph(w.m),declinable:declinableNoun(w.m)};
   document.getElementById('pForm').textContent=w.f;
   document.getElementById('pLem').textContent=w.l;
   const pm=document.getElementById('pMorph');pm.textContent=popWord.morph;pm.className='pmorph';
@@ -430,9 +653,12 @@ function openPop(chip){
   hb.onclick=e=>{e.stopPropagation();openLive(chip,popWord.form,{vi:vi,ctx:v.t});};
   document.getElementById('pEsc').textContent=T.esc[ui];
   place(chip);
-  // 所選詞典全未收此詞元且已登錄 → 自動回退 Heritage 全庫詞典
+  // 用戶自選了詞典（picker 寫 srsv1.adicts）→ 隱藏預計算快捷 tab，走實時路徑顯示其全部所選；
+  // 否則：所選詞典全未收此詞元且已登錄 → 自動回退 Heritage 全庫詞典
   const entry0=GLOSSES[popWord.lemma]||{};
-  if(!dictSel.some(k=>entry0[k])&&authedCached()){
+  const customDicts=!!localStorage.getItem('srsv1.adicts');
+  document.getElementById('pTabs').style.display=customDicts?'none':'';
+  if(authedCached()&&(customDicts||!dictSel.some(k=>entry0[k]))){
     popAnchorEl=chip;
     document.getElementById('pGloss').innerHTML=`<div class="pblkb">${esc(T.hload[ui])}</div>`;
     liveFill(popWord.lemma||popWord.form);
@@ -443,7 +669,7 @@ function openPopM(chip){
   document.querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on'));
   chip.classList.add('on');
   const vi=+chip.dataset.vi,bi=+chip.dataset.bi,v=DATA[vi]||{},s=(BYT5[String(vi)]||[])[bi]||{};
-  popWord={lemma:s.l||s.f,form:s.f,morph:morphText(s.m),vi:vi,ctx:v.t||''};
+  popWord={lemma:s.l||s.f,form:s.f,morph:morphText(s.m),vi:vi,ctx:v.t||'',gender:genderFromMorph(s.m),declinable:declinableNoun(s.m)};
   document.getElementById('pForm').textContent=s.f;
   document.getElementById('pLem').textContent=s.l||'';
   const pm=document.getElementById('pMorph');pm.textContent=popWord.morph;pm.className='pmorph';
@@ -514,6 +740,7 @@ function renderAdd(){
   const ok=document.getElementById('pOk');
   const inBank=SRS.bank.has(popWord.lemma);
   ok.style.display=inBank?'inline':'none';ok.textContent=inBank?T.inbank[ui]:'';
+  renderDrillLink();
 }
 function rescuePop(){
   // 詞卡平時被移入句子的 .ana 裏；任何重渲染（搜索/切文字/切語言/換文本）會連 DOM 一起
@@ -567,16 +794,66 @@ function applyUI(){SRS.navbar(ui,'/static/reader/',setLang);
   document.title=TID+' · Sanskrit Reader';
   updateSrsLink();}
 document.getElementById('uiSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setLang(b.dataset.u);});
-document.getElementById('scriptSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;script=b.dataset.s;document.querySelectorAll('#scriptSeg button').forEach(x=>x.classList.toggle('on',x===b));render();});
+document.getElementById('scriptSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setScript(b.dataset.s);});
 q.addEventListener('input',render);
+/* ---- 設置面板 ---- */
+function buildSettingsModal(){
+  const L=ui==='en'?'en':ui==='th'?'th':'zh';
+  document.getElementById('smodTitle').textContent=L==='en'?'Preferences':L==='th'?'ตั้งค่า':'偏好設置';
+  document.getElementById('smodScriptLabel').textContent=L==='en'?'Display Script':L==='th'?'รูปแบบตัวอักษร':'文字顯示方式';
+  document.getElementById('smodLangLabel').textContent=L==='en'?'Default Translation Language':L==='th'?'ภาษาแปลเริ่มต้น':'預設翻譯語言';
+  document.getElementById('smodNote').textContent=L==='en'?'Scripts marked * require network access (Aksharamukha API).':L==='th'?'ตัวอักษรที่มี * ต้องใช้เครือข่าย (Aksharamukha API)':'帶 * 的選項需聯網（Aksharamukha API），首次切換稍慢。';
+  document.getElementById('smodScripts').innerHTML=SCRIPT_GROUPS.map(g=>`
+    <div class="smod-grp">
+      <div class="smod-grplabel">${g.label[L]||g.label.zh}</div>
+      <div class="smod-opts">${g.scripts.map(s=>`
+        <label class="smod-opt${s.id===script?' sel':''}${s.type==='aksha'?' async-sc':''}">
+          <input type="radio" name="rdsc" value="${s.id}"${s.id===script?' checked':''}>
+          <span class="sc-d">${s.display}</span>
+          <span class="sc-n">${s.name[L]||s.name.en}</span>
+        </label>`).join('')}
+      </div>
+    </div>`).join('');
+  const langSel=document.getElementById('smodLangSel');
+  langSel.innerHTML=TR_LANGS.map(([c,n])=>`<option value="${c}"${c===trDefLang()?' selected':''}>${n}</option>`).join('');
+  // 詞典多選（全庫任選）
+  document.getElementById('smodDictLabel').textContent=L==='en'?'Dictionaries (select any)':L==='th'?'พจนานุกรม (เลือกได้)':'詞典（可多選 · 全部詞庫）';
+  document.getElementById('smodDictNote').textContent=L==='en'?'Pick any dictionaries — selections load live on word click.':L==='th'?'เลือกพจนานุกรมใดก็ได้ — โหลดสดเมื่อคลิกคำ':'勾選任意詞典；點詞時實時載入所選釋義。';
+  const curD=new Set(adicts());
+  const byG={};DICT_ALL.forEach(x=>{(byG[x.group]=byG[x.group]||[]).push(x);});
+  const gOrder=Object.keys(DICT_GROUPS).filter(k=>byG[k]).concat(Object.keys(byG).filter(k=>!DICT_GROUPS[k]));
+  document.getElementById('smodDicts').innerHTML=gOrder.map(gk=>
+    '<div class="smod-grp"><div class="smod-grplabel">'+esc(DICT_GROUPS[gk]||gk)+'</div><div class="smod-opts">'+
+    byG[gk].map(x=>'<label class="smod-opt'+(curD.has(x.id)?' sel':'')+'"><input type="checkbox" value="'+esc(x.id)+'"'+(curD.has(x.id)?' checked':'')+'><span class="sc-n">'+esc(x.title)+'</span></label>').join('')+
+    '</div></div>').join('');
+}
+document.getElementById('gearBtn').addEventListener('click',()=>{buildSettingsModal();document.getElementById('settingsModal').classList.add('open');});
+document.getElementById('smodClose').addEventListener('click',()=>document.getElementById('settingsModal').classList.remove('open'));
+document.getElementById('settingsModal').addEventListener('click',e=>{if(e.target.id==='settingsModal')document.getElementById('settingsModal').classList.remove('open');});
+document.getElementById('smodScripts').addEventListener('change',e=>{
+  const val=e.target.value;if(!val)return;
+  setScript(val);
+  document.querySelectorAll('.smod-opt').forEach(o=>o.classList.toggle('sel',o.querySelector('input').value===val));
+});
+document.getElementById('smodLangSel').addEventListener('change',e=>{pref.trLang=e.target.value;savePref();});
+document.getElementById('smodDicts').addEventListener('change',e=>{
+  const cb=e.target;if(!cb||cb.type!=='checkbox')return;
+  let sel=adicts().slice();
+  if(cb.checked){if(!sel.includes(cb.value))sel.push(cb.value);}
+  else sel=sel.filter(x=>x!==cb.value);
+  if(!sel.length){sel=[cb.value];cb.checked=true;}          // 不容許全空，至少留一部
+  localStorage.setItem('srsv1.adicts',JSON.stringify(sel));
+  cb.closest('.smod-opt').classList.toggle('sel',cb.checked);
+});
 function loadText(id){
   TID=id;closePop();SRS.prefs.recent(id);applyUI();
   out.innerHTML=`<p style="color:var(--muted)">${T.loading[ui]}</p>`;q.value='';
   Promise.all([
     fetch('data/'+encodeURIComponent(id)+'.json').then(r=>r.json()),
     fetch('data/'+encodeURIComponent(id)+'.gloss.json').then(r=>r.json()).catch(()=>({})),
-    fetch('data/'+encodeURIComponent(id)+'.byt5.json').then(r=>r.ok?r.json():{}).catch(()=>({}))
-  ]).then(([d,g,b])=>{if(TID!==id)return;DATA=d;GLOSSES=g;BYT5=b;render();
+    fetch('data/'+encodeURIComponent(id)+'.byt5.json').then(r=>r.ok?r.json():{}).catch(()=>({})),
+    fetch('audio/'+encodeURIComponent(id)+'/manifest.json').then(r=>r.ok?r.json():{verses:{}}).catch(()=>({verses:{}}))
+  ]).then(([d,g,b,a])=>{if(TID!==id)return;DATA=d;GLOSSES=g;BYT5=b;AUDIO_MAP=a.verses||{};render();
     const ip=parseInt(new URLSearchParams(location.search).get('i')||'',10);
     if(ip>=1&&ip<=DATA.length)jumpToVerse(ip-1);else scrollTo(0,0);})
     .catch(e=>{out.innerHTML='<p style="color:var(--hi)">load error: '+e+'</p>';});
@@ -591,6 +868,7 @@ window.addEventListener('popstate',()=>{const id=new URLSearchParams(location.se
 fetch('data/catalog.json').then(r=>r.json()).then(d=>{CAT=d.sort((a,b)=>(b.feat?1:0)-(a.feat?1:0)||a.id.localeCompare(b.id));}).catch(()=>{});
 TID=new URLSearchParams(location.search).get('t')||'';
 applyUI();
+document.querySelectorAll('#scriptSeg button').forEach(x=>x.classList.toggle('on',x.dataset.s===script));
 loadText(TID);
 SRS.sync.pull().then(updateSrsLink);
 </script>

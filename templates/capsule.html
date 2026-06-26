@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ t('capsule_h') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <div class="page-head">
+    <h1>{{ t('capsule_h') }}</h1>
+    <p class="lede">{{ t('capsule_lede') }}</p>
+  </div>
+  {% for gkey, glabel, docs in groups %}
+  <h2 class="capsule-group">{{ glabel }}</h2>
+  <div class="about-grid">
+    {% for d in docs %}
+    <a class="about-card" href="{{ url_for('main.capsule_doc', doc=d.slug) }}">
+      <span class="an">{{ d.slug }}</span>
+      <span class="atitle">{{ d.title }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

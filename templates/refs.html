@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}{{ t('refs_pagetitle') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <div class="page-head">
+    <p class="kicker">{{ t('refs_kicker') }}</p>
+    <h1>{{ t('refs_h') }}</h1>
+    <p class="lede">{{ t('refs_lede') }}</p>
+  </div>
+
+  <section class="block">
+    <form id="rform" onsubmit="return doRefs(event)">
+      <div style="display:flex;gap:.6em;flex-wrap:wrap">
+        <input id="rq" type="search" required minlength="2" maxlength="500"
+               placeholder="{{ t('refs_placeholder') }}"
+               style="flex:1;min-width:16em;font-size:1.05em;padding:.55em .8em">
+        <select id="rbook" style="padding:.55em .6em;font-size:.95em">
+          <option value="">{{ t('refs_allbooks') }}</option>
+        </select>
+        <button type="submit" class="dl-btn" id="rbtn">{{ t('refs_btn') }}</button>
+      </div>
+    </form>
+
+    <div id="rstatus" style="margin-top:1em;opacity:.8"></div>
+    <ol id="rresults" style="margin-top:1em;padding-left:1.4em"></ol>
+  </section>
+</div>
+
+<script>
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+function hlmark(text, query){
+  let out = esc(text);
+  const terms = [...new Set((query.match(/[\p{L}]{3,}/gu) || []))];
+  for(const tm of terms){
+    try{ out = out.replace(new RegExp('('+tm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','giu'), '<mark>$1</mark>'); }catch(e){}
+  }
+  return out;
+}
+
+async function loadBooks(){
+  try{
+    const r = await fetch('/api/refs-books'); const d = await r.json();
+    const sel = document.getElementById('rbook');
+    for(const b of (d.books||[])){
+      const o = document.createElement('option'); o.value = b.book; o.textContent = b.title; sel.appendChild(o);
+    }
+  }catch(e){}
+}
+
+function render(data){
+  const ol = document.getElementById('rresults'); ol.innerHTML = '';
+  document.getElementById('rstatus').textContent =
+    data.results.length ? `${data.results.length} ${'{{ t("refs_nres") }}'} · ${(data.total_ms/1000).toFixed(2)}s`
+                        : '{{ t("refs_none") }}';
+  const query = document.getElementById('rq').value;
+  for(const h of data.results){
+    const li = document.createElement('li'); li.style.marginBottom = '1.1em';
+    const label = h.label ? ` <span style="font-size:.72em;border:1px solid currentColor;border-radius:3px;padding:0 .35em;margin-left:.3em;opacity:.7">${esc(h.label)}</span>` : '';
+    li.innerHTML =
+      `<div><b>${esc(h.title)}</b>${label}`+
+      ` <span style="opacity:.5;font-size:.82em;float:right">${h.score.toFixed(3)}</span></div>`+
+      `<div style="margin-top:.25em;line-height:1.55;white-space:pre-wrap">${hlmark(h.text, query)}</div>`;
+    ol.appendChild(li);
+  }
+}
+
+async function doRefs(ev){
+  ev.preventDefault();
+  const q = document.getElementById('rq').value.trim();
+  const btn = document.getElementById('rbtn'); btn.disabled = true;
+  document.getElementById('rstatus').textContent = '{{ t("refs_running") }}';
+  document.getElementById('rresults').innerHTML = '';
+  try{
+    const book = document.getElementById('rbook').value;
+    const r = await fetch(`/api/refs-search?q=${encodeURIComponent(q)}&book=${encodeURIComponent(book)}`);
+    const data = await r.json();
+    if(data.error){ document.getElementById('rstatus').textContent = data.error; }
+    else render(data);
+  }catch(e){
+    document.getElementById('rstatus').textContent = '{{ t("refs_err") }}';
+  }finally{ btn.disabled = false; }
+  return false;
+}
+
+loadBooks();
+</script>
+{% endblock %}

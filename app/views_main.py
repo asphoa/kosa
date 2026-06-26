@@ -31,7 +31,7 @@ def _strip_frontmatter(text: str) -> str:
     return text
 
 
-ABOUT_DOCS = ["01", "02", "03", "04", "05", "06", "07"]
+ABOUT_DOCS = ["01", "02", "03", "04", "05", "06", "07", "08", "09"]
 
 
 @bp.route("/static/reader/")
@@ -67,6 +67,112 @@ def about_doc(doc):
     text = _strip_frontmatter(path.read_text(encoding="utf-8"))
     html, toc = markdown_render.render(text)
     return render_template("about_doc.html", doc=doc, body=html, toc=toc)
+
+
+# ---- 膠囊庫（為泰國學生的梵語教學法教材，中/泰/英三語）----
+
+_CAPSULE_CATALOG = None
+_CAPSULE_GROUP_ORDER = ["lessons", "research", "method"]
+
+
+def _capsule_catalog():
+    global _CAPSULE_CATALOG
+    if _CAPSULE_CATALOG is None:
+        with open(config.CONTENT_DIR / "capsule_catalog.json", encoding="utf-8") as f:
+            _CAPSULE_CATALOG = json.load(f)
+    return _CAPSULE_CATALOG
+
+
+@bp.route("/capsule")
+@login_required
+def capsule():
+    cat = _capsule_catalog()
+    lang = g.get("lang", "zh")
+    by_group = {}
+    for d in cat["docs"]:
+        title = d["title"].get(lang) or d["title"].get("zh") or d["slug"]
+        by_group.setdefault(d["group"], []).append({"slug": d["slug"], "title": title})
+    groups = [(gk, cat["groups"][gk].get(lang) or cat["groups"][gk]["zh"], by_group[gk])
+              for gk in _CAPSULE_GROUP_ORDER if gk in by_group]
+    return render_template("capsule.html", groups=groups)
+
+
+@bp.route("/capsule/<doc>")
+@login_required
+def capsule_doc(doc):
+    cat = _capsule_catalog()
+    entry = next((d for d in cat["docs"] if d["slug"] == doc), None)
+    if entry is None:
+        abort(404)
+    lang = g.get("lang", "zh")
+    suffix = _LANG_SUFFIX.get(lang, "")
+    path = config.CAPSULE_DIR / f"{doc}{suffix}.md"
+    if not path.exists():
+        path = config.CAPSULE_DIR / f"{doc}.md"   # 回退中文（方法文檔無 en/th）
+    if not path.exists():
+        abort(404)
+    text = _strip_frontmatter(path.read_text(encoding="utf-8"))
+    html, toc = markdown_render.render(text)
+    title = entry["title"].get(lang) or entry["title"].get("zh") or doc
+    return render_template("capsule_doc.html", body=html, toc=toc, title=title)
+
+
+@bp.route("/achievements")
+@login_required
+def achievements():
+    lang = g.get("lang", "zh")
+    suffix = _LANG_SUFFIX.get(lang, "")
+    path = config.CONTENT_DIR / f"achievements{suffix}.md"
+    if not path.exists():
+        path = config.CONTENT_DIR / "achievements.md"
+    if not path.exists():
+        abort(404)
+    text = _strip_frontmatter(path.read_text(encoding="utf-8"))
+    html, toc = markdown_render.render(text)
+    return render_template("achievements.html", body=html, toc=toc)
+
+
+@bp.route("/cost")
+@login_required
+def cost():
+    """AI 使用成本報告（每任務一份）。content/cost/<slug>.md（+ .en.md/.th.md），按界面語言挑、新在前。"""
+    lang = g.get("lang", "zh")
+    suffix = _LANG_SUFFIX.get(lang, "")
+    cdir = config.CONTENT_DIR / "cost"
+    docs = []
+    if cdir.exists():
+        bases = sorted([p for p in cdir.glob("*.md")
+                        if not p.name.endswith(".en.md") and not p.name.endswith(".th.md")],
+                       reverse=True)
+        for base in bases:
+            path = cdir / f"{base.stem}{suffix}.md"
+            if not path.exists():
+                path = base                       # 回退中文
+            body = _strip_frontmatter(path.read_text(encoding="utf-8"))
+            html, _ = markdown_render.render(body)
+            docs.append({"slug": base.stem, "html": html})
+    return render_template("cost.html", docs=docs)
+
+
+@bp.route("/roadmap")
+@login_required
+def roadmap():
+    lang = g.get("lang", "zh")
+    suffix = _LANG_SUFFIX.get(lang, "")
+    path = config.CONTENT_DIR / f"roadmap{suffix}.md"
+    if not path.exists():
+        path = config.CONTENT_DIR / "roadmap.md"
+    if not path.exists():
+        abort(404)
+    text = _strip_frontmatter(path.read_text(encoding="utf-8"))
+    html, toc = markdown_render.render(text)
+    return render_template("roadmap.html", body=html, toc=toc)
+
+
+@bp.route("/preferences")
+@login_required
+def preferences():
+    return render_template("preferences.html")
 
 
 @bp.route("/")
@@ -275,3 +381,21 @@ def api_analyze():
         sel = [d for d in raw.split(",")
                if d in sanskrit.SELECTABLE_DICTS and not (d in seen or seen.add(d))] or None
     return jsonify(sanskrit.analyze(word, getattr(g, "lang", "en"), sel))
+
+
+@bp.route("/api/dicts")
+@login_required
+def api_dicts():
+    """全部可選詞典（id + 標題 + 分組），供 Reader 詞典選擇器列全庫任選。"""
+    cat = content._dict_catalog()
+    dmeta = cat.get("dicts", {})
+    groups = cat.get("groups", {})
+    out = []
+    for d in sorted(sanskrit.SELECTABLE_DICTS):
+        m = dmeta.get(d, {})
+        out.append({
+            "id": d,
+            "title": m.get("title") or d.replace("_", " "),
+            "group": m.get("group", "其他"),
+        })
+    return jsonify({"dicts": out, "groups": groups})

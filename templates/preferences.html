@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_prefs') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="pref-page">
+  <h1 class="pref-h1" id="prefH1"></h1>
+
+  <section class="pref-card">
+    <h2 class="pref-sec-h" id="prefScriptH"></h2>
+    <p class="pref-hint" id="prefScriptHint"></p>
+    <div id="prefScriptGroups"></div>
+  </section>
+
+  <section class="pref-card">
+    <h2 class="pref-sec-h" id="prefLangH"></h2>
+    <p class="pref-hint" id="prefLangHint"></p>
+    <select id="prefLangSel" class="pref-sel"></select>
+  </section>
+
+  <div class="pref-actions">
+    <button class="pref-save" id="prefSave" type="button"></button>
+    <span class="pref-ok" id="prefOk" style="display:none"></span>
+  </div>
+</div>
+
+<style>
+.pref-page{max-width:720px;margin:2rem auto;padding:0 1.5rem 4rem}
+.pref-h1{font-family:var(--iast, serif);font-size:1.4rem;margin:0 0 1.5rem;color:var(--accent,#7a5230)}
+.pref-card{background:#fff;border:1px solid var(--line,#e3dccd);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1.25rem}
+.pref-sec-h{font-size:.95rem;font-weight:700;margin:0 0 .35rem;color:var(--ink,#2b2722)}
+.pref-hint{font-size:.78rem;color:var(--muted,#8a8175);margin:0 0 1rem;line-height:1.55}
+.pref-grp{margin-bottom:.8rem}
+.pref-grp-label{font-size:.68rem;color:#a09880;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.4rem}
+.pref-opts{display:flex;flex-wrap:wrap;gap:.3rem}
+.pref-opt{display:inline-flex;align-items:center;gap:.3em;cursor:pointer;padding:.22rem .6rem;border:1px solid var(--line,#e3dccd);border-radius:7px;font-size:.84rem;background:#faf7f0;transition:border-color .1s,background .1s;user-select:none}
+.pref-opt:hover{border-color:var(--accent,#7a5230)}
+.pref-opt.sel{border-color:var(--accent,#7a5230);background:var(--soft,#f0e6d6)}
+.pref-opt input[type=radio]{accent-color:var(--accent,#7a5230);width:12px;height:12px;margin:0;cursor:pointer}
+.pref-opt .sc-d{font-family:"Gentium Plus","Charis SIL",serif}
+.pref-opt .sc-n{font-size:.7rem;color:var(--muted,#8a8175);margin-left:.15em}
+.pref-opt.async-sc .sc-n::after{content:" ✦";color:#b09060;font-size:.6rem}
+.pref-note{font-size:.72rem;color:var(--muted,#8a8175);margin-top:.6rem;line-height:1.6}
+.pref-sel{width:100%;max-width:320px;padding:.38rem .65rem;border:1px solid var(--line,#e3dccd);border-radius:8px;font-size:.88rem;background:#faf7f0;color:var(--ink,#2b2722);font-family:inherit}
+.pref-actions{display:flex;align-items:center;gap:1rem;padding-top:.5rem}
+.pref-save{background:var(--accent,#7a5230);color:#fff;border:0;border-radius:8px;padding:.55rem 1.5rem;font-size:.9rem;cursor:pointer;font-family:inherit;font-weight:600}
+.pref-save:hover{opacity:.88}
+.pref-ok{color:var(--gold,#0F6E56);font-size:.88rem;font-weight:600}
+@media(max-width:640px){.pref-page{padding:0 1rem 3rem}.pref-card{padding:1rem}}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@indic-transliteration/sanscript/sanscript.js"></script>
+<script>
+const PREF_KEY = 'rdPref';
+let pref = {};
+try { pref = JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch(e) {}
+
+const ui = (document.cookie.match(/(?:^|;)\s*lang=([^;]+)/)||[])[1] || 'zh';
+const L = ui === 'en' ? 'en' : ui === 'th' ? 'th' : 'zh';
+
+const STRINGS = {
+  h1:        {zh:'偏好設置', en:'Preferences', th:'ตั้งค่า'},
+  scriptH:   {zh:'文字顯示方式', en:'Display Script', th:'รูปแบบตัวอักษร'},
+  scriptHint:{zh:'選擇在閱讀庫中顯示梵語的字體系統。標準選項即時切換；帶 ✦ 的選項在閱讀時首次切換需聯網（Aksharamukha API），之後快取。',
+              en:'Choose how Sanskrit text appears in the Reading Library. Standard options switch instantly; those marked ✦ require network access (Aksharamukha API) on first use.',
+              th:'เลือกระบบตัวอักษรสำหรับแสดงภาษาสันสกฤตในห้องอ่าน ตัวเลือกมาตรฐานสลับได้ทันที ส่วนที่มี ✦ ต้องใช้เครือข่ายครั้งแรก (Aksharamukha API)'},
+  langH:     {zh:'預設翻譯語言', en:'Default Translation Language', th:'ภาษาแปลเริ่มต้น'},
+  langHint:  {zh:'每頌展開時，翻譯下拉框將預先選中此語言。', en:'When a verse is expanded, the translation dropdown will default to this language.',
+              th:'เมื่อกางโศลก กล่องแปลจะเลือกภาษานี้ล่วงหน้า'},
+  save:      {zh:'儲存', en:'Save', th:'บันทึก'},
+  saved:     {zh:'✓ 已儲存', en:'✓ Saved', th:'✓ บันทึกแล้ว'},
+};
+const SCRIPT_GROUPS = [
+  {label:{zh:'標準',en:'Standard',th:'มาตรฐาน'},scripts:[
+    {id:'d',display:'देव',name:{zh:'天城體',en:'Devanagari',th:'เทวนาครี'},type:'pre'},
+    {id:'t',display:'IAST',name:{zh:'IAST（拉丁）',en:'IAST (Latin)',th:'IAST'},type:'pre'},
+    {id:'h',display:'ไทย',name:{zh:'泰文（巴利）',en:'Thai (Pali)',th:'ไทย'},type:'pre'},
+  ]},
+  {label:{zh:'印度語支',en:'Indic Scripts',th:'อักษรอินเดีย'},scripts:[
+    {id:'bn',display:'বাংলা',name:{zh:'孟加拉文',en:'Bengali',th:'เบงกาลี'},type:'sans'},
+    {id:'gu',display:'ગુ',name:{zh:'古吉拉特文',en:'Gujarati',th:'คุชราต'},type:'sans'},
+    {id:'pa',display:'ਪੰਜਾਬੀ',name:{zh:'古木基文',en:'Gurmukhi',th:'คุรมุขี'},type:'sans'},
+    {id:'kn',display:'ಕ',name:{zh:'卡納達文',en:'Kannada',th:'กันนาดา'},type:'sans'},
+    {id:'ml',display:'മ',name:{zh:'馬拉雅拉姆文',en:'Malayalam',th:'มาลายาลัม'},type:'sans'},
+    {id:'or',display:'ଓ',name:{zh:'奧里亞文',en:'Oriya',th:'โอเดีย'},type:'sans'},
+    {id:'te',display:'తె',name:{zh:'泰盧固文',en:'Telugu',th:'เตลูกู'},type:'sans'},
+    {id:'ta',display:'தமி',name:{zh:'泰米爾文',en:'Tamil',th:'ทมิฬ'},type:'sans'},
+    {id:'si',display:'සිං',name:{zh:'僧伽羅文',en:'Sinhala',th:'สิงหล'},type:'sans'},
+  ]},
+  {label:{zh:'學術羅馬轉寫',en:'Academic Romanization',th:'โรมันวิชาการ'},scripts:[
+    {id:'hk',display:'HK',name:{zh:'Harvard-Kyoto',en:'Harvard-Kyoto',th:'Harvard-Kyoto'},type:'sans'},
+    {id:'slp1',display:'SLP1',name:{zh:'SLP1',en:'SLP1',th:'SLP1'},type:'sans'},
+    {id:'itrans',display:'ITRANS',name:{zh:'ITRANS',en:'ITRANS',th:'ITRANS'},type:'sans'},
+    {id:'vel',display:'VEL',name:{zh:'Velthuis',en:'Velthuis',th:'Velthuis'},type:'sans'},
+  ]},
+  {label:{zh:'延伸（需聯網）',en:'Extended (online)',th:'ขยาย (ออนไลน์)'},scripts:[
+    {id:'tib_u',display:'ཀ',name:{zh:'藏文烏金體',en:'Tibetan Uchen',th:'ทิเบต'},type:'aksha'},
+    {id:'tib_w',display:'TIB',name:{zh:'藏文 Wylie',en:'Tibetan Wylie',th:'ไวลี'},type:'aksha'},
+    {id:'my',display:'မ',name:{zh:'緬甸文',en:'Burmese',th:'พม่า'},type:'aksha'},
+    {id:'km',display:'ក',name:{zh:'高棉文',en:'Khmer',th:'เขมร'},type:'aksha'},
+    {id:'ba',display:'ᬩ',name:{zh:'峇里文',en:'Balinese',th:'บาหลี'},type:'aksha'},
+    {id:'jv',display:'ꦗ',name:{zh:'爪哇文',en:'Javanese',th:'ชวา'},type:'aksha'},
+    {id:'gran',display:'𑌗',name:{zh:'格蘭塔文',en:'Grantha',th:'กรันถะ'},type:'aksha'},
+    {id:'sharada',display:'𑆯',name:{zh:'夏拉達文',en:'Sharada',th:'ชาราดา'},type:'aksha'},
+    {id:'siddham',display:'𑖭',name:{zh:'悉曇文',en:'Siddham',th:'สิทธัม'},type:'aksha'},
+    {id:'brahmi',display:'𑀩',name:{zh:'婆羅米文',en:'Brahmi',th:'พราหมี'},type:'aksha'},
+    {id:'mn_t',display:'ᠮ',name:{zh:'蒙古文（傳統）',en:'Mongolian',th:'มองโกล'},type:'aksha'},
+  ]},
+];
+const TR_LANGS=[['zh-CN','中文（简）'],['zh-TW','中文（繁）'],['th','ภาษาไทย'],['ja','日本語'],['ko','한국어'],
+  ['fr','Français'],['de','Deutsch'],['es','Español'],['ar','العربية'],['fa','فارسی'],
+  ['ru','Русский'],['mn','Монгол'],['bo','བོད་སྐད།'],['tr','Türkçe'],
+  ['vi','Tiếng Việt'],['hi','हिन्दी'],['pt','Português'],['it','Italiano'],['id','Indonesia']];
+
+const curScript = pref.script || 'd';
+const curLang = pref.trLang || (L==='th'?'th':L==='en'?'fr':'zh-CN');
+
+// Render
+document.getElementById('prefH1').textContent = STRINGS.h1[L];
+document.getElementById('prefScriptH').textContent = STRINGS.scriptH[L];
+document.getElementById('prefScriptHint').textContent = STRINGS.scriptHint[L];
+document.getElementById('prefLangH').textContent = STRINGS.langH[L];
+document.getElementById('prefLangHint').textContent = STRINGS.langHint[L];
+document.getElementById('prefSave').textContent = STRINGS.save[L];
+
+document.getElementById('prefScriptGroups').innerHTML = SCRIPT_GROUPS.map(g => `
+  <div class="pref-grp">
+    <div class="pref-grp-label">${g.label[L]||g.label.zh}</div>
+    <div class="pref-opts">${g.scripts.map(s => `
+      <label class="pref-opt${s.id===curScript?' sel':''}${s.type==='aksha'?' async-sc':''}">
+        <input type="radio" name="rdsc" value="${s.id}"${s.id===curScript?' checked':''}>
+        <span class="sc-d">${s.display}</span>
+        <span class="sc-n">${s.name[L]||s.name.en}</span>
+      </label>`).join('')}
+    </div>
+  </div>`).join('');
+
+const langSel = document.getElementById('prefLangSel');
+langSel.innerHTML = TR_LANGS.map(([c,n]) => `<option value="${c}"${c===curLang?' selected':''}>${n}</option>`).join('');
+
+// Live preview: update sel class on radio change
+document.getElementById('prefScriptGroups').addEventListener('change', e => {
+  if(e.target.name !== 'rdsc') return;
+  document.querySelectorAll('.pref-opt').forEach(o => o.classList.toggle('sel', o.querySelector('input').value === e.target.value));
+});
+
+// Save
+document.getElementById('prefSave').addEventListener('click', () => {
+  const sc = document.querySelector('input[name="rdsc"]:checked');
+  if(sc) pref.script = sc.value;
+  pref.trLang = langSel.value;
+  localStorage.setItem(PREF_KEY, JSON.stringify(pref));
+  const ok = document.getElementById('prefOk');
+  ok.textContent = STRINGS.saved[L];
+  ok.style.display = '';
+  setTimeout(() => { ok.style.display = 'none'; }, 2200);
+});
+</script>
+{% endblock %}

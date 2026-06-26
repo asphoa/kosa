@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <a class="back" href="{{ url_for('main.capsule') }}">← {{ t('capsule_h') }}</a>
+  <article class="doc about-doc">
+    <div class="prose">
+      {{ body|safe }}
+    </div>
+  </article>
+</div>
+{% endblock %}

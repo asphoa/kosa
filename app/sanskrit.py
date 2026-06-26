@@ -93,12 +93,31 @@ _GLOSS_BASE = [
     "boehtlingk_roth_grosses_1855",
 ]
 GLOSS_MAX = 4
-# 用戶可在 Reader 界面自選的詞典全集（/api/analyze 的 dicts 參數白名單）
-SELECTABLE_DICTS = set(_GLOSS_BASE) | {"huet_heritage_aligned_en", "huet_heritage_aligned_th"}
+
+
+def _all_db_dicts():
+    """dict.sqlite 裡全部詞典 id（供用戶自由選任意詞典）。失敗回退空集。"""
+    try:
+        con = sqlite3.connect(f"file:{config.DICT_SQLITE}?mode=ro", uri=True)
+        ds = {r[0] for r in con.execute("SELECT DISTINCT dict FROM entries")}
+        con.close()
+        return ds
+    except Exception:
+        return set()
+
+
+# 用戶可在 Reader 界面自選的詞典全集（/api/analyze 的 dicts 參數白名單）：
+# 全庫任意詞典 + 固定別名，動態含未來新增的本。
+SELECTABLE_DICTS = (set(_GLOSS_BASE)
+                    | {"huet_heritage_aligned_en", "huet_heritage_aligned_th", "monier_williams_1899_th"}
+                    | _all_db_dicts())
 
 
 def _gloss_order(lang):
     heritage = _HERITAGE_BY_LANG.get(lang, "huet_heritage_aligned_en")
+    if lang == "th":
+        # 泰語界面：MW 泰譯版置頂（英文版仍在 _GLOSS_BASE 裏可選）
+        return [heritage, "monier_williams_1899_th"] + _GLOSS_BASE
     return [heritage] + _GLOSS_BASE
 
 
@@ -166,7 +185,7 @@ def _glosses(lemmas, conn, lang="en", sel=None):
     sel 為用戶自選詞典列表（已驗證的 dict id）：只取這些詞典、按用戶順序，總量上限放寬到 12；
     不傳則沿用按界面語言的默認優先序、上限 GLOSS_MAX。"""
     gloss_order = list(sel) if sel else _gloss_order(lang)
-    cap = 12 if sel else GLOSS_MAX
+    cap = len(sel) if sel else GLOSS_MAX   # 用戶顯式選了多少就給多少（放開全庫自選）
     out = []
     taken = 0
     for lemma in lemmas:
@@ -233,3 +252,83 @@ def analyze(word: str, lang: str = "en", sel=None) -> dict:
     lemmas = [l for l in lemmas if l in gloss_lemmas or any(a["lemma"] == l for a in analyses)]
 
     return {"word": w, "analyses": analyses, "glosses": glosses, "lemmas": lemmas}
+
+
+# ══ 詞形操練（drill）支持：反向轉寫、生成、寬容判分 ════════════════════════════
+# 反向 IAST → Velthuis-Huet（從 IAST 詞元生成屈折形時用；純 VH 輸入會原樣通過）。
+_IAST_TO_VH = [
+    ("ṝ", ".rr"), ("ḹ", ".ll"),
+    ("ā", "aa"), ("ī", "ii"), ("ū", "uu"),
+    ("ṛ", ".r"), ("ḷ", ".l"),
+    ("ṭ", ".t"), ("ḍ", ".d"), ("ṇ", ".n"),
+    ("ṃ", ".m"), ("ḥ", ".h"),
+    ("ñ", "~n"), ("ṅ", "f"), ("ś", "z"), ("ṣ", ".s"),
+]
+
+
+def iast_to_vh(lemma: str) -> str:
+    """IAST 詞元 → Heritage 內部 Velthuis 詞幹鍵。純 IAST 才轉，已是 VH 的輸入原樣通過。"""
+    s = unicodedata.normalize("NFC", (lemma or "")).strip()
+    for a, b in _IAST_TO_VH:
+        s = s.replace(a, b)
+    return s
+
+
+def inflect_noun(stem_vh, gender, case_, number, conn=None):
+    """生成名詞/形容詞的單個變格形（產出題答案鍵）。stem_vh 為 Velthuis 詞幹；無則 None。"""
+    close = False
+    if conn is None:
+        conn = _ro(config.HERITAGE_GRAMMAR_DB)
+        close = True
+    try:
+        row = conn.execute(
+            "SELECT form FROM declension WHERE stem=? AND gender=? AND case_=? AND number=?",
+            (stem_vh, gender, case_, number),
+        ).fetchone()
+    finally:
+        if close:
+            conn.close()
+    return row[0] if row else None
+
+
+def noun_paradigm(stem_vh, gender):
+    """整套變格表 {'Case|Number': form}（reader「操練這個範式」+ 反饋深鏈用）。"""
+    conn = _ro(config.HERITAGE_GRAMMAR_DB)
+    try:
+        rows = conn.execute(
+            "SELECT case_, number, form FROM declension WHERE stem=? AND gender=?",
+            (stem_vh, gender),
+        ).fetchall()
+    finally:
+        conn.close()
+    return {f"{c}|{n}": f for c, n, f in rows}
+
+
+# 寬容判分用的去變音符映射（長短音、點符、anusvara/visarga 一律拍平）。
+_DIA_FLATTEN = {
+    "ā": "a", "ī": "i", "ū": "u", "ṝ": "r", "ṛ": "r", "ḹ": "l", "ḷ": "l",
+    "ṭ": "t", "ḍ": "d", "ṇ": "n", "ṅ": "n", "ñ": "n", "ś": "s", "ṣ": "s",
+    "ṃ": "m", "ḥ": "",
+}
+
+
+def _flatten(s):
+    out = unicodedata.normalize("NFC", s)
+    for a, b in _DIA_FLATTEN.items():
+        out = out.replace(a, b)
+    return out.lower()
+
+
+def match_production(user, correct):
+    """寬容比較作答 vs 正確形，返回 'exact' | 'diacritic' | 'wrong'。
+
+    接受 IAST 與 Velthuis 輸入；詞末 ṃ↔m 互通；只差變音符時單列為可教的 'diacritic'
+    （前端據此提示「少了長 ā / 該用捲舌 ṇ」而非直接判錯）。"""
+    nc = normalize(correct)
+    cands = {normalize(user), normalize(vh_to_iast(user))}
+    for cand in cands:
+        if cand == nc or cand in _form_candidates(nc) or nc in _form_candidates(cand):
+            return "exact"
+    if any(_flatten(cand) == _flatten(nc) for cand in cands):
+        return "diacritic"
+    return "wrong"

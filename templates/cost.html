@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_cost') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  {% for d in docs %}
+  <article class="doc about-doc">
+    <div class="prose">
+      {{ d.html|safe }}
+    </div>
+  </article>
+  {% if not loop.last %}<hr style="margin:2.5rem 0;border:0;border-top:1px solid var(--line)">{% endif %}
+  {% else %}
+  <p style="color:var(--muted)">{{ t('cost_empty') }}</p>
+  {% endfor %}
+</div>
+{% endblock %}

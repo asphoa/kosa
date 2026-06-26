@@ -1,4 +1,9 @@
 {
+  "royal_institute_2011": {
+    "word": null,
+    "is_nara": false,
+    "found": false
+  },
   "monier_williams_1899": {
     "word": "nara",
     "is_nara": true,
@@ -230,6 +235,11 @@
     "found": true
   },
   "soerensen_mahabharata_names_1904": {
+    "word": "nara",
+    "is_nara": true,
+    "found": true
+  },
+  "monier_williams_1899_th": {
     "word": "nara",
     "is_nara": true,
     "found": true

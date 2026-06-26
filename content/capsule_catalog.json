@@ -1,0 +1,210 @@
+{
+  "groups": {
+    "lessons": {
+      "zh": "課程膠囊",
+      "en": "Lesson Capsules",
+      "th": "แคปซูลบทเรียน"
+    },
+    "research": {
+      "zh": "研究與附錄",
+      "en": "Research & Appendix",
+      "th": "งานวิจัยและภาคผนวก"
+    },
+    "method": {
+      "zh": "翻譯方法",
+      "en": "Translation Notes",
+      "th": "วิธีการแปล"
+    }
+  },
+  "docs": [
+    {
+      "slug": "L00",
+      "group": "lessons",
+      "title": {
+        "zh": "L00 揭密課（W1，4 節）",
+        "en": "L00 Unveiling Lesson (W1, 4 Sessions)",
+        "th": "L00 บทเปิดเผยความลับ (W1, 4 คาบ)"
+      }
+    },
+    {
+      "slug": "P01",
+      "group": "lessons",
+      "title": {
+        "zh": "P01 第一類動詞現在式（W2 前半，節 1–2）【v2 同源飽和版】",
+        "en": "P01 Your First Sanskrit Sentence (W2, First Half, Sections 1–2) [v2 Cognate-Saturated Edition]",
+        "th": "P01 ประโยคภาษาสันสกฤตประโยคแรกของคุณ(W2 ครึ่งแรก ข้อ 1–2)【ฉบับ v2 อิ่มตัวด้วยคำร่วมเชื้อสาย】"
+      }
+    },
+    {
+      "slug": "P02",
+      "group": "lessons",
+      "title": {
+        "zh": "P02 連聲與 a 詞幹（W2 後半，節 3–4）【v2 同源飽和版】",
+        "en": "P02 Sandhi and the a-Stem(W2 Second Half, Lessons 3–4)【v2 Cognate-Saturated Edition】",
+        "th": "P02 สนธิและสเต็ม a(W2 ครึ่งหลัง บทที่ 3–4)【v2 ฉบับอิ่มตัวคำร่วมเชื้อสาย】"
+      }
+    },
+    {
+      "slug": "P03",
+      "group": "lessons",
+      "title": {
+        "zh": "P03 第六類動詞與 ṇ 之謎（W3 前半，節 1–2）【v2 同源飽和版】",
+        "en": "P03 Class-Six Verbs and the Mystery of ṇ (W3 First Half, Sections 1–2) [v2 Cognate-Saturated Version]",
+        "th": "P03 กริยาหมู่ที่หกและปริศนาของ ṇ (ครึ่งแรกของ W3 บทที่ 1–2) [v2 เวอร์ชันอิ่มตัวด้วยคำร่วมเชื้อสาย]"
+      }
+    },
+    {
+      "slug": "P04",
+      "group": "lessons",
+      "title": {
+        "zh": "P04 i 詞幹與第二批連聲（W3 後半，節 3）",
+        "en": "P04 i-Stem (Same Hat Set, Different Stem)",
+        "th": "P04 สเต็ม i (ใช้หมวกชุดเดิม เปลี่ยนแค่สเต็ม)"
+      }
+    },
+    {
+      "slug": "P05",
+      "group": "lessons",
+      "title": {
+        "zh": "P05 第四類動詞與 u 詞幹（W4 前半，節 1–2）",
+        "en": "P05 Class-IV Verbs and the u-Stem (W4 First Half, Sections 1–2)",
+        "th": "P05 กริยาหมู่ที่สี่และสเต็ม u (ช่วงต้น W4 บทที่ 1–2)"
+      }
+    },
+    {
+      "slug": "P06",
+      "group": "lessons",
+      "title": {
+        "zh": "P06 ya 家族特殊根與中性 u 詞幹（W4 後半，節 3–4）",
+        "en": "P06 ya-Family Special Roots and Neuter u-Stem(W4 Second Half, Sections 3–4)",
+        "th": "P06 ya ตระกูล ธาตุพิเศษ และนปุงสกลิงค์ สเต็ม u(ครึ่งหลัง W4 ข้อ 3–4)"
+      }
+    },
+    {
+      "slug": "P07",
+      "group": "lessons",
+      "title": {
+        "zh": "P07 aya 家族（W5 前半，節 1–2）",
+        "en": "P07 The aya Family (W5 First Half, Sessions 1–2)",
+        "th": "P07 ครอบครัว aya (W5 ครึ่งแรก บทที่ 1–2)"
+      }
+    },
+    {
+      "slug": "P08",
+      "group": "lessons",
+      "title": {
+        "zh": "P08 中動態 Ātmanepada（W5 後半，節 3）",
+        "en": "P08 Middle Voice Ātmanepada (W5 second half, Lesson 3)",
+        "th": "P08 อาตมเนบท Ātmanepada (W5 ครึ่งหลัง, บทที่ 3)"
+      }
+    },
+    {
+      "slug": "P09",
+      "group": "lessons",
+      "title": {
+        "zh": "P09 陰性 ā 詞幹與前綴（W6 前半，節 1–2）",
+        "en": "P09 Feminine ā-Stem and Prefixes (W6 First Half, Sections 1–2)",
+        "th": "P09 สเต็ม ā เพศหญิง และ อุปสรรค (W6 ครึ่งแรก บทที่ 1–2)"
+      }
+    },
+    {
+      "slug": "P10",
+      "group": "lessons",
+      "title": {
+        "zh": "P10 被動態（W6 後半，節 3–4）",
+        "en": "P10 Passive Voice (W6 Second Half, Sections 3–4)",
+        "th": "P10 กรรมวาจก (กึ่งหลัง W6 ตอน 3–4)"
+      }
+    },
+    {
+      "slug": "P11",
+      "group": "lessons",
+      "title": {
+        "zh": "P11 未完成過去與 ī 詞幹陰性（W7，結晶課三同週）",
+        "en": "P11 Imperfect and ī-Stem Feminines (W7, Crystallization Lesson Three Week)",
+        "th": "P11 อตีตกาลไม่สมบูรณ์และสตรีลิงค์สเต็ม ī (W7 บทตกผลึกสัปดาห์สาม)"
+      }
+    },
+    {
+      "slug": "J1",
+      "group": "lessons",
+      "title": {
+        "zh": "結晶課一（W3 節 4）——你已經會的，今天有名字",
+        "en": "Crystallization Lesson One (W3, Section 4) — What You Already Know Now Has a Name",
+        "th": "บทตกผลึกที่หนึ่ง (W3 ตอนที่ 4) — สิ่งที่คุณรู้อยู่แล้ว วันนี้มีชื่อ"
+      }
+    },
+    {
+      "slug": "J2",
+      "group": "lessons",
+      "title": {
+        "zh": "結晶課二（W5 節 4）——三個詞幹一套邏輯",
+        "en": "Crystallization Lesson Two (W5 §4) — Three Stems, One Logic",
+        "th": "บทตกผลึกที่สอง (W5 ข้อ 4) — ก้านสามแบบ ตรรกะชุดเดียว"
+      }
+    },
+    {
+      "slug": "J3",
+      "group": "lessons",
+      "title": {
+        "zh": "結晶課三（W7 節 4）——兩套衣服與換方向",
+        "en": "Crystallization Lesson Three (W7 Section 4) — Two Sets of Clothes and Changing Direction",
+        "th": "บทตกผลึกสาม (W7 ตอน 4) — เสื้อสองชุดและการเปลี่ยนทิศทาง"
+      }
+    },
+    {
+      "slug": "blocks",
+      "group": "research",
+      "title": {
+        "zh": "積木層研究 — 高頻即用塊與初期課程利用率",
+        "en": "Building-Block Layer Research — High-Frequency Ready-to-Use Chunks and Early-Course Utilization Rate",
+        "th": "การวิจัยชั้นตัวต่อ — ตัวต่อพร้อมใช้ความถี่สูงและอัตราการใช้ประโยชน์ช่วงต้นหลักสูตร"
+      }
+    },
+    {
+      "slug": "sentences",
+      "group": "research",
+      "title": {
+        "zh": "眞人原句池 — RSS L1–6（第一批）",
+        "en": "Authentic Sentence Pool — RSS L1–6 (First Batch)",
+        "th": "คลังประโยคจากเสียงจริง — RSS L1–6 (ชุดแรก)"
+      }
+    },
+    {
+      "slug": "decoder",
+      "group": "research",
+      "title": {
+        "zh": "音變規則攤銷表 — Decoder 30 條 × 膠囊",
+        "en": "Sound-Change Rule Amortization Schedule — Decoder 30 Rules × Capsules",
+        "th": "ตารางกระจายภาระกฎการเปลี่ยนเสียง — Decoder 30 กฎ × แคปซูล"
+      }
+    },
+    {
+      "slug": "overview",
+      "group": "research",
+      "title": {
+        "zh": "膠囊庫 — 資料夾說明",
+        "en": "Capsule Library — Folder Description",
+        "th": "คลังแคปซูล — คำอธิบายโฟลเดอร์"
+      }
+    },
+    {
+      "slug": "translation-notes",
+      "group": "method",
+      "title": {
+        "zh": "翻譯說明與校驗記錄",
+        "en": null,
+        "th": null
+      }
+    },
+    {
+      "slug": "glossary",
+      "group": "method",
+      "title": {
+        "zh": "術語表與凍結規則",
+        "en": null,
+        "th": null
+      }
+    }
+  ]
+}

@@ -74,5 +74,5 @@ case "$ACTION" in
   *) echo "用法: bash deploy/sync.sh [code|data|ocr|all] [do|oracle]"; exit 1 ;;
 esac
 
-echo "✓ 同步完成（目標：$REMOTE）。記得在該服務器上執行："
+echo "✓ 同步完成（目標：${REMOTE}）。記得在該服務器上執行："
 echo "  sudo chown -R corpus:corpus /opt/corpus && sudo systemctl restart corpus-site"

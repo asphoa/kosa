@@ -53,11 +53,19 @@ def create_app():
     from .views_admin import bp as admin_bp
     from .views_loanwords import bp as loanwords_bp
     from .views_srs import bp as srs_bp
+    from .views_search import bp as search_bp
+    from .views_refs import bp as refs_bp
+    from .views_drill import bp as drill_bp
+    from .views_learn import bp as learn_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(loanwords_bp)
     app.register_blueprint(srs_bp)
+    app.register_blueprint(search_bp)
+    app.register_blueprint(refs_bp)
+    app.register_blueprint(drill_bp)
+    app.register_blueprint(learn_bp)
 
     @app.template_filter("filesize")
     def _filesize_filter(size):

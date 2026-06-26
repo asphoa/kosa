@@ -44,12 +44,12 @@
   <form class="lw-bar" method="get">
     <input type="search" name="q" value="{{ q }}" placeholder="{{ t('lw_search') }}">
     <select name="conf" onchange="this.form.submit()">
-      <option value="">— 全部置信 —</option>
+      <option value="">{{ t('lw_allconf') }}</option>
       {% for c in ['high','reviewed','uncertain','approx'] %}
       <option value="{{ c }}" {{ 'selected' if conf==c }}>{{ c }}</option>
       {% endfor %}
     </select>
-    <button class="dl-btn" type="submit">搜索</button>
+    <button class="dl-btn" type="submit">{{ t('lw_searchbtn') }}</button>
   </form>
 
   <table class="lw">

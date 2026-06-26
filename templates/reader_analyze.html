@@ -54,39 +54,64 @@
   };
   var ANALYZE_URL = {{ url_for('main.api_analyze') | tojson }};
 
-  /* 詞典多選（持久化；默認＝按界面語言的 Heritage + MW） */
-  var ADICTS = [
-    ['monier_williams_1899', 'MW 1899'],
-    ['apte_practical_1957', 'Apte 1957'],
-    ['apte_practical_1890', 'Apte 1890'],
-    ['macdonell_practical_1893', 'Macdonell'],
-    ['cappeller_english_1891', 'Cappeller'],
-    ['boehtlingk_roth_grosses_1855', 'Böhtlingk–Roth'],
-    ['huet_heritage_aligned_en', 'Heritage EN'],
-    ['huet_heritage_aligned_th', 'Heritage ไทย']
-  ];
+  /* 詞典多選（持久化於 srsv1.adicts；默認＝按界面語言的 Heritage + MW）。
+     全 48 部詞庫經 /api/dicts 動態載入，「＋詞典」展開分組任選。 */
+  var SHORT = {
+    monier_williams_1899: 'MW 1899', monier_williams_1899_th: 'MW 1899 ไทย',
+    apte_practical_1957: 'Apte 1957', apte_practical_1890: 'Apte 1890',
+    macdonell_practical_1893: 'Macdonell', cappeller_english_1891: 'Cappeller',
+    boehtlingk_roth_grosses_1855: 'Böhtlingk–Roth',
+    huet_heritage_aligned_en: 'Heritage EN', huet_heritage_aligned_th: 'Heritage ไทย'
+  };
+  var ALL_DICTS = [], DGROUPS = {}, DLABEL = {};
   function loadSel() {
     try { var v = JSON.parse(localStorage.getItem('srsv1.adicts')); if (Array.isArray(v) && v.length) return v; } catch (e) {}
     return [PAGELANG === 'th' ? 'huet_heritage_aligned_th' : 'huet_heritage_aligned_en', 'monier_williams_1899'];
   }
   var dictSel = loadSel();
+  var pickerOpen = false;
+  function toggleDict(id) {
+    var on = dictSel.indexOf(id) >= 0;
+    if (on) { if (dictSel.length > 1) dictSel = dictSel.filter(function (x) { return x !== id; }); }
+    else dictSel = dictSel.concat([id]);
+    localStorage.setItem('srsv1.adicts', JSON.stringify(dictSel));
+    renderDicts();
+    if (active && lastWord) pick(active, lastWord);   // 換詞典即時刷新當前詞
+  }
+  function dchip(id, label, on, removable) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'rd-dchip' + (on ? ' on' : ''); b.textContent = label;
+    if (removable) b.title = PAGELANG === 'en' ? 'click to remove' : PAGELANG === 'th' ? 'คลิกเพื่อเอาออก' : '點擊移除';
+    b.addEventListener('click', function () { toggleDict(id); });
+    return b;
+  }
   function renderDicts() {
     var box = document.getElementById('rd-dicts');
     box.innerHTML = '';
-    ADICTS.forEach(function (d) {
-      var on = dictSel.indexOf(d[0]) >= 0;
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'rd-dchip' + (on ? ' on' : ''); b.textContent = d[1];
-      b.addEventListener('click', function () {
-        if (on) { if (dictSel.length > 1) dictSel = dictSel.filter(function (x) { return x !== d[0]; }); }
-        else dictSel = dictSel.concat([d[0]]);
-        localStorage.setItem('srsv1.adicts', JSON.stringify(dictSel));
-        renderDicts();
-        if (active && lastWord) pick(active, lastWord);   // 換詞典即時刷新當前詞
-      });
-      box.appendChild(b);
+    dictSel.forEach(function (id) { box.appendChild(dchip(id, dictLabel(id), true, true)); });
+    var more = document.createElement('button');
+    more.type = 'button'; more.className = 'rd-dchip rd-dmore';
+    more.textContent = pickerOpen ? '✕' : (PAGELANG === 'en' ? '＋ Dictionaries' : PAGELANG === 'th' ? '＋ พจนานุกรม' : '＋ 詞典');
+    more.addEventListener('click', function () { pickerOpen = !pickerOpen; renderDicts(); });
+    box.appendChild(more);
+    var panel = document.getElementById('rd-dpicker');
+    if (!panel) { panel = document.createElement('div'); panel.id = 'rd-dpicker'; box.parentNode.insertBefore(panel, box.nextSibling); }
+    if (!pickerOpen || !ALL_DICTS.length) { panel.style.display = 'none'; return; }
+    panel.style.display = 'block'; panel.innerHTML = '';
+    var byG = {}; ALL_DICTS.forEach(function (d) { (byG[d.group] = byG[d.group] || []).push(d); });
+    var order = Object.keys(DGROUPS).filter(function (g) { return byG[g]; })
+      .concat(Object.keys(byG).filter(function (g) { return !DGROUPS[g]; }));
+    order.forEach(function (g) {
+      var gl = document.createElement('div'); gl.className = 'rd-dgrp'; gl.textContent = DGROUPS[g] || g; panel.appendChild(gl);
+      var row = document.createElement('div'); row.className = 'rd-drow';
+      byG[g].forEach(function (d) { row.appendChild(dchip(d.id, d.title, dictSel.indexOf(d.id) >= 0, false)); });
+      panel.appendChild(row);
     });
   }
+  fetch('/api/dicts', { headers: { Accept: 'application/json' } })
+    .then(function (r) { return (r.ok && (r.headers.get('content-type') || '').indexOf('json') >= 0) ? r.json() : null; })
+    .then(function (d) { if (!d) return; ALL_DICTS = d.dicts || []; DGROUPS = d.groups || {}; DLABEL = {}; ALL_DICTS.forEach(function (x) { DLABEL[x.id] = x.title; }); renderDicts(); })
+    .catch(function () {});
 
   var textEl = document.getElementById('rd-text');
   var passEl = document.getElementById('rd-passage');
@@ -250,8 +275,7 @@
   }
 
   function dictLabel(id) {
-    for (var i = 0; i < ADICTS.length; i++) if (ADICTS[i][0] === id) return ADICTS[i][1];
-    return id;
+    return SHORT[id] || DLABEL[id] || id;
   }
 
   function esc(s) {

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>詞形操練 · Morphology Drill</title>
+<style>
+  :root{--bg:#faf7f0;--panel:#fff;--ink:#2b2722;--muted:#8a8175;--line:#e3dccd;--accent:#7a5230;--soft:#f0e6d6;
+    --hi:#c8442b;--ok:#0F6E56;--okbg:#E1F5EE;--warn:#b8791f;--warnbg:#f7eed9;
+    --iast:"Gentium Plus","Charis SIL","Brill","Times New Roman",serif;
+    --sans:"Noto Sans CJK TC","PingFang TC","Helvetica Neue",system-ui,sans-serif;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6}
+  header{padding:1.1rem 2rem .6rem;border-bottom:1px solid var(--line)}
+  header .hrow{display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap}
+  header h1{margin:0;font-family:var(--iast);font-size:1.3rem}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;vertical-align:middle}
+  .seg button{border:0;background:var(--panel);color:var(--ink);padding:.28rem .7rem;font-size:.78rem;cursor:pointer;border-right:1px solid var(--line);font-family:var(--sans)}
+  .seg button:last-child{border-right:0}
+  .seg button.on{background:var(--accent);color:#fff}
+  .syncst{font-size:.7rem;color:var(--muted);margin-left:auto}
+  main{max-width:680px;margin:0 auto;padding:1.4rem 2rem 4rem}
+  .modebar{display:flex;gap:.6rem;align-items:center;margin-bottom:1.1rem;flex-wrap:wrap}
+  .prog{font-size:.78rem;color:var(--muted);margin-left:auto}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.7rem 1.5rem;min-height:200px}
+  .qtype{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.7rem}
+  .prompt{font-family:var(--iast);font-size:1.7rem;text-align:center;margin:.2rem 0 .3rem}
+  .gloss{font-family:var(--iast);font-size:.92rem;color:#3a3530;text-align:center;margin:.2rem auto .9rem;max-width:520px;max-height:120px;overflow:auto}
+  .target{text-align:center;font-size:1.05rem;color:var(--accent);margin:.4rem 0 1rem}
+  .target .gtag{display:inline-block;background:var(--soft);color:#5c3e24;font-size:.72rem;padding:.1rem .55rem;border-radius:99px;margin-left:.4rem;vertical-align:middle}
+  input[type=text]{width:100%;padding:.6rem .8rem;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font-family:var(--iast);font-size:1.3rem;text-align:center}
+  input[type=text]:focus{outline:0;border-color:var(--accent)}
+  .selrow{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin:.4rem 0}
+  select{padding:.45rem .6rem;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font-size:.95rem;font-family:var(--sans)}
+  .btnrow{display:flex;gap:.6rem;justify-content:center;margin-top:1.1rem;flex-wrap:wrap}
+  .btn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:9px;padding:.5rem 1.4rem;font-size:.92rem;cursor:pointer;font-family:var(--sans)}
+  .btn.ghost{background:var(--panel);color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .fb{margin-top:1.1rem;border-radius:10px;padding:.9rem 1.1rem;font-size:.95rem}
+  .fb.ok{background:var(--okbg);color:var(--ok)}
+  .fb.warn{background:var(--warnbg);color:var(--warn)}
+  .fb.bad{background:#fbe9e6;color:var(--hi)}
+  .fb .cf{font-family:var(--iast);font-size:1.2rem;font-weight:600}
+  .fb .ana{font-size:.84rem;color:#5a5346;margin-top:.4rem}
+  .ex{margin-top:.8rem;padding-top:.7rem;border-top:1px dashed var(--line);font-size:.92rem;color:#4a4337}
+  .ex .v{font-family:var(--iast);font-style:italic}
+  .ex .r{font-size:.74rem;color:var(--muted);margin-left:.4rem}
+  .ex .lk{font-size:.78rem;color:var(--accent);text-decoration:none;margin-left:.5rem}
+  .links{margin-top:.6rem;font-size:.8rem}
+  .links a{color:var(--accent);text-decoration:none;margin-right:1rem}
+  .empty,.gate{color:var(--muted);font-size:.95rem;text-align:center;padding:2.5rem 1rem}
+  .gate a{color:var(--accent)}
+  .done{color:var(--ok);background:var(--okbg);border-radius:10px;padding:1rem;text-align:center}
+  footer{padding:1rem 2rem;color:var(--muted);font-size:.72rem;border-top:1px solid var(--line);max-width:680px;margin:0 auto}
+  .hintbtn{font-size:.78rem;color:var(--muted);background:none;border:0;cursor:pointer;text-decoration:underline}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <h1 id="h1">詞形操練</h1>
+    <div class="seg" id="uiSeg"><button data-u="zh" class="on">中文</button><button data-u="en">EN</button><button data-u="th">ไทย</button></div>
+    <span class="syncst" id="syncst"></span>
+  </div>
+</header>
+<main>
+  <div id="gate" style="display:none"></div>
+  <div id="app" style="display:none">
+    <div class="modebar">
+      <div class="seg" id="modeSeg">
+        <button data-m="recognition"></button><button data-m="production" class="on"></button>
+      </div>
+      <span class="prog" id="prog"></span>
+    </div>
+    <div id="focus" style="margin:.1rem 0 .8rem;font-size:.85rem;color:var(--muted)"></div>
+    <div id="area"></div>
+  </div>
+</main>
+<footer id="foot"></footer>
+<script src="lib/ts-fsrs.umd.js"></script>
+<script src="srs-core.js"></script>
+<script>
+const DATA_URL='drill/gita_a_stems.json';
+let ui = (window.SRS && SRS.langCookie()) || 'zh';
+const IDX = {zh:0,en:1,th:2};
+function ix(){return IDX[ui]!=null?IDX[ui]:1;}
+
+/* 語法標籤（取自 app/sanskrit.py） */
+const CASES=['Nominative','Accusative','Instrumental','Dative','Ablative','Genitive','Locative','Vocative'];
+const NUMS=['Singular','Dual','Plural'];
+const GENDERS=['Mas','Neu','Fem'];
+const LC={Nominative:['體格','Nom.','กรรตุ'],Accusative:['業格','Acc.','กรรม'],Instrumental:['具格','Instr.','กรณ'],
+  Dative:['為格','Dat.','สัมปทาน'],Ablative:['從格','Abl.','อปาทาน'],Genitive:['屬格','Gen.','สัมพันธ'],
+  Locative:['依格','Loc.','อธิกรณ'],Vocative:['呼格','Voc.','อาลปน']};
+const LN={Singular:['單數','sg.','เอก'],Dual:['雙數','du.','ทวิ'],Plural:['複數','pl.','พหุ']};
+const LG={Mas:['陽','m.','ปุํ'],Fem:['陰','f.','สตรี'],Neu:['中','n.','นปุ']};
+function lc(c){return (LC[c]||[c])[ix()]||c;}
+function ln(n){return (LN[n]||[n])[ix()]||n;}
+function lg(g){return (LG[g]||[g])[ix()]||g;}
+
+const T={
+  title:{zh:'詞形操練',en:'Morphology Drill',th:'ฝึกผันรูป'},
+  recog:{zh:'識別',en:'Parse',th:'วิเคราะห์'},produce:{zh:'產出',en:'Produce',th:'สร้างรูป'},
+  prog:{zh:(d,n)=>`到期 ${d} · 新 ${n}`,en:(d,n)=>`due ${d} · new ${n}`,th:(d,n)=>`ครบ ${d} · ใหม่ ${n}`},
+  qRecog:{zh:'這個形是什麼？',en:'Parse this form',th:'รูปนี้คืออะไร'},
+  qProd:{zh:'寫出下面的詞形',en:'Produce the form',th:'เขียนรูปนี้'},
+  ofLemma:{zh:'的',en:'of',th:'ของ'},
+  submit:{zh:'提交',en:'Submit',th:'ส่ง'},next:{zh:'下一個 →',en:'Next →',th:'ถัดไป →'},
+  hint:{zh:'提示（首音節）',en:'Hint (first syllable)',th:'ใบ้ (พยางค์แรก)'},
+  correct:{zh:'正確 ✓',en:'Correct ✓',th:'ถูกต้อง ✓'},
+  diac:{zh:'差一點——注意變音符',en:'Almost — mind the diacritics',th:'เกือบถูก — ระวังเครื่องหมาย'},
+  wrong:{zh:'不對',en:'Not quite',th:'ยังไม่ถูก'},
+  answerIs:{zh:'正確形：',en:'Correct form:',th:'รูปที่ถูก:'},
+  alsoValid:{zh:'亦可：',en:'also valid:',th:'ก็ได้:'},
+  wrongDim:{zh:'不符：',en:'mismatch:',th:'ไม่ตรง:'},
+  paraLink:{zh:'看整套範式',en:'Full paradigm',th:'ตารางผัน'},dictLink:{zh:'查詞典',en:'Dictionary',th:'พจนานุกรม'},
+  done:{zh:'這一輪做完了 ✓ 換個模式或稍後再來。',en:'Round complete ✓ Switch mode or come back later.',th:'จบรอบแล้ว ✓'},
+  loadErr:{zh:'題庫載入失敗',en:'Failed to load drill set',th:'โหลดชุดฝึกไม่สำเร็จ'},
+  gate:{zh:'詞形操練需要登錄後使用（進度會跨設備同步）。',en:'Sign in to use the morphology drill (progress syncs across devices).',th:'โปรดเข้าสู่ระบบเพื่อใช้งาน'},
+  signin:{zh:'登錄',en:'Sign in',th:'เข้าสู่ระบบ'},
+  needApp:{zh:'此頁需在 corpus 站內運行：先在終端 cd ~/Claude/corpus-site && ./run.sh，再從 http://localhost:8000/static/reader/drill.html 打開。（單獨預覽沒有後端與依賴腳本，所以空白。）',
+           en:'This page must run inside the corpus site: in a terminal run ./run.sh, then open http://localhost:8000/static/reader/drill.html. (A standalone preview has no backend or dependency scripts.)',
+           th:'หน้านี้ต้องรันในเว็บ corpus: รัน ./run.sh แล้วเปิด /static/reader/drill.html'},
+  syncOn:{zh:'已登錄 · 同步中',en:'Signed in · syncing',th:'ล็อกอิน · ซิงก์'},
+  focusOne:{zh:'單詞操練',en:'Single-word drill',th:'ฝึกคำเดียว'},
+  allSet:{zh:'← 全部 (Gītā 40 詞)',en:'← Full set (Gītā 40)',th:'← ชุดเต็ม (Gītā 40)'},
+  pickHint:{zh:'選格、數、性',en:'pick case, number, gender',th:'เลือก'},
+  foot:{zh:'規則生成＋校驗：Heritage 變格表 · 排程 FSRS（ts-fsrs, MIT）· 例句取自薄伽梵歌（連音前形）',
+        en:'Forms generated & checked by the Heritage declension tables · scheduling FSRS (ts-fsrs, MIT) · examples from the Bhagavadgītā (pre-sandhi forms)',
+        th:'รูปจากตาราง Heritage · FSRS · ตัวอย่างจากภควัทคีตา'}};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+/* ---- 狀態 ---- */
+let items=[], pool=[], mode=localStorage.getItem('drillv1.mode')||'production';
+let authed=false, cur=null, answered=false;
+let dcards=load('drillv1.cards',{}), dlog=load('drillv1.log',{});
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
+function saveLocal(){localStorage.setItem('drillv1.cards',JSON.stringify(dcards));localStorage.setItem('drillv1.log',JSON.stringify(dlog));}
+
+/* ---- FSRS（直接用 ts-fsrs.umd.js）---- */
+let _f=null;
+function fsrs(){if(!window.FSRS)return null;if(!_f)_f=FSRS.fsrs(FSRS.generatorParameters({enable_fuzz:true}));return _f;}
+function revive(c){var o={};for(var k in c)o[k]=c[k];o.due=new Date(c.due);if(c.last_review)o.last_review=new Date(c.last_review);return o;}
+function todayKey(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function cardId(c){return c.lemma+'|'+c.gender+'|'+c.case+'|'+c.number+'|'+mode;}
+function rate(id,r){
+  const f=fsrs();if(!f)return;
+  const now=new Date();
+  const c=dcards[id]?revive(dcards[id]):FSRS.createEmptyCard(now);
+  dcards[id]=f.next(c,now,r).card;
+  dlog[todayKey()]=(dlog[todayKey()]||0)+1;
+  saveLocal();schedulePush();
+}
+
+/* ---- 同步：/api/drill/progress（獨立於生詞本）---- */
+let syncState='local',_pt=null;
+function schedulePush(){clearTimeout(_pt);_pt=setTimeout(push,4000);}
+function pull(){
+  return fetch('/api/drill/progress',{headers:{Accept:'application/json'}})
+    .then(r=>{if(r.status===401){authed=false;return null;}if(!r.ok)throw 0;return r.json();})
+    .then(d=>{authed=true;if(d&&d.data)merge(d.data);syncState='synced';})
+    .catch(()=>{syncState='local';});
+}
+function push(){
+  if(!authed)return;
+  fetch('/api/drill/progress',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({data:{cards:dcards,log:dlog},updated:Date.now()})})
+    .then(r=>{syncState=r.ok?'synced':'local';}).catch(()=>{syncState='local';});
+}
+function merge(remote){
+  const rc=remote.cards||{};
+  for(const id in rc){const a=dcards[id],b=rc[id];
+    if(!a||(b.reps||0)>(a.reps||0)||((b.reps||0)===(a.reps||0)&&new Date(b.due)>new Date(a.due)))dcards[id]=b;}
+  const rl=remote.log||{};for(const day in rl)dlog[day]=Math.max(dlog[day]||0,rl[day]);
+  saveLocal();
+}
+
+/* ---- 題池 ---- */
+function buildPool(){
+  pool=[];
+  items.forEach(it=>{
+    const exBy={};(it.examples||[]).forEach(e=>{exBy[e.case+'|'+e.number]=e;});
+    for(const cell in it.paradigm){
+      const p=cell.split('|');
+      pool.push({lemma:it.lemma,stem:it.stem,gender:it.gender,gloss:it.gloss,freq:it.freq,
+        case:p[0],number:p[1],form:it.paradigm[cell],
+        attested:exBy[cell]?1:0,example:exBy[cell]||null,paradigm_query:'q='+it.stem+';g='+it.gender+';font=roma'});
+    }
+  });
+}
+function counts(){
+  const now=Date.now();let due=0,nw=0;
+  for(const c of pool){const st=dcards[cardId(c)];
+    if(st){if(new Date(st.due).getTime()<=now)due++;}else nw++;}
+  return [due,nw];
+}
+function pickNext(){
+  const now=Date.now();const due=[],nw=[];
+  for(const c of pool){const st=dcards[cardId(c)];
+    if(st){if(new Date(st.due).getTime()<=now)due.push(c);}else nw.push(c);}
+  if(due.length)return due[Math.floor(Math.random()*due.length)];           // 隨機到期 = 交錯
+  if(nw.length){nw.sort((a,b)=>(b.attested-a.attested)||(b.freq-a.freq));     // 新卡：實證 + 高頻優先
+    const slice=nw.slice(0,30);return slice[Math.floor(Math.random()*slice.length)];}  // 取片再隨機 = 混排詞元
+  return null;
+}
+
+/* ---- 渲染 ---- */
+function setProg(){const c=counts();document.getElementById('prog').textContent=T.prog[ui](c[0],c[1]);}
+function render(){
+  setProg();
+  const area=document.getElementById('area');
+  if(!cur)cur=pickNext();
+  if(!cur){area.innerHTML=`<div class="done">${esc(T.done[ui])}</div>`;return;}
+  answered=false;
+  area.innerHTML = mode==='recognition'?recogHTML(cur):prodHTML(cur);
+  wire();
+}
+function prodHTML(c){
+  return `<div class="card">
+    <div class="qtype">${esc(T.qProd[ui])}</div>
+    <div class="prompt">${esc(c.lemma)}<span class="target"><span class="gtag">${esc(lg(c.gender))}</span></span></div>
+    ${c.gloss?`<div class="gloss">${esc(c.gloss)}</div>`:''}
+    <div class="target">${esc(lc(c.case))} · ${esc(ln(c.number))}</div>
+    <input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="IAST / Velthuis" />
+    <div class="btnrow">
+      <button class="hintbtn" id="hintBtn">${esc(T.hint[ui])}</button>
+    </div>
+    <div class="btnrow"><button class="btn" id="go">${esc(T.submit[ui])}</button></div>
+    <div id="fb"></div>
+  </div>`;
+}
+function recogHTML(c){
+  const opt=(arr,fn)=>arr.map(v=>`<option value="${v}">${esc(fn(v))}</option>`).join('');
+  return `<div class="card">
+    <div class="qtype">${esc(T.qRecog[ui])}</div>
+    <div class="prompt">${esc(c.form)}</div>
+    <div class="target" style="color:var(--muted);font-size:.82rem">${esc(T.pickHint[ui])}</div>
+    <div class="selrow">
+      <select id="selCase"><option value="">—</option>${opt(CASES,lc)}</select>
+      <select id="selNum"><option value="">—</option>${opt(NUMS,ln)}</select>
+      <select id="selGen"><option value="">—</option>${opt(GENDERS,lg)}</select>
+    </div>
+    <div class="btnrow"><button class="btn" id="go">${esc(T.submit[ui])}</button></div>
+    <div id="fb"></div>
+  </div>`;
+}
+function exampleHTML(c){
+  if(!c.example)return '';
+  const e=c.example;
+  return `<div class="ex"><span class="v">${esc(e.iast)}</span><span class="r">— Gītā ${esc(e.ref)}</span></div>`;
+}
+function linksHTML(c){
+  return `<div class="links">
+    <a href="/reader?q=${encodeURIComponent(c.lemma)}" target="_blank">${esc(T.dictLink[ui])} ↗</a>
+  </div>`;
+}
+function wire(){
+  const go=document.getElementById('go');
+  if(mode==='production'){
+    const inp=document.getElementById('ans');inp.focus();
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go.click();}});
+    document.getElementById('hintBtn').onclick=()=>{
+      const first=cur.form.match(/^[^aāiīuūṛṝḷeaiouṃḥ]*[aāiīuūṛṝḷeo]?/i);
+      inp.value=cur.form.slice(0,Math.max(1,Math.ceil(cur.form.length/3)));inp.focus();
+    };
+  }
+  go.onclick=submit;
+}
+function submit(){
+  if(answered){cur=null;render();return;}   // 第二次點 = 下一個
+  if(mode==='production')gradeProd();else gradeRecog();
+}
+function finish(fbHTML,rating){
+  answered=true;
+  const fb=document.getElementById('fb');
+  fb.innerHTML=fbHTML+exampleHTML(cur)+linksHTML(cur);
+  rate(cardId(cur),rating);
+  setProg();
+  const go=document.getElementById('go');go.textContent=T.next[ui];go.focus();
+}
+function gradeProd(){
+  const ans=(document.getElementById('ans').value||'').trim();
+  if(!ans)return;
+  fetch('/api/drill/grade',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({mode:'production',stem:cur.stem,gender:cur.gender,case:cur.case,number:cur.number,answer:ans})})
+    .then(r=>r.json()).then(d=>{
+      if(!d.ok){finish(`<div class="fb bad">${esc(T.wrong[ui])}</div>`,1);return;}
+      if(d.verdict==='exact')finish(`<div class="fb ok">${esc(T.correct[ui])} <span class="cf">${esc(d.correct_form)}</span></div>`,3);
+      else if(d.verdict==='diacritic')finish(`<div class="fb warn">${esc(T.diac[ui])}<br>${esc(T.answerIs[ui])}<span class="cf">${esc(d.correct_form)}</span></div>`,2);
+      else finish(`<div class="fb bad">${esc(T.wrong[ui])}<br>${esc(T.answerIs[ui])}<span class="cf">${esc(d.correct_form)}</span></div>`,1);
+    }).catch(()=>finish(`<div class="fb bad">⚠</div>`,1));
+}
+function gradeRecog(){
+  const sel={case:document.getElementById('selCase').value,
+             number:document.getElementById('selNum').value,
+             gender:document.getElementById('selGen').value};
+  fetch('/api/drill/grade',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({mode:'recognition',form:cur.form,selected:sel})})
+    .then(r=>r.json()).then(d=>{
+      if(!d.ok){finish(`<div class="fb bad">⚠</div>`,1);return;}
+      const anaTxt=(d.analyses||[]).map(a=>a.type==='noun'
+        ?`${lc(a.case)}·${ln(a.number)}·${lg(a.gender)} (${esc(a.lemma)})`
+        :`${esc(a.lemma)} ${esc(a.tense||'')}`).join('；');
+      if(d.correct)finish(`<div class="fb ok">${esc(T.correct[ui])}<div class="ana">${esc(T.alsoValid[ui])} ${anaTxt}</div></div>`,3);
+      else{
+        const wd=(d.wrong_dims||[]).map(k=>({case:lc,number:ln,gender:lg}[k]?({case:'格',number:'數',gender:'性'}[k]||k):k));
+        finish(`<div class="fb bad">${esc(T.wrong[ui])}<div class="ana">${esc(T.wrongDim[ui])} ${esc((d.wrong_dims||[]).join(', '))}<br>${esc(T.alsoValid[ui])} ${anaTxt}</div></div>`,1);
+      }
+    }).catch(()=>finish(`<div class="fb bad">⚠</div>`,1));
+}
+
+/* ---- UI 殼 ---- */
+function setLang(l){ui=l;if(window.SRS)SRS.langCookie(l);applyUI();render();}
+function applyUI(){
+  if(window.SRS&&SRS.navbar)SRS.navbar(ui,'/static/reader/drill.html',setLang);
+  document.querySelectorAll('#uiSeg button').forEach(b=>b.classList.toggle('on',b.dataset.u===ui));
+  document.documentElement.lang=ui==='zh'?'zh-Hant':ui;
+  document.getElementById('h1').textContent=T.title[ui];document.title=T.title[ui];
+  const ms=document.querySelectorAll('#modeSeg button');
+  ms[0].textContent=T.recog[ui];ms[1].textContent=T.produce[ui];
+  ms[0].classList.toggle('on',mode==='recognition');ms[1].classList.toggle('on',mode==='production');
+  document.getElementById('foot').textContent=T.foot[ui];
+  document.getElementById('syncst').textContent=authed?T.syncOn[ui]:'';
+}
+document.getElementById('uiSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.u);});
+document.getElementById('modeSeg').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  mode=b.dataset.m;localStorage.setItem('drillv1.mode',mode);
+  document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.toggle('on',x===b));
+  cur=null;render();
+});
+function showGate(){
+  document.getElementById('app').style.display='none';
+  const g=document.getElementById('gate');g.style.display='';
+  g.innerHTML=`<div class="gate">${esc(T.gate[ui])}<br><br><a class="btn" href="/login?next=/static/reader/drill.html">${esc(T.signin[ui])}</a></div>`;
+}
+function showFocus(label){
+  const f=document.getElementById('focus');if(!f)return;
+  f.innerHTML=label?`${esc(T.focusOne[ui])}：<b style="font-family:var(--iast);color:var(--ink)">${esc(label)}</b> · <a href="drill.html" style="color:var(--accent);text-decoration:none">${esc(T.allSet[ui])}</a>`:'';
+}
+function loadLemma(lemma,gender){
+  fetch('/api/drill/paradigm?stem='+encodeURIComponent(lemma)+'&gender='+encodeURIComponent(gender),
+    {headers:{Accept:'application/json'}})
+    .then(r=>r.json()).then(d=>{
+      if(!d.ok||!d.cells){document.getElementById('area').innerHTML=`<p class="empty">${esc(T.loadErr[ui])}</p>`;return;}
+      items=[{lemma:d.lemma,stem:d.stem,gender:d.gender,gloss:'',freq:1,paradigm:d.cells,examples:[]}];
+      buildPool();showFocus(d.lemma+' '+lg(d.gender));render();
+    }).catch(()=>{document.getElementById('area').innerHTML=`<p class="empty">${esc(T.loadErr[ui])}</p>`;});
+}
+function start(){
+  document.getElementById('gate').style.display='none';
+  document.getElementById('app').style.display='';
+  const params=new URLSearchParams(location.search);
+  const lemma=params.get('lemma');
+  if(lemma){loadLemma(lemma,params.get('gender')||'Mas');return;}
+  fetch(DATA_URL).then(r=>r.json()).then(d=>{
+    items=d.items||[];buildPool();showFocus('');render();
+  }).catch(()=>{document.getElementById('area').innerHTML=`<p class="empty">${esc(T.loadErr[ui])}</p>`;});
+}
+function boot(){
+  applyUI();
+  if(!window.SRS || !window.FSRS){           // 缺後端/依賴（如單獨預覽）→ 明確提示而非空白
+    document.getElementById('app').style.display='none';
+    const g=document.getElementById('gate');g.style.display='';
+    g.innerHTML=`<div class="gate">${esc(T.needApp[ui])}</div>`;
+    return;
+  }
+  pull().then(()=>{applyUI();if(authed)start();else showGate();}).catch(()=>showGate());
+}
+boot();
+</script>
+</body>
+</html>

@@ -69,7 +69,7 @@ a:hover { color: var(--link-hover); text-decoration: underline; text-underline-o
 .brand .sub  { font-size: .82rem; color: var(--muted); }
 .brand a { color: inherit; }
 .brand a:hover { text-decoration: none; }
-.nav { margin-left: auto; display: flex; align-items: baseline; gap: .85rem;
+.nav { flex-basis: 100%; display: flex; align-items: baseline; gap: .85rem;
        flex-wrap: wrap; row-gap: .15rem; font-family: var(--sans); }
 .nav a, .nav .who { color: var(--ink-soft); font-size: .9rem; white-space: nowrap; font-family: var(--sans); }
 .nav .btn-link { font-family: var(--sans); font-size: .85rem; white-space: nowrap; }
@@ -343,9 +343,8 @@ section.block > h2 .meta { font-size: .82rem; color: var(--muted); font-weight: 
 }
 
 /* ── i18n 語言切換條 ── */
-.lang-bar{display:flex;gap:.25rem;justify-content:flex-end;align-items:center;
-  padding:.3rem .9rem;background:var(--surface,#FBF6EB);
-  border-bottom:1px solid rgba(0,0,0,.06);font-size:.82rem;font-family:var(--sans)}
+/* 語言切換：併入 sticky 導航條，與品牌同處第一行、釘右上角；導航整體下移第二行 */
+.lang-bar{margin-left:auto;display:flex;gap:.2rem;align-items:baseline;font-size:.82rem;font-family:var(--sans)}
 .lang-link{color:var(--accent-2,#8A6D3B);text-decoration:none;
   padding:.12rem .55rem;border-radius:.4rem;line-height:1.4}
 .lang-link:hover{background:rgba(138,109,59,.12)}
@@ -443,6 +442,13 @@ section.block > h2 .meta { font-size: .82rem; color: var(--muted); font-weight: 
 .rd-dchip { border:1px solid var(--line); background:var(--surface); color:var(--muted); cursor:pointer;
             border-radius:99px; padding:.12rem .6rem; font-size:.72rem; font-family:var(--sans); margin:0 .2rem .25rem 0; }
 .rd-dchip.on { background:var(--accent); border-color:var(--accent); color:#fbf3e6; }
+.rd-dchip.rd-dmore { font-weight:600; }
+#rd-dpicker { margin:.45rem 0 .2rem; padding:.5rem .65rem; border:1px solid var(--line); border-radius:8px;
+              background:var(--surface); max-height:46vh; overflow-y:auto; }
+#rd-dpicker .rd-dgrp { font-size:.64rem; color:var(--muted); text-transform:uppercase; letter-spacing:.05em;
+                       margin:.55rem 0 .25rem; font-family:var(--sans); }
+#rd-dpicker .rd-dgrp:first-child { margin-top:0; }
+#rd-dpicker .rd-drow { display:flex; flex-wrap:wrap; gap:.1rem; }
 .rd-clickhint { font-family:var(--sans); font-size:.78rem; color:var(--muted); margin:.5rem 0 0; }
 .rd-gsave { margin-left:auto; border:1px solid var(--accent); color:var(--accent); background:var(--surface);
             border-radius:6px; padding:.04rem .5rem; font-size:.68rem; cursor:pointer; font-family:var(--sans); white-space:nowrap; }

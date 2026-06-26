@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ t('search_pagetitle') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <div class="page-head">
+    <p class="kicker">{{ t('search_kicker') }}</p>
+    <h1>{{ t('search_h') }}</h1>
+    <p class="lede">{{ t('search_lede') }}</p>
+  </div>
+
+  <section class="block">
+    <form id="sform" onsubmit="return doSearch(event)">
+      <div style="display:flex;gap:.6em;flex-wrap:wrap">
+        <input id="q" type="search" required minlength="2" maxlength="500"
+               placeholder="{{ t('search_placeholder') }}"
+               style="flex:1;min-width:16em;font-size:1.05em;padding:.55em .8em">
+        <button type="submit" class="dl-btn" id="sbtn">{{ t('search_btn') }}</button>
+      </div>
+      <label style="display:block;margin-top:.5em;font-size:.9em;opacity:.85">
+        <input type="checkbox" id="nofilter"> {{ t('search_nofilter') }}
+      </label>
+    </form>
+
+    <div id="status" style="margin-top:1em;opacity:.8"></div>
+    <ol id="results" style="margin-top:1em;padding-left:1.4em"></ol>
+  </section>
+</div>
+
+<script>
+const PATH_LABEL = {sentence: "{{ t('search_path_sent') }}",
+                    passage:  "{{ t('search_path_pass') }}",
+                    lemma:    "{{ t('search_path_lemma') }}"};
+
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+function render(data){
+  const ol = document.getElementById('results'); ol.innerHTML = '';
+  document.getElementById('status').textContent =
+    data.results.length ? `${data.results.length} ${'{{ t("search_nres") }}'} · ${(data.total_ms/1000).toFixed(1)}s`
+                        : '{{ t("search_none") }}';
+  for(const h of data.results){
+    let body = esc(h.text);
+    if(h.highlight){
+      const hl = esc(h.highlight);
+      body = body.replace(hl, '<mark>'+hl+'</mark>');
+    }
+    const badges = (h.paths||[]).map(p=>`<span style="font-size:.72em;border:1px solid currentColor;border-radius:3px;padding:0 .35em;margin-left:.4em;opacity:.7">${PATH_LABEL[p]||p}</span>`).join('');
+    const li = document.createElement('li');
+    li.style.marginBottom = '1.1em';
+    li.innerHTML =
+      `<div><a href="/static/reader/read.html?t=${encodeURIComponent(h.work)}${h.reader_i?'&i='+h.reader_i:''}" target="_blank"><b>${esc(h.work)}</b></a>`+
+      ` <span style="opacity:.7">${esc(h.chapter||'')}</span>${badges}</div>`+
+      `<div lang="sa" style="margin-top:.25em;line-height:1.55">${body}</div>`;
+    ol.appendChild(li);
+  }
+}
+
+async function doSearch(ev){
+  ev.preventDefault();
+  const q = document.getElementById('q').value.trim();
+  const btn = document.getElementById('sbtn');
+  btn.disabled = true;
+  document.getElementById('status').textContent = '{{ t("search_running") }}';
+  document.getElementById('results').innerHTML = '';
+  try{
+    const f = document.getElementById('nofilter').checked ? 'none' : 'default';
+    const r = await fetch(`/api/semantic-search?q=${encodeURIComponent(q)}&filter=${f}`);
+    const data = await r.json();
+    if(data.error){ document.getElementById('status').textContent = data.error; }
+    else render(data);
+  }catch(e){
+    document.getElementById('status').textContent = '{{ t("search_err") }}';
+  }finally{ btn.disabled = false; }
+  return false;
+}
+</script>
+{% endblock %}
