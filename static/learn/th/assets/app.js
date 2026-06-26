@@ -7,6 +7,7 @@
   var LS_DONE = "paatha_done_v1";
   var I18N = window.__I18N || {};
   function S(k, d) { return I18N[k] || d; }
+  function kw(s) { return s.replace(/kośa/g, '<span class="kw">kośa</span>'); }
 
   function load(key) { try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) { return []; } }
   function save(key, arr) { localStorage.setItem(key, JSON.stringify(arr)); }
@@ -17,7 +18,7 @@
   function paintProg() {
     var kosa = load(LS_KOSA);
     var el = document.getElementById("prog");
-    if (el) el.textContent = S("kosa", "kośa {n} 詞").replace("{n}", kosa.length);
+    if (el) el.innerHTML = kw(S("kosa", "kośa {n} 詞").replace("{n}", kosa.length));
     var kc = document.getElementById("kcount");
     if (kc) kc.textContent = kosa.length;
     var due = document.getElementById("due");
@@ -34,8 +35,8 @@
       if (!btn) return;
       function sync() {
         var on = card.classList.contains("claimed");
-        btn.textContent = on ? (btn.getAttribute("data-on") || "✓")
-                             : (btn.getAttribute("data-off") || "+");
+        btn.innerHTML = kw(on ? (btn.getAttribute("data-on") || "✓")
+                              : (btn.getAttribute("data-off") || "+"));
       }
       sync();
       btn.addEventListener("click", function () {

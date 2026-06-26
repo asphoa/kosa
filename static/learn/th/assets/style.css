@@ -171,6 +171,9 @@ td.blank.lit{background:#efe6fa;color:var(--cryst);font-weight:600}
   border-radius:9px;padding:.5rem 1rem;cursor:pointer}
 .rnote{font-size:.88rem;color:var(--soft);margin:.4rem 0 0}
 
+/* kośa 詞（ś 在混排泰文時會被泰文字體搶渲染成 kosá）——用 Noto，Gentium 自託管兜底 */
+.kw{font-family:"Noto Sans","Noto Serif","Gentium",Georgia,serif}
+
 /* 語言切換 */
 .langsw{display:flex;gap:.1rem;margin-left:auto}
 .langsw a{font-size:.78rem;color:var(--soft);padding:.2rem .45rem;border-radius:7px;line-height:1}
