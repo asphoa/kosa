@@ -5,6 +5,8 @@
   "use strict";
   var LS_KOSA = "paatha_kosa_v1";
   var LS_DONE = "paatha_done_v1";
+  var I18N = window.__I18N || {};
+  function S(k, d) { return I18N[k] || d; }
 
   function load(key) { try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) { return []; } }
   function save(key, arr) { localStorage.setItem(key, JSON.stringify(arr)); }
@@ -15,7 +17,7 @@
   function paintProg() {
     var kosa = load(LS_KOSA);
     var el = document.getElementById("prog");
-    if (el) el.textContent = "kośa " + kosa.length + " 詞";
+    if (el) el.textContent = S("kosa", "kośa {n} 詞").replace("{n}", kosa.length);
     var kc = document.getElementById("kcount");
     if (kc) kc.textContent = kosa.length;
     var due = document.getElementById("due");
@@ -32,7 +34,8 @@
       if (!btn) return;
       function sync() {
         var on = card.classList.contains("claimed");
-        btn.textContent = on ? "✓ 已在 kośa" : "＋ 認領進 kośa";
+        btn.textContent = on ? (btn.getAttribute("data-on") || "✓")
+                             : (btn.getAttribute("data-off") || "+");
       }
       sync();
       btn.addEventListener("click", function () {
@@ -56,7 +59,7 @@
       pop = document.createElement("div");
       pop.className = "wpop";
       pop.innerHTML = '<b>' + w.getAttribute("data-w") + '</b>' +
-        '<span>查詞 · 形態分析待接 Heritage（學期一靜態版暫不展開）</span>';
+        '<span>' + S("wpop", "查詞 · 待接 Heritage") + '</span>';
       document.body.appendChild(pop);
       var r = w.getBoundingClientRect();
       pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 240)) + "px";
@@ -71,8 +74,8 @@
       btn.addEventListener("click", function () {
         if (!sandhi) return;
         var hidden = sandhi.hasAttribute("hidden");
-        if (hidden) { sandhi.removeAttribute("hidden"); btn.textContent = "連聲版 ▴"; }
-        else { sandhi.setAttribute("hidden", ""); btn.textContent = "連聲版 ▾"; }
+        if (hidden) { sandhi.removeAttribute("hidden"); btn.textContent = btn.getAttribute("data-close") || "▴"; }
+        else { sandhi.setAttribute("hidden", ""); btn.textContent = btn.getAttribute("data-open") || "▾"; }
       });
     });
   }
@@ -102,8 +105,8 @@
       btn.addEventListener("click", function () {
         if (!body) return;
         var hidden = body.hasAttribute("hidden");
-        if (hidden) { body.removeAttribute("hidden"); btn.textContent = "收起語法滴灌 ▴"; }
-        else { body.setAttribute("hidden", ""); btn.textContent = "展開本課語法滴灌 ▾"; }
+        if (hidden) { body.removeAttribute("hidden"); btn.textContent = btn.getAttribute("data-close") || "▴"; }
+        else { body.setAttribute("hidden", ""); btn.textContent = btn.getAttribute("data-open") || "▾"; }
       });
     });
   }
@@ -149,8 +152,9 @@
         var pre = btn.parentElement.querySelector(".prompttext");
         if (!pre) return;
         var txt = pre.textContent;
-        function ok() { btn.textContent = "✓ 已複製"; btn.classList.add("done");
-          setTimeout(function () { btn.textContent = "複製整段"; btn.classList.remove("done"); }, 1600); }
+        var orig = btn.textContent;
+        function ok() { btn.textContent = S("copyDone", "✓"); btn.classList.add("done");
+          setTimeout(function () { btn.textContent = orig; btn.classList.remove("done"); }, 1600); }
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(txt).then(ok, function () { fallback(txt, ok); });
         } else { fallback(txt, ok); }

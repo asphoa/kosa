@@ -171,6 +171,13 @@ td.blank.lit{background:#efe6fa;color:var(--cryst);font-weight:600}
   border-radius:9px;padding:.5rem 1rem;cursor:pointer}
 .rnote{font-size:.88rem;color:var(--soft);margin:.4rem 0 0}
 
+/* 語言切換 */
+.langsw{display:flex;gap:.1rem;margin-left:auto}
+.langsw a{font-size:.78rem;color:var(--soft);padding:.2rem .45rem;border-radius:7px;line-height:1}
+.langsw a.on{background:var(--anchor);color:#fff}
+.langsw a:not(.on):hover{background:#efeae0}
+.prog{margin-left:.6rem}
+
 /* 頂部導航 */
 .topnav{display:flex;gap:.2rem;margin-left:1rem}
 .topnav a{font-size:.85rem;color:var(--soft);padding:.25rem .6rem;border-radius:20px}
