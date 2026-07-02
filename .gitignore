@@ -5,3 +5,6 @@ __pycache__/
 .DS_Store
 deploy/corpus.env
 deploy/.secret_key.txt
+
+# 學生站 pāṭha 的 TTS 朗讀音頻——部署 rsync 同步，不入 git（reader 大數據同理走 static/reader/data）
+static/learn/**/audio/

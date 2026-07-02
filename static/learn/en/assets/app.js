@@ -81,12 +81,29 @@
     });
   }
 
-  // 音頻佔位
+  // 故事句朗讀（Matcha TTS）：有 data-src 真播放；無則佔位動畫
+  var curAudio = null, curBtn = null;
+  function stopCur() {
+    if (curAudio) { curAudio.pause(); curAudio = null; }
+    if (curBtn) { curBtn.textContent = "▶"; curBtn = null; }
+  }
   function initAudio() {
     document.querySelectorAll("[data-audio]").forEach(function (b) {
       b.addEventListener("click", function () {
-        b.textContent = "♪";
-        setTimeout(function () { b.textContent = "▶"; }, 700);
+        var src = b.getAttribute("data-src");
+        var wasPlaying = (curBtn === b);
+        stopCur();
+        if (wasPlaying) return;                 // 再點同一個 = 停
+        if (!src) {                             // 無音頻：佔位動畫
+          b.textContent = "♪";
+          setTimeout(function () { b.textContent = "▶"; }, 700);
+          return;
+        }
+        var a = new Audio(src);
+        curAudio = a; curBtn = b; b.textContent = "❚❚";
+        a.addEventListener("ended", stopCur);
+        a.addEventListener("error", stopCur);
+        a.play().catch(function () { stopCur(); });
       });
     });
   }
@@ -200,8 +217,41 @@
     if (filters[0]) filters[0].classList.add("on");
   }
 
+  // 字橋矩陣：點格 → 細節面板
+  function initAksara() {
+    var detail = document.getElementById("akdetail");
+    if (!detail) return;
+    var srcPre = detail.getAttribute("data-src-pre") || "←";
+    var thaiLbl = detail.getAttribute("data-thai-lbl") || "";
+    var cells = document.querySelectorAll(".akcell");
+    cells.forEach(function (c) {
+      c.addEventListener("click", function () {
+        cells.forEach(function (x) { x.classList.remove("sel"); });
+        c.classList.add("sel");
+        var dev = c.getAttribute("data-dev"), iast = c.getAttribute("data-iast"),
+            thai = c.getAttribute("data-thai"), ipa = c.getAttribute("data-ipa"),
+            ex = c.getAttribute("data-ex"), src = c.getAttribute("data-src");
+        var exHtml = ex ? ('<div class="akd-ex"><span class="exth">' + ex + '</span> '
+            + '<span class="exsrc">' + srcPre + ' ' + src + '</span></div>') : "";
+        detail.innerHTML =
+          '<button class="play akd-play" data-audio>▶</button>' +
+          '<div class="akd-dev">' + dev + '</div>' +
+          '<div class="akd-info"><div class="akd-row1">' +
+            '<span class="akd-iast">' + iast + '</span>' +
+            '<span class="akd-thai">' + thai + '</span><span class="akd-thai-lbl">' + thaiLbl + '</span>' +
+            '<span class="akd-ipa">[' + ipa + ']</span>' +
+          '</div>' + exHtml + '</div>';
+        var pb = detail.querySelector("[data-audio]");
+        if (pb) pb.addEventListener("click", function () {
+          pb.textContent = "♪"; setTimeout(function () { pb.textContent = "▶"; }, 600);
+        });
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     paintProg();
+    initAksara();
     initClaim(); initWords(); initTracks(); initAudio();
     initAnswers(); initDrip(); initRitual();
     initCopy(); initDecoder();

@@ -242,6 +242,57 @@
       "year": 1931,
       "category": "A",
       "status": "已歸檔"
+    },
+    "StJames_Stories_of_Krishna_1": {
+      "title": "The Stories of Krishna — Part 1",
+      "subtitle": "A Sanskrit Coursebook for Beginners",
+      "author": "St James School, Sanskrit Dept. (eds. W. & E. Jessup)",
+      "category": "A",
+      "status": "雙源OCR+Opus終判",
+      "year": 1997
+    },
+    "StJames_Stories_of_Krishna_2": {
+      "title": "The Stories of Krishna — Part 2",
+      "subtitle": "A Sanskrit Coursebook for Beginners",
+      "author": "St James School, Sanskrit Dept. (eds. W. & E. Jessup)",
+      "category": "A",
+      "status": "雙源OCR+Opus終判",
+      "year": 1997
+    },
+    "StJames_Story_of_Rama_1": {
+      "title": "The Story of Rāma — Part 1",
+      "subtitle": "A Sanskrit Coursebook",
+      "author": "St James School, Sanskrit Dept. (eds. W. & E. Jessup)",
+      "category": "A",
+      "status": "雙源OCR+Opus終判"
+    },
+    "StJames_Story_of_Rama_2": {
+      "title": "The Story of Rāma — Part 2",
+      "subtitle": "A Sanskrit Coursebook",
+      "author": "St James School, Sanskrit Dept. (eds. W. & E. Jessup)",
+      "category": "A",
+      "status": "雙源OCR+Opus終判"
+    },
+    "StJames_Mahabharata_1": {
+      "title": "Stories from the Mahābhārata — 1",
+      "subtitle": "A Sanskrit Coursebook",
+      "author": "St James School, Sanskrit Dept. (eds. W. & E. Jessup)",
+      "category": "A",
+      "status": "雙源OCR+Opus終判"
+    },
+    "StJames_Mahabharata_2": {
+      "title": "Stories from the Mahābhārata — 2",
+      "subtitle": "A Sanskrit Coursebook",
+      "author": "St James School, Sanskrit Dept. (eds. W. & E. Jessup)",
+      "category": "A",
+      "status": "雙源OCR+Opus終判"
+    },
+    "StJames_Mahabharata_3": {
+      "title": "Stories from the Mahābhārata — 3",
+      "subtitle": "A Sanskrit Coursebook",
+      "author": "St James School, Sanskrit Dept. (eds. W. & E. Jessup)",
+      "category": "A",
+      "status": "雙源OCR+Opus終判"
     }
   },
   "category_labels": {
