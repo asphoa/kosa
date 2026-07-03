@@ -1,0 +1,322 @@
+[
+  {
+    "slug": "L00",
+    "week": 1,
+    "type": "reveal",
+    "title": "L00 · บทเปิดเผยความลับ",
+    "short": "บทเปิดเผยความลับ",
+    "verified": false
+  },
+  {
+    "slug": "P01",
+    "week": 2,
+    "type": "lesson",
+    "title": "P01 · ประโยคภาษาสันสกฤตประโยคแรกของคุณ",
+    "short": "ใช้คำที่คุณรู้อยู่",
+    "verified": false
+  },
+  {
+    "slug": "P02",
+    "week": 2,
+    "type": "lesson",
+    "title": "P02 · บทที่นามมาเกาะประโยค",
+    "short": "หมวกทุกใบสวมอยู่บน",
+    "verified": false
+  },
+  {
+    "slug": "P03",
+    "week": 3,
+    "type": "lesson",
+    "title": "P03 · ครอบครัวกริยาผอมและปริศนาของ ṇ",
+    "short": "ครอบครัวกริยาผอมแล",
+    "verified": false
+  },
+  {
+    "slug": "J01",
+    "week": 3,
+    "type": "crystallize",
+    "title": "บทตกผลึกที่หนึ่ง · พิธีตั้งชื่อ",
+    "short": "รวบรวม P01–P03",
+    "verified": false
+  },
+  {
+    "slug": "P04",
+    "week": 4,
+    "type": "lesson",
+    "title": "P04 · สเต็ม i",
+    "short": "ใช้หมวกชุดเดิม เปล",
+    "verified": false
+  },
+  {
+    "slug": "P05",
+    "week": 4,
+    "type": "lesson",
+    "title": "P05 · กริยาหมู่ที่สี่และสเต็ม u",
+    "short": "ครู กลับมาเป็นพระเ",
+    "verified": false
+  },
+  {
+    "slug": "P06",
+    "week": 5,
+    "type": "lesson",
+    "title": "P06 · น้ำผึ้งกับหมี",
+    "short": "ya ตระกูล ต่อ · นป",
+    "verified": false
+  },
+  {
+    "slug": "J02",
+    "week": 5,
+    "type": "crystallize",
+    "title": "บทตกผลึกที่สอง · ภาพรวมเปรียบเทียบ",
+    "short": "สรุป P04–P07",
+    "verified": false
+  },
+  {
+    "slug": "P07",
+    "week": 6,
+    "type": "lesson",
+    "title": "P07 · โจรกับเรื่องเล่า",
+    "short": "ครอบครัว aya",
+    "verified": false
+  },
+  {
+    "slug": "P08",
+    "week": 6,
+    "type": "lesson",
+    "title": "P08 · เสื้อชุดที่สองของกริยา",
+    "short": "Ātmanepada",
+    "verified": false
+  },
+  {
+    "slug": "P09",
+    "week": 7,
+    "type": "lesson",
+    "title": "P09 · สีดาเข้าเวที",
+    "short": "สเต็ม ā เพศหญิง, ส",
+    "verified": false
+  },
+  {
+    "slug": "P10",
+    "week": 7,
+    "type": "lesson",
+    "title": "P10 · พูดเรื่องเดิมจากอีกทิศ",
+    "short": "กรรมวาจก",
+    "verified": false
+  },
+  {
+    "slug": "P11",
+    "week": 7,
+    "type": "lesson",
+    "title": "P11 · เครื่องจักรเมื่อวาน",
+    "short": "กริยาทั้งหมดของคุณ",
+    "verified": false
+  },
+  {
+    "slug": "J03",
+    "week": 7,
+    "type": "crystallize",
+    "title": "บทตกผลึกสาม · สองอาตมเนบท-กรรมวาจก และการขึ้นทะเบียนบ้านทางไวยากรณ์",
+    "short": "รวม P08–P11",
+    "verified": false
+  },
+  {
+    "slug": "P12",
+    "week": 7,
+    "type": "lesson",
+    "title": "P12 · หมวกพี่น้อง",
+    "short": "ตระกูล i กับตระกูล",
+    "verified": false
+  },
+  {
+    "slug": "P13",
+    "week": 8,
+    "type": "lesson",
+    "title": "P13 · เครื่องจักรเมื่อวาน·เวอร์ชันอาตมเนบท",
+    "short": "นางเมื่อวานได้รับ ",
+    "verified": false
+  },
+  {
+    "slug": "P14",
+    "week": 8,
+    "type": "lesson",
+    "title": "P14 · คำสั่ง",
+    "short": "พระรามตะโกน: ไปลงก",
+    "verified": false
+  },
+  {
+    "slug": "P15",
+    "week": 9,
+    "type": "lesson",
+    "title": "P15 · ทั้งบ้านเป็นภาษาสันสกฤต(ตระกูล r)＋ชุดที่สองเรียนออกคำสั่ง",
+    "short": "ทั้งบ้านเป็นภาษาสั",
+    "verified": false
+  },
+  {
+    "slug": "P16",
+    "week": 9,
+    "type": "lesson",
+    "title": "P16 · น้ำเสียงใหม่ \"ควรจะ／อาจจะ\"＋ทวงคืนวัวของบ้านคุณ",
+    "short": "น้ำเสียงใหม่ \"ควรจ",
+    "verified": false
+  },
+  {
+    "slug": "J04",
+    "week": 9,
+    "type": "crystallize",
+    "title": "บทตกผลึกสี่ · ภาพรวมสตรีลิงค์·คำสั่งสองท่วงท่า·ตระกูล r",
+    "short": "รวม P12–P15",
+    "verified": false
+  },
+  {
+    "slug": "P17",
+    "week": 10,
+    "type": "lesson",
+    "title": "P17 · \"โทนควรทำ\" สวมเสื้อ Ā＋ทวงคืนเรือของคุณ",
+    "short": "\"โทนควรทำ\" สวมเสื้",
+    "verified": false
+  },
+  {
+    "slug": "P18",
+    "week": 10,
+    "type": "lesson",
+    "title": "P18 · วันขึ้นทะเบียนบ้านของเครื่อง \"ให้ทำ\" (ก่อกริยาเหตุ -aya-) ＋ทวงคืน \"ฉัน\" ของคุณ＋\"กำลัง…\" แรกพบ",
+    "short": "วันขึ้นทะเบียนบ้าน",
+    "verified": false
+  },
+  {
+    "slug": "J05",
+    "week": 10,
+    "type": "crystallize",
+    "title": "บทตกผลึกห้า · สัปตมีสองท่วงท่า·ภาพรวมสี่รูปแบบแปดใบหน้า·go／nau เก็บเข้าแฟ้ม",
+    "short": "รวม P16–P17",
+    "verified": false
+  },
+  {
+    "slug": "P19",
+    "week": 11,
+    "type": "lesson",
+    "title": "P19 · tvam คำเดียวเที่ยวทั่วโลก＋ทั้งตระกูล saḥ-sā-tat ขึ้นทะเบียนบ้าน",
+    "short": "tvam คำเดียวเที่ยว",
+    "verified": false
+  },
+  {
+    "slug": "P20",
+    "week": 11,
+    "type": "lesson",
+    "title": "P20 · ตระกูลพยัญชนะเปิดตัว: หางคำเหลือแค่ยามหนึ่งคน, รากกริยาตัวเปล่าขึ้นเวทีเป็นนามศัพท์",
+    "short": "ตระกูลพยัญชนะเปิดต",
+    "verified": false
+  },
+  {
+    "slug": "P21",
+    "week": 12,
+    "type": "lesson",
+    "title": "P21 · ใจ ตา เครื่องเซ่น──สามหน้าของหาง s",
+    "short": "ใจ ตา เครื่องเซ่น─",
+    "verified": false
+  },
+  {
+    "slug": "P22",
+    "week": 12,
+    "type": "lesson",
+    "title": "P22 · เจ้าของบ้าน มหาเสนาบดี โยคี — ตระกูลที่สลัดหาง น ทิ้ง",
+    "short": "เจ้าของบ้าน มหาเสน",
+    "verified": false
+  },
+  {
+    "slug": "J06",
+    "week": 12,
+    "type": "crystallize",
+    "title": "บทตกผลึกหก · เก็บเครื่อง\"ให้ทำ\"เข้าแฟ้ม·กำแพงสรรพนามเต็ม·ตารางรวมสเต็มพยัญชนะ I",
+    "short": "รวม P18–P21",
+    "verified": false
+  },
+  {
+    "slug": "P23",
+    "week": 13,
+    "type": "lesson",
+    "title": "P23 · 「กำลัง...」สวมหมวกเต็มชุด＋「...กว่า」เปิดตัว——ยืดอก หดตัว ภาษาไทยเก็บไว้สองทรงให้คุณ",
+    "short": "「กำลัง...」สวมหมวกเ",
+    "verified": false
+  },
+  {
+    "slug": "P24",
+    "week": 13,
+    "type": "lesson",
+    "title": "P24 · เครื่อง「ผู้มี...」＋ยามที่ประตูหายไป:สองทรงของพระผู้มีพระภาค พระราชา อาตมัน",
+    "short": "เครื่อง「ผู้มี...」＋",
+    "verified": false
+  },
+  {
+    "slug": "P25",
+    "week": 14,
+    "type": "lesson",
+    "title": "P25 · หน้า「ทำเสร็จแล้ว」หน้า「หันไปทาง」——เครื่อง「สำเร็จแล้ว」สองเครื่อง",
+    "short": "หน้า「ทำเสร็จแล้ว」ห",
+    "verified": false
+  },
+  {
+    "slug": "P26",
+    "week": 14,
+    "type": "lesson",
+    "title": "P26 · สามคำที่ใช้บ่อยที่สุด กลับไม่ยอมฟังคำสั่ง——ทาง วัน ตา",
+    "short": "สามคำที่ใช้บ่อยที่",
+    "verified": false
+  },
+  {
+    "slug": "J07",
+    "week": 14,
+    "type": "crystallize",
+    "title": "บทตกผลึกเจ็ด · ภาพรวมสเต็มพยัญชนะ·เก็บขั้นกว่าเข้าแฟ้ม·ห้องแสดงซากดึกดำบรรพ์ไม่ปกติ",
+    "short": "รวม P22–P26",
+    "verified": false
+  },
+  {
+    "slug": "P27",
+    "week": 15,
+    "type": "lesson",
+    "title": "P27 · \"นี่\" ที่มืออยู่ กับ \"โน่น\" ที่ไกลลิบ ＋ กริยาเริ่มมีหน้า \"เสร็จแล้ว\"",
+    "short": "-ta ทายหน้า",
+    "verified": false
+  },
+  {
+    "slug": "P28",
+    "week": 15,
+    "type": "lesson",
+    "title": "P28 · ป้ายเสร็จแล้ว กับ ลายเซ็นด้วยมือตัวเอง",
+    "short": "สิ่งที่ทำเสร็จ ↔ ค",
+    "verified": false
+  },
+  {
+    "slug": "J08",
+    "week": 15,
+    "type": "crystallize",
+    "title": "บทตกผลึกแปด · สรรพนามชี้เฉพาะสามชั้นเต็มกำแพง·ตารางเสียงเปลี่ยนหน้าเสร็จแล้วครบชุด·เก็บแฟ้มเพื่อนปลอม ภูต",
+    "short": "รวม P27–P28",
+    "verified": false
+  },
+  {
+    "slug": "P29",
+    "week": 16,
+    "type": "lesson",
+    "title": "P29 · แล้วจึง เย็บเข้าท้ายคำ",
+    "short": "หลายการกระทำ อัดเป",
+    "verified": false
+  },
+  {
+    "slug": "P30",
+    "week": 16,
+    "type": "lesson",
+    "title": "P30 · หาง \"ไปทำ\" กับสามหมวก \"ควรทำ\"",
+    "short": "W16 ครึ่งหลัง·ปิดภ",
+    "verified": false
+  },
+  {
+    "slug": "J09",
+    "week": 16,
+    "type": "crystallize",
+    "title": "บทตกผลึกปลายภาค · แผนที่หนึ่งใบกับชื่อเมืองหนึ่งชื่อ",
+    "short": "รวม L00–P30 ทั้งภา",
+    "verified": false
+  }
+]

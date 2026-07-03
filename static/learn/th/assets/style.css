@@ -57,6 +57,9 @@ main{max-width:760px;margin:0 auto;padding:1rem 1rem 4rem}
 .t-lesson{border-left-color:var(--build)}
 .t-reveal{border-left-color:var(--anchor)}
 .t-cryst{border-left-color:var(--cryst);background:var(--cryst-bg)}
+.t-future{border-left-color:#ccc;background:#f3f1ec;opacity:.72;pointer-events:none;cursor:default}
+.t-future .ntitle{font-weight:500;color:var(--soft)}
+.t-future .ntag{color:#a89f92}
 .nslug{font-weight:700;font-size:.82rem;color:var(--soft)}
 .ntitle{font-size:1.02rem;line-height:1.3;font-weight:600}
 .ntag{font-size:.72rem;color:var(--soft)}
@@ -162,6 +165,7 @@ table.md th{background:#f3efe7}
 .ritual{background:var(--cryst-bg);border:1px solid #ddd0ee;border-radius:16px;padding:1rem}
 .rtitle{font-weight:700;color:var(--cryst);font-size:1.1rem}
 .rlede{font-size:.95rem;margin:.4rem 0 .8rem}
+.rtabtitle{font-weight:600;font-size:.92rem;color:var(--cryst);margin:.9rem 0 .35rem}
 table.grid{width:100%;border-collapse:collapse;text-align:center;font-family:var(--iast);font-size:1.1rem}
 table.grid th,table.grid td{border:1px solid #d6c8ec;padding:.5rem}
 table.grid th{font-family:var(--sans);font-size:.85rem;color:var(--cryst);background:#fff}
@@ -233,6 +237,21 @@ td.blank.lit{background:#efe6fa;color:var(--cryst);font-weight:600}
 .rprog b{color:var(--story)}
 .rnotebox{background:var(--story-bg);border:1px solid #cfe6dd;border-radius:12px;padding:.8rem;font-size:.9rem;color:#2c4a42;line-height:1.6}
 
+/* reader 聽眞文本（音頻引用同域 /static/，僅線上可播） */
+.rlisten .lede{color:#4a443c;font-size:.95rem;margin:.2rem 0 .6rem}
+.rlgroup{margin:.7rem 0}
+.rlsrc{font-family:var(--iast);font-size:.87rem;color:var(--soft);margin-bottom:.4rem}
+.rlist{display:flex;flex-wrap:wrap;gap:.45rem}
+.rlchip{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--line);
+  border-radius:999px;padding:.22rem .65rem .22rem .28rem;background:#fcfbf7;font-size:.85rem;color:#4a443c}
+.rlnote{margin-top:.6rem;font-size:.8rem;color:var(--soft)}
+
+/* 聽節 眞人原句（文本先行，無 ▶） */
+.realpool{margin:.8rem 0}
+.realh{font-size:.98rem;color:var(--story);margin:.2rem 0 .3rem}
+.reallede{font-size:.88rem;color:var(--soft);margin:.2rem 0 .6rem}
+.rsrc{font-size:.72rem;color:var(--soft);background:#f3efe7;border-radius:5px;padding:.05rem .35rem;margin-left:.3rem}
+
 /* ③ tools */
 .toolsec{margin:1.4rem 0}
 .toolsec h2{font-size:1.2rem;border-bottom:2px solid var(--line);padding-bottom:.3rem}
@@ -262,6 +281,29 @@ td.blank.lit{background:#efe6fa;color:var(--cryst);font-weight:600}
 .wth{font-family:var(--thai);font-size:1.05rem}
 .wia{font-family:var(--iast);font-style:italic;color:#555;font-size:.85rem}
 .wgl{font-size:.8rem;color:var(--soft)}
+/* Decoder 100 詞全表：序號／天城體／⚠待核／假朋友／規則 chip 錨鏈 */
+.wcard{position:relative}
+.wnum{position:absolute;top:.3rem;right:.5rem;font-size:.65rem;color:#c9c0af}
+.wdeva{font-family:var(--deva);font-size:.95rem;color:#4a443c}
+.wcard.ffriend{border-color:#d4649a;background:#fdf3f8}
+.wflag{font-size:.68rem;border-radius:6px;padding:.05rem .35rem;align-self:flex-start;margin-top:.1rem}
+.wflag.false{background:#fbe9f3;color:#a05}
+.wflag.check{background:#fdf3d8;color:#8a6d1a}
+.rchips{display:flex;gap:.25rem;flex-wrap:wrap;margin-top:.2rem}
+.rchip{font-size:.7rem;border:1px solid var(--line);border-radius:6px;padding:0 .3rem;
+  color:var(--anchor);text-decoration:none;background:#fff}
+.rchip:hover{background:var(--anchor);color:#fff;border-color:var(--anchor)}
+/* 規則行錨點高亮＋攤銷課 chip */
+.dcrule:target{background:var(--anchor-bg);outline:2px solid var(--anchor);border-radius:8px}
+.dctaught{font-size:.7rem;margin-left:.45rem;border-radius:6px;padding:.05rem .4rem;
+  background:var(--anchor-bg);color:var(--anchor);text-decoration:none;white-space:nowrap;vertical-align:middle}
+.dctaught:hover{background:var(--anchor);color:#fff}
+.dctaught.soon{background:#efece5;color:#9a948a}
+/* L1 prompt cursor 下拉 */
+.cursorbar{display:flex;gap:.5rem;align-items:center;margin:.5rem 0;flex-wrap:wrap}
+.cursorbar label{font-size:.9rem;color:#4a443c}
+.cursorsel{border:1px solid var(--line);border-radius:8px;padding:.3rem .5rem;font-size:.9rem;
+  background:#fff;max-width:100%}
 
 /* 字橋矩陣 Akṣara-setu */
 .akwrap{overflow-x:auto}
@@ -298,6 +340,11 @@ td.blank.lit{background:#efe6fa;color:var(--cryst);font-weight:600}
   border-radius:10px;padding:.5rem .7rem;box-shadow:0 6px 22px rgba(0,0,0,.25);font-size:.85rem}
 .wpop b{font-family:var(--iast);font-style:italic;display:block;font-size:1.05rem;margin-bottom:.2rem;color:#ffe9a8}
 .wpop span{color:#cfc7b8;line-height:1.4}
+.wpop .wp-deva{font-family:var(--deva);font-size:1.2rem;line-height:1.5;color:#ffe9a8}
+.wpop .wp-gloss{display:block;color:#f6f1e7}
+.wpop .wp-note{display:block;font-size:.82em;margin-top:.15rem}
+.wpop .wp-src{display:inline-block;margin-top:.3rem;font-size:.72em;color:#a89f8d;
+  border:1px solid #55503f;border-radius:4px;padding:0 .35em}
 
 @media (max-width:560px){
   body{font-size:16px}
@@ -307,3 +354,36 @@ td.blank.lit{background:#efe6fa;color:var(--cryst);font-weight:600}
   .line .deva{font-size:1.25rem}
   .cfull{display:none}
 }
+
+/* 誠信修復：無音頻 noaud（span 不可點）/ 手動完成本課 / 本週手動標記 */
+span.play.noaud{display:inline-flex;align-items:center;justify-content:center;
+  cursor:default;border-style:dashed;font-size:.75rem}
+.donebtn{display:block;margin:1.4rem auto .3rem;padding:.5rem 1.4rem;font-size:.95rem;
+  border-radius:22px;border:1px solid var(--story);color:var(--story);background:#fff;cursor:pointer}
+.donebtn.on{background:var(--story);color:#fff}
+.wlabel{cursor:pointer;user-select:none}
+.wlabel:hover{color:var(--story)}
+.weekrow.curweek .wlabel{color:var(--story);font-weight:800}
+.weekrow.dimweek{opacity:.45}
+
+/* ── 連聲頁 sandhi.html（復用 akcell/akdetail 體系）── */
+.sdi{font-family:var(--iast);font-style:italic}
+.sdcell{width:3.4rem;height:2.5rem;justify-content:center}
+.sdcell .sdres{font-family:var(--iast);font-style:italic;font-size:1rem;color:var(--build)}
+.sdcell.unc{border-style:dashed}
+.sdcell .uncmark{font-size:.55rem;line-height:1;color:var(--anchor)}
+.sdd{display:flex;flex-direction:column;gap:.45rem;text-align:left;width:100%}
+.sdd-res{font-size:1.45rem;color:var(--ink)}
+.sdd-res b{color:var(--build)}
+.sdd-ex{font-size:1.05rem}
+.sdd-ex b{color:var(--story)}
+.sdd-ref{font-family:var(--sans);font-style:normal;font-size:.78rem;color:var(--soft)}
+.sdd-lbl{font-family:var(--sans);font-size:.72rem;font-weight:700;color:var(--anchor);
+  letter-spacing:.04em;margin-right:.35rem}
+.sdd-why{font-size:.95rem}
+.sdd-notes{font-size:.85rem;color:var(--soft)}
+.dcf .sdi b,.dcf b.sdi{color:var(--build);font-weight:700}
+
+/* ── 借詞頁 loanwords.html ── */
+.lwinfo{font-size:.85rem;color:var(--soft);margin:.4rem 0 .7rem}
+.wpos{font-size:.68rem;color:var(--soft);font-style:normal}

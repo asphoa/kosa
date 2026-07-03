@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>借詞 · 泰語裏的梵語詞 · pāṭha</title>
+<link rel="stylesheet" href="assets/style.css">
+<script>window.__I18N={"kosa": "kośa {n} 詞", "claimOff": "＋ 認領進 kośa", "claimOn": "✓ 已在 kośa", "dripOpen": "展開本課語法滴灌 ▾", "dripClose": "收起語法滴灌 ▴", "trackOpen": "連聲版 ▾", "trackClose": "連聲版 ▴", "copy": "複製整段", "copyDone": "✓ 已複製", "wpop": "查詞 · 形態分析待接 Heritage（學生頁靜態版暫不展開）", "wpopMiss": "不在本課詞表——完整解析待接 Heritage", "noaud": "音頻製作中"}</script>
+
+</head>
+<body data-lang="zh">
+<header class="topbar">
+<a class="brand" href="index.html">पाठ <span>pāṭha · 梵語學堂</span></a>
+<nav class="topnav"><a href="aksara.html">字橋</a><a href="sandhi.html">連聲</a><a href="reader.html">閱讀</a><a href="tools.html">帶走</a><a href="loanwords.html">借詞</a></nav>
+<nav class="langsw"><a class="lgsw on" href="loanwords.html">中</a><a class="lgsw" href="en/loanwords.html">EN</a><a class="lgsw" href="th/loanwords.html">ไทย</a></nav>
+<div class="prog" id="prog"></div>
+</header>
+<main>
+<a class="back" href="index.html">← 課程表</a>
+<div class="rhead"><h1>借詞 · 泰語裏的梵語詞</h1><p class="lede">泰語—梵語借詞對照表，共 5256 條——取公開詞典數據裏泰梵對應清楚的<b>高置信子集</b>，對應拿不準的一概不收；釋義仍在逐步覆核。泰文、IAST、英文都能搜。</p></div><div class="dctoolbar"><input class="dcsearch" placeholder="搜泰文／IAST／英文…" data-lwsearch></div><div class="lwinfo" id="lwinfo"></div><div class="wordgrid" id="lwresults"></div><script>
+window.__LW={"hint": "輸入至少 2 個字符開始搜——比如 ธรรม 或 dharma。", "none": "沒有匹配的詞條。", "more": "匹配超過 200 條，只顯示前 200 條——多打幾個字符收窄。", "count": "{n} 條"};
+(function(){
+  var inp=document.querySelector("[data-lwsearch]");
+  var res=document.getElementById("lwresults"),info=document.getElementById("lwinfo");
+  if(!inp||!res||!info)return;
+  var L=window.__LW,MAX=200,DATA=null,loading=false;
+  var FOLD={"ā":"a","ī":"i","ū":"u","ṛ":"r","ṝ":"r","ḷ":"l","ḹ":"l","ṅ":"n","ñ":"n","ṭ":"t","ḍ":"d","ṇ":"n","ś":"s","ṣ":"s","ḥ":"h","ṃ":"m","ṁ":"m"};
+  function fold(s){return s.toLowerCase().replace(/[āīūṛṝḷḹṅñṭḍṇśṣḥṃṁ]/g,function(c){return FOLD[c]||c;});}
+  function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function card(it){
+    var gl=[it.e,it.th].filter(Boolean).join(" · ");
+    return '<div class="wcard"><span class="wth cog">'+esc(it.t)+'</span>'
+      +'<span class="wdeva">'+esc(it.d)+'</span>'
+      +'<span class="wia">'+esc(it.i)+(it.p?' <span class="wpos">'+esc(it.p)+'</span>':'')+'</span>'
+      +(gl?'<span class="wgl">'+esc(gl)+'</span>':'')+'</div>';
+  }
+  function render(){
+    var q=inp.value.trim();
+    if(q.length<2){res.innerHTML="";info.textContent=L.hint;return;}
+    var fq=fold(q),out=[],total=0;
+    for(var k=0;k<DATA.length;k++){
+      if(DATA[k][1].indexOf(fq)!==-1){total++;if(out.length<MAX)out.push(card(DATA[k][0]));}
+    }
+    res.innerHTML=out.join("");
+    if(!total)info.textContent=L.none;
+    else if(total>MAX)info.textContent=L.count.replace("{n}",total)+" — "+L.more;
+    else info.textContent=L.count.replace("{n}",total);
+  }
+  function go(){
+    if(DATA){render();return;}
+    if(loading)return;
+    loading=true;
+    fetch("assets/data/loanwords.json").then(function(r){return r.json();}).then(function(d){
+      DATA=d.map(function(it){return [it,fold([it.t,it.d,it.i,it.e,it.th].join(" "))];});
+      render();
+    });
+  }
+  inp.addEventListener("input",go);
+  info.textContent=L.hint;
+})();
+</script>
+</main>
+<script src="assets/app.js"></script>
+</body>
+</html>

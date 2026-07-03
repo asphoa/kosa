@@ -1,0 +1,322 @@
+[
+  {
+    "slug": "L00",
+    "week": 1,
+    "type": "reveal",
+    "title": "L00 · Unveiling Lesson",
+    "short": "เปิดเผยความลับ",
+    "verified": false
+  },
+  {
+    "slug": "P01",
+    "week": 2,
+    "type": "lesson",
+    "title": "P01 · Your First Sanskrit Sentence",
+    "short": "Built Entirely fro",
+    "verified": false
+  },
+  {
+    "slug": "P02",
+    "week": 2,
+    "type": "lesson",
+    "title": "P02 · The Lesson Where Nouns Grow onto Sentences",
+    "short": "Every Hat Is Alrea",
+    "verified": false
+  },
+  {
+    "slug": "P03",
+    "week": 3,
+    "type": "lesson",
+    "title": "P03 · The Slim-Family Verbs and the Mystery of ṇ",
+    "short": "The Slim-Family Ve",
+    "verified": false
+  },
+  {
+    "slug": "J01",
+    "week": 3,
+    "type": "crystallize",
+    "title": "Crystallization Lesson One · The Naming Ceremony",
+    "short": "Wrapping Up P01–P0",
+    "verified": false
+  },
+  {
+    "slug": "P04",
+    "week": 4,
+    "type": "lesson",
+    "title": "P04 · i-Stem",
+    "short": "Same Hat Set, Diff",
+    "verified": false
+  },
+  {
+    "slug": "P05",
+    "week": 4,
+    "type": "lesson",
+    "title": "P05 · Class-IV Verbs and the u-Stem",
+    "short": "ครู Takes the Lead",
+    "verified": false
+  },
+  {
+    "slug": "P06",
+    "week": 5,
+    "type": "lesson",
+    "title": "P06 · Honey and the Bear",
+    "short": "ya-family continue",
+    "verified": false
+  },
+  {
+    "slug": "J02",
+    "week": 5,
+    "type": "crystallize",
+    "title": "Crystallization Lesson Two · Comparative Overview",
+    "short": "Consolidating P04–",
+    "verified": false
+  },
+  {
+    "slug": "P07",
+    "week": 6,
+    "type": "lesson",
+    "title": "P07 · The Thief and the Story",
+    "short": "the aya Family",
+    "verified": false
+  },
+  {
+    "slug": "P08",
+    "week": 6,
+    "type": "lesson",
+    "title": "P08 · The Verb's Second Set of Clothes",
+    "short": "Ātmanepada",
+    "verified": false
+  },
+  {
+    "slug": "P09",
+    "week": 7,
+    "type": "lesson",
+    "title": "P09 · Sītā Enters the Stage",
+    "short": "Feminine ā-Stem, D",
+    "verified": false
+  },
+  {
+    "slug": "P10",
+    "week": 7,
+    "type": "lesson",
+    "title": "P10 · Saying the Same Thing from the Other Direction",
+    "short": "Passive Voice",
+    "verified": false
+  },
+  {
+    "slug": "P11",
+    "week": 7,
+    "type": "lesson",
+    "title": "P11 · The Yesterday Machine",
+    "short": "Every verb you own",
+    "verified": false
+  },
+  {
+    "slug": "J03",
+    "week": 7,
+    "type": "crystallize",
+    "title": "Crystallization Lesson Three · Two Voices and the Passive's Formal Home",
+    "short": "Wrapping Up P08–P1",
+    "verified": false
+  },
+  {
+    "slug": "P12",
+    "week": 7,
+    "type": "lesson",
+    "title": "P12 · Sister Hats",
+    "short": "the ladies of the ",
+    "verified": false
+  },
+  {
+    "slug": "P13",
+    "week": 8,
+    "type": "lesson",
+    "title": "P13 · The Yesterday Machine, Middle Edition",
+    "short": "she got yesterday,",
+    "verified": false
+  },
+  {
+    "slug": "P14",
+    "week": 8,
+    "type": "lesson",
+    "title": "P14 · The Command Voice",
+    "short": "Rāma shouts: go to",
+    "verified": false
+  },
+  {
+    "slug": "P15",
+    "week": 9,
+    "type": "lesson",
+    "title": "P15 · Your Whole Family Is Sanskrit (the r-family) + Second Outfit Learns to Command",
+    "short": "Your Whole Family ",
+    "verified": false
+  },
+  {
+    "slug": "P16",
+    "week": 9,
+    "type": "lesson",
+    "title": "P16 · The New Tone of \"Should/Might\" + Claiming Your Family's Cow",
+    "short": "The New Tone of \"S",
+    "verified": false
+  },
+  {
+    "slug": "J04",
+    "week": 9,
+    "type": "crystallize",
+    "title": "Crystallization Lesson Four · Feminine Master Chart · Two Voices of the Imperative · the r-Family",
+    "short": "Wrapping Up P12–P1",
+    "verified": false
+  },
+  {
+    "slug": "P17",
+    "week": 10,
+    "type": "lesson",
+    "title": "P17 · The \"should\" mood puts on its Ā coat + claim your boat",
+    "short": "The \"should\" mood ",
+    "verified": false
+  },
+  {
+    "slug": "P18",
+    "week": 10,
+    "type": "lesson",
+    "title": "P18 · The \"have-someone-do\" machine gets registered + claim your \"I\" + first sight of \"the one who is …ing\"",
+    "short": "The \"have-someone-",
+    "verified": false
+  },
+  {
+    "slug": "J05",
+    "week": 10,
+    "type": "crystallize",
+    "title": "Crystallization Lesson Five · Two Voices of the Optative · the Full Panorama of Four Moods and Eight Faces · Filing go／nau",
+    "short": "Wrapping Up P16–P1",
+    "verified": false
+  },
+  {
+    "slug": "P19",
+    "week": 11,
+    "type": "lesson",
+    "title": "P19 · One tvam covers the whole world + the saḥ-sā-tat family gets registered",
+    "short": "One tvam covers th",
+    "verified": false
+  },
+  {
+    "slug": "P20",
+    "week": 11,
+    "type": "lesson",
+    "title": "P20 · The consonant family opens for business: only one gatekeeper stays at the door, bare verb roots serve double duty as nouns",
+    "short": "The consonant fami",
+    "verified": false
+  },
+  {
+    "slug": "P21",
+    "week": 12,
+    "type": "lesson",
+    "title": "P21 · Mind, eye, offering — the s-tail's three faces",
+    "short": "Mind, eye, offerin",
+    "verified": false
+  },
+  {
+    "slug": "P22",
+    "week": 12,
+    "type": "lesson",
+    "title": "P22 · Master, Minister, Yogi — the family that sheds its tail น",
+    "short": "Master, Minister, ",
+    "verified": false
+  },
+  {
+    "slug": "J06",
+    "week": 12,
+    "type": "crystallize",
+    "title": "Crystallization Lesson Six · Filing the Causative · the Full Wall of Pronouns · Consonant-Stem Master Chart I",
+    "short": "Wrapping Up P18–P2",
+    "verified": false
+  },
+  {
+    "slug": "P23",
+    "week": 13,
+    "type": "lesson",
+    "title": "P23 · \"The one who is …-ing\" puts on a full set of hats + \"more …\" opens for business — chest-out, tucked-in, Thai kept both shapes for you",
+    "short": "\"The one who is …-",
+    "verified": false
+  },
+  {
+    "slug": "P24",
+    "week": 13,
+    "type": "lesson",
+    "title": "P24 · The \"has-a…\" machine + dropping the doorkeeper at the door: the two shapes of the Blessed One, the king, and the self",
+    "short": "The \"has-a…\" machi",
+    "verified": false
+  },
+  {
+    "slug": "P25",
+    "week": 14,
+    "type": "lesson",
+    "title": "P25 · The \"done\" face, the \"facing\" face — two \"already-finished\" machines",
+    "short": "The \"done\" face, t",
+    "verified": false
+  },
+  {
+    "slug": "P26",
+    "week": 14,
+    "type": "lesson",
+    "title": "P26 · The three most common words are, of all things, the least well-behaved — road, day, eye",
+    "short": "The three most com",
+    "verified": false
+  },
+  {
+    "slug": "J07",
+    "week": 14,
+    "type": "crystallize",
+    "title": "Crystallization Lesson Seven · the Consonant-Stem Panorama · Filing the Comparative · the Irregular Fossil Gallery",
+    "short": "Wrapping Up P22–P2",
+    "verified": false
+  },
+  {
+    "slug": "P27",
+    "week": 15,
+    "type": "lesson",
+    "title": "P27 · \"This\" at Hand and \"That\" on the Horizon + The Verb Grows a \"Done\" Face",
+    "short": "-ta face-recogniti",
+    "verified": false
+  },
+  {
+    "slug": "P28",
+    "week": 15,
+    "type": "lesson",
+    "title": "P28 · The Done Tag and the Personal Signature",
+    "short": "a thing done ↔ the",
+    "verified": false
+  },
+  {
+    "slug": "J08",
+    "week": 15,
+    "type": "crystallize",
+    "title": "Crystallization Lesson Eight · the Three-Way Demonstrative Wall · the \"Done\"-Face Sound-Change Master Chart · Filing the False Friend ภูต",
+    "short": "Wrapping Up P27–P2",
+    "verified": false
+  },
+  {
+    "slug": "P29",
+    "week": 16,
+    "type": "lesson",
+    "title": "P29 · แล้วจึง Sewn Into the Word-Ending",
+    "short": "a string of action",
+    "verified": false
+  },
+  {
+    "slug": "P30",
+    "week": 16,
+    "type": "lesson",
+    "title": "P30 · The \"Going-to-Do\" Tail and Three \"Should-Do\" Hats",
+    "short": "Second Half of W16",
+    "verified": false
+  },
+  {
+    "slug": "J09",
+    "week": 16,
+    "type": "crystallize",
+    "title": "Semester Capstone Crystallization · One Map and the Name of a City",
+    "short": "Wrapping Up the Wh",
+    "verified": false
+  }
+]

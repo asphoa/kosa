@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Loanwords · Sanskrit inside Thai · pāṭha</title>
+<link rel="stylesheet" href="assets/style.css">
+<script>window.__I18N={"kosa": "kośa: {n} words", "claimOff": "+ Claim into kośa", "claimOn": "✓ In kośa", "dripOpen": "Show this lesson's grammar drip ▾", "dripClose": "Hide grammar drip ▴", "trackOpen": "with sandhi ▾", "trackClose": "with sandhi ▴", "copy": "Copy all", "copyDone": "✓ Copied", "wpop": "Lookup · morphological analysis pending Heritage (not shown in the static student page yet)", "wpopMiss": "Not in this lesson's word list — full analysis pending Heritage", "noaud": "Audio in production"}</script>
+
+</head>
+<body data-lang="en">
+<header class="topbar">
+<a class="brand" href="index.html">पाठ <span>pāṭha · Sanskrit School</span></a>
+<nav class="topnav"><a href="aksara.html">Akṣara-bridge</a><a href="sandhi.html">Sandhi</a><a href="reader.html">Read</a><a href="tools.html">Take-away</a><a href="loanwords.html">Loanwords</a></nav>
+<nav class="langsw"><a class="lgsw" href="../loanwords.html">中</a><a class="lgsw on" href="../en/loanwords.html">EN</a><a class="lgsw" href="../th/loanwords.html">ไทย</a></nav>
+<div class="prog" id="prog"></div>
+</header>
+<main>
+<a class="back" href="index.html">← Lessons</a>
+<div class="rhead"><h1>Loanwords · Sanskrit inside Thai</h1><p class="lede">A Thai–Sanskrit loanword table, 5256 entries — a <b>high-confidence subset</b> of public dictionary data: only pairs whose Thai–Sanskrit correspondence is clear are included; glosses are still under review. Search in Thai, IAST or English.</p></div><div class="dctoolbar"><input class="dcsearch" placeholder="Search Thai / IAST / English…" data-lwsearch></div><div class="lwinfo" id="lwinfo"></div><div class="wordgrid" id="lwresults"></div><script>
+window.__LW={"hint": "Type at least 2 characters to search — try ธรรม or dharma.", "none": "No matching entries.", "more": "Over 200 matches; showing the first 200 — type more to narrow down.", "count": "{n} entries"};
+(function(){
+  var inp=document.querySelector("[data-lwsearch]");
+  var res=document.getElementById("lwresults"),info=document.getElementById("lwinfo");
+  if(!inp||!res||!info)return;
+  var L=window.__LW,MAX=200,DATA=null,loading=false;
+  var FOLD={"ā":"a","ī":"i","ū":"u","ṛ":"r","ṝ":"r","ḷ":"l","ḹ":"l","ṅ":"n","ñ":"n","ṭ":"t","ḍ":"d","ṇ":"n","ś":"s","ṣ":"s","ḥ":"h","ṃ":"m","ṁ":"m"};
+  function fold(s){return s.toLowerCase().replace(/[āīūṛṝḷḹṅñṭḍṇśṣḥṃṁ]/g,function(c){return FOLD[c]||c;});}
+  function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function card(it){
+    var gl=[it.e,it.th].filter(Boolean).join(" · ");
+    return '<div class="wcard"><span class="wth cog">'+esc(it.t)+'</span>'
+      +'<span class="wdeva">'+esc(it.d)+'</span>'
+      +'<span class="wia">'+esc(it.i)+(it.p?' <span class="wpos">'+esc(it.p)+'</span>':'')+'</span>'
+      +(gl?'<span class="wgl">'+esc(gl)+'</span>':'')+'</div>';
+  }
+  function render(){
+    var q=inp.value.trim();
+    if(q.length<2){res.innerHTML="";info.textContent=L.hint;return;}
+    var fq=fold(q),out=[],total=0;
+    for(var k=0;k<DATA.length;k++){
+      if(DATA[k][1].indexOf(fq)!==-1){total++;if(out.length<MAX)out.push(card(DATA[k][0]));}
+    }
+    res.innerHTML=out.join("");
+    if(!total)info.textContent=L.none;
+    else if(total>MAX)info.textContent=L.count.replace("{n}",total)+" — "+L.more;
+    else info.textContent=L.count.replace("{n}",total);
+  }
+  function go(){
+    if(DATA){render();return;}
+    if(loading)return;
+    loading=true;
+    fetch("assets/data/loanwords.json").then(function(r){return r.json();}).then(function(d){
+      DATA=d.map(function(it){return [it,fold([it.t,it.d,it.i,it.e,it.th].join(" "))];});
+      render();
+    });
+  }
+  inp.addEventListener("input",go);
+  info.textContent=L.hint;
+})();
+</script>
+</main>
+<script src="assets/app.js"></script>
+</body>
+</html>

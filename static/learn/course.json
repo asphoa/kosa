@@ -1,0 +1,322 @@
+[
+  {
+    "slug": "L00",
+    "week": 1,
+    "type": "reveal",
+    "title": "L00 · 揭密課",
+    "short": "เปิดเผยความลับ",
+    "verified": false
+  },
+  {
+    "slug": "P01",
+    "week": 2,
+    "type": "lesson",
+    "title": "P01 · 你的第一句梵語",
+    "short": "全部用你已有的詞",
+    "verified": false
+  },
+  {
+    "slug": "P02",
+    "week": 2,
+    "type": "lesson",
+    "title": "P02 · 句子長出名詞的那一課",
+    "short": "帽子全戴在你的詞上",
+    "verified": false
+  },
+  {
+    "slug": "P03",
+    "week": 3,
+    "type": "lesson",
+    "title": "P03 · 瘦版家族與 ṇ 之謎",
+    "short": "瘦版家族與 ṇ 之謎",
+    "verified": false
+  },
+  {
+    "slug": "J01",
+    "week": 3,
+    "type": "crystallize",
+    "title": "結晶課一 · 命名儀式",
+    "short": "收束 P01–P03",
+    "verified": false
+  },
+  {
+    "slug": "P04",
+    "week": 4,
+    "type": "lesson",
+    "title": "P04 · i 詞幹",
+    "short": "同一套帽子，換一種詞幹",
+    "verified": false
+  },
+  {
+    "slug": "P05",
+    "week": 4,
+    "type": "lesson",
+    "title": "P05 · 第四類動詞與 u 詞幹",
+    "short": "ครู 回來當主角",
+    "verified": false
+  },
+  {
+    "slug": "P06",
+    "week": 5,
+    "type": "lesson",
+    "title": "P06 · 蜂蜜與熊",
+    "short": "ya 家族續、中性 u 詞幹",
+    "verified": false
+  },
+  {
+    "slug": "J02",
+    "week": 5,
+    "type": "crystallize",
+    "title": "結晶課二 · 對照全景",
+    "short": "收束 P04–P07",
+    "verified": false
+  },
+  {
+    "slug": "P07",
+    "week": 6,
+    "type": "lesson",
+    "title": "P07 · 小偷與故事",
+    "short": "aya 家族",
+    "verified": false
+  },
+  {
+    "slug": "P08",
+    "week": 6,
+    "type": "lesson",
+    "title": "P08 · 動詞的第二套衣服",
+    "short": "Ātmanepada",
+    "verified": false
+  },
+  {
+    "slug": "P09",
+    "week": 7,
+    "type": "lesson",
+    "title": "P09 · Sītā 入場",
+    "short": "陰性 ā 詞幹、前綴方向貼紙",
+    "verified": false
+  },
+  {
+    "slug": "P10",
+    "week": 7,
+    "type": "lesson",
+    "title": "P10 · 換個方向說同一件事",
+    "short": "被動態",
+    "verified": false
+  },
+  {
+    "slug": "P11",
+    "week": 7,
+    "type": "lesson",
+    "title": "P11 · 昨天機器",
+    "short": "你的全部動詞，一夜之間都有了過去",
+    "verified": false
+  },
+  {
+    "slug": "J03",
+    "week": 7,
+    "type": "crystallize",
+    "title": "結晶課三 · 兩態與被動上戶口",
+    "short": "收束 P08–P11",
+    "verified": false
+  },
+  {
+    "slug": "P12",
+    "week": 7,
+    "type": "lesson",
+    "title": "P12 · 姐妹帽",
+    "short": "i 家 u 家的她們",
+    "verified": false
+  },
+  {
+    "slug": "P13",
+    "week": 8,
+    "type": "lesson",
+    "title": "P13 · 昨天機器·中動版",
+    "short": "她昨天得到，她們昨天說",
+    "verified": false
+  },
+  {
+    "slug": "P14",
+    "week": 8,
+    "type": "lesson",
+    "title": "P14 · 口令",
+    "short": "羅摩喊：去楞伽！——給你的動詞裝上命",
+    "verified": false
+  },
+  {
+    "slug": "P15",
+    "week": 9,
+    "type": "lesson",
+    "title": "P15 · 全家都是梵語（r 家族）＋第二套衣服學下命令",
+    "short": "全家都是梵語（r 家族）＋第二套衣服",
+    "verified": false
+  },
+  {
+    "slug": "P16",
+    "week": 9,
+    "type": "lesson",
+    "title": "P16 · 「應該／或許」的新口氣＋認領你家的牛",
+    "short": "「應該／或許」的新口氣＋認領你家的牛",
+    "verified": false
+  },
+  {
+    "slug": "J04",
+    "week": 9,
+    "type": "crystallize",
+    "title": "結晶課四 · 陰性總圖·命令兩態·r 家族",
+    "short": "收束 P12–P15",
+    "verified": false
+  },
+  {
+    "slug": "P17",
+    "week": 10,
+    "type": "lesson",
+    "title": "P17 · 「應該口氣」穿上 Ā 衣＋認領你的船",
+    "short": "「應該口氣」穿上 Ā 衣＋認領你的船",
+    "verified": false
+  },
+  {
+    "slug": "P18",
+    "week": 10,
+    "type": "lesson",
+    "title": "P18 · 讓字機器的戶口日（使動 -aya-）＋認你的「我」＋「正在…的」初見",
+    "short": "讓字機器的戶口日（使動 -aya-）",
+    "verified": false
+  },
+  {
+    "slug": "J05",
+    "week": 10,
+    "type": "crystallize",
+    "title": "結晶課五 · 祈願兩態·四式八臉全景·go／nau 歸檔",
+    "short": "收束 P16–P17",
+    "verified": false
+  },
+  {
+    "slug": "P19",
+    "week": 11,
+    "type": "lesson",
+    "title": "P19 · 一個 tvam 走天下＋saḥ-sā-tat 全家上戶口",
+    "short": "一個 tvam 走天下＋saḥ-sā",
+    "verified": false
+  },
+  {
+    "slug": "P20",
+    "week": 11,
+    "type": "lesson",
+    "title": "P20 · 輔音家族開張：詞尾只留一個守門人，動詞根光身當名詞",
+    "short": "輔音家族開張：詞尾只留一個守門人，動",
+    "verified": false
+  },
+  {
+    "slug": "P21",
+    "week": 12,
+    "type": "lesson",
+    "title": "P21 · 心、眼、供品——s 尾巴的三副面孔",
+    "short": "心、眼、供品——s 尾巴的三副面孔",
+    "verified": false
+  },
+  {
+    "slug": "P22",
+    "week": 12,
+    "type": "lesson",
+    "title": "P22 · 主人、大臣、瑜伽士——甩掉尾巴 น 的那一家",
+    "short": "主人、大臣、瑜伽士——甩掉尾巴 น ",
+    "verified": false
+  },
+  {
+    "slug": "J06",
+    "week": 12,
+    "type": "crystallize",
+    "title": "結晶課六 · 使動歸檔·代名詞全牆·輔音詞幹 I 總表",
+    "short": "收束 P18–P21",
+    "verified": false
+  },
+  {
+    "slug": "P23",
+    "week": 13,
+    "type": "lesson",
+    "title": "P23 · 「正在…的」戴上全套帽子＋「更…的」開張——挺胸收身，泰語替你留了兩副身形",
+    "short": "「正在…的」戴上全套帽子＋「更…的」",
+    "verified": false
+  },
+  {
+    "slug": "P24",
+    "week": 13,
+    "type": "lesson",
+    "title": "P24 · 「有…的」機器＋門口丟守門人：世尊、王、自我的兩副身形",
+    "short": "「有…的」機器＋門口丟守門人：世尊、",
+    "verified": false
+  },
+  {
+    "slug": "P25",
+    "week": 14,
+    "type": "lesson",
+    "title": "P25 · 做過的臉、朝向的臉——兩台「已完成」機器",
+    "short": "做過的臉、朝向的臉——兩台「已完成」",
+    "verified": false
+  },
+  {
+    "slug": "P26",
+    "week": 14,
+    "type": "lesson",
+    "title": "P26 · 最常用的三個詞，偏偏最不聽話——路、日、眼",
+    "short": "最常用的三個詞，偏偏最不聽話——路、",
+    "verified": false
+  },
+  {
+    "slug": "J07",
+    "week": 14,
+    "type": "crystallize",
+    "title": "結晶課七 · 輔音詞幹全景圖·比較級歸檔·不規則化石陳列室",
+    "short": "收束 P22–P26",
+    "verified": false
+  },
+  {
+    "slug": "P27",
+    "week": 15,
+    "type": "lesson",
+    "title": "P27 · 手邊的『這』天邊的『那』＋動詞長出完成臉",
+    "short": "-ta 認臉",
+    "verified": false
+  },
+  {
+    "slug": "P28",
+    "week": 15,
+    "type": "lesson",
+    "title": "P28 · 完成標籤與親手簽名",
+    "short": "做完的事 ↔ 做事的人",
+    "verified": false
+  },
+  {
+    "slug": "J08",
+    "week": 15,
+    "type": "crystallize",
+    "title": "結晶課八 · 指示代詞三分全牆·完成臉音變全表·假朋友 ภูต 收檔",
+    "short": "收束 P27–P28",
+    "verified": false
+  },
+  {
+    "slug": "P29",
+    "week": 16,
+    "type": "lesson",
+    "title": "P29 · แล้วจึง 縫進詞尾",
+    "short": "一串動作，壓成一個主動詞句",
+    "verified": false
+  },
+  {
+    "slug": "P30",
+    "week": 16,
+    "type": "lesson",
+    "title": "P30 · 「去做」尾巴與三頂「該做帽」",
+    "short": "W16 後半·全學期收官",
+    "verified": false
+  },
+  {
+    "slug": "J09",
+    "week": 16,
+    "type": "crystallize",
+    "title": "學期總結晶 · 一張地圖與一座城的名字",
+    "short": "收束 L00–P30 全學期",
+    "verified": false
+  }
+]

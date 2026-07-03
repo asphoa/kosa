@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>คำยืม · สันสกฤตในภาษาไทย · pāṭha</title>
+<link rel="stylesheet" href="assets/style.css">
+<script>window.__I18N={"kosa": "kośa: {n} คำ", "claimOff": "+ เก็บเข้า kośa", "claimOn": "✓ อยู่ใน kośa แล้ว", "dripOpen": "แสดงไวยากรณ์หยอดของบทนี้ ▾", "dripClose": "ซ่อนไวยากรณ์หยอด ▴", "trackOpen": "แบบสนธิ ▾", "trackClose": "แบบสนธิ ▴", "copy": "คัดลอกทั้งก้อน", "copyDone": "✓ คัดลอกแล้ว", "wpop": "ค้นคำ · การวิเคราะห์รูปรอเชื่อม Heritage (หน้านักเรียนแบบสถิตยังไม่แสดง)", "wpopMiss": "ไม่อยู่ในรายการคำของบทนี้ — การวิเคราะห์เต็มรอเชื่อม Heritage", "noaud": "กำลังจัดทำไฟล์เสียง"}</script>
+
+</head>
+<body data-lang="th">
+<header class="topbar">
+<a class="brand" href="index.html">पाठ <span>pāṭha · เรียนสันสกฤต</span></a>
+<nav class="topnav"><a href="aksara.html">สะพานอักษร</a><a href="sandhi.html">สนธิ</a><a href="reader.html">อ่าน</a><a href="tools.html">นำกลับไป</a><a href="loanwords.html">คำยืม</a></nav>
+<nav class="langsw"><a class="lgsw" href="../loanwords.html">中</a><a class="lgsw" href="../en/loanwords.html">EN</a><a class="lgsw on" href="../th/loanwords.html">ไทย</a></nav>
+<div class="prog" id="prog"></div>
+</header>
+<main>
+<a class="back" href="index.html">← รายวิชา</a>
+<div class="rhead"><h1>คำยืม · สันสกฤตในภาษาไทย</h1><p class="lede">ตารางคำยืมไทย–สันสกฤต 5256 รายการ — เป็น<b>ชุดย่อยความเชื่อมั่นสูง</b>จากข้อมูลพจนานุกรมสาธารณะ: เก็บเฉพาะคู่ที่รูปไทย–สันสกฤตตรงกันชัดเจน ที่ไม่แน่ใจไม่เก็บ; คำแปลยังทยอยตรวจอยู่ ค้นได้ทั้งไทย IAST และอังกฤษ</p></div><div class="dctoolbar"><input class="dcsearch" placeholder="ค้นไทย / IAST / อังกฤษ…" data-lwsearch></div><div class="lwinfo" id="lwinfo"></div><div class="wordgrid" id="lwresults"></div><script>
+window.__LW={"hint": "พิมพ์อย่างน้อย 2 ตัวอักษรเพื่อค้น — ลอง ธรรม หรือ dharma", "none": "ไม่พบรายการที่ตรง", "more": "ตรงเกิน 200 รายการ แสดงแค่ 200 แรก — พิมพ์เพิ่มเพื่อกรองให้แคบลง", "count": "{n} รายการ"};
+(function(){
+  var inp=document.querySelector("[data-lwsearch]");
+  var res=document.getElementById("lwresults"),info=document.getElementById("lwinfo");
+  if(!inp||!res||!info)return;
+  var L=window.__LW,MAX=200,DATA=null,loading=false;
+  var FOLD={"ā":"a","ī":"i","ū":"u","ṛ":"r","ṝ":"r","ḷ":"l","ḹ":"l","ṅ":"n","ñ":"n","ṭ":"t","ḍ":"d","ṇ":"n","ś":"s","ṣ":"s","ḥ":"h","ṃ":"m","ṁ":"m"};
+  function fold(s){return s.toLowerCase().replace(/[āīūṛṝḷḹṅñṭḍṇśṣḥṃṁ]/g,function(c){return FOLD[c]||c;});}
+  function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function card(it){
+    var gl=[it.e,it.th].filter(Boolean).join(" · ");
+    return '<div class="wcard"><span class="wth cog">'+esc(it.t)+'</span>'
+      +'<span class="wdeva">'+esc(it.d)+'</span>'
+      +'<span class="wia">'+esc(it.i)+(it.p?' <span class="wpos">'+esc(it.p)+'</span>':'')+'</span>'
+      +(gl?'<span class="wgl">'+esc(gl)+'</span>':'')+'</div>';
+  }
+  function render(){
+    var q=inp.value.trim();
+    if(q.length<2){res.innerHTML="";info.textContent=L.hint;return;}
+    var fq=fold(q),out=[],total=0;
+    for(var k=0;k<DATA.length;k++){
+      if(DATA[k][1].indexOf(fq)!==-1){total++;if(out.length<MAX)out.push(card(DATA[k][0]));}
+    }
+    res.innerHTML=out.join("");
+    if(!total)info.textContent=L.none;
+    else if(total>MAX)info.textContent=L.count.replace("{n}",total)+" — "+L.more;
+    else info.textContent=L.count.replace("{n}",total);
+  }
+  function go(){
+    if(DATA){render();return;}
+    if(loading)return;
+    loading=true;
+    fetch("assets/data/loanwords.json").then(function(r){return r.json();}).then(function(d){
+      DATA=d.map(function(it){return [it,fold([it.t,it.d,it.i,it.e,it.th].join(" "))];});
+      render();
+    });
+  }
+  inp.addEventListener("input",go);
+  info.textContent=L.hint;
+})();
+</script>
+</main>
+<script src="assets/app.js"></script>
+</body>
+</html>
