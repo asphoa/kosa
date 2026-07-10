@@ -1,0 +1,59 @@
+{
+  "_note": "「工具介紹」欄目數據——配置梵語學習工具的教程（作者自製，泰語講解）。每個工具＝視頻＋三語圖文教程詳情頁。三語，缺譯回退 zh，與代碼分離。youtube_id 只放純 id（模板套 youtube-nocookie 從 0:00 播）。guide=true 者有 /tools/<slug> 詳情頁，正文走 content/tools/<slug>.md（+.en.md/.th.md）。pdf=原版 PDF 文件名（放 static/files/，可選下載）。related=站上對應功能交叉鏈接。",
+  "title": {"zh": "工具介紹", "en": "Study Tools", "th": "เครื่องมือเรียน"},
+  "lede": {
+    "zh": "配置梵語學習工具的教程——手把手教你裝好 GoldenDict（離線詞典）、Anki（記憶卡片），導入站上的數據、調到最順手。每個工具都有視頻和逐步圖文教程。",
+    "en": "Guides for setting up your Sanskrit study tools — installing GoldenDict (offline dictionaries) and Anki (flashcards), importing the site's data and tuning them for daily use. Each tool has a video and a step-by-step illustrated guide.",
+    "th": "คู่มือติดตั้งและตั้งค่าเครื่องมือสำหรับเรียนสันสกฤต — ติดตั้ง GoldenDict (พจนานุกรมออฟไลน์) และ Anki (บัตรคำ) นำเข้าข้อมูลจากเว็บ แล้วปรับให้ใช้งานสะดวก แต่ละเครื่องมือมีทั้งวิดีโอและคู่มือภาพทีละขั้น"
+  },
+  "note": {
+    "zh": "視頻為泰語講解；操作步驟以畫面演示為主，配合下面的圖文教程即可跟着做。",
+    "en": "The videos are narrated in Thai; the steps are shown on screen, and the illustrated guide below follows along.",
+    "th": "วิดีโอบรรยายเป็นภาษาไทย เน้นสาธิตบนหน้าจอ อ่านคู่กับคู่มือภาพด้านล่างได้เลย"
+  },
+  "tools": [
+    {
+      "slug": "goldendict",
+      "youtube_id": "qFsasuf5vu4",
+      "title": {
+        "zh": "GoldenDict：離線梵語詞典",
+        "en": "GoldenDict: Offline Sanskrit Dictionaries",
+        "th": "GoldenDict: พจนานุกรมสันสกฤตออฟไลน์"
+      },
+      "blurb": {
+        "zh": "開源離線詞典軟件。裝好後在任意程序裏劃詞，就能同屏並排看幾十部梵語詞典的釋義。教程涵蓋安裝、導入詞典、按語言分組、設置一鍵查詞。",
+        "en": "A free, open-source offline dictionary reader. Once set up, select any word in any app and see dozens of Sanskrit dictionaries side by side. The guide covers install, importing dictionaries, grouping by language, and one-key lookup.",
+        "th": "โปรแกรมพจนานุกรมออฟไลน์แบบโอเพนซอร์ส เมื่อตั้งค่าแล้ว เลือกคำใดก็ได้ในโปรแกรมใดก็ได้ แล้วเห็นพจนานุกรมสันสกฤตหลายสิบเล่มเรียงเทียบกัน คู่มือครอบคลุมการติดตั้ง นำเข้าพจนานุกรม จัดกลุ่มตามภาษา และค้นคำด้วยปุ่มเดียว"
+      },
+      "duration": "31:42",
+      "lang_badge": "ภาษาไทย",
+      "guide": true,
+      "pdf": "goldendict-introduction.pdf",
+      "related": {
+        "label": {"zh": "站上的 MDX 詞典", "en": "MDX dictionaries", "th": "พจนานุกรม MDX"},
+        "url": "/dictionaries"
+      }
+    },
+    {
+      "slug": "anki",
+      "youtube_id": "BiA4QBtRJ34",
+      "title": {
+        "zh": "Anki：間隔重複記憶卡片",
+        "en": "Anki: Spaced-Repetition Flashcards",
+        "th": "Anki: บัตรคำแบบทบทวนเว้นช่วง"
+      },
+      "blurb": {
+        "zh": "基於間隔重複的記憶卡片軟件。教程涵蓋安裝、導入梵語牌組、配置 TTS 語音插件讓卡片朗讀梵語。站上內建的「生詞本」是同類的在線工具。",
+        "en": "A spaced-repetition flashcard app. The guide covers install, importing a Sanskrit deck, and setting up a TTS add-on so cards read Sanskrit aloud. The site's built-in Word bank is an online counterpart.",
+        "th": "โปรแกรมบัตรคำแบบทบทวนเว้นช่วง คู่มือครอบคลุมการติดตั้ง นำเข้าเด็คสันสกฤต และตั้งค่าโปรแกรมเสริม TTS ให้บัตรคำอ่านสันสกฤตออกเสียง ส่วน \"คลังคำ\" ในเว็บก็เป็นเครื่องมือออนไลน์แบบเดียวกัน"
+      },
+      "duration": "18:58",
+      "lang_badge": "ภาษาไทย",
+      "guide": true,
+      "related": {
+        "label": {"zh": "站上的生詞本", "en": "Word bank", "th": "คลังคำ"},
+        "url": "/static/reader/srs.html"
+      }
+    }
+  ]
+}

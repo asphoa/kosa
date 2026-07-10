@@ -5,7 +5,7 @@
     "type": "reveal",
     "title": "L00 · 揭密課",
     "short": "เปิดเผยความลับ",
-    "verified": false
+    "verified": true
   },
   {
     "slug": "P01",
@@ -13,7 +13,7 @@
     "type": "lesson",
     "title": "P01 · 你的第一句梵語",
     "short": "全部用你已有的詞",
-    "verified": false
+    "verified": true
   },
   {
     "slug": "P02",
@@ -21,7 +21,7 @@
     "type": "lesson",
     "title": "P02 · 句子長出名詞的那一課",
     "short": "帽子全戴在你的詞上",
-    "verified": false
+    "verified": true
   },
   {
     "slug": "P03",
@@ -29,7 +29,7 @@
     "type": "lesson",
     "title": "P03 · 瘦版家族與 ṇ 之謎",
     "short": "瘦版家族與 ṇ 之謎",
-    "verified": false
+    "verified": true
   },
   {
     "slug": "J01",

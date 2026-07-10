@@ -29,7 +29,7 @@
   --serif-latin: "Gentium Plus", "Gentium Book Plus", Georgia, "Times New Roman", serif;
   --serif-deva:  "Noto Serif Devanagari";
   --serif-thai:  "Noto Serif Thai", "Noto Sans Thai";
-  --serif-cjk:   "Noto Serif SC", "Songti SC", "Source Han Serif SC", serif;
+  --serif-cjk:   "Noto Serif KR", "Noto Serif CJK KR", "Songti TC", "Source Han Serif K", serif;
   --font-body:   var(--serif-latin), var(--serif-deva), var(--serif-thai), var(--serif-cjk);
   --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
 }
@@ -191,6 +191,21 @@ section.block > h2 .meta { font-size: .82rem; color: var(--muted); font-weight: 
 .flash.error { background: #f7e3df; color: #8c3026; border: 1px solid #e9c4bd; }
 .flash.info  { background: #e9f0e5; color: #4f6a48; border: 1px solid #cfe0c4; }
 .hint { font-size: .8rem; color: var(--muted); margin-top: .35rem; }
+.dim { color: var(--muted); font-size: .85em; }
+
+/* ---------- Contact 留言板 ---------- */
+.contact-form { max-width: 620px; margin: 1.4rem 0 2.2rem; }
+.contact-form textarea {
+  width: 100%; padding: .6rem .7rem; font: inherit; font-size: .95rem;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+  color: var(--ink); resize: vertical;
+}
+.contact-form textarea:focus { outline: 2px solid var(--accent-2); outline-offset: 0; border-color: var(--accent-2); }
+.contact-form .btn { width: auto; padding: .55rem 1.4rem; }
+.board { max-width: 720px; display: flex; flex-direction: column; gap: .9rem; }
+.board-item { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: .9rem 1.1rem; }
+.board-meta { font-size: .85rem; margin-bottom: .35rem; }
+.board-body { white-space: pre-wrap; word-break: break-word; }
 
 /* ---------- 閱讀頁 ---------- */
 .reader { display: grid; grid-template-columns: 250px minmax(0,1fr); gap: 2.2rem; align-items: start; }
@@ -509,7 +524,7 @@ section.block > h2 .meta { font-size: .82rem; color: var(--muted); font-weight: 
 .rd-gloss-b { font-family:var(--font-body); font-size:.95rem; line-height:1.55; color:var(--ink-soft); }
 /* dict.sqlite body 用 CDSL 原始標記，給最小樣式 */
 .rd-gloss-b s { font-style:italic; color:var(--accent); text-decoration:none; }
-.rd-gloss-b lex { font-size:.85em; color:var(--muted); font-style:italic; }
+.rd-gloss-b lex { font-size:.85em; color:#9b2c2c; font-style:italic; }
 .rd-gloss-b ls { font-size:.82em; color:var(--st-review); }
 .rd-gloss-b ab { color:var(--muted); }
 .rd-gloss-b hom { font-weight:700; color:var(--accent); }
@@ -518,7 +533,7 @@ section.block > h2 .meta { font-size: .82rem; color: var(--muted); font-weight: 
 /* ---- Reader 面板：Heritage 譯本 HTML 樣式 ---- */
 .rd-gloss-b .sense { display:block; margin:.15rem 0; }
 .rd-gloss-b .sense + .sense { padding-top:.15rem; }
-.rd-gloss-b .lex { font-size:.85em; color:var(--muted); font-style:italic; }
+.rd-gloss-b .lex { font-size:.85em; color:#9b2c2c; font-style:italic; }
 .rd-gloss-b .iast { font-style:italic; }
 .rd-gloss-b .deva { font-family:var(--serif-deva); }
 .rd-gloss-b .sub-anchor { font-weight:600; color:var(--accent); }
@@ -526,6 +541,25 @@ section.block > h2 .meta { font-size: .82rem; color: var(--muted); font-weight: 
 .rd-gloss-b .xref:hover { text-decoration:underline; }
 .rd-gloss-b a.cgi-decl { color:var(--muted); text-decoration:none; font-style:italic; }
 .rd-gloss-b .ex, .rd-gloss-b .example { color:var(--ink-soft); }
+
+/* CDSL 系詞典（MW/Apte…）條目頭：詞頭 + 頁碼 pill。dict.css 被剝離後這些 class 無樣式，
+   會讓 <span.hw-iast>para—tas</span><a.hw-page>p.586,3</a> 兩個 inline 元素貼死成「para—tasp.586,3」。*/
+.rd-gloss-b .entry { margin:0; }
+.rd-gloss-b .entry-header { display:flex; align-items:baseline; flex-wrap:wrap; gap:.15rem .5rem;
+    padding-bottom:.28rem; margin-bottom:.32rem; border-bottom:1px dashed var(--line); }
+.rd-gloss-b .hw-deva { font-family:var(--serif-deva); font-size:1.4rem; line-height:1.05; color:var(--accent); }
+.rd-gloss-b .hw-iast { font-family:var(--serif-latin); font-style:italic; font-weight:600; font-size:1.05rem;
+    color:var(--accent); letter-spacing:.01em; }
+.rd-gloss-b .hw-hom { display:inline-block; font-family:var(--sans); font-size:.6rem; font-weight:700;
+    color:var(--surface-2); background:var(--accent); border-radius:99px; min-width:1.25em; height:1.25em;
+    line-height:1.25em; text-align:center; padding:0 .28em; vertical-align:.12em; }
+.rd-gloss-b .hw-meta { font-size:.74rem; color:var(--muted); }
+.rd-gloss-b .hw-key { display:none; }
+.rd-gloss-b .hw-page { font-family:var(--sans); font-size:.64rem; color:var(--muted); background:var(--line-soft);
+    border:1px solid var(--line); border-radius:4px; padding:.1em .42em; text-decoration:none;
+    vertical-align:.06em; white-space:nowrap; }
+.rd-gloss-b .hw-page:hover { border-color:var(--accent); color:var(--accent); }
+.rd-gloss-b .body-text { margin-left:.05rem; }
 
 /* ---- 頁腳署名 ---- */
 .site-footer {
@@ -559,6 +593,18 @@ section.block > h2 .meta { font-size: .82rem; color: var(--muted); font-weight: 
 .credit-list { margin: 0; padding-left: 1.1rem; }
 .credit-list li { margin: .55rem 0; line-height: 1.6; color: var(--ink-soft); }
 .copy-line { color: var(--muted); font-size: .9rem; margin-top: .6rem; }
+
+/* colophon（逐項來源與許可） */
+.colophon-grp { font-size: .95rem; font-weight: 600; color: var(--ink);
+  margin: 1.5rem 0 .5rem; padding-bottom: .3rem; border-bottom: 1px solid var(--line); }
+.colophon { margin: 0 0 .4rem; padding-left: 1.1rem; }
+.colophon li { margin: .5rem 0; line-height: 1.55; color: var(--ink-soft); font-size: .92rem; }
+.colophon .muted { display: block; font-size: .85rem; margin-top: .1rem; }
+.colophon .lic { display: inline-block; font-family: var(--mono, monospace); font-size: .78rem;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 5px;
+  padding: 0 .4rem; color: var(--ink); white-space: nowrap; }
+.colophon .lic.pd { color: var(--muted); }
+.foot-lic-scope { color: var(--muted); }
 
 /* ================= 手機適配（≤640px）================= */
 @media (max-width: 640px) {

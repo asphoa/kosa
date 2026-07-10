@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <div class="page-head">
+    <h1>{{ title }}</h1>
+    <p class="lede">{{ lede }}</p>
+  </div>
+
+  <div class="hub-tabs">
+    {% for k, tl in tabs %}
+    <a href="/{{ k }}" class="{{ 'on' if k == section_key }}">{{ tl }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="hub-list">
+    {% for r in resources %}
+    <div class="hub-card">
+      <div class="hub-card-hd">
+        <span class="hub-name">{{ r.name }}</span>
+        {% if r.provider %}<span class="hub-prov">{{ r.provider }}</span>{% endif %}
+        <span class="hub-badge hub-{{ r.status }}">{{ t('hub_status_' ~ r.status) }}</span>
+      </div>
+      {% if r.blurb %}<p class="hub-blurb">{{ r.blurb }}</p>{% endif %}
+      {% if r.brings %}<p class="hub-brings"><span class="hub-lbl">{{ t('hub_brings') }}</span>{{ r.brings }}</p>{% endif %}
+      {% if r.internal %}<a class="hub-enter" href="{{ r.internal }}">{{ t('hub_enter') }} →</a>{% endif %}
+      <div class="hub-meta">
+        {% if r.license %}<span class="hub-lic">{{ t('hub_license') }}：{{ r.license }}</span>{% endif %}
+        {% if r.url %}<a class="hub-src" href="{{ r.url }}" target="_blank" rel="noopener">{{ t('hub_source') }} ↗</a>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <p class="hub-foot">{{ t('hub_reserved_note') }}</p>
+</div>
+
+<style>
+.hub-tabs{display:flex;gap:.6rem;margin:0 0 1.4rem;flex-wrap:wrap}
+.hub-tabs a{text-decoration:none;font-size:.92rem;color:#7A715F;padding:.28rem .8rem;border:1px solid #E2D7C0;border-radius:.5rem;line-height:1.4}
+.hub-tabs a:hover{background:rgba(138,109,59,.10)}
+.hub-tabs a.on{color:#6E2B2B;border-color:#6E2B2B;font-weight:600}
+.hub-list{display:flex;flex-direction:column;gap:1rem}
+.hub-card{border:1px solid #E2D7C0;border-radius:.7rem;padding:1rem 1.2rem;background:linear-gradient(180deg,#FFFDF7,#FBF6EB)}
+.hub-card-hd{display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap}
+.hub-name{font-size:1.12rem;font-weight:700;color:#2E2A23;font-family:"Gentium Plus",Georgia,serif}
+.hub-prov{font-size:.82rem;color:#9A8F79}
+.hub-badge{margin-left:auto;font-size:.74rem;padding:.12rem .6rem;border-radius:.4rem;white-space:nowrap}
+.hub-planned{background:#EFE6D0;color:#8A6D3B}
+.hub-partial{background:#E6E9D8;color:#5A6B2B}
+.hub-live{background:#D8E6DC;color:#2B6B4A}
+.hub-blurb{margin:.6rem 0 .3rem;color:#4A4337;line-height:1.65}
+.hub-brings{margin:.25rem 0;color:#5A5142;font-size:.92rem;line-height:1.55}
+.hub-lbl{color:#8A6D3B;font-weight:600;margin-right:.35rem}
+.hub-meta{display:flex;gap:1.1rem;flex-wrap:wrap;margin-top:.55rem;font-size:.82rem;color:#7A715F}
+.hub-src{color:#6E2B2B;text-decoration:none}
+.hub-src:hover{text-decoration:underline}
+.hub-enter{display:inline-block;margin:.5rem 0 .1rem;padding:.32rem .9rem;background:#6E2B2B;color:#fff;text-decoration:none;border-radius:.45rem;font-size:.88rem}
+.hub-enter:hover{background:#833636}
+.hub-foot{margin-top:1.6rem;color:#9A8F79;font-size:.85rem;border-top:1px dashed #E2D7C0;padding-top:.9rem;line-height:1.6}
+</style>
+{% endblock %}

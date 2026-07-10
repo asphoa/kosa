@@ -2,7 +2,7 @@
 {% block title %}{{ t('dash_pagetitle') }} · {{ SITE_TITLE }}{% endblock %}
 
 {% macro badge(status) %}
-  {% set cls = 'final' if status in ['終稿 S','已歸檔'] else ('review' if status=='校對中' else 'ocr') %}
+  {% set cls = 'final' if status in ['終稿 S','已歸檔','雙源OCR+Opus終判'] else ('review' if status=='校對中' else 'ocr') %}
   <span class="badge {{ cls }}">{{ status_label(status) }}</span>
 {% endmacro %}
 
@@ -10,7 +10,7 @@
 <div class="wrap">
 
   <div class="page-head">
-    <p class="kicker">更新於 {{ project.updated }}</p>
+    <p class="kicker">{{ t('updated_at') }} {{ project.updated }}</p>
     <h1>{{ project.headline }}</h1>
     <p class="lede">{{ project.intro }}</p>
   </div>

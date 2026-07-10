@@ -1,0 +1,327 @@
+{
+ "uid": "snp1.8",
+ "acronym": "Snp 1.8",
+ "title": {
+  "pli": "Mettasutta",
+  "en": "The Discourse on Love",
+  "th": "พระสูตรว่าด้วยเมตตา"
+ },
+ "collection": {
+  "zh": "小部 · 經集 1.8",
+  "en": "Khuddaka Nikāya · Suttanipāta 1.8",
+  "th": "ขุททกนิกาย · สุตตนิบาต 1.8"
+ },
+ "blurb": {
+  "zh": "《慈經》——最著名的慈心（mettā）誦文，泰國家喻戶曉；偈頌體，短，適合初學。",
+  "en": "The Mettasutta — the beloved discourse on loving-kindness recited throughout Thailand; short verse, ideal for beginners.",
+  "th": "เมตตสูตร — พระสูตรว่าด้วยเมตตาอันเป็นที่รู้จักทั่วไทย บทกวีสั้น เหมาะสำหรับผู้เริ่มต้น"
+ },
+ "verse": true,
+ "license": "CC0 1.0 Universal（公有領域）",
+ "source": "SuttaCentral · Bilara",
+ "source_url": "https://suttacentral.net/snp1.8",
+ "translators": {
+  "pli": "Mahāsaṅgīti Tipiṭaka (root-pli-ms)",
+  "th": "dhiranandi · SuttaCentral",
+  "en": "Bhikkhu Sujato · SuttaCentral"
+ },
+ "n_segments": 41,
+ "blocks": [
+  {
+   "n": "1",
+   "segs": [
+    {
+     "k": "snp1.8:1.1",
+     "pli": "“Karaṇīyamatthakusalena,",
+     "th": "ผู้ชำนาญในความหมายของคำสอน",
+     "en": "Those who are skilled in the meaning of scripture"
+    },
+    {
+     "k": "snp1.8:1.2",
+     "pli": "Yanta santaṁ padaṁ abhisamecca;",
+     "th": "ควรทำสิ่งต่อไปนี้เพื่อเข้าถึงซึ่งความสงบ",
+     "en": "should practice as follows to realize the state of peace."
+    },
+    {
+     "k": "snp1.8:1.3",
+     "pli": "Sakko ujū ca suhujū ca,",
+     "th": "มีความรู้ความสามารถ มีความซื่อตรง ซื่อตรงยิ่ง",
+     "en": "Let them be capable and upright, very upright,"
+    },
+    {
+     "k": "snp1.8:1.4",
+     "pli": "Sūvaco cassa mudu anatimānī.",
+     "th": "อ่อนน้อมพร้อมรับฟัง อ่อนโยนนุ่มนวล ไม่ทะนงเย่อหยิ่ง",
+     "en": "easy to speak to, gentle and humble;"
+    }
+   ]
+  },
+  {
+   "n": "2",
+   "segs": [
+    {
+     "k": "snp1.8:2.1",
+     "pli": "Santussako ca subharo ca,",
+     "th": "รู้จักพอเพียง ไม่เป็นภาระหนักแก่ใคร",
+     "en": "content and unburdensome,"
+    },
+    {
+     "k": "snp1.8:2.2",
+     "pli": "Appakicco ca sallahukavutti;",
+     "th": "ไม่วุ่นวายด้วยธุระมากมาย ใช้ชีวิตเรียบง่าย",
+     "en": "unbusied, living lightly,"
+    },
+    {
+     "k": "snp1.8:2.3",
+     "pli": "Santindriyo ca nipako ca,",
+     "th": "สงบเยือกเย็น ใช้เชาวน์ปัญญา",
+     "en": "alert, with senses calmed,"
+    },
+    {
+     "k": "snp1.8:2.4",
+     "pli": "Appagabbho kulesvananugiddho.",
+     "th": "มีมารยาท ไม่ประจบญาติโยม",
+     "en": "courteous, not fawning on families."
+    }
+   ]
+  },
+  {
+   "n": "3",
+   "segs": [
+    {
+     "k": "snp1.8:3.1",
+     "pli": "Na ca khuddamācare kiñci,",
+     "th": "และไม่ทำอะไรแม้แต่เพียงนิดเดียว",
+     "en": "Let them not do the slightest thing"
+    },
+    {
+     "k": "snp1.8:3.2",
+     "pli": "Yena viññū pare upavadeyyuṁ;",
+     "th": "ในสิ่งที่คนอื่นจะใช้เหตุผลมาตำหนิได้",
+     "en": "that others who are wise would blame."
+    },
+    {
+     "k": "snp1.8:3.3",
+     "pli": "Sukhino va khemino hontu,",
+     "th": "ขอสัตว์ทั้งปวงจงมีสุข ปลอดภัยปราศจากภยันตราย",
+     "en": "May they be happy and safe!"
+    },
+    {
+     "k": "snp1.8:3.4",
+     "pli": "Sabbasattā bhavantu sukhitattā.",
+     "th": "ขอสัตว์ทั้งปวงจงมีความสุขใจกันทั่วหน้า",
+     "en": "May all beings be happy!"
+    }
+   ]
+  },
+  {
+   "n": "4",
+   "segs": [
+    {
+     "k": "snp1.8:4.1",
+     "pli": "Ye keci pāṇabhūtatthi,",
+     "th": "ไม่ว่าสัตว์มีชีวิตใด ๆ ก็ตาม",
+     "en": "Whatever living creatures there are"
+    },
+    {
+     "k": "snp1.8:4.2",
+     "pli": "Tasā vā thāvarā vanavasesā;",
+     "th": "ไม่ว่าจะบอบบางหรือแข็งแกร่ง",
+     "en": "with not a one left out—"
+    },
+    {
+     "k": "snp1.8:4.3",
+     "pli": "Dīghā vā ye va mahantā,",
+     "th": "ไม่ยกเว้นชีวิตใด ไม่ว่าตัวยาวหรือตัวใหญ่",
+     "en": "frail or firm, long or large,"
+    },
+    {
+     "k": "snp1.8:4.4",
+     "pli": "Majjhimā rassakā aṇukathūlā.",
+     "th": "ตัวขนาดกลาง ตัวเล็ก ตัวจิ๋ว หรือตัวกลม",
+     "en": "medium, small, tiny or round,"
+    }
+   ]
+  },
+  {
+   "n": "5",
+   "segs": [
+    {
+     "k": "snp1.8:5.1",
+     "pli": "Diṭṭhā vā ye va adiṭṭhā,",
+     "th": "ไม่ว่าจะมองเห็นได้ หรือมองเห็นไม่ได้",
+     "en": "seen or unseen,"
+    },
+    {
+     "k": "snp1.8:5.2",
+     "pli": "Ye va dūre vasanti avidūre;",
+     "th": "ไม่ว่าจะอยู่ใกล้หรือไกล",
+     "en": "living far or near,"
+    },
+    {
+     "k": "snp1.8:5.3",
+     "pli": "Bhūtā va sambhavesī va,",
+     "th": "ไม่ว่าเป็นสัตว์ซึ่งเกิดแล้ว หรือสัตว์ซึ่งกำลังแสวงหาที่เกิด",
+     "en": "those who have been born and those about to be born—"
+    },
+    {
+     "k": "snp1.8:5.4",
+     "pli": "Sabbasattā bhavantu sukhitattā.",
+     "th": "ขอสัตว์ทั้งปวงมีความสุขใจกันโดยทั่วหน้า",
+     "en": "may all beings be happy!"
+    }
+   ]
+  },
+  {
+   "n": "6",
+   "segs": [
+    {
+     "k": "snp1.8:6.1",
+     "pli": "Na paro paraṁ nikubbetha,",
+     "th": "ขออย่าให้ใครคดโกงหลอกลวงใคร",
+     "en": "Let none deceive another,"
+    },
+    {
+     "k": "snp1.8:6.2",
+     "pli": "Nātimaññetha katthaci na kañci;",
+     "th": "ขออย่าให้ใครดูถูกเหยียดหยามใคร",
+     "en": "nor look down on anyone anywhere."
+    },
+    {
+     "k": "snp1.8:6.3",
+     "pli": "Byārosanā paṭighasañña,",
+     "th": "แม้จะถูกยั่วยุหรือถูกกระทำอย่างไม่ยุติธรรม",
+     "en": "Though provoked or aggrieved,"
+    },
+    {
+     "k": "snp1.8:6.4",
+     "pli": "Nāññamaññassa dukkhamiccheyya.",
+     "th": "ก็ขออย่าประสงค์ร้ายต่อกัน",
+     "en": "let them not wish pain on each other."
+    }
+   ]
+  },
+  {
+   "n": "7",
+   "segs": [
+    {
+     "k": "snp1.8:7.1",
+     "pli": "Mātā yathā niyaṁ puttam",
+     "th": "เปรียบเสมือนกับแม่ที่จะปกป้องลูกแม้ด้วยชีวิตตนเอง",
+     "en": "Even as a mother would protect with her life"
+    },
+    {
+     "k": "snp1.8:7.2",
+     "pli": "Āyusā ekaputtamanurakkhe;",
+     "th": "ลูกของแม่  ลูกคนเดียวของแม่",
+     "en": "her child, her only child,"
+    },
+    {
+     "k": "snp1.8:7.3",
+     "pli": "Evampi sabbabhūtesu,",
+     "th": "ความรู้สึกที่เราควรมีต่อสรรพสัตว์ก็เช่นกัน",
+     "en": "so too for all creatures"
+    },
+    {
+     "k": "snp1.8:7.4",
+     "pli": "Mānasaṁ bhāvaye aparimāṇaṁ.",
+     "th": "ขอให้เปิดหัวใจที่ไร้ขอบเขต",
+     "en": "unfold a boundless heart."
+    }
+   ]
+  },
+  {
+   "n": "8",
+   "segs": [
+    {
+     "k": "snp1.8:8.1",
+     "pli": "Mettañca sabbalokasmi,",
+     "th": "เปี่ยมด้วยรักและเมตตาต่อทุกชีวิตทั่วโลก",
+     "en": "With love for the whole world,"
+    },
+    {
+     "k": "snp1.8:8.2",
+     "pli": "Mānasaṁ bhāvaye aparimāṇaṁ;",
+     "th": "เปิดหัวใจที่ไร้ขอบเขต",
+     "en": "unfold a boundless heart:"
+    },
+    {
+     "k": "snp1.8:8.3",
+     "pli": "Uddhaṁ adho ca tiriyañca,",
+     "th": "ไปสู่เบื้องบน เบื้องล่าง และรอบด้าน",
+     "en": "above, below, all round,"
+    },
+    {
+     "k": "snp1.8:8.4",
+     "pli": "Asambādhaṁ averamasapattaṁ.",
+     "th": "อย่างไม่มีข้อจำกัด และปราศจากความอาฆาตมาดร้าย",
+     "en": "unconstricted, without enmity or foe."
+    }
+   ]
+  },
+  {
+   "n": "9",
+   "segs": [
+    {
+     "k": "snp1.8:9.1",
+     "pli": "Tiṭṭhaṁ caraṁ nisinno va,",
+     "th": "ไม่ว่าจะยืน จะเดิน จะนั่ง",
+     "en": "When standing, walking, sitting,"
+    },
+    {
+     "k": "snp1.8:9.2",
+     "pli": "Sayāno yāvatāssa vitamiddho;",
+     "th": "หรือจะนอน  หากยังตื่นอยู่",
+     "en": "or lying down while yet unweary,"
+    },
+    {
+     "k": "snp1.8:9.3",
+     "pli": "Etaṁ satiṁ adhiṭṭheyya,",
+     "th": "ขอให้ระลึกถึงสิ่งที่กล่าวข้างต้นไว้ในจิตเสมอ",
+     "en": "keep this ever in mind;"
+    },
+    {
+     "k": "snp1.8:9.4",
+     "pli": "Brahmametaṁ vihāramidhamāhu.",
+     "th": "เพราะนี่คือการเจริญภาวนาที่ประเสริฐในชีวิตนี้",
+     "en": "for this, they say, is a divine meditation in this life."
+    }
+   ]
+  },
+  {
+   "n": "10",
+   "segs": [
+    {
+     "k": "snp1.8:10.1",
+     "pli": "Diṭṭhiñca anupaggamma,",
+     "th": "เมื่อหลีกเลี่ยงแนวคิดที่เป็นโทษ",
+     "en": "Avoiding harmful views,"
+    },
+    {
+     "k": "snp1.8:10.2",
+     "pli": "Sīlavā dassanena sampanno;",
+     "th": "อีกทั้งมีความประพฤติดีงาม เจริญด้วยปัญญาอันเห็นแจ้ง",
+     "en": "virtuous, accomplished in insight,"
+    },
+    {
+     "k": "snp1.8:10.3",
+     "pli": "Kāmesu vinaya gedhaṁ,",
+     "th": "และสละความลุ่มหลงในสิ่งน่าปรารถนาทางรูป รส กลิ่น เสียง สัมผัส ได้แล้ว",
+     "en": "with desire for sensual pleasures dispelled,"
+    },
+    {
+     "k": "snp1.8:10.4",
+     "pli": "Na hi jātuggabbhaseyya punaretī”ti.",
+     "th": "ท่านทั้งหลายนั้นก็จะไม่มีวันกลับมาเกิดในครรภ์มารดาอีก",
+     "en": "they never return to a womb again."
+    },
+    {
+     "k": "snp1.8:10.5",
+     "pli": "Mettasuttaṁ aṭṭhamaṁ.",
+     "th": "เมตตสูตร ลำดับที่ 8",
+     "en": ""
+    }
+   ]
+  }
+ ]
+}

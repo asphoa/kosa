@@ -299,5 +299,15 @@
     "A": "核心教材與讀本",
     "B": "Mayrhofer–Wackernagel 比較語法主線",
     "D": "已歸檔 · 獨立成果"
+  },
+  "html_books": {
+    "StJames_Stories_of_Krishna_1_TH": {
+      "title": "The Stories of Krishna — Part 1 · ฉบับเรียนภาษาไทย",
+      "subtitle": "แตะสลับ ไทย ⇄ EN · สันสกฤตสามอักษร เทวนาครี / IAST / ไทย · เฉลยแบบฝึกหัด",
+      "author": "St James School, Sanskrit Dept. (eds. W. & E. Jessup)",
+      "year": 1997,
+      "status": "學習版",
+      "entry": "index.html"
+    }
   }
 }

@@ -335,6 +335,31 @@ td.blank.lit{background:#efe6fa;color:var(--cryst);font-weight:600}
 .akd-ex .exsrc{font-family:var(--iast);font-style:italic;color:var(--soft);font-size:.9rem}
 .akd-play{width:2rem;height:2rem;border-radius:50%;border:1px solid var(--story);color:var(--story);background:#fff;cursor:pointer;font-size:.8rem;flex:0 0 auto}
 
+/* 書寫順序（字橋 akṣara 細節面板下的筆順動畫） */
+.skopen{display:inline-flex;align-items:center;gap:.32rem;margin-left:auto;
+  font-size:.8rem;color:var(--anchor);background:#fff;border:1px solid #e6d3a0;
+  border-radius:20px;padding:.22rem .7rem;cursor:pointer;line-height:1.2;
+  transition:background .12s,color .12s}
+.skopen:hover{background:var(--anchor-bg)}
+.skopen.on{background:var(--anchor);color:#fff;border-color:var(--anchor)}
+.akstroke{margin:.6rem 0 1rem;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:.9rem 1rem;display:flex;flex-direction:column;
+  align-items:center;gap:.6rem}
+.sk-stage{background:#fdfbf4;border:1px dashed #e9dfc6;border-radius:12px;
+  padding:.5rem 1.1rem;max-width:100%;overflow-x:auto}
+.sk-svg{display:block;max-width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sk-svg .sk-tipwrap,.sk-svg .sk-badges{transition:opacity .3s}
+.sk-svg .sk-fill{transition:opacity .45s ease-in}
+.skbar{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;justify-content:center}
+.skbtn{font-size:.8rem;color:var(--ink);background:#fff;border:1px solid var(--line);
+  border-radius:20px;padding:.22rem .7rem;cursor:pointer}
+.skbtn:hover{border-color:var(--anchor);color:var(--anchor)}
+.skbtn.on{background:var(--anchor);color:#fff;border-color:var(--anchor)}
+.skcount{font-size:.78rem;color:var(--soft);min-width:4em;text-align:center}
+.skdone{font-size:.85rem;color:var(--anchor);font-weight:600}
+.sk-loading{color:var(--soft);font-size:.9rem;padding:1.2rem 0;text-align:center}
+.sk-fail{color:var(--soft);font-size:.85rem;padding:.8rem 0;text-align:center}
+
 /* 詞點擊彈窗 */
 .wpop{position:absolute;z-index:50;max-width:230px;background:#2b2620;color:#f6f1e7;
   border-radius:10px;padding:.5rem .7rem;box-shadow:0 6px 22px rgba(0,0,0,.25);font-size:.85rem}
@@ -353,6 +378,14 @@ td.blank.lit{background:#efe6fa;color:var(--cryst);font-weight:600}
   .node{min-width:120px}
   .line .deva{font-size:1.25rem}
   .cfull{display:none}
+  .topbar{padding:.6rem .7rem}
+  .brand,.langsw,.prog{flex:0 0 auto}
+  .brand span{display:none}
+  .prog{font-size:.7rem}
+  .topnav{flex:1 1 0%;min-width:0;margin-left:.4rem;overflow-x:auto;-webkit-overflow-scrolling:touch;
+    white-space:nowrap;scrollbar-width:none}
+  .topnav::-webkit-scrollbar{display:none}
+  .topnav a{flex:0 0 auto}
 }
 
 /* 誠信修復：無音頻 noaud（span 不可點）/ 手動完成本課 / 本週手動標記 */
@@ -387,3 +420,28 @@ span.play.noaud{display:inline-flex;align-items:center;justify-content:center;
 /* ── 借詞頁 loanwords.html ── */
 .lwinfo{font-size:.85rem;color:var(--soft);margin:.4rem 0 .7rem}
 .wpos{font-size:.68rem;color:var(--soft);font-style:normal}
+
+/* ══ 帳號條 + 文字切換 + 天城/IAST 顯示（app.js 運行時注入頂欄）══ */
+.acctbar{display:flex;align-items:center;gap:.15rem;font-size:.82rem;flex-wrap:wrap}
+.acctbar a{color:var(--soft);padding:.2rem .5rem;border-radius:7px;line-height:1.2;white-space:nowrap}
+.acctbar a:hover{background:#efeae0;color:var(--ink)}
+.acctbar .acct-me{color:var(--kosa);font-weight:600}
+.acctbar .acct-reg{background:var(--anchor);color:#fff}
+.acctbar .acct-reg:hover{background:#a4780a;color:#fff}
+.acctbar .acct-who{color:var(--soft);font-size:.78rem;padding:.2rem .2rem}
+.acctbar .acct-out{color:var(--soft)}
+.acctbar .acct-sep{color:var(--line)}
+.scripttoggle{display:inline-flex;align-items:center;gap:.2rem;padding:.1rem .25rem;
+  border:1px solid var(--line);border-radius:9px;background:var(--card)}
+.scripttoggle .stog-lbl{font-size:.7rem;color:var(--soft);padding:0 .15rem}
+.scripttoggle button{font:inherit;font-size:.78rem;border:0;background:none;color:var(--soft);
+  padding:.14rem .5rem;border-radius:7px;cursor:pointer;line-height:1.3;font-family:var(--deva)}
+.scripttoggle button:hover{background:#efeae0}
+.scripttoggle button.on{background:var(--anchor);color:#fff}
+/* 成對天城/IAST 行：切換時隱藏其一（.iast-hi 內嵌高亮不受影響）*/
+body.script-deva .iast,body.script-deva .w.iast{display:none}
+body.script-iast .deva,body.script-iast .w.deva{display:none}
+@media (max-width:640px){
+  .acctbar{order:5;flex-basis:100%;justify-content:flex-start;margin-top:.15rem}
+  .scripttoggle{order:6}
+}

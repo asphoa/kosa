@@ -291,9 +291,11 @@
   document.getElementById('rd-clear').addEventListener('click', function () {
     textEl.value = ''; render(''); closePop();
   });
-  // 初次：載入示例
+  // 初次：?q=<詞> 直達解析（詞形操練「查詞典」鏈入口）；否則載入示例
   renderDicts();
-  textEl.value = SAMPLE; render(SAMPLE);
+  var q0 = new URLSearchParams(location.search).get('q');
+  if (q0) { textEl.value = q0; render(q0); }
+  else { textEl.value = SAMPLE; render(SAMPLE); }
 })();
 </script>
 {% endblock %}

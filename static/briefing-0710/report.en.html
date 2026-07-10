@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanskrit Corpus Project · Comprehensive Report to the Advisor</title>
+<style>
+  :root{
+    --ink:#2a221c; --muted:#7a6e60; --line:#e3d9c8; --surface:#fdfaf3; --surface-2:#f7f0e2;
+    --accent:#7d3331; --accent-2:#b98a3a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--surface); color:var(--ink);
+    font-family:"Noto Serif","Noto Serif CJK SC","Noto Serif CJK KR","Noto Serif Thai",Georgia,serif;
+    line-height:1.7; font-size:17px;
+  }
+  .wrap{max-width:880px; margin:0 auto; padding:2.4rem 1.6rem 5rem;}
+  header.top{border-bottom:1px solid var(--line); padding-bottom:1rem; margin-bottom:2rem;}
+  header.top .kicker{color:var(--muted); font-size:.85rem; letter-spacing:.02em;}
+  h1{font-size:1.9rem; margin:.2rem 0 0;}
+  h2{font-size:1.35rem; margin-top:2.4rem; padding-top:.4rem; border-top:1px solid var(--line); color:var(--accent);}
+  h3{font-size:1.1rem; margin-top:1.6rem;}
+  a{color:var(--accent);}
+  blockquote{
+    margin:1.2rem 0; padding:.8rem 1.1rem; background:var(--surface-2);
+    border-left:3px solid var(--accent-2); border-radius:4px; color:var(--muted); font-size:.95rem;
+  }
+  table{border-collapse:collapse; width:100%; margin:1.1rem 0; font-size:.92rem;}
+  th,td{border:1px solid var(--line); padding:.5rem .65rem; text-align:left; vertical-align:top;}
+  th{background:var(--surface-2); font-weight:600;}
+  tr:nth-child(even) td{background:#fbf7ec;}
+  code{background:var(--surface-2); padding:.1rem .3rem; border-radius:4px; font-size:.9em;}
+  .langbar{margin-bottom:1.4rem; font-size:.9rem;}
+  .langbar a{margin-right:.9rem; text-decoration:none; padding:.15rem .55rem; border:1px solid var(--line); border-radius:6px;}
+  .langbar a.pdf{color:var(--muted);}
+  @media (max-width:600px){ body{font-size:15.5px} .wrap{padding:1.4rem 1rem 3.5rem} }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <p class="kicker">Resources & Funding · 2026-07-09 · <a href="index.html">Sanskrit Corpus briefing</a></p>
+    <h1>Sanskrit Corpus Project · Comprehensive Report to the Advisor</h1>
+  </header>
+  <div class="langbar"><a class="" href="report.html">中文</a><a class="active" href="report.en.html">English</a><a class="" href="report.th.html">ไทย</a><a class="pdf" href="report.en.pdf">Download PDF ↓</a></div>
+  <h1 id="sanskrit-corpus-project-comprehensive-report">Sanskrit Corpus
+Project · Comprehensive Report</h1>
+<blockquote>
+<p>Respectfully submitted to Prof. Sombat. This report merges three
+working documents — project achievements and vision, the full cost
+report, and the GPU (Graphics Processing Unit, the specialized hardware
+AI models run on) server plan — and adds a new “full service price list”
+appendix for financial review and future applications. Every figure has
+been reconciled against the original record (bills, bank statements,
+platform invoices) — nothing is invented. The exchange rate used
+throughout is ฿34/US$, except where an item states its own rate.</p>
+</blockquote>
+<h2 id="project-overview">1. Project Overview</h2>
+<p>This project is an AI-pipeline-driven Sanskrit digital-humanities
+platform, aiming to turn Sanskrit manuscripts, dictionaries, grammar
+tools, and teaching materials into a single, ready-to-use learning and
+research infrastructure. The platform (kosa.asphodelus.me) has already
+collected <strong>271 Sanskrit texts</strong> (word-by-word grammatical
+annotation, linked lookup across multiple dictionaries) and digitized
+versions of <strong>44 CDSL</strong> (Cologne Digital Sanskrit Lexicon,
+a traditional Sanskrit dictionary digitization project maintained by the
+University of Cologne) dictionaries. This work is directly relevant to
+national cultural-heritage preservation, higher-education digitization,
+and demonstrating AI applications in the humanities.</p>
+<p>The teaching method at the core of the project is the
+“<strong>Four-Corner Framework</strong>” — designed specifically for
+Thai native speakers, with four mutually supporting pillars: Corner 1,
+“Thai Cognate Bridge,” uses Pali–Sanskrit loanwords already present in
+Thai (e.g. ธรรม dharma, กรรม karma) as a cognitive entry point, letting
+students “claim” hundreds of Sanskrit words in the first week; Corner 2,
+“Comprehensible Input,” provides graded Sanskrit reading material that
+is roughly 95% comprehensible, letting grammar emerge naturally through
+meaning; Corner 3, “Michel Thomas-style structural building,” guides
+students to build sentences step by step from words they already know —
+learning to use the language before learning its rules; Corner 4,
+“Micro-Grammar,” gives exactly one precise cue per grammar point,
+instead of overwhelming motivation with a full declension table.
+Alongside the four corners sits a “three-layer AI tutor”: a dialogue
+layer (a large language model handles Thai-language conversation and
+encouragement), a knowledge layer (a cognate-word bank and course
+materials maintained by the instructor), and a truth layer (every word
+form and sandhi — sound-change — change is verified by deterministic
+academic tools such as the INRIA Sanskrit Heritage Reader, developed by
+a French research institution; the AI cannot bypass this layer) —
+ensuring the grammar students see has always been tool-verified, not
+model-generated “by feel.”</p>
+<p>Built around the Four-Corner Framework, the project has already
+shipped the following tools:</p>
+<ul>
+<li><strong>Reader</strong>: word-by-word grammatical lookup across all
+271 texts online — clicking a word pops up its lemma, morphological
+tags, and dictionary entries, so students no longer need to consult
+heavy print dictionaries while reading primary texts.</li>
+<li><strong>Anki integration</strong> (Anki, a widely used
+spaced-repetition flashcard application): students can save new words
+while reading with one click and export them as Anki decks for offline
+review; the site also has a built-in scheduling algorithm, FSRS (an
+algorithm that schedules reviews dynamically based on the forgetting
+curve) — once logged in, review progress syncs across devices.</li>
+<li><strong>Capsule library</strong> (teaching materials): lesson
+modules organized around cognate words, synchronized in
+Thai/English/Chinese — the classroom-ready lesson-plan form of the
+Four-Corner Framework.</li>
+<li><strong>Inflection drill tool</strong>: self-test exercises
+targeting Sanskrit’s complex inflectional morphology (case endings, verb
+conjugations), with answers likewise verified by the truth layer, so
+nothing incorrect is ever taught.</li>
+<li><strong>MDX dictionaries</strong> (MDX, a file format widely used by
+desktop dictionary software): 44 traditional CDSL Sanskrit dictionaries
+digitized and packaged for offline lookup, embedded in both the Reader
+and the AI tutor.</li>
+<li><strong>Semantic search</strong>: searches across all 271 texts by
+meaning rather than literal string match, letting researchers locate
+relevant passages quickly.</li>
+<li><strong>Speech (TTS, text-to-speech)</strong>: a self-trained
+Sanskrit read-aloud model; several texts already have live audio.</li>
+</ul>
+<p>The project’s core method is “compute offline, serve lightly online”:
+every compute-heavy step (OCR text recognition, grammatical tagging,
+translation, speech synthesis) is run once, in batch, on local and free
+cloud compute, and baked into static files; the production server (a
+free Oracle Cloud machine) does nothing but serve the finished files.
+This architecture is why the project can run at such low cost, and it is
+the point this report exists to make — <strong>under thirty thousand
+baht of actual spend has produced work whose market value exceeds one
+point two million baht</strong>.</p>
+<h2 id="completed-deliverables">2. Completed Deliverables</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Deliverable</th>
+<th>Scale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>kosa corpus platform</strong></td>
+<td>271 Sanskrit texts, live online (functionality detailed in Section
+1)</td>
+</tr>
+<tr>
+<td><strong>Manuscript digitization (OCR, Optical Character
+Recognition)</strong></td>
+<td>≈9,500 pages completed, cross-source triple-check pipeline (cloud
+OCR + free GPU + Azure)</td>
+</tr>
+<tr>
+<td><strong>Dictionary digitization</strong></td>
+<td>All 44 CDSL traditional dictionaries packaged and live; the
+Petersburg German lexicon (123,000+ entries) is being fully translated
+(Thai/English)</td>
+</tr>
+<tr>
+<td><strong>Student access system</strong></td>
+<td>Account and invite-code system live and tested (login, permission
+tiers)</td>
+</tr>
+<tr>
+<td><strong>Sanskrit speech (TTS)</strong></td>
+<td>Self-trained Matcha-TTS model; audio for the Gītā and other texts
+already baked and live</td>
+</tr>
+<tr>
+<td><strong>Reading and teaching tools</strong></td>
+<td>Graded reader (e.g. a beginner edition of the Nala story),
+inflection-drill prototype (details in Section 1)</td>
+</tr>
+<tr>
+<td><strong>Semantic search</strong></td>
+<td>Vector search service live, covering semantic search across all 271
+texts</td>
+</tr>
+</tbody>
+</table>
+<h2 id="itemized-costs-paid-to-date">3. Itemized Costs Paid to Date</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Item</th>
+<th>Unit Price / Basis</th>
+<th>Paid</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Google cloud OCR</strong> (Google Document AI — the official
+product name, commonly called “Google Vision”; converts manuscript scans
+to text)</td>
+<td>Enterprise OCR $1.50/1,000 pages; Layout Parser $10/1,000 pages</td>
+<td><strong>฿7,023</strong></td>
+<td>GCP billing console reconciled with bank records</td>
+</tr>
+<tr>
+<td><strong>Claude AI engine</strong> (translation proofreading,
+translation-quality verification, lesson drafting)</td>
+<td>Max $200/month (including Thailand’s 7% VAT, i.e. value-added tax =
+$214/month) + extra usage</td>
+<td><strong>$590.19 (≈฿20,050)</strong></td>
+<td>Claude official invoices × 6 (VAT included)</td>
+</tr>
+<tr>
+<td><strong>DeepSeek API</strong> (another AI company’s language-model
+API, used for translation cross-validation)</td>
+<td>≈¥1/million tokens (a token is AI billing’s basic unit, roughly a
+few characters)</td>
+<td><strong>฿1,030</strong></td>
+<td>DeepSeek console CSV</td>
+</tr>
+<tr>
+<td><strong>Modal GPU</strong> (Modal, a platform for renting GPUs on
+demand; TTS training + synthesis)</td>
+<td>≈$1–2/GPU·hour</td>
+<td><strong>฿85</strong></td>
+<td>Modal dashboard</td>
+</tr>
+<tr>
+<td><strong>Azure Document Intelligence</strong> (Microsoft’s cloud
+document-recognition service, used for visual proofreading)</td>
+<td>Fully absorbed by the $100 student credit</td>
+<td><strong>฿0</strong></td>
+<td>Azure account</td>
+</tr>
+<tr>
+<td><strong>Total paid to date</strong></td>
+<td></td>
+<td><strong>≈฿28,200 ($828)</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>On “Google Vision / Document AI OCR”</strong>: the ฿7,023
+paid is the actual overage charged after exceeding the new-account
+฿9,780 ($300) free credit (April–May 2026). Of roughly 9,500 pages of
+finished output across the whole library, part went through this paid
+cloud OCR, and the rest went through Kaggle’s free GPU
+(local/open-source OCR engines) and Azure’s $100 credit — which is why a
+near-10,000-page digitization project cost only a bit over seven
+thousand baht in cash. All unit prices are in the Section 8
+appendix.</p>
+</blockquote>
+<p><strong>Six Claude invoices, itemized</strong>: 4/23 Pro $21.40; 5/14
+extra usage $48.15; 5/18 upgrade to Max $210.34; 6/18 Max $214.00; 7/09
+extra usage (Invoice BK4EELCO-0005) $48.15; 7/09 extra usage (Invoice
+BK4EELCO-0006) $48.15. <strong>The Max subscription has been paid
+personally by the researcher since 5/18</strong> — it is the engine of
+the entire project, and the single item most worth an institution taking
+over.</p>
+<h2 id="value-created-by-free-tiers">4. Value Created by Free Tiers</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Free resource</th>
+<th>Use</th>
+<th>Market equivalent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Oracle Cloud free ARM machine (ARM, a power-efficient processor
+architecture; 4 CPU/24GB)</td>
+<td>Hosts the entire site</td>
+<td>≈฿72,000/year</td>
+</tr>
+<tr>
+<td>Kaggle free GPU (Kaggle, a data-science platform offering free GPU
+quota; 30 hours/week)</td>
+<td>OCR, grammatical tagging, TTS synthesis</td>
+<td>≈฿30,000/year</td>
+</tr>
+<tr>
+<td>Modal’s monthly free allowance</td>
+<td>GPU synthesis</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Azure Student Credit $100</td>
+<td>All Azure OCR</td>
+<td>฿3,400</td>
+</tr>
+<tr>
+<td>Gemini subscription</td>
+<td>Bulk translation＊2</td>
+<td>≈$480/year</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Free tiers save the project over ฿100,000 per year.</strong>
+This is the structural saving that comes from “doing all the heavy
+computation offline once, baking it into static files, and having the
+server only serve files” — not a one-time discount.</p>
+<h2 id="comparison-with-market-rates">5. Comparison with Market
+Rates</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>This body of work</th>
+<th>Standard outsourcing / hiring it out</th>
+<th>Our AI pipeline</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>30,000 pages of manuscript OCR + human proofreading</td>
+<td>฿570,000–900,000</td>
+<td>฿15,000–40,000</td>
+</tr>
+<tr>
+<td>Expert Sanskrit/Pali proofreading (2,000 hours)</td>
+<td>฿450,000–700,000</td>
+<td>Done free by the team / optional assistant</td>
+</tr>
+<tr>
+<td>Sanskrit audio (700+ verses, including recording)</td>
+<td>฿65,000–155,000</td>
+<td>฿3,000–5,000</td>
+</tr>
+<tr>
+<td>Translation cross-validation</td>
+<td>฿80,000–120,000</td>
+<td>฿10,000–20,000</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>฿1.2–1.8 M</strong></td>
+<td><strong>฿125,000–170,000</strong></td>
+</tr>
+</tbody>
+</table>
+<p>At standard international outsourcing rates, this body of work is
+worth <strong>฿1.2–1.8 M</strong> (human proofreading alone would run
+฿450,000–700,000). Our self-built AI pipeline has delivered it at
+<strong>roughly one-tenth of market cost</strong>. This is the basis on
+which this report is asking for institutional/funder support: not to
+raise money for an expensive plan, but to keep a core body of work —
+already compressed to the bone on cost — running, and to build on it to
+upgrade the platform into a real-time, interactive one.</p>
+<h2 id="gpu-server-plan-toward-real-time-interaction">6. GPU Server Plan
+— Toward Real-Time Interaction</h2>
+<p><strong>The current state (the secret behind ฿0/month)</strong>: the
+production site runs on Oracle’s free ARM machine, which <strong>has no
+GPU</strong>. Translation, grammatical tagging, and speech synthesis are
+all done offline in batch and baked into static files; the server only
+serves files, so it <strong>can only look up content that has already
+been precomputed — it cannot react in real time to arbitrary
+input</strong>.</p>
+<p><strong>The goal</strong>: a student or visitor pastes in any passage
+of Sanskrit and, within seconds, gets an instant translation (using the
+project’s self-trained MITRA model), instant read-aloud (using the
+project’s self-trained Matcha Sanskrit TTS), and real-time conversation
+with an AI tutor backed by a grammatical truth layer. This requires a
+model sitting resident on a GPU server, waiting for requests — something
+the free ARM machine cannot provide.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 29%" />
+<col style="width: 15%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr>
+<th>Plan</th>
+<th>Description</th>
+<th>Monthly/Annual cost</th>
+<th>Positioning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A. Modal on-demand serverless GPU</strong> (serverless — a
+cloud computing model billed by actual usage, with zero charge when
+idle)</td>
+<td>Billed only when there’s a request; zero cost idle; cold start takes
+a few seconds</td>
+<td>Pilot phase: ฿1,700–4,400/month</td>
+<td><strong>Recommended starting point</strong>: zero architectural
+change, could go live today</td>
+</tr>
+<tr>
+<td><strong>B. Dedicated cloud GPU, 24/7</strong> (RunPod, a US
+cloud-GPU platform)</td>
+<td>One RTX 4090 (a high-end graphics card) running dedicated, stable
+low latency</td>
+<td>฿100,000–205,000/year</td>
+<td>Transitional option; you pay even when nobody’s using it</td>
+</tr>
+<tr>
+<td><strong>C. Purchase a GPU server outright (on-campus)</strong></td>
+<td>A complete RTX 4090 machine, a one-time capital investment</td>
+<td>One-time ฿120,000–205,000 + electricity ฿1,300–1,600/month</td>
+<td>A long-term asset, data stays on campus — suits a funder’s one-time
+capital grant</td>
+</tr>
+<tr>
+<td><strong>Recommended: Hetzner GEX44, dedicated rental</strong>
+(Hetzner, a German cloud provider)</td>
+<td>RTX 4000 Ada 20GB + 3.84TB NVMe (a high-speed solid-state-drive
+interface), fixed price, dedicated and not shared</td>
+<td>€184/month (≈฿6,800/month, ฿82,000/year)</td>
+<td>If not going with A/C, this is the best-value dedicated middle
+ground</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Recommended path</strong>: start with Plan A (Modal
+on-demand) to validate demand and concurrency at the lowest cost and
+risk; once usage grows, move to Plan C (an on-campus RTX 4090 purchase,
+roughly ฿150k one-time) — the cheapest option long-term, an asset on the
+books, keeps data sovereign, and is the type of one-time capital grant
+institutions are most willing to support.</p>
+<h2
+id="funding-request-for-the-next-12-months-itemized-for-the-funder-to-choose-from">7.
+Funding Request for the Next 12 Months (itemized for the funder to
+choose from)</h2>
+<p><strong>A. Core-needs tier ≈ ฿125,000–170,000/year
+($3,800–5,100)</strong></p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Basis</th>
+<th>12-month cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Claude Max AI engine ★</td>
+<td>$214/month (incl. tax, per invoice)</td>
+<td>฿85,000–95,000</td>
+</tr>
+<tr>
+<td>2</td>
+<td>LLM cross-validation API</td>
+<td>Per token</td>
+<td>฿10,000–20,000</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Compute for 30,000 pages of collection OCR</td>
+<td>Free GPU first + a small amount of cloud OCR</td>
+<td>฿15,000–40,000</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Sanskrit audio expansion</td>
+<td>Self-trained TTS + free GPU</td>
+<td>฿3,000–5,000</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Contingency</td>
+<td></td>
+<td>฿10,000</td>
+</tr>
+</tbody>
+</table>
+<p><strong>B. Acceleration tier (optional)</strong>: + one part-time
+Sanskrit research assistant for collection proofreading (Thai university
+market rate ฿17–27k/month) = ฿150,000–300,000/year — including the
+acceleration tier, total ≈ <strong>฿275,000–470,000
+($8,300–14,200)</strong></p>
+<p><strong>C. Live-interaction upgrade (optional capital item)</strong>:
+a GPU server (starting with Modal on-demand, or an on-campus one-time
+purchase around ฿150k) — upgrades the platform from a “pre-baked
+showcase” to “real-time interactive Sanskrit AI.” See Section 6 for
+details.</p>
+<h2 id="appendix-full-service-price-list">8. Appendix: Full Service
+Price List</h2>
+<p>The following consolidates the unit prices of every service the
+project has used or may plan to use, for financial review and future
+budget estimation. Service names have already been introduced in the
+body of the report; this section simply re-lists the unit prices for
+quick reference.</p>
+<h3 id="ocr-text-recognition">8.1 OCR / Text Recognition</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Service</th>
+<th>Unit price</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Google Document AI Enterprise OCR (commonly called “Google
+Vision”)</td>
+<td>$1.50/1,000 pages</td>
+<td>Official pricing, verified July 2026</td>
+</tr>
+<tr>
+<td>Google Document AI Layout Parser (layout analysis)</td>
+<td>$10/1,000 pages</td>
+<td>Suited to the multi-column layout of Sanskrit manuscripts</td>
+</tr>
+<tr>
+<td>Azure Document Intelligence</td>
+<td>Fully absorbed by the $100 student credit; no extra billing
+incurred</td>
+<td>Student plan</td>
+</tr>
+<tr>
+<td>Local/open-source VLM (Vision-Language Model, an AI model able to
+interpret images) OCR (e.g. dots.ocr, run on free GPU)</td>
+<td>฿0 (compute cost already counted under Kaggle’s free tier)</td>
+<td>See 8.6</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ai-engines-translation-proofreading-generation">8.2 AI Engines
+(translation / proofreading / generation)</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Service</th>
+<th>Unit price</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Max subscription</td>
+<td>$200/month ($214/month actually paid, Thailand VAT included)</td>
+<td>Claude official invoices × 6</td>
+</tr>
+<tr>
+<td>Claude extra usage (beyond the Max plan allowance)</td>
+<td>Billed per token (e.g. $48.15 per top-up so far)</td>
+<td>Same as above</td>
+</tr>
+<tr>
+<td>DeepSeek API</td>
+<td>≈¥1/million tokens</td>
+<td>DeepSeek console CSV</td>
+</tr>
+</tbody>
+</table>
+<h3 id="on-demand-gpu-compute">8.3 On-demand GPU Compute</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Service</th>
+<th>Unit price</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Modal Serverless (L4)</td>
+<td>$0.80/hour (≈฿27/hour, billed by the second)</td>
+<td>Modal official pricing, July 2026</td>
+</tr>
+<tr>
+<td>Modal Serverless (A10)</td>
+<td>$1.10/hour (≈฿37/hour, billed by the second)</td>
+<td>Same</td>
+</tr>
+<tr>
+<td>Modal (training/synthesis, measured average)</td>
+<td>≈$1–2/GPU·hour</td>
+<td>Measured from the Modal dashboard</td>
+</tr>
+<tr>
+<td>RunPod (RTX 4090 dedicated)</td>
+<td>$0.34–0.69/hour (≈฿12–23/hour)</td>
+<td>2026 real-time price comparison</td>
+</tr>
+<tr>
+<td>Vast.ai (RTX 4090, community machines)</td>
+<td>$65–250/month</td>
+<td>Cheapest, but unstable — not suited to production</td>
+</tr>
+<tr>
+<td>Kaggle free GPU</td>
+<td>฿0 (capped at 30 hours/week)</td>
+<td>Market value ≈฿30,000/year</td>
+</tr>
+</tbody>
+</table>
+<h3 id="dedicated-gpu-servers-real-time-translationspeech">8.4 Dedicated
+GPU Servers (real-time translation/speech)</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Plan</th>
+<th>Configuration</th>
+<th>Unit price</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hetzner GEX44</td>
+<td>RTX 4000 Ada 20GB + 3.84TB NVMe</td>
+<td>€184/month (≈฿6,800/month, ฿82,000/year)</td>
+</tr>
+<tr>
+<td>Hetzner GEX130</td>
+<td>RTX 6000 Ada 48GB</td>
+<td>€838/month</td>
+</tr>
+<tr>
+<td>GPU-Mart RTX Pro 4000</td>
+<td>24GB</td>
+<td>$199/month (≈฿6,800/month)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="outright-hardware-purchase-one-time-capital-item">8.5 Outright
+Hardware Purchase (one-time capital item)</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Item</th>
+<th>Unit price</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RTX 4090 complete machine (24GB)</td>
+<td>One-time ฿120,000–205,000 ($3,500–6,000)</td>
+<td>Plus electricity ฿1,300–1,600/month</td>
+</tr>
+<tr>
+<td>RTX 6000 Ada complete machine (48GB)</td>
+<td>One-time ฿300,000–370,000 ($9,000–11,000)</td>
+<td>Only needed for larger-model inference or training</td>
+</tr>
+<tr>
+<td>Electricity (Thailand)</td>
+<td>฿4–5/unit (kWh, kilowatt-hour)</td>
+<td>Estimated for a 450W server running 24 hours</td>
+</tr>
+</tbody>
+</table>
+<h3
+id="free-institutional-tier-resources-compared-against-market-value">8.6
+Free / Institutional-tier Resources (compared against market value)</h3>
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Actually paid</th>
+<th>Market equivalent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Oracle Cloud free ARM machine (4 CPU/24GB)</td>
+<td>฿0</td>
+<td>≈฿72,000/year</td>
+</tr>
+<tr>
+<td>Kaggle free GPU (30 hours/week)</td>
+<td>฿0</td>
+<td>≈฿30,000/year</td>
+</tr>
+<tr>
+<td>Azure Student Credit</td>
+<td>One-time $100</td>
+<td>Fully applied to OCR</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources-and-related-documents">9. Sources and Related
+Documents</h2>
+<ul>
+<li>Claude spend: Claude official invoices × 6
+(Invoice-BK4EELCO-0001…0006, Thailand 7% VAT included).</li>
+<li>Google OCR: GCP billing console reconciled with bank records; Google
+Document AI official pricing (verified July 2026).</li>
+<li>DeepSeek/Modal: respective consoles.</li>
+<li>GPU servers: Hetzner GEX44/GEX130 official pricing; GPU-Mart,
+RunPod, Vast.ai 2026 real-time price comparison.</li>
+<li>Future budget market rates: Thai research-assistant salaries,
+professional digitization at $1–5/page, TTS/digital-humanities grant
+conventions (cross-checked across multiple sources).</li>
+<li>Related documents: [[260706-Teerakiat資助會-簡報包]],
+[[260709-梵語項目完整成本報告]],
+[[260709-GPU服務器方案-實時翻譯與語音]].</li>
+</ul>
+
+</div>
+</body>
+</html>

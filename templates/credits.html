@@ -23,6 +23,66 @@
   </section>
 
   <section class="block">
+    <h2>{{ t('credits_colophon_h') }}</h2>
+    <p class="muted">{{ t('credits_colophon_note') }}</p>
+
+    <h3 class="colophon-grp">{{ t('credits_grp_dict') }}</h3>
+    <ul class="colophon">
+      <li><strong>Cologne Digital Sanskrit Dictionaries (CDSL)</strong>, Universität zu Köln — © The Sanskrit Library &amp; Thomas Malten — <span class="lic">CC BY-NC-SA 3.0</span> — <a href="https://www.sanskrit-lexicon.uni-koeln.de/" target="_blank" rel="noopener">sanskrit-lexicon.uni-koeln.de</a><br><span class="muted">The CDSL licence covers Cologne’s <em>digitisation</em> of public-domain lexica (Monier-Williams, Apte 1890, Böhtlingk-Roth, Cappeller, Macdonell, etc.). Individual dictionaries that are themselves still in copyright are listed under “Restricted” below, not under this badge.</span></li>
+      <li><strong>Sanskrit Heritage — Héritage du Sanskrit</strong> &amp; declension/conjugation engine — © Gérard Huet — <span class="lic">LGPLLR</span> — <a href="https://sanskrit.inria.fr/" target="_blank" rel="noopener">sanskrit.inria.fr</a></li>
+      <li><strong>Public-domain source lexica</strong> (pre-1929): Monier-Williams 1872/1899, Apte 1890, Macdonell 1893, Böhtlingk-Roth, Cappeller, Benfey, Wilson, Yates, classical <em>kośa</em>s (Amara, Hemacandra, Halāyudha, Śabdakalpadruma, Vācaspatyam) — <span class="lic pd">public domain</span> — original authors credited per entry.</li>
+      <li><strong>Monier-Williams 1899 → Thai translation</strong> — original translation by {{ SITE_AUTHOR }} of a public-domain base — © {{ SITE_AUTHOR }}, <span class="lic">CC BY-NC-SA 4.0</span>.</li>
+    </ul>
+
+    <h3 class="colophon-grp">{{ t('credits_grp_corpus') }}</h3>
+    <ul class="colophon">
+      <li><strong>Digital Corpus of Sanskrit (DCS)</strong>, Oliver Hellwig — <span class="lic">CC BY 4.0</span> — <a href="https://github.com/OliverHellwig/sanskrit" target="_blank" rel="noopener">github.com/OliverHellwig/sanskrit</a><br><span class="muted">Per-word lemma &amp; morphological analysis for ~270 texts and the Bhagavadgītā / Nala readers; data reformatted for display.</span></li>
+      <li><strong>GRETIL</strong>, Göttingen — scholarly, non-commercial use — <a href="http://gretil.sub.uni-goettingen.de/" target="_blank" rel="noopener">gretil.sub.uni-goettingen.de</a><br><span class="muted">Underlying e-texts and gap-verse fill; courtesy credit.</span></li>
+      <li><strong>Underlying Sanskrit texts</strong> (Ṛgveda, Mahābhārata, Rāmāyaṇa, purāṇas, śāstra, kāvya…) — <span class="lic pd">public domain</span> (ancient/medieval).</li>
+    </ul>
+
+    <h3 class="colophon-grp">{{ t('credits_grp_trans') }}</h3>
+    <ul class="colophon">
+      <li><strong>MITRA / Dharmamitra</strong> parallel dataset (BALab, UC Berkeley — Nehrdich, Keutzer et al.) — <span class="lic">CC BY-SA 4.0</span> · <em>ShareAlike — kept as an isolated module</em> — <a href="https://dharmamitra.org/" target="_blank" rel="noopener">dharmamitra.org</a></li>
+      <li><strong>MITRA machine-translation output</strong> (self-hosted Gemma-2-MITRA) — <span class="lic">Gemma Terms of Use</span>, applied to public-domain source text.</li>
+      <li><strong>SuttaCentral</strong> — Bhikkhu Sujato translations + Mahāsaṅgīti Pali — <span class="lic">CC0 1.0</span> — <a href="https://suttacentral.net/" target="_blank" rel="noopener">suttacentral.net</a></li>
+      <li><strong>CBETA</strong> — Chinese Buddhist Electronic Text Association — <span class="lic">CC BY-NC-SA 3.0 TW</span> — <a href="https://www.cbeta.org/" target="_blank" rel="noopener">cbeta.org</a></li>
+      <li><strong>Itihasa</strong> MBh/Rāmāyaṇa EN–SA parallel corpus (Aralikatte et al.) — <span class="lic">Apache-2.0</span>; underlying M. N. Dutt translation <span class="lic pd">public domain</span>.</li>
+      <li><strong>Vidyut</strong> (Ambuda) — <span class="lic">MIT</span> · <strong>VedaWeb</strong> (Cologne) — per-source CC.</li>
+    </ul>
+
+    <h3 class="colophon-grp">{{ t('credits_grp_mmk') }}</h3>
+    <ul class="colophon">
+      <li>English translation of the <strong>Mūlamadhyamakakārikā</strong> — Stephen Batchelor (via WisdomLib) — <span class="lic">CC BY-NC-SA 3.0</span></li>
+      <li>Recitation audio — <strong>BodhiSvara</strong> (reciter: Prof. Kashinath Nyaupane) — <span class="lic">CC BY-NC-ND 4.0</span> · <em>NoDerivatives — streamed unmodified, per chapter</em> — <a href="https://bodhisvara.com/" target="_blank" rel="noopener">bodhisvara.com</a></li>
+    </ul>
+
+    <h3 class="colophon-grp">{{ t('credits_grp_audio') }}</h3>
+    <ul class="colophon">
+      <li><strong>Synthesised recitations</strong> (Bhagavadgītā, Nala, lesson sentences, akṣara sounds) — generated with <strong>Matcha-TTS</strong> (© 2023 Shivam Mehta, <span class="lic">MIT</span>) on public-domain Sanskrit text — © {{ SITE_AUTHOR }}.</li>
+    </ul>
+
+    <h3 class="colophon-grp">{{ t('credits_grp_fonts') }}</h3>
+    <ul class="colophon">
+      <li><strong>Gentium Plus</strong>, <strong>Noto Serif / Sans Devanagari</strong>, <strong>Noto Serif / Sans Thai</strong>, <strong>Noto Serif KR</strong> — SIL / Google — <span class="lic">SIL Open Font License 1.1</span></li>
+    </ul>
+
+    <h3 class="colophon-grp">{{ t('credits_grp_tools') }}</h3>
+    <ul class="colophon">
+      <li><strong>Aksharamukha</strong> (transliteration) — Vinodh Rajan — <span class="lic">AGPL-3.0</span> — <a href="https://aksharamukha.appspot.com/" target="_blank" rel="noopener">aksharamukha.appspot.com</a></li>
+      <li><strong>Devanagari stroke-order data</strong> — derived from Wikimedia Commons animations (Opiaterein <span class="lic">CC BY 3.0</span>; JackPotte <span class="lic">CC BY-SA 3.0</span>/GFDL) and Noto glyph outlines (<span class="lic">OFL 1.1</span>) · <em>ShareAlike portions kept isolated</em>.</li>
+    </ul>
+
+    <h3 class="colophon-grp">{{ t('credits_grp_restricted') }}</h3>
+    <p class="muted">{{ t('credits_restricted_note') }}</p>
+    <ul class="colophon">
+      <li>Modern reference works indexed for search (<code>/refs</code>) and certain in-copyright library scans remain © their authors and publishers — used as limited, access-controlled search/reading for registered users only; not offered for download or redistribution.</li>
+      <li><strong>In-copyright dictionaries</strong> within the collection — Apte <em>Practical Sanskrit-English Dictionary</em> revised ed. 1957 (Prasad Prakashan); Edgerton <em>Buddhist Hybrid Sanskrit</em> 1953 (Yale UP); Stchoupak–Nitti–Renou 1959; Mani <em>Purāṇic Encyclopaedia</em> 1975 (Motilal); Meulenbeld; Sircar 1966; Mehendale 1993; Sharma 1978 — © their authors/publishers. Cologne’s digitisation licence does <em>not</em> cover these underlying works; treated as restricted, not open.</li>
+      <li><strong>Apte 1957 → Thai translation</strong> — a derivative of the in-copyright Apte 1957; requires the rights-holder’s permission and is <em>not</em> covered by this site’s licence.</li>
+    </ul>
+  </section>
+
+  <section class="block">
     <h2>{{ t('credits_license_h') }}</h2>
     <p>{{ t('credits_license_note').replace('{lic}', SITE_LICENSE) }}
       <a href="{{ SITE_LICENSE_URL }}" target="_blank" rel="noopener license">{{ SITE_LICENSE }} ↗</a>

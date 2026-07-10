@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}管理 · {{ SITE_TITLE }}{% endblock %}
+{% block title %}{{ t('nav_admin') }} · {{ SITE_TITLE }}{% endblock %}
 {% block body %}
 <div class="wrap">
   <div class="page-head">
@@ -13,6 +13,31 @@
     {% endfor %}
   {% endwith %}
 
+  <!-- ── 內容可見性 ── -->
+  <section class="block" id="visibility">
+    <h2>{{ t('vis_h') }} <span class="meta">{{ sections|length }} 個板塊</span></h2>
+    <p class="meta" style="margin:.2rem 0 .8rem">{{ t('vis_lede') }}</p>
+    <form method="post" action="{{ url_for('admin.save_visibility') }}">
+      <table class="admin-table">
+        <thead>
+          <tr><th>{{ t('vis_section') }}</th><th>{{ t('vis_who') }}</th></tr>
+        </thead>
+        <tbody>
+          {% for s in sections %}
+          <tr>
+            <td>{{ s.label }}</td>
+            <td class="vis-choice">
+              <label><input type="radio" name="vis_{{ s.key }}" value="public"{% if s.visibility == 'public' %} checked{% endif %}> {{ t('vis_public') }}</label>
+              <label><input type="radio" name="vis_{{ s.key }}" value="members"{% if s.visibility != 'public' %} checked{% endif %}> {{ t('vis_members') }}</label>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <button class="btn" type="submit" style="margin-top:.7rem">{{ t('vis_save') }}</button>
+    </form>
+  </section>
+
   <!-- ── 用戶管理 ── -->
   <section class="block">
     <h2>用戶 <span class="meta">{{ users|length }} 人</span></h2>
@@ -22,6 +47,8 @@
           <th>ID</th>
           <th>用戶名</th>
           <th>角色</th>
+          <th>權限</th>
+          <th>班級</th>
           <th>狀態</th>
           <th>註冊時間</th>
           <th>操作</th>
@@ -39,6 +66,11 @@
             {% if u.is_admin %}<span class="badge final">管理員</span>{% else %}<span class="muted">—</span>{% endif %}
           </td>
           <td>
+            {% if u.is_admin or u.full_access %}<span class="badge final">完整</span>
+            {% else %}<span class="badge review">受限</span>{% endif %}
+          </td>
+          <td class="muted">{{ u.cohort or '—' }}</td>
+          <td>
             {% if u.is_active %}<span class="badge final">正常</span>
             {% else %}<span class="badge review">已停用</span>{% endif %}
           </td>
@@ -47,6 +79,12 @@
             {% if u.id != current_uid %}
             <form method="post" action="{{ url_for('admin.toggle_active', uid=u.id) }}" class="inline-form">
               <button type="submit" class="btn-xs">{{ '啓用' if not u.is_active else '停用' }}</button>
+            </form>
+            {% endif %}
+
+            {% if not u.is_admin %}
+            <form method="post" action="{{ url_for('admin.toggle_access', uid=u.id) }}" class="inline-form">
+              <button type="submit" class="btn-xs">{{ '設受限' if u.full_access else '給完整' }}</button>
             </form>
             {% endif %}
 
@@ -80,30 +118,37 @@
         <input type="number" name="count" value="1" min="1" max="20" class="count-input">
         枚
       </label>
-      <input type="text" name="note" placeholder="備注（可選，如：給張師弟）" class="note-input">
+      <label title="每碼可兌換人數；0 = 不限（班級碼，全班共用一枚）">人數上限
+        <input type="number" name="max_uses" value="0" min="0" max="500" class="count-input">
+      </label>
+      <label title="N 天後過期；0 = 不過期">有效天數
+        <input type="number" name="expires_days" value="0" min="0" max="365" class="count-input">
+      </label>
+      <input type="text" name="cohort" placeholder="班級（可選，如 2026-1）" class="note-input">
+      <input type="text" name="note" placeholder="備注（可選）" class="note-input">
       <button type="submit" class="btn-sm">生成</button>
     </form>
+    <p class="meta">班級碼＝人數上限填 <b>0</b>（不限）、有效天數填如 <b>30</b>、班級填 <b>2026-1</b>：全班用同一枚碼自助註冊，逾期自動失效。個別碼＝人數上限填 <b>1</b>。</p>
 
     {% if invites %}
     <table class="admin-table invite-table">
       <thead>
-        <tr><th>邀請碼</th><th>備注</th><th>創建時間</th><th>已使用</th><th>操作</th></tr>
+        <tr><th>邀請碼</th><th>班級</th><th>備注</th><th>創建</th><th>已用 / 上限</th><th>過期</th><th>操作</th></tr>
       </thead>
       <tbody>
         {% for inv in invites %}
-        <tr class="{{ 'used-row' if inv.used_by }}">
+        {% set exhausted = inv.max_uses and inv.max_uses > 0 and (inv.uses or 0) >= inv.max_uses %}
+        <tr class="{{ 'used-row' if exhausted }}">
           <td class="code-cell">{{ inv.code }}</td>
+          <td>{{ inv.cohort or '—' }}</td>
           <td>{{ inv.note or '—' }}</td>
           <td class="muted">{{ inv.created_at[:10] }}</td>
           <td>
-            {% if inv.used_by_name %}
-              <span class="badge final">{{ inv.used_by_name }}</span>
-            {% else %}
-              <span class="muted">—</span>
-            {% endif %}
+            <span class="badge {{ 'final' if exhausted else '' }}">{{ inv.uses or 0 }} / {{ '∞' if not inv.max_uses else inv.max_uses }}</span>
           </td>
+          <td class="muted">{{ inv.expires_at[:10] if inv.expires_at else '—' }}</td>
           <td>
-            {% if not inv.used_by %}
+            {% if not inv.uses %}
             <form method="post" action="{{ url_for('admin.revoke_invite', code=inv.code) }}" class="inline-form"
                   onsubmit="return confirm('撤銷邀請碼 {{ inv.code }}？')">
               <button type="submit" class="btn-xs danger">撤銷</button>

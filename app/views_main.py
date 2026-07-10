@@ -3,7 +3,7 @@ import re
 import io
 import json
 import zipfile
-from flask import Blueprint, render_template, redirect, url_for, abort, g, send_file, Response
+from flask import Blueprint, render_template, redirect, url_for, abort, g, send_file, send_from_directory, Response
 from flask import request, jsonify
 from . import config, content, markdown_render, sanskrit
 from .auth import login_required
@@ -198,8 +198,10 @@ def dashboard():
 def library():
     groups = content.books_by_category()
     labels = content.category_labels()
-    total = sum(len(v) for v in groups.values())
-    return render_template("library.html", groups=groups, labels=labels, total=total)
+    html_books = content.list_html_books()
+    total = sum(len(v) for v in groups.values()) + len(html_books)
+    return render_template("library.html", groups=groups, labels=labels,
+                           html_books=html_books, total=total)
 
 
 @bp.route("/library/<slug>")
@@ -224,6 +226,25 @@ def book_download(slug):
         download_name=md_path.name,
         mimetype="text/markdown; charset=utf-8",
     )
+
+
+# ---- HTML 學習版（自包含 HTML 書，登錄門控直出；版權書絕不公開）----
+
+@bp.route("/library/study/<slug>/")
+@login_required
+def study_book(slug):
+    return study_book_file(slug, content.html_book_entry(slug))
+
+
+@bp.route("/library/study/<slug>/<path:fname>")
+@login_required
+def study_book_file(slug, fname):
+    d = content.html_book_dir(slug)
+    if d is None:
+        abort(404)
+    resp = send_from_directory(d, fname)
+    resp.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return resp
 
 
 # ---- 詞典庫 ----

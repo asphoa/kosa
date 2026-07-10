@@ -229,26 +229,27 @@
   }
 
   /* ---- 全站導航條（靜態頁共用；菜單與 base.html 按登錄態完全一致）---- */
-  var NAV = {   // 登錄後菜單（與 base.html nav 完全同序同標籤，2026-06-22 補齊 搜索/參考/教材/成果/成本/進行中）
+  var NAV = {   // 登錄後菜單（與 base.html nav 完全同序同標籤，2026-06-22 補齊 搜索/參考/教材/成果/成本/進行中；07-03 補 ⚙偏好設置）
     zh: [['進度','/dashboard'],['文獻庫','/library'],['閱讀庫','/static/reader/'],['詞典庫','/dictionaries'],
-         ['解析閱讀','/reader'],['語義檢索','/search'],['參考書','/refs'],['生詞本','/static/reader/srs.html'],
+         ['解析閱讀','/reader'],['語義檢索','/search'],['吠陀','/vedic'],['佛典','/buddhist'],['文法','/grammar'],['參考書','/refs'],['生詞本','/static/reader/srs.html'],
          ['詞形操練','/static/reader/drill.html'],['泰梵借詞','/loanwords'],['教材','/capsule'],['成果','/achievements'],
          ['成本','/cost'],['進行中','/roadmap'],['理念','/about']],
     en: [['Progress','/dashboard'],['Library','/library'],['Reading Library','/static/reader/'],['Dictionaries','/dictionaries'],
-         ['Reader','/reader'],['Search','/search'],['Reference','/refs'],['Word bank','/static/reader/srs.html'],
+         ['Reader','/reader'],['Search','/search'],['Vedic','/vedic'],['Buddhist','/buddhist'],['Grammar','/grammar'],['Reference','/refs'],['Word bank','/static/reader/srs.html'],
          ['Drill','/static/reader/drill.html'],['Thai–Skt','/loanwords'],['Lessons','/capsule'],['Achievements','/achievements'],
          ['Cost','/cost'],['Roadmap','/roadmap'],['About','/about']],
     th: [['ความคืบหน้า','/dashboard'],['คลังเอกสาร','/library'],['ห้องอ่าน','/static/reader/'],['พจนานุกรม','/dictionaries'],
-         ['อ่านวิเคราะห์','/reader'],['ค้นหา','/search'],['หนังสืออ้างอิง','/refs'],['คลังคำ','/static/reader/srs.html'],
+         ['อ่านวิเคราะห์','/reader'],['ค้นหา','/search'],['พระเวท','/vedic'],['คัมภีร์พุทธ','/buddhist'],['ไวยากรณ์','/grammar'],['หนังสืออ้างอิง','/refs'],['คลังคำ','/static/reader/srs.html'],
          ['ฝึกผันรูป','/static/reader/drill.html'],['คำยืมสันสกฤต','/loanwords'],['บทเรียน','/capsule'],['ผลงาน','/achievements'],
          ['ต้นทุน','/cost'],['แผนงาน','/roadmap'],['แนวคิด','/about']]
   };
   var NAV_ANON = {  // 未登錄菜單（同 base.html else 分支）
     zh: [['閱讀庫','/static/reader/'],['生詞本','/static/reader/srs.html'],['引用與致謝','/credits'],['登錄','/login'],['註冊','/register']],
     en: [['Reading Library','/static/reader/'],['Word bank','/static/reader/srs.html'],['Cite & Credits','/credits'],['Sign in','/login'],['Register','/register']],
-    th: [['ห้องอ่าน','/static/reader/'],['คลังคำ','/static/reader/srs.html'],['อ้างอิงและเครดิต','/credits'],['เข้าสู่ระบบ','/login'],['ลงทะเบียน','/register']]
+    th: [['ห้องอ่าน','/static/reader/'],['คลังคำ','/static/reader/srs.html'],['การอ้างอิงและกิตติกรรม','/credits'],['เข้าสู่ระบบ','/login'],['ลงทะเบียน','/register']]
   };
   var NAV_ADMIN = { zh: '管理', en: 'Admin', th: 'จัดการ' };
+  var NAV_PREFS = { zh: '偏好設置', en: 'Preferences', th: 'ตั้งค่า' };
   var NAV_LOGOUT = { zh: '登出', en: 'Log out', th: 'ออกจากระบบ' };
   function whoCached() { return load('srsv1.who', { auth: false, admin: false, name: null }); }
   function whoRefresh(cb) {
@@ -330,6 +331,10 @@
         ad.href = '/admin/'; ad.textContent = NAV_ADMIN[ui] || NAV_ADMIN.zh;
         nav.appendChild(ad);
       }
+      var pf = document.createElement('a');
+      pf.href = '/preferences'; pf.textContent = '⚙';
+      pf.title = NAV_PREFS[ui] || NAV_PREFS.zh;
+      nav.appendChild(pf);
       if (who.name) {
         var w = document.createElement('span');
         w.className = 'snv-who'; w.textContent = who.name;

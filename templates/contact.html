@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_contact') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <article class="doc about-doc">
+    <h1>{{ t('contact_h') }}</h1>
+    <p class="sub">{{ t('contact_sub') }}</p>
+
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+    {% endwith %}
+
+    <form method="post" class="contact-form">
+      {# 蜜罐：真人不可見，機器人常自動填 → 服務端據此攔截。欄位名無語意，避免瀏覽器/密碼管理器誤認自動填。 #}
+      <div class="hp" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;height:0;overflow:hidden">
+        <label for="hp_note_2y">Extra</label>
+        <input id="hp_note_2y" name="hp_note_2y" type="text" tabindex="-1" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="body">{{ t('contact_f_body') }}</label>
+        <textarea id="body" name="body" rows="4" maxlength="2000" required placeholder="{{ t('contact_f_placeholder') }}"></textarea>
+      </div>
+      <button class="btn" type="submit">{{ t('contact_btn_post') }}</button>
+    </form>
+
+    <div class="board">
+      {% if not msgs %}
+        <p class="hint">{{ t('contact_empty') }}</p>
+      {% endif %}
+      {% for m in msgs %}
+        <div class="board-item">
+          <div class="board-meta"><strong>{{ m['username'] }}</strong> <span class="dim">· {{ m['created_at'][:16] }} UTC</span></div>
+          <div class="board-body">{{ m['body'] }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </article>
+</div>
+{% endblock %}

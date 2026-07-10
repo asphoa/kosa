@@ -16,7 +16,7 @@
 - [Sanskrit Heritage Dictionary · Four Variants](/dictionaries) — Aligned edition + English/Thai translation derivative editions.
 - [Declension and Conjugation Paradigm Dictionary](/dictionaries) — Complete paradigms covering 36,949 stems and 847 roots; lookup any word form to get the entire table.
 - [Thai-Sanskrit Loanword List v3](/loanwords) — 5,556 entries (**under proofreading**: 5,256 high-confidence entries proofread, approx. 300 entries awaiting final review).
-- [Royal Institute of Thailand Dictionary 2011](/dictionaries/royal_institute_2011) — 41,915 entries, color-coded for Sanskrit/Pali origins.
+- [Royal Institute of Thailand Dictionary 2011](/dictionaries) — 41,915 entries, color-coded for Sanskrit/Pali origins.
 - [Heritage Sanskrit-French Dictionary · English/Thai Translation](/dictionaries) — 30,301 entries complete edition, Sanskrit terminology preserved in original form.
 
 ## OCR-Proofread Texts

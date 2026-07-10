@@ -4,11 +4,14 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>詞形操練 · Morphology Drill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root{--bg:#faf7f0;--panel:#fff;--ink:#2b2722;--muted:#8a8175;--line:#e3dccd;--accent:#7a5230;--soft:#f0e6d6;
     --hi:#c8442b;--ok:#0F6E56;--okbg:#E1F5EE;--warn:#b8791f;--warnbg:#f7eed9;
     --iast:"Gentium Plus","Charis SIL","Brill","Times New Roman",serif;
-    --sans:"Noto Sans CJK TC","PingFang TC","Helvetica Neue",system-ui,sans-serif;}
+    --sans:"Noto Sans KR","Noto Sans CJK KR","PingFang TC","Helvetica Neue",system-ui,sans-serif;}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6}
   header{padding:1.1rem 2rem .6rem;border-bottom:1px solid var(--line)}
@@ -116,8 +119,9 @@ const T={
   paraLink:{zh:'看整套範式',en:'Full paradigm',th:'ตารางผัน'},dictLink:{zh:'查詞典',en:'Dictionary',th:'พจนานุกรม'},
   done:{zh:'這一輪做完了 ✓ 換個模式或稍後再來。',en:'Round complete ✓ Switch mode or come back later.',th:'จบรอบแล้ว ✓'},
   loadErr:{zh:'題庫載入失敗',en:'Failed to load drill set',th:'โหลดชุดฝึกไม่สำเร็จ'},
-  gate:{zh:'詞形操練需要登錄後使用（進度會跨設備同步）。',en:'Sign in to use the morphology drill (progress syncs across devices).',th:'โปรดเข้าสู่ระบบเพื่อใช้งาน'},
+  gate:{zh:'詞形操練需要登錄後使用（進度會跨設備同步）。學生用老師發的班級邀請碼註冊即可。',en:'Sign in to use the morphology drill (progress syncs across devices). Students: register with the class invite code from your teacher.',th:'เข้าสู่ระบบเพื่อใช้แบบฝึกผันรูป (ความคืบหน้าซิงค์ข้ามอุปกรณ์) นักเรียนลงทะเบียนด้วยรหัสเชิญของชั้นเรียน'},
   signin:{zh:'登錄',en:'Sign in',th:'เข้าสู่ระบบ'},
+  reg:{zh:'用班級碼註冊',en:'Register · class code',th:'ลงทะเบียน · รหัสชั้น'},
   needApp:{zh:'此頁需在 corpus 站內運行：先在終端 cd ~/Claude/corpus-site && ./run.sh，再從 http://localhost:8000/static/reader/drill.html 打開。（單獨預覽沒有後端與依賴腳本，所以空白。）',
            en:'This page must run inside the corpus site: in a terminal run ./run.sh, then open http://localhost:8000/static/reader/drill.html. (A standalone preview has no backend or dependency scripts.)',
            th:'หน้านี้ต้องรันในเว็บ corpus: รัน ./run.sh แล้วเปิด /static/reader/drill.html'},
@@ -303,8 +307,9 @@ function gradeRecog(){
         :`${esc(a.lemma)} ${esc(a.tense||'')}`).join('；');
       if(d.correct)finish(`<div class="fb ok">${esc(T.correct[ui])}<div class="ana">${esc(T.alsoValid[ui])} ${anaTxt}</div></div>`,3);
       else{
-        const wd=(d.wrong_dims||[]).map(k=>({case:lc,number:ln,gender:lg}[k]?({case:'格',number:'數',gender:'性'}[k]||k):k));
-        finish(`<div class="fb bad">${esc(T.wrong[ui])}<div class="ana">${esc(T.wrongDim[ui])} ${esc((d.wrong_dims||[]).join(', '))}<br>${esc(T.alsoValid[ui])} ${anaTxt}</div></div>`,1);
+        const DIML={case:{zh:'格',en:'case',th:'การก'},number:{zh:'數',en:'number',th:'พจน์'},gender:{zh:'性',en:'gender',th:'ลิงค์'}};
+        const wd=(d.wrong_dims||[]).map(k=>(DIML[k]&&DIML[k][ui])||k).join(', ');
+        finish(`<div class="fb bad">${esc(T.wrong[ui])}<div class="ana">${esc(T.wrongDim[ui])} ${esc(wd)}<br>${esc(T.alsoValid[ui])} ${anaTxt}</div></div>`,1);
       }
     }).catch(()=>finish(`<div class="fb bad">⚠</div>`,1));
 }
@@ -332,7 +337,7 @@ document.getElementById('modeSeg').addEventListener('click',e=>{
 function showGate(){
   document.getElementById('app').style.display='none';
   const g=document.getElementById('gate');g.style.display='';
-  g.innerHTML=`<div class="gate">${esc(T.gate[ui])}<br><br><a class="btn" href="/login?next=/static/reader/drill.html">${esc(T.signin[ui])}</a></div>`;
+  g.innerHTML=`<div class="gate">${esc(T.gate[ui])}<br><br><a class="btn" href="/register">${esc(T.reg[ui])}</a> &nbsp; <a class="btn" href="/login?next=/static/reader/drill.html">${esc(T.signin[ui])}</a></div>`;
 }
 function showFocus(label){
   const f=document.getElementById('focus');if(!f)return;

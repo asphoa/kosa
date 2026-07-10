@@ -1,0 +1,37 @@
+# kosa.asphodelus.me 生產 Caddy 站點塊（Oracle）。
+# 與服務器 /etc/caddy/Caddyfile 的 kosa 塊保持一致；改動先在服務器 .bak 後再 reload。
+# 注意：本文件僅為倉庫留檔，Caddy 實際讀的是服務器上的 /etc/caddy/Caddyfile。
+kosa.asphodelus.me {
+    encode zstd gzip
+
+    # 根路徑：Caddy 直接服務 om 藝術落地頁（不經 Flask）
+    @omhome path /
+    handle @omhome {
+        root * /var/www/kosa-homepage
+        rewrite * /index.html
+        file_server
+    }
+
+    handle /favicon.ico {
+        root * /var/www/kosa-homepage
+        rewrite * /favicon.png
+        file_server
+    }
+
+    handle /apple-touch-icon.png {
+        root * /var/www/kosa-homepage
+        file_server
+    }
+
+    # 其餘全部反代 Flask（waitress 127.0.0.1:8000）
+    handle {
+        redir /static/reader /static/reader/index.html
+        redir /static/reader/ /static/reader/index.html
+        reverse_proxy 127.0.0.1:8000
+    }
+
+    log {
+        output file /var/log/caddy/kosa.access.log
+        level WARN
+    }
+}

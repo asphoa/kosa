@@ -32,9 +32,11 @@ esac
 
 sync_code() {
   echo "▶ 同步應用代碼 → /opt/corpus/app/"
+  # 注意：'/data/' 前導斜線錨定到倉庫根，只排除 corpus-site/data/（賬號庫、憑證，絕不上傳）。
+  # 舊寫法 'data/' 無錨定，會連 static/learn/assets/data/（借詞 JSON 等）一併吞掉 → 線上 404。
   "${RSYNC[@]}" \
     --exclude '.venv/' --exclude '.git/' --exclude '__pycache__/' \
-    --exclude 'data/' --exclude '.DS_Store' --exclude '.claude/' \
+    --exclude '/data/' --exclude '.DS_Store' --exclude '.claude/' \
     --exclude 'static/reader/data' \
     --exclude 'deploy/.secret_key.txt' --exclude 'deploy/corpus.env' \
     "$APP_DIR/" "$REMOTE:/opt/corpus/app/"

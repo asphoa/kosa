@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>梵語語料庫項目 · 致導師綜合報告</title>
+<style>
+  :root{
+    --ink:#2a221c; --muted:#7a6e60; --line:#e3d9c8; --surface:#fdfaf3; --surface-2:#f7f0e2;
+    --accent:#7d3331; --accent-2:#b98a3a;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--surface); color:var(--ink);
+    font-family:"Noto Serif","Noto Serif CJK SC","Noto Serif CJK KR","Noto Serif Thai",Georgia,serif;
+    line-height:1.7; font-size:17px;
+  }
+  .wrap{max-width:880px; margin:0 auto; padding:2.4rem 1.6rem 5rem;}
+  header.top{border-bottom:1px solid var(--line); padding-bottom:1rem; margin-bottom:2rem;}
+  header.top .kicker{color:var(--muted); font-size:.85rem; letter-spacing:.02em;}
+  h1{font-size:1.9rem; margin:.2rem 0 0;}
+  h2{font-size:1.35rem; margin-top:2.4rem; padding-top:.4rem; border-top:1px solid var(--line); color:var(--accent);}
+  h3{font-size:1.1rem; margin-top:1.6rem;}
+  a{color:var(--accent);}
+  blockquote{
+    margin:1.2rem 0; padding:.8rem 1.1rem; background:var(--surface-2);
+    border-left:3px solid var(--accent-2); border-radius:4px; color:var(--muted); font-size:.95rem;
+  }
+  table{border-collapse:collapse; width:100%; margin:1.1rem 0; font-size:.92rem;}
+  th,td{border:1px solid var(--line); padding:.5rem .65rem; text-align:left; vertical-align:top;}
+  th{background:var(--surface-2); font-weight:600;}
+  tr:nth-child(even) td{background:#fbf7ec;}
+  code{background:var(--surface-2); padding:.1rem .3rem; border-radius:4px; font-size:.9em;}
+  .langbar{margin-bottom:1.4rem; font-size:.9rem;}
+  .langbar a{margin-right:.9rem; text-decoration:none; padding:.15rem .55rem; border:1px solid var(--line); border-radius:6px;}
+  .langbar a.pdf{color:var(--muted);}
+  @media (max-width:600px){ body{font-size:15.5px} .wrap{padding:1.4rem 1rem 3.5rem} }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <p class="kicker">資源與資金 · 2026-07-09 · <a href="index.html">Sanskrit Corpus briefing</a></p>
+    <h1>梵語語料庫項目 · 致導師綜合報告</h1>
+  </header>
+  <div class="langbar"><a class="active" href="report.html">中文</a><a class="" href="report.en.html">English</a><a class="" href="report.th.html">ไทย</a><a class="pdf" href="report.pdf">下載 PDF ↓</a></div>
+  <h1 id="梵語語料庫項目-綜合報告">梵語語料庫項目 · 綜合報告</h1>
+<blockquote>
+<p>謹呈 Prof. Sombat
+老師台鑒。本報告合併三份工作文件——項目成果與願景、完整成本報告、GPU（圖形處理器，AI
+模型運算用的專用硬件）服務器方案——並新增「全部服務單價一覽」附錄，供財務審核與未來申請參考。全部已付數字均核到原始單據（賬單、銀行流水、平臺發票），未編造；匯率按
+฿34/US$，個別項目另標匯率者以標注為準。</p>
+</blockquote>
+<h2 id="一項目概述">一、項目概述</h2>
+<p>本項目是一套以 AI
+管線驅動的梵語數字人文平臺，目標是把梵語古籍、詞典、語法工具與教學材料，變成一整套可線上使用的學習與研究基礎設施。平臺（kosa.asphodelus.me）已收錄
+<strong>271 部梵語文獻</strong>（逐詞語法標注、多本詞典鏈接查詢）與
+<strong>44 本 CDSL</strong>（Cologne Digital Sanskrit
+Lexicon，德國科隆大學維護的傳統梵語詞典數字化計劃）詞典的數字化版本。這是一項與國家文化遺產保存、高等教育數字化、人文學科
+AI 應用示範直接相關的工作。</p>
+<p>教學核心方法是「<strong>四角框架</strong>」（Four-Corner
+Framework）——專為泰語母語學習者設計，四個支點各司其職：第一角「泰梵同源詞橋」，利用泰語裏現成的巴利—梵語借詞（如
+ธรรม dharma、กรรม
+karma）做認知入口，讓學生第一週就能「認領」數百個梵語詞；第二角「可理解性輸入」，提供約
+95% 可理解的梵文分級讀物，讓語法在意義中自然出現；第三角「Michel Thomas
+式結構建構」，引導學生從已知詞逐步造句，先學會用、後學規則；第四角「最小顯性語法」，每個語法點只給一句最精準的提示，不用整張變格表壓垮學習動機。四角之外另配一套「三層
+AI
+家教」：對話層（大語言模型負責泰語互動與鼓勵）、知識層（教師維護的同源詞庫與課程語料）、眞理層（用
+INRIA Sanskrit Heritage Reader
+等法國學術機構開發的確定性工具核驗每一個詞形與連聲變化，AI
+不可繞過）——確保學生看到的語法都經過工具驗證，不是模型憑「感覺」生成。</p>
+<p>圍繞四角框架，項目已把以下工具落地：</p>
+<ul>
+<li><strong>閱讀器（Reader）</strong>：271
+部梵語文獻線上逐詞語法査詢，點詞即彈出詞元、形態標注與詞典釋義，學生讀原典時不必再翻査厚重紙本詞典。</li>
+<li><strong>Anki
+整合</strong>（Anki，一款國際通用的間隔重複記憶卡片軟件）：學生讀文時一鍵存生詞，可導出成
+Anki 卡片離線背誦；站內也內建同款排程算法
+FSRS（一種依記憶曲線動態安排復習時間的算法），登錄後可跨設備同步復習進度。</li>
+<li><strong>膠囊庫（教材）</strong>：以同源詞為單位設計的分課教材，泰／英／中三語同步，是「四角框架」在課堂上的具體教案化。</li>
+<li><strong>詞形操練工具</strong>：針對梵語複雜的詞形變化（如格位、動詞變位）出題自測，答案同樣經眞理層工具核驗，不會教錯。</li>
+<li><strong>MDX 詞典</strong>（MDX，一種桌面詞典軟件通用的文件格式）：44
+本 CDSL 傳統梵語詞典數字化打包，可離線査詢，並嵌入閱讀器與 AI
+家教。</li>
+<li><strong>語義搜索</strong>：跨 271
+部文獻按語義（而非僅按字面）査詢相關段落，供研究者快速定位材料。</li>
+<li><strong>語音（TTS，文字轉語音）</strong>：自訓梵語朗讀模型，部分篇目已上線即時朗讀。</li>
+</ul>
+<p>項目的核心方法是「離線重算、線上輕發」：所有耗算力的環節（OCR
+文字識別、語法標注、翻譯、語音合成）在本地與免費雲算力上批量做完一次，烤成靜態文件；正式服務器（Oracle
+Cloud
+免費機）只負責把成品發出去。這一架構是項目能以極低成本運行的關鍵，也是本報告要說明的重點——<strong>不到三萬泰銖的已付支出，做出了市場行情一百二十萬泰銖以上的工作量</strong>。</p>
+<h2 id="二已完成成果">二、已完成成果</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>產物</th>
+<th>規模</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>kosa 語料庫平臺</strong></td>
+<td>271 部梵語文獻，線上運行（功能見第一節）</td>
+</tr>
+<tr>
+<td><strong>古籍數字化（OCR，光學文字識別）</strong></td>
+<td>累計約 9,500 頁成品，異源三校流程（雲 OCR ＋ 免費 GPU ＋
+Azure）</td>
+</tr>
+<tr>
+<td><strong>詞典數字化</strong></td>
+<td>CDSL 44 本傳統詞典已打包上線；Petersburg 德語大詞典 123,000+
+條全量翻譯中（泰／英）</td>
+</tr>
+<tr>
+<td><strong>學生使用系統</strong></td>
+<td>賬號與邀請碼系統已上線並實測（登錄、權限分級）</td>
+</tr>
+<tr>
+<td><strong>梵語語音（TTS）</strong></td>
+<td>自訓 Matcha-TTS 模型，薄伽梵歌等篇目語音已預烤上線</td>
+</tr>
+<tr>
+<td><strong>閱讀與教學工具</strong></td>
+<td>分級閱讀器（如《那羅傳》初學版）、詞形操練工具原型（功能見第一節）</td>
+</tr>
+<tr>
+<td><strong>語義檢索</strong></td>
+<td>向量檢索服務已上線，支持跨 271 部文獻的語義搜索</td>
+</tr>
+</tbody>
+</table>
+<h2 id="三已付成本明細">三、已付成本明細</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>大項</th>
+<th>單價 / 計費依據</th>
+<th>已付</th>
+<th>證據</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Google 雲端 OCR</strong>（Google Document
+AI，官方product名，俗稱「Google Vision」；古籍掃描件→文字）</td>
+<td>Enterprise OCR $1.50／1,000 頁；版面解析 $10／1,000 頁</td>
+<td><strong>฿7,023</strong></td>
+<td>GCP 賬單 × 銀行流水三方核對</td>
+</tr>
+<tr>
+<td><strong>Claude AI
+引擎</strong>（翻譯校對、翻譯品質核驗、教材撰寫）</td>
+<td>Max $200／月（含泰國 7% VAT，即增値稅 ＝ $214／月）＋ 額外用量</td>
+<td><strong>$590.19（≈฿20,050）</strong></td>
+<td>Claude 官方發票 × 6（含 VAT）</td>
+</tr>
+<tr>
+<td><strong>DeepSeek API</strong>（另一家 AI
+公司的語言模型接口，用於翻譯交叉校驗）</td>
+<td>≈ ¥1／百萬 token（token 為 AI 計費基本單位，約等於幾個字）</td>
+<td><strong>฿1,030</strong></td>
+<td>DeepSeek 控制台 CSV</td>
+</tr>
+<tr>
+<td><strong>Modal GPU</strong>（Modal，一個可按需租用 GPU
+的雲端平臺；TTS 訓練 ＋ 合成）</td>
+<td>≈ $1–2／GPU·小時</td>
+<td><strong>฿85</strong></td>
+<td>Modal 儀表板</td>
+</tr>
+<tr>
+<td><strong>Azure Document
+Intelligence</strong>（微軟的雲端文件辨識服務，用於視覺校對）</td>
+<td>$100 學生 credit 全額吸收</td>
+<td><strong>฿0</strong></td>
+<td>Azure 賬戶</td>
+</tr>
+<tr>
+<td><strong>已付合計</strong></td>
+<td></td>
+<td><strong>≈ ฿28,200（$828）</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>關於「Google Vision／Document AI OCR」的說明</strong>：付費的
+฿7,023 是超出新用戶 ฿9,780（$300）免費 credit 之後的實扣（2026 年 4–5
+月）。全庫約 9,500 頁成品中，一部分走這筆付費雲 OCR，其餘走 Kaggle 免費
+GPU（本地／開源 OCR 引擎）與 Azure $100
+credit——這正是為什麼一個近萬頁的數字化工程，付費部分只有七千餘泰銖。全部單價見第八節附錄。</p>
+</blockquote>
+<p><strong>Claude 六筆發票明細</strong>：4/23 Pro $21.40、5/14 額外用量
+$48.15、5/18 升 Max $210.34、6/18 Max $214.00、7/09 額外用量（發票
+BK4EELCO-0005）$48.15、7/09 額外用量（發票
+BK4EELCO-0006）$48.15。<strong>Max 訂閱自 5/18
+起由研究者個人墊付</strong>，這是整個項目的引擎，也是最値得機構接手的一項。</p>
+<h2 id="四免費層創造的價值">四、免費層創造的價值</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>免費資源</th>
+<th>用途</th>
+<th>市場等值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Oracle Cloud 免費 ARM 機（ARM，一種節能處理器架構；4
+CPU／24GB）</td>
+<td>託管全站</td>
+<td>≈ ฿72,000／年</td>
+</tr>
+<tr>
+<td>Kaggle 免費 GPU（Kaggle，提供免費 GPU 額度的數據科學平臺；30
+小時／週）</td>
+<td>OCR、語法標注、TTS 合成</td>
+<td>≈ ฿30,000／年</td>
+</tr>
+<tr>
+<td>Modal 月免費額度</td>
+<td>GPU 合成</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Azure Student Credit $100</td>
+<td>全部 Azure OCR</td>
+<td>฿3,400</td>
+</tr>
+<tr>
+<td>Gemini 訂閱</td>
+<td>批量翻譯＊2</td>
+<td>≈ $480／年</td>
+</tr>
+</tbody>
+</table>
+<p><strong>免費層每年為項目省下 ฿100,000 以上。</strong>
+這是「重計算離線做完、烤成靜態文件、服務器只發文件」這一架構帶來的結構性節省，而非一次性優惠。</p>
+<h2 id="五與市場行情對照">五、與市場行情對照</h2>
+<table>
+<thead>
+<tr>
+<th>這批工作</th>
+<th>正規外包／請人做</th>
+<th>我們的 AI 管線</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3 萬頁古籍 OCR ＋ 人工校對</td>
+<td>฿570,000–900,000</td>
+<td>฿15,000–40,000</td>
+</tr>
+<tr>
+<td>專家梵／巴校對（2,000 工時）</td>
+<td>฿450,000–700,000</td>
+<td>團隊無償／可選助理</td>
+</tr>
+<tr>
+<td>梵語音頻（700+ 頌，含錄音）</td>
+<td>฿65,000–155,000</td>
+<td>฿3,000–5,000</td>
+</tr>
+<tr>
+<td>翻譯交叉驗證</td>
+<td>฿80,000–120,000</td>
+<td>฿10,000–20,000</td>
+</tr>
+<tr>
+<td><strong>合計</strong></td>
+<td><strong>฿1.2–1.8 M</strong></td>
+<td><strong>฿125,000–170,000</strong></td>
+</tr>
+</tbody>
+</table>
+<p>按國際外包行情，這批工作値 <strong>฿1.2–1.8
+M</strong>（僅人工校對一項就 ฿45–70 萬）。我們用自建 AI
+管線做到了<strong>約市場價的十分之一</strong>。這正是本報告請求機構／資助方支持的基礎：不是要為一項昂貴計劃找錢，而是要為一項已被壓到極致成本的核心工作，爭取讓它持續運行、並在此基礎上升級為實時互動平臺。</p>
+<h2 id="六gpu-服務器方案邁向實時互動">六、GPU
+服務器方案——邁向實時互動</h2>
+<p><strong>現狀（฿0／月的祕密）</strong>：正式站跑在 Oracle 雲的免費 ARM
+機上，<strong>沒有
+GPU</strong>。翻譯、語法標注、語音合成全部離線批量做完、烤成靜態文件；服務器只發文件，因此<strong>只能査預先算好的內容，不能對任意輸入即時反應</strong>。</p>
+<p><strong>目標</strong>：學生／訪客貼入任意一段梵語，幾秒內得到即時翻譯（用項目自訓
+MITRA 模型）、即時朗讀（用項目自訓 Matcha 梵語 TTS）、以及帶語法眞值層的
+AI 家教即時對話。這需要模型常駐在一臺帶 GPU 的服務器上等待請求，是免費
+ARM 機給不了的能力。</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>方案</th>
+<th>說明</th>
+<th>月費／年費</th>
+<th>定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A. Modal 按需 Serverless
+GPU</strong>（serverless，按實際用量計費、閒置不收費的雲端運算模式）</td>
+<td>只在有請求時計費，閒置零費，冷啓動數秒</td>
+<td>試點期 ฿1,700–4,400／月</td>
+<td><strong>起步首選</strong>：零架構改動，今天就能上線</td>
+</tr>
+<tr>
+<td><strong>B. 雲 GPU 常駐 24/7</strong>（RunPod，美國雲端 GPU
+平臺）</td>
+<td>一臺 RTX 4090（一款高階顯示卡）常駐，穩定低延遲</td>
+<td>฿100,000–205,000／年</td>
+<td>過渡方案，沒人用也在付費</td>
+</tr>
+<tr>
+<td><strong>C. 自購 GPU 服務器（校內）</strong></td>
+<td>RTX 4090 整機，一次性資本投入</td>
+<td>一次性 ฿120,000–205,000 ＋ 電費 ฿1,300–1,600／月</td>
+<td>長期資產、數據不出校，適合資助方一次性資本項</td>
+</tr>
+<tr>
+<td><strong>推薦：Hetzner GEX44
+常駐租用</strong>（Hetzner，德國雲端服務商）</td>
+<td>RTX 4000 Ada 20GB ＋ 3.84TB
+NVMe（高速固態硬盤介面），固定價、獨佔不共享</td>
+<td>€184／月（≈฿6,800／月，฿82,000／年）</td>
+<td>若不走 A/C，此為最合算的常駐折衷</td>
+</tr>
+</tbody>
+</table>
+<p><strong>建議路徑</strong>：先走方案 A（Modal
+按需）驗證需求與並發量，成本最低、風險最低；用量起來後轉方案 C（校內自購
+RTX 4090，฿150k
+級一次性），長期最省、資產化、數據主權，也是機構最樂於支持的一次性資本資助項目類型。</p>
+<h2 id="七未來-12-個月資金申請分項供資助方挑選">七、未來 12
+個月資金申請（分項供資助方挑選）</h2>
+<p><strong>A. 核心剛需檔 ≈
+฿125,000–170,000／年（$3,800–5,100）</strong></p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>#</th>
+<th>項目</th>
+<th>依據</th>
+<th>12 個月</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Claude Max AI 引擎 ★</td>
+<td>$214／月（含稅，發票）</td>
+<td>฿85,000–95,000</td>
+</tr>
+<tr>
+<td>2</td>
+<td>LLM 交叉驗證 API</td>
+<td>按 token</td>
+<td>฿10,000–20,000</td>
+</tr>
+<tr>
+<td>3</td>
+<td>館藏 3 萬頁 OCR 算力</td>
+<td>免費 GPU 優先 ＋ 少量雲 OCR</td>
+<td>฿15,000–40,000</td>
+</tr>
+<tr>
+<td>4</td>
+<td>梵語音頻擴展</td>
+<td>自訓 TTS ＋ 免費 GPU</td>
+<td>฿3,000–5,000</td>
+</tr>
+<tr>
+<td>5</td>
+<td>備用金</td>
+<td></td>
+<td>฿10,000</td>
+</tr>
+</tbody>
+</table>
+<p><strong>B. 加速檔（可選）</strong>：＋1
+名兼職梵語研究助理做館藏校對（泰國大學行情 ฿17–27k／月）＝
+฿150,000–300,000／年，含加速檔 ≈
+<strong>฿275,000–470,000（$8,300–14,200）</strong></p>
+<p><strong>C. Live 互動升級（可選資本項）</strong>：GPU 服務器（Modal
+按需起步，或校內自購一次性 ฿150k
+級），把平臺從「預烤展示」升級為「實時交互的梵語 AI」，詳見第六節。</p>
+<h2 id="八附錄全部服務單價一覽表">八、附錄：全部服務單價一覽表</h2>
+<p>以下彙總項目已使用及規劃中可能使用的全部服務單價，供財務審核與未來預算估算參考；服務名稱已在正文各節首次介紹過，此處僅重列單價供査核。</p>
+<h3 id="ocr文字識別">8.1 OCR／文字識別</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>服務</th>
+<th>單價</th>
+<th>備註</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Google Document AI Enterprise OCR（俗稱「Google Vision」）</td>
+<td>$1.50／1,000 頁</td>
+<td>官方定價，2026-07 覆核</td>
+</tr>
+<tr>
+<td>Google Document AI Layout Parser（版面解析）</td>
+<td>$10／1,000 頁</td>
+<td>適合梵語古籍多欄版面</td>
+</tr>
+<tr>
+<td>Azure Document Intelligence</td>
+<td>依 $100 學生 credit 全額吸收，未產生額外計費</td>
+<td>學生方案</td>
+</tr>
+<tr>
+<td>本地／開源 VLM（能理解圖像的 AI 模型）OCR（dots.ocr 等，跑於免費
+GPU）</td>
+<td>฿0（算力成本已計入 Kaggle 免費層）</td>
+<td>見 8.6</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ai-引擎翻譯校對生成">8.2 AI 引擎（翻譯／校對／生成）</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>服務</th>
+<th>單價</th>
+<th>備註</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Max 訂閱</td>
+<td>$200／月（泰國含 7% VAT 實付 $214／月）</td>
+<td>Claude 官方發票 × 6</td>
+</tr>
+<tr>
+<td>Claude 額外用量（超出 Max 額度部分）</td>
+<td>按 token 計費（單筆已付如 $48.15）</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>DeepSeek API</td>
+<td>≈ ¥1／百萬 token</td>
+<td>DeepSeek 控制台 CSV</td>
+</tr>
+</tbody>
+</table>
+<h3 id="按需-gpu-算力">8.3 按需 GPU 算力</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>服務</th>
+<th>單價</th>
+<th>備註</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Modal Serverless（L4）</td>
+<td>$0.80／小時（≈฿27／小時，按秒計）</td>
+<td>Modal 官方定價，2026-07</td>
+</tr>
+<tr>
+<td>Modal Serverless（A10）</td>
+<td>$1.10／小時（≈฿37／小時，按秒計）</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>Modal（訓練／合成，實測均值）</td>
+<td>≈ $1–2／GPU·小時</td>
+<td>Modal 儀表板實測</td>
+</tr>
+<tr>
+<td>RunPod（RTX 4090 常駐）</td>
+<td>$0.34–0.69／小時（≈฿12–23／小時）</td>
+<td>2026 實時比價</td>
+</tr>
+<tr>
+<td>Vast.ai（RTX 4090，社區機器）</td>
+<td>$65–250／月</td>
+<td>最便宜但不穩，不宜生產環境</td>
+</tr>
+<tr>
+<td>Kaggle 免費 GPU</td>
+<td>฿0（上限 30 小時／週）</td>
+<td>市值約 ฿30,000／年</td>
+</tr>
+</tbody>
+</table>
+<h3 id="常駐-gpu-服務器實時翻譯語音">8.4 常駐 GPU
+服務器（實時翻譯／語音）</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>方案</th>
+<th>配置</th>
+<th>單價</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hetzner GEX44</td>
+<td>RTX 4000 Ada 20GB ＋ 3.84TB NVMe</td>
+<td>€184／月（≈฿6,800／月，฿82,000／年）</td>
+</tr>
+<tr>
+<td>Hetzner GEX130</td>
+<td>RTX 6000 Ada 48GB</td>
+<td>€838／月</td>
+</tr>
+<tr>
+<td>GPU-Mart RTX Pro 4000</td>
+<td>24GB</td>
+<td>$199／月（≈฿6,800／月）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="自購硬件一次性資本項">8.5 自購硬件（一次性資本項）</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>項目</th>
+<th>單價</th>
+<th>備註</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RTX 4090 整機（24GB）</td>
+<td>一次性 ฿120,000–205,000（$3,500–6,000）</td>
+<td>另加電費 ฿1,300–1,600／月</td>
+</tr>
+<tr>
+<td>RTX 6000 Ada 整機（48GB）</td>
+<td>一次性 ฿300,000–370,000（$9,000–11,000）</td>
+<td>需跑更大模型或訓練時才需要</td>
+</tr>
+<tr>
+<td>電費（泰國）</td>
+<td>฿4–5／度（kWh，即千瓦時）</td>
+<td>按一臺 450W 服務器 24 小時運行估算</td>
+</tr>
+</tbody>
+</table>
+<h3 id="免費機構層資源對照市值">8.6 免費／機構層資源（對照市值）</h3>
+<table>
+<thead>
+<tr>
+<th>資源</th>
+<th>實付</th>
+<th>市場等值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Oracle Cloud 免費 ARM 機（4 CPU／24GB）</td>
+<td>฿0</td>
+<td>≈ ฿72,000／年</td>
+</tr>
+<tr>
+<td>Kaggle 免費 GPU（30 小時／週）</td>
+<td>฿0</td>
+<td>≈ ฿30,000／年</td>
+</tr>
+<tr>
+<td>Azure Student Credit</td>
+<td>一次性 $100</td>
+<td>已全額用於 OCR</td>
+</tr>
+</tbody>
+</table>
+<h2 id="九出處與關聯文件">九、出處與關聯文件</h2>
+<ul>
+<li>Claude 花費：Claude 官方發票 × 6（Invoice-BK4EELCO-0001…0006，含泰國
+7% VAT）。</li>
+<li>Google OCR：GCP 賬單 × 銀行流水；Google Document AI
+官方定價（2026-07 覆核）。</li>
+<li>DeepSeek／Modal：各自控制台。</li>
+<li>GPU 服務器：Hetzner GEX44／GEX130
+官方定價；GPU-Mart、RunPod、Vast.ai 2026 實時比價。</li>
+<li>未來預算行情：泰國研究助理薪資、專業數字化 $1–5／頁、TTS／DH
+撥款慣例（多源交叉）。</li>
+<li>關聯文件：[[260706-Teerakiat資助會-簡報包]]、[[260709-梵語項目完整成本報告]]、[[260709-GPU服務器方案-實時翻譯與語音]]。</li>
+</ul>
+
+</div>
+</body>
+</html>

@@ -46,7 +46,7 @@
 - [第 6–10 課](/library/SKT_Thai_6-10)　[第 11–15 課](/library/SKT_Thai_11-15)　[第 16–20 課](/library/SKT_Thai_16-20)　[第 21–25 課](/library/SKT_Thai_21-25)　[第 26–30 課](/library/SKT_Thai_26-30)　[第 31–34 課](/library/SKT_Thai_31-34)
 
 **泰梵語源典籍批**
-- [Thai_Sanskrit_Etymology_Batch1](/library/Thai_Sanskrit_Etymology_Batch1) — 8 種巴利／梵語對泰語影響的語源學專著
+- Thai_Sanskrit_Etymology_Batch1 — 8 種巴利／梵語對泰語影響的語源學專著（分冊整理中，暫未上線閱讀）
 
 ## 計劃中（尚未啓動）
 

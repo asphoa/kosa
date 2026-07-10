@@ -6,7 +6,7 @@ from . import config, markdown_render
 
 _CATALOG_CACHE = None
 _DICT_CATALOG_CACHE = None
-_STATUS_ORDER = {"終稿 S": 0, "已歸檔": 1, "校對中": 2, "OCR 完成": 3}
+_STATUS_ORDER = {"終稿 S": 0, "已歸檔": 1, "雙源OCR+Opus終判": 2, "校對中": 3, "OCR 完成": 4}
 
 _DICT_GROUP_ORDER = ["SA-EN", "SA-DE", "SA-FR", "EN-SA", "heritage", "SA-multi", "kosha", "thai", "index"]
 
@@ -148,6 +148,44 @@ def get_book_md_path(slug: str):
     return _main_md(book_dir)
 
 
+# ---- HTML 學習版書目（自包含 HTML 整目錄上架，如 StJames 泰語互動學習版）----
+
+HTML_BOOK_ROOT = config.CONTENT_DIR / "html_books"
+
+
+def list_html_books():
+    """返回已編目且入口文件存在的 HTML 學習版書目（catalog.json 的 html_books 鍵）。"""
+    cat = _catalog().get("html_books", {})
+    out = []
+    for slug, meta in cat.items():
+        d = HTML_BOOK_ROOT / slug
+        entry = meta.get("entry", "index.html")
+        if not (d / entry).is_file():
+            continue
+        out.append({
+            "slug": slug,
+            "title": meta.get("title") or _pretty(slug),
+            "subtitle": meta.get("subtitle"),
+            "author": meta.get("author") or "—",
+            "year": meta.get("year"),
+            "status": meta.get("status") or "學習版",
+            "entry": entry,
+        })
+    return out
+
+
+def html_book_dir(slug: str):
+    """已編目 HTML 書的目錄；未編目或目錄不存在返回 None（只認編目，防目錄外泄）。"""
+    if slug not in _catalog().get("html_books", {}):
+        return None
+    d = HTML_BOOK_ROOT / slug
+    return d if d.is_dir() else None
+
+
+def html_book_entry(slug: str) -> str:
+    return _catalog().get("html_books", {}).get(slug, {}).get("entry", "index.html")
+
+
 # ---- 詞典目錄 ----
 
 def list_dicts():
@@ -160,6 +198,8 @@ def list_dicts():
     for d in sorted(root.iterdir()):
         if not d.is_dir():
             continue
+        if d.name not in cat:
+            continue   # 只上架已編目詞典（試點/舊版/雜項目錄不外泄）
         mdx = d / f"{d.name}.mdx"
         if not mdx.exists():
             continue
@@ -187,11 +227,13 @@ def list_dicts():
 
 
 def list_dict_slugs():
-    """返回所有有效詞典 slug 的集合（用於下載路由校驗）。"""
+    """返回所有有效詞典 slug 的集合（用於下載路由校驗）。只認已編目詞典。"""
     root = config.DICT_ROOT
     if not root.exists():
         return set()
-    return {d.name for d in root.iterdir() if d.is_dir() and (d / f"{d.name}.mdx").exists()}
+    cat = _dict_catalog().get("dicts", {})
+    return {d.name for d in root.iterdir()
+            if d.is_dir() and d.name in cat and (d / f"{d.name}.mdx").exists()}
 
 
 # ---- 字體 ----

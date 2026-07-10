@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Sanskrit Corpus</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+/*__FONTS__*/
+
+:root{
+  --paper:#f2ecdd;
+  --paper-deep:#e9e1cd;
+  --ink:#2c3438;
+  --ink-soft:#55636a;
+  --m-far:#aebfc6;
+  --m-mid:#8ba0aa;
+  --m-near:#5d747e;
+  --m-front:#3f545e;
+  --cinnabar:#b23a2b;
+  --gold:#9a7b3f;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"GentiumSub",Gentium,Georgia,serif;
+  color:var(--ink);
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 8%, rgba(255,252,242,.9), rgba(0,0,0,0) 60%),
+    linear-gradient(180deg, #f6f1e4 0%, var(--paper) 46%, var(--paper-deep) 100%);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- 無障礙跳轉 ---------- */
+.skip{
+  position:absolute;left:-999px;top:.6rem;z-index:99;
+  padding:.55em 1.2em;background:var(--ink);color:var(--paper);
+  border-radius:6px;font-size:.85rem;text-decoration:none;letter-spacing:.06em;
+}
+.skip:focus{left:.6rem}
+
+/* ---------- 場景（山、霧、舟、鳥） ---------- */
+#scene{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#scene .layer{position:absolute;left:-4vw;right:-4vw;bottom:0;width:108vw}
+#scene .layer svg{display:block;width:100%;height:auto}
+
+/* 紙紋 */
+.grain{
+  position:absolute;inset:0;opacity:.5;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .48 0 0 0 0 .44 0 0 0 0 .36 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* 淡日 */
+.sun{
+  position:absolute;top:11%;right:14%;width:min(13vw,120px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle, rgba(178,58,43,.16) 0%, rgba(178,58,43,.10) 55%, rgba(178,58,43,0) 72%);
+}
+
+/* 霧帶 */
+.mist{
+  position:absolute;left:-30%;width:160%;height:11vh;border-radius:50%;
+  background:linear-gradient(180deg, rgba(246,241,228,0) 0%, rgba(246,241,228,.92) 45%, rgba(246,241,228,0) 100%);
+  filter:blur(6px);
+}
+.mist1{bottom:23vh;animation:driftA 75s linear infinite}
+.mist2{bottom:11vh;height:9vh;animation:driftB 95s linear infinite}
+@keyframes driftA{from{transform:translateX(-4%)}50%{transform:translateX(4%)}to{transform:translateX(-4%)}}
+@keyframes driftB{from{transform:translateX(3%)}50%{transform:translateX(-3%)}to{transform:translateX(3%)}}
+
+/* 飛鳥 */
+.birds{position:absolute;top:24%;left:-12%;display:block;width:clamp(54px,6vw,84px);height:auto;opacity:.55;animation:fly 52s linear infinite}
+.birds.b2{top:19%;width:clamp(40px,4.2vw,60px);opacity:.4;animation-duration:74s;animation-delay:-30s}
+@keyframes fly{
+  0%{transform:translateX(-6vw) translateY(0)}
+  25%{transform:translateX(28vw) translateY(-2.2vh)}
+  50%{transform:translateX(58vw) translateY(.6vh)}
+  75%{transform:translateX(86vw) translateY(-1.6vh)}
+  100%{transform:translateX(118vw) translateY(-.4vh)}
+}
+
+/* 小舟（霧中遠舟） */
+.boat{position:absolute;bottom:24vh;left:69%;display:block;width:clamp(44px,5vw,64px);height:auto;opacity:.62;animation:bob 8s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-.4vh) rotate(.7deg)}}
+
+/* ---------- 主體 ---------- */
+.hero{
+  position:relative;z-index:2;height:100dvh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:0 1.4rem;
+  transform:translateY(-6vh);
+}
+.om{
+  font-family:"UttaratamaSub","Devanagari MT",serif;
+  font-size:clamp(4.6rem, 13vh, 8rem);
+  line-height:1.05;color:var(--ink);
+  text-shadow:0 1px 0 rgba(255,255,255,.5);
+  animation:inkin 1.6s cubic-bezier(.2,.7,.3,1) both;
+}
+.wordmark{
+  margin-top:1.1rem;
+  font-size:clamp(1.5rem, 3.4vw, 2.3rem);
+  font-weight:400;letter-spacing:.34em;text-indent:.34em;
+  text-transform:uppercase;font-variant:small-caps;
+  animation:inkin 1.6s .25s cubic-bezier(.2,.7,.3,1) both;
+}
+.sub{
+  margin-top:.7rem;color:var(--ink-soft);
+  font-size:clamp(.82rem, 1.6vw, .98rem);letter-spacing:.14em;
+  animation:inkin 1.6s .45s cubic-bezier(.2,.7,.3,1) both;
+}
+.sub .sep{color:var(--gold);padding:0 .45em}
+.enter{
+  margin-top:2.2rem;position:relative;
+  display:inline-flex;align-items:center;gap:.55em;
+  padding:.72em 2.5em;
+  font-size:clamp(.95rem, 2vw, 1.08rem);letter-spacing:.22em;text-indent:.1em;
+  color:var(--ink);text-decoration:none;
+  border:1.5px solid rgba(44,52,56,.65);border-radius:3px;
+  background:rgba(246,241,228,.55);
+  backdrop-filter:blur(2px);
+  transition:background .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease;
+  animation:inkin 1.6s .65s cubic-bezier(.2,.7,.3,1) both;
+  pointer-events:auto;
+}
+.enter:hover,.enter:focus-visible{
+  background:var(--ink);color:var(--paper);border-color:var(--ink);
+  box-shadow:0 6px 22px rgba(44,52,56,.28);
+  outline:none;
+}
+@keyframes inkin{
+  from{opacity:0;filter:blur(7px);transform:translateY(10px) scale(.985)}
+  to{opacity:1;filter:blur(0);transform:none}
+}
+/* 學生入口（次級，落在主 Enter 下方） */
+.enter-alt{
+  margin-top:1.15rem;pointer-events:auto;
+  font-size:clamp(.82rem,1.7vw,.95rem);letter-spacing:.08em;
+  color:var(--ink-soft);text-decoration:none;
+  border-bottom:1px solid rgba(85,99,106,.35);padding-bottom:.15em;
+  transition:color .3s ease,border-color .3s ease;
+  animation:inkin 1.6s .85s cubic-bezier(.2,.7,.3,1) both;
+}
+.enter-alt:hover,.enter-alt:focus-visible{color:var(--cinnabar);border-color:var(--cinnabar);outline:none}
+.enter-alt .deva{font-family:"UttaratamaSub","Devanagari MT",serif;font-size:1.15em;margin-right:.15em}
+
+/* 硃砂印 */
+.seal{
+  position:absolute;z-index:3;
+  right:clamp(.8rem, 7vw, 9rem);bottom:clamp(4.2rem, 15vh, 9rem);
+  width:2.5rem;height:2.5rem;border-radius:4px;
+  background:var(--cinnabar);color:#f6efe0;
+  font-family:"Songti TC","Noto Serif KR",serif;font-size:1.35rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  transform:rotate(3deg);
+  box-shadow:0 1px 4px rgba(120,30,20,.35), inset 0 0 7px rgba(90,10,0,.35);
+  opacity:.92;
+}
+
+/* 頁腳 */
+.foot{
+  position:fixed;left:0;right:0;bottom:.75rem;z-index:3;
+  text-align:center;font-size:.7rem;letter-spacing:.2em;
+  color:rgba(85,99,106,.75);
+}
+
+/* ---------- 動效關停 ---------- */
+@media (prefers-reduced-motion: reduce){
+  .mist,.birds,.boat,.om,.wordmark,.sub,.enter{animation:none !important}
+}
+@media (max-height:560px){
+  .hero{transform:translateY(-3vh)}
+  .om{font-size:4rem}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="/dashboard">Enter Sanskrit Corpus</a>
+
+<div id="scene" aria-hidden="true">
+  <div class="sun"></div>
+
+  <!-- 遠山 -->
+  <div class="layer" data-p="6" style="bottom:14vh;opacity:.5">
+    <svg viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice">
+      <defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="var(--m-far)"/><stop offset="1" stop-color="var(--m-far)" stop-opacity="0"/>
+      </linearGradient></defs>
+      <path fill="url(#gf)" d="M0,225 Q60,210 110,180 Q150,152 190,120 Q212,98 235,118 Q280,158 330,184 Q380,206 440,190 Q500,172 560,140 Q598,116 640,138 Q700,170 770,190 Q840,206 910,186 Q970,168 1030,134 Q1062,114 1095,138 Q1150,174 1220,195 Q1300,214 1440,200 L1440,300 0,300 Z"/>
+    </svg>
+  </div>
+
+  <div class="mist mist1"></div>
+
+  <!-- 中山 -->
+  <div class="layer" data-p="14" style="bottom:7vh;opacity:.68">
+    <svg viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice">
+      <defs><linearGradient id="gm" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="var(--m-mid)"/><stop offset="1" stop-color="var(--m-mid)" stop-opacity=".06"/>
+      </linearGradient></defs>
+      <path fill="url(#gm)" d="M0,262 Q80,244 140,208 Q200,170 260,180 Q302,186 340,150 Q392,106 442,86 Q472,74 502,94 Q560,132 612,168 Q662,200 732,212 Q802,222 862,198 Q922,174 982,182 Q1032,189 1082,160 Q1132,130 1182,140 Q1242,152 1302,190 Q1362,222 1440,214 L1440,320 0,320 Z"/>
+    </svg>
+  </div>
+
+  <!-- 小舟（霧中） -->
+  <svg class="boat" viewBox="0 0 100 46">
+    <path d="M8,30 Q50,44 92,30 L84,38 Q50,48 16,38 Z" fill="var(--ink)" opacity=".85"/>
+    <path d="M52,4 L52,30" stroke="var(--ink)" stroke-width="2" opacity=".8"/>
+    <path d="M52,6 Q70,14 54,27" fill="none" stroke="var(--ink)" stroke-width="1.6" opacity=".7"/>
+  </svg>
+
+  <div class="mist mist2"></div>
+
+  <!-- 近山 -->
+  <div class="layer" data-p="26" style="bottom:0;opacity:.86">
+    <svg viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice">
+      <defs><linearGradient id="gn" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="var(--m-near)"/><stop offset="1" stop-color="var(--m-front)"/>
+      </linearGradient></defs>
+      <path fill="url(#gn)" d="M0,205 Q90,186 170,150 Q242,120 322,138 Q402,156 472,176 Q542,196 622,188 Q702,178 772,150 Q842,122 922,140 Q1002,158 1082,181 Q1162,201 1252,193 Q1352,184 1440,193 L1440,260 0,260 Z"/>
+    </svg>
+  </div>
+
+  <!-- 飛鳥兩隊 -->
+  <svg class="birds" viewBox="0 0 96 20">
+    <path d="M4,12 Q12,4 20,12 M20,12 Q28,4 36,12" fill="none" stroke="var(--ink-soft)" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M52,8 Q59,2 66,8 M66,8 Q73,2 80,8" fill="none" stroke="var(--ink-soft)" stroke-width="1.5" stroke-linecap="round"/>
+  </svg>
+  <svg class="birds b2" viewBox="0 0 96 20">
+    <path d="M10,12 Q17,6 24,12 M24,12 Q31,6 38,12" fill="none" stroke="var(--ink-soft)" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>
+
+  <div class="grain"></div>
+</div>
+
+<main class="hero">
+  <div class="om" lang="sa">ॐ</div>
+  <h1 class="wordmark">Sanskrit Corpus</h1>
+  <p class="sub">
+    <span lang="zh-Hant">梵語文獻庫</span><span class="sep">·</span><span lang="th">คลังเอกสารสันสกฤต</span><span class="sep">·</span><span lang="sa">kośa</span>
+  </p>
+  <a class="enter" href="/dashboard"><span lang="zh-Hant">進入</span><span aria-hidden="true">·</span>Enter</a>
+  <a class="enter-alt" href="/learn/"><span class="deva" lang="sa" aria-hidden="true">पाठ</span><span lang="th">เรียนสันสกฤตสำหรับผู้เริ่มต้น</span><span aria-hidden="true"> · </span><span lang="zh-Hant">梵語學堂</span><span aria-hidden="true"> · </span>Learn Sanskrit</a>
+</main>
+
+<div class="seal" lang="zh-Hant" aria-hidden="true">藏</div>
+<div class="foot">kosa.asphodelus.me</div>
+
+<script>
+(function(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var layers = document.querySelectorAll('#scene .layer');
+  var tx = 0, ty = 0, cx = 0, cy = 0, raf = null;
+  function tick(){
+    cx += (tx - cx) * .06; cy += (ty - cy) * .06;
+    layers.forEach(function(el){
+      var p = parseFloat(el.dataset.p) || 0;
+      el.style.transform = 'translate(' + (-cx * p) + 'px,' + (-cy * p * .35) + 'px)';
+    });
+    if (Math.abs(tx - cx) > .002 || Math.abs(ty - cy) > .002) raf = requestAnimationFrame(tick);
+    else raf = null;
+  }
+  addEventListener('pointermove', function(e){
+    tx = (e.clientX / innerWidth - .5);
+    ty = (e.clientY / innerHeight - .5);
+    if (!raf) raf = requestAnimationFrame(tick);
+  }, {passive:true});
+})();
+</script>
+</body>
+</html>

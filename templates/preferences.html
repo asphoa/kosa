@@ -47,7 +47,6 @@
 @media(max-width:640px){.pref-page{padding:0 1rem 3rem}.pref-card{padding:1rem}}
 </style>
 
-<script src="https://cdn.jsdelivr.net/npm/@indic-transliteration/sanscript/sanscript.js"></script>
 <script>
 const PREF_KEY = 'rdPref';
 let pref = {};
@@ -65,44 +64,42 @@ const STRINGS = {
   langH:     {zh:'預設翻譯語言', en:'Default Translation Language', th:'ภาษาแปลเริ่มต้น'},
   langHint:  {zh:'每頌展開時，翻譯下拉框將預先選中此語言。', en:'When a verse is expanded, the translation dropdown will default to this language.',
               th:'เมื่อกางโศลก กล่องแปลจะเลือกภาษานี้ล่วงหน้า'},
-  save:      {zh:'儲存', en:'Save', th:'บันทึก'},
-  saved:     {zh:'✓ 已儲存', en:'✓ Saved', th:'✓ บันทึกแล้ว'},
+  save:      {zh:'保存', en:'Save', th:'บันทึก'},
+  saved:     {zh:'✓ 已保存', en:'✓ Saved', th:'✓ บันทึกแล้ว'},
 };
 const SCRIPT_GROUPS = [
   {label:{zh:'標準',en:'Standard',th:'มาตรฐาน'},scripts:[
     {id:'d',display:'देव',name:{zh:'天城體',en:'Devanagari',th:'เทวนาครี'},type:'pre'},
     {id:'t',display:'IAST',name:{zh:'IAST（拉丁）',en:'IAST (Latin)',th:'IAST'},type:'pre'},
-    {id:'h',display:'ไทย',name:{zh:'泰文（巴利）',en:'Thai (Pali)',th:'ไทย'},type:'pre'},
   ]},
   {label:{zh:'印度語支',en:'Indic Scripts',th:'อักษรอินเดีย'},scripts:[
-    {id:'bn',display:'বাংলা',name:{zh:'孟加拉文',en:'Bengali',th:'เบงกาลี'},type:'sans'},
-    {id:'gu',display:'ગુ',name:{zh:'古吉拉特文',en:'Gujarati',th:'คุชราต'},type:'sans'},
-    {id:'pa',display:'ਪੰਜਾਬੀ',name:{zh:'古木基文',en:'Gurmukhi',th:'คุรมุขี'},type:'sans'},
-    {id:'kn',display:'ಕ',name:{zh:'卡納達文',en:'Kannada',th:'กันนาดา'},type:'sans'},
-    {id:'ml',display:'മ',name:{zh:'馬拉雅拉姆文',en:'Malayalam',th:'มาลายาลัม'},type:'sans'},
-    {id:'or',display:'ଓ',name:{zh:'奧里亞文',en:'Oriya',th:'โอเดีย'},type:'sans'},
-    {id:'te',display:'తె',name:{zh:'泰盧固文',en:'Telugu',th:'เตลูกู'},type:'sans'},
-    {id:'ta',display:'தமி',name:{zh:'泰米爾文',en:'Tamil',th:'ทมิฬ'},type:'sans'},
-    {id:'si',display:'සිං',name:{zh:'僧伽羅文',en:'Sinhala',th:'สิงหล'},type:'sans'},
+    {id:'bn',display:'বাংলা',name:{zh:'孟加拉文',en:'Bengali',th:'เบงกาลี'},type:'sans',sans:'bengali'},
+    {id:'gu',display:'ગુ',name:{zh:'古吉拉特文',en:'Gujarati',th:'คุชราต'},type:'sans',sans:'gujarati'},
+    {id:'pa',display:'ਪੰਜਾਬੀ',name:{zh:'古木基文',en:'Gurmukhi',th:'คุรมุขี'},type:'sans',sans:'gurmukhi'},
+    {id:'kn',display:'ಕ',name:{zh:'卡納達文',en:'Kannada',th:'กันนาดา'},type:'sans',sans:'kannada'},
+    {id:'ml',display:'മ',name:{zh:'馬拉雅拉姆文',en:'Malayalam',th:'มาลายาลัม'},type:'sans',sans:'malayalam'},
+    {id:'or',display:'ଓ',name:{zh:'奧里亞文',en:'Oriya',th:'โอเดีย'},type:'sans',sans:'oriya'},
+    {id:'te',display:'తె',name:{zh:'泰盧固文',en:'Telugu',th:'เตลูกู'},type:'sans',sans:'telugu'},
+    {id:'ta',display:'தமி',name:{zh:'泰米爾文',en:'Tamil',th:'ทมิฬ'},type:'sans',sans:'tamil'},
+    {id:'si',display:'සිං',name:{zh:'僧伽羅文',en:'Sinhala',th:'สิงหล'},type:'sans',sans:'sinhala'},
   ]},
   {label:{zh:'學術羅馬轉寫',en:'Academic Romanization',th:'โรมันวิชาการ'},scripts:[
-    {id:'hk',display:'HK',name:{zh:'Harvard-Kyoto',en:'Harvard-Kyoto',th:'Harvard-Kyoto'},type:'sans'},
-    {id:'slp1',display:'SLP1',name:{zh:'SLP1',en:'SLP1',th:'SLP1'},type:'sans'},
-    {id:'itrans',display:'ITRANS',name:{zh:'ITRANS',en:'ITRANS',th:'ITRANS'},type:'sans'},
-    {id:'vel',display:'VEL',name:{zh:'Velthuis',en:'Velthuis',th:'Velthuis'},type:'sans'},
+    {id:'hk',display:'HK',name:{zh:'Harvard-Kyoto',en:'Harvard-Kyoto',th:'Harvard-Kyoto'},type:'sans',sans:'hk'},
+    {id:'slp1',display:'SLP1',name:{zh:'SLP1',en:'SLP1',th:'SLP1'},type:'sans',sans:'slp1'},
+    {id:'itrans',display:'ITRANS',name:{zh:'ITRANS',en:'ITRANS',th:'ITRANS'},type:'sans',sans:'itrans'},
+    {id:'vel',display:'VEL',name:{zh:'Velthuis',en:'Velthuis',th:'Velthuis'},type:'sans',sans:'velthuis'},
   ]},
   {label:{zh:'延伸（需聯網）',en:'Extended (online)',th:'ขยาย (ออนไลน์)'},scripts:[
-    {id:'tib_u',display:'ཀ',name:{zh:'藏文烏金體',en:'Tibetan Uchen',th:'ทิเบต'},type:'aksha'},
-    {id:'tib_w',display:'TIB',name:{zh:'藏文 Wylie',en:'Tibetan Wylie',th:'ไวลี'},type:'aksha'},
-    {id:'my',display:'မ',name:{zh:'緬甸文',en:'Burmese',th:'พม่า'},type:'aksha'},
-    {id:'km',display:'ក',name:{zh:'高棉文',en:'Khmer',th:'เขมร'},type:'aksha'},
-    {id:'ba',display:'ᬩ',name:{zh:'峇里文',en:'Balinese',th:'บาหลี'},type:'aksha'},
-    {id:'jv',display:'ꦗ',name:{zh:'爪哇文',en:'Javanese',th:'ชวา'},type:'aksha'},
-    {id:'gran',display:'𑌗',name:{zh:'格蘭塔文',en:'Grantha',th:'กรันถะ'},type:'aksha'},
-    {id:'sharada',display:'𑆯',name:{zh:'夏拉達文',en:'Sharada',th:'ชาราดา'},type:'aksha'},
-    {id:'siddham',display:'𑖭',name:{zh:'悉曇文',en:'Siddham',th:'สิทธัม'},type:'aksha'},
-    {id:'brahmi',display:'𑀩',name:{zh:'婆羅米文',en:'Brahmi',th:'พราหมี'},type:'aksha'},
-    {id:'mn_t',display:'ᠮ',name:{zh:'蒙古文（傳統）',en:'Mongolian',th:'มองโกล'},type:'aksha'},
+    {id:'tib_u',display:'ཀ',name:{zh:'藏文烏金體',en:'Tibetan Uchen',th:'ทิเบต'},type:'aksha',aksha:'Tibetan'},
+    {id:'my',display:'မ',name:{zh:'緬甸文',en:'Burmese',th:'พม่า'},type:'aksha',aksha:'Burmese'},
+    {id:'km',display:'ក',name:{zh:'高棉文',en:'Khmer',th:'เขมร'},type:'aksha',aksha:'Khmer'},
+    {id:'ba',display:'ᬩ',name:{zh:'峇里文',en:'Balinese',th:'บาหลี'},type:'aksha',aksha:'Balinese'},
+    {id:'jv',display:'ꦗ',name:{zh:'爪哇文',en:'Javanese',th:'ชวา'},type:'aksha',aksha:'Javanese'},
+    {id:'gran',display:'𑌗',name:{zh:'格蘭塔文',en:'Grantha',th:'กรันถะ'},type:'aksha',aksha:'Grantha'},
+    {id:'sharada',display:'𑆯',name:{zh:'夏拉達文',en:'Sharada',th:'ชาราดา'},type:'aksha',aksha:'Sharada'},
+    {id:'siddham',display:'𑖭',name:{zh:'悉曇文',en:'Siddham',th:'สิทธัม'},type:'aksha',aksha:'Siddham'},
+    {id:'brahmi',display:'𑀩',name:{zh:'婆羅米文',en:'Brahmi',th:'พราหมี'},type:'aksha',aksha:'Brahmi'},
+    {id:'mn_t',display:'ᠮ',name:{zh:'蒙古文（傳統）',en:'Mongolian',th:'มองโกล'},type:'aksha',aksha:'Mongolian'},
   ]},
 ];
 const TR_LANGS=[['zh-CN','中文（简）'],['zh-TW','中文（繁）'],['th','ภาษาไทย'],['ja','日本語'],['ko','한국어'],
@@ -110,6 +107,8 @@ const TR_LANGS=[['zh-CN','中文（简）'],['zh-TW','中文（繁）'],['th','�
   ['ru','Русский'],['mn','Монгол'],['bo','བོད་སྐད།'],['tr','Türkçe'],
   ['vi','Tiếng Việt'],['hi','हिन्दी'],['pt','Português'],['it','Italiano'],['id','Indonesia']];
 
+// 泰文轉寫已下線（260709）：舊存 pref.script==='h' → 回退天城體
+if(pref.script === 'h') pref.script = 'd';
 const curScript = pref.script || 'd';
 const curLang = pref.trLang || (L==='th'?'th':L==='en'?'fr':'zh-CN');
 
@@ -142,12 +141,48 @@ document.getElementById('prefScriptGroups').addEventListener('change', e => {
   document.querySelectorAll('.pref-opt').forEach(o => o.classList.toggle('sel', o.querySelector('input').value === e.target.value));
 });
 
+// 反映當前 pref 到界面（服務器水合後重選）
+function applySelection(){
+  const s = pref.script || 'd';
+  document.querySelectorAll('.pref-opt').forEach(o => {
+    const inp = o.querySelector('input');
+    inp.checked = (inp.value === s);
+    o.classList.toggle('sel', inp.value === s);
+  });
+  if (pref.trLang) langSel.value = pref.trLang;
+}
+
+// 服務器同步：登錄用戶的顯示偏好跨設備漫遊（與學生站 /learn 共用同一 /api/prefs blob）。
+// 未登錄 401 靜默忽略，一切照舊走 localStorage。
+fetch('/api/prefs', {headers:{Accept:'application/json'}})
+  .then(r => r.ok ? r.json() : null)
+  .then(d => {
+    if (d && d.data) {
+      if (d.data.script) pref.script = d.data.script;
+      if (d.data.trLang) pref.trLang = d.data.trLang;
+      localStorage.setItem(PREF_KEY, JSON.stringify(pref));
+      applySelection();
+    }
+  }).catch(() => {});
+
+function pushPrefs(){   // 先讀回再併入，避免覆蓋學生站寫的 learnScript
+  fetch('/api/prefs', {headers:{Accept:'application/json'}})
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      const data = (d && d.data) || {};
+      data.script = pref.script; data.trLang = pref.trLang;
+      fetch('/api/prefs', {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({data: data, updated: Date.now()})}).catch(() => {});
+    }).catch(() => {});
+}
+
 // Save
 document.getElementById('prefSave').addEventListener('click', () => {
   const sc = document.querySelector('input[name="rdsc"]:checked');
   if(sc) pref.script = sc.value;
   pref.trLang = langSel.value;
   localStorage.setItem(PREF_KEY, JSON.stringify(pref));
+  pushPrefs();
   const ok = document.getElementById('prefOk');
   ok.textContent = STRINGS.saved[L];
   ok.style.display = '';

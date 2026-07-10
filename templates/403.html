@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ t('forbidden_h') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>{{ t('forbidden_h') }}</h1>
+    <p class="sub">{{ t('forbidden_msg') }}</p>
+    <p class="auth-foot"><a href="{{ url_for('main.dashboard') }}">{{ t('forbidden_back') }}</a></p>
+  </div>
+</div>
+{% endblock %}

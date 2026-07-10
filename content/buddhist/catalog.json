@@ -1,0 +1,46 @@
+{
+ "texts": [
+  {
+   "uid": "snp1.8",
+   "acronym": "Snp 1.8",
+   "title": {
+    "pli": "Mettasutta",
+    "en": "The Discourse on Love",
+    "th": "พระสูตรว่าด้วยเมตตา"
+   },
+   "collection": {
+    "zh": "小部 · 經集 1.8",
+    "en": "Khuddaka Nikāya · Suttanipāta 1.8",
+    "th": "ขุททกนิกาย · สุตตนิบาต 1.8"
+   },
+   "blurb": {
+    "zh": "《慈經》——最著名的慈心（mettā）誦文，泰國家喻戶曉；偈頌體，短，適合初學。",
+    "en": "The Mettasutta — the beloved discourse on loving-kindness recited throughout Thailand; short verse, ideal for beginners.",
+    "th": "เมตตสูตร — พระสูตรว่าด้วยเมตตาอันเป็นที่รู้จักทั่วไทย บทกวีสั้น เหมาะสำหรับผู้เริ่มต้น"
+   },
+   "verse": true,
+   "n_segments": 41
+  },
+  {
+   "uid": "mn26",
+   "acronym": "MN 26",
+   "title": {
+    "pli": "Pāsarāsisutta",
+    "en": "The Noble Quest",
+    "th": "การแสวงหาอันประเสริฐ"
+   },
+   "collection": {
+    "zh": "中部 26",
+    "en": "Majjhima Nikāya 26",
+    "th": "มัชฌิมนิกาย 26"
+   },
+   "blurb": {
+    "zh": "《聖求經》（Ariyapariyesanā / Pāsarāsi）——佛陀自述出家、尋道、成道與初轉法輪。中部長經，散文。",
+    "en": "The Noble Quest (Ariyapariyesanā / Pāsarāsi) — the Buddha's own account of his going forth, search, awakening, and first teaching. A long prose discourse.",
+    "th": "การแสวงหาอันประเสริฐ (อริยปริเยสนา / ปาสราสิ) — เรื่องราวการออกบวช การแสวงหา การตรัสรู้ และการแสดงธรรมครั้งแรก จากพระโอษฐ์ พระสูตรร้อยแก้วขนาดยาว"
+   },
+   "verse": false,
+   "n_segments": 363
+  }
+ ]
+}

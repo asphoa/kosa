@@ -5,10 +5,17 @@
 
 不做 sandhi 拆分（連寫的需手動空格分開）；單個屈折詞的分析很可靠。
 """
+import json
 import re
 import sqlite3
 import unicodedata
 from . import config
+
+# 詞根引用統一擴鍵表（零級→guṇa 單向）。模塊級一次加載；缺失則空(不擴)。
+try:
+    _ROOT_EXPAND = json.loads(config.ROOT_EXPANSION.read_text(encoding="utf-8"))
+except Exception:
+    _ROOT_EXPAND = {}
 
 # ── Velthuis-Huet（Heritage 內部轉寫）→ IAST ──────────────────────────────────
 # Heritage 的 stem/root 列用 VH；form 列已是 IAST。homonym 以 #N 標記。
@@ -35,6 +42,56 @@ def normalize(word: str) -> str:
     w = unicodedata.normalize("NFC", word).strip()
     w = w.strip(".,;:!?।॥()[]{}\"'“”‘’—–-")  # 含 danda । ॥
     return w
+
+
+# ── 天城體 → IAST 確定性轉寫（零依賴；語法庫存 IAST，點天城體詞須先轉）─────
+_DEVA_VOWEL = {"अ": "a", "आ": "ā", "इ": "i", "ई": "ī", "उ": "u", "ऊ": "ū",
+               "ऋ": "ṛ", "ॠ": "ṝ", "ऌ": "ḷ", "ॡ": "ḹ", "ए": "e", "ऐ": "ai",
+               "ओ": "o", "औ": "au", "ऍ": "e", "ऑ": "o"}
+_DEVA_MATRA = {"ा": "ā", "ि": "i", "ी": "ī", "ु": "u", "ू": "ū", "ृ": "ṛ",
+               "ॄ": "ṝ", "ॢ": "ḷ", "ॣ": "ḹ", "े": "e", "ै": "ai", "ो": "o",
+               "ौ": "au", "ॅ": "e", "ॉ": "o"}
+_DEVA_CONS = {"क": "k", "ख": "kh", "ग": "g", "घ": "gh", "ङ": "ṅ", "च": "c",
+              "छ": "ch", "ज": "j", "झ": "jh", "ञ": "ñ", "ट": "ṭ", "ठ": "ṭh",
+              "ड": "ḍ", "ढ": "ḍh", "ण": "ṇ", "त": "t", "थ": "th", "द": "d",
+              "ध": "dh", "न": "n", "प": "p", "फ": "ph", "ब": "b", "भ": "bh",
+              "म": "m", "य": "y", "र": "r", "ल": "l", "व": "v", "श": "ś",
+              "ष": "ṣ", "स": "s", "ह": "h", "ळ": "ḷ", "क़": "q", "ख़": "kh",
+              "ग़": "g", "ज़": "z", "ड़": "ṛ", "ढ़": "ṛh", "फ़": "f", "य़": "y"}
+_DEVA_SIGN = {"ं": "ṃ", "ः": "ḥ", "ँ": "m̐", "ऽ": "'"}
+_VIRAMA = "्"
+
+
+def deva_to_iast(s: str) -> str:
+    """把天城體字串逐字轉為 IAST。非天城體字元原樣保留。"""
+    out = []
+    i, n = 0, len(s)
+    while i < n:
+        c = s[i]
+        if c in _DEVA_CONS:
+            out.append(_DEVA_CONS[c])
+            nxt = s[i + 1] if i + 1 < n else ""
+            if nxt == _VIRAMA:
+                i += 2
+            elif nxt in _DEVA_MATRA:
+                out.append(_DEVA_MATRA[nxt]); i += 2
+            else:
+                out.append("a"); i += 1
+        elif c in _DEVA_VOWEL:
+            out.append(_DEVA_VOWEL[c]); i += 1
+        elif c in _DEVA_MATRA:
+            out.append(_DEVA_MATRA[c]); i += 1
+        elif c in _DEVA_SIGN:
+            out.append(_DEVA_SIGN[c]); i += 1
+        elif "०" <= c <= "९":
+            out.append(chr(ord("0") + ord(c) - ord("०"))); i += 1
+        else:
+            out.append(c); i += 1
+    return "".join(out)
+
+
+def has_devanagari(s: str) -> bool:
+    return any("ऀ" <= ch <= "ॿ" for ch in s)
 
 
 # ── 連接（每次調用開只讀連接，waitress 多線程安全）─────────────────────────────
@@ -189,15 +246,19 @@ def _glosses(lemmas, conn, lang="en", sel=None):
     out = []
     taken = 0
     for lemma in lemmas:
+        # 零級→guṇa 擴鍵：查 lemma 本身 + 其 guṇa 詞頭別名（德系詞典把 kṛ 立目爲 kar）
+        keys = [lemma] + [a for a in _ROOT_EXPAND.get(lemma, []) if a != lemma]
+        ph = ",".join("?" * len(keys))
         rows = conn.execute(
-            "SELECT dict, page, homonym, body FROM entries WHERE canonical_key=?",
-            (lemma,)
+            f"SELECT dict, page, homonym, body, canonical_key FROM entries "
+            f"WHERE canonical_key IN ({ph})",
+            keys
         ).fetchall()
         if not rows:
             continue
         by_dict = {}
-        for dct, page, hom, body in rows:
-            by_dict.setdefault(dct, []).append((page, body))
+        for dct, page, hom, body, ck in rows:
+            by_dict.setdefault(dct, []).append((page, body, ck))
         if sel:
             order = [d for d in gloss_order if d in by_dict]
         else:
@@ -207,11 +268,16 @@ def _glosses(lemmas, conn, lang="en", sel=None):
             if taken >= cap:
                 break
             senses = by_dict[dct]
-            html = "".join(b for _, b in senses)
+            # 原始 CDSL 詞典（如英文 MW）把每個 ¦ 義項存成獨立一行；用空格分隔拼接，
+            # 否則上一義項末尾的 token 會撞上下一義項開頭（如 <ls>Inscr.</ls> + <s>vīra—sena</s>
+            # → 「Inscr.vīra—sena」）。結構化單行詞典（泰語 MW、Heritage）只有一行，join 不加分隔、不受影響。
+            html = " ".join(b.strip() for _, b, _ in senses)
+            via = sorted({ck for _, _, ck in senses if ck != lemma})   # 經 guṇa 別名命中者
             out.append({
                 "lemma": lemma, "dict": dct,
                 "page": senses[0][0] or "",
                 "html": html,
+                "via_guna": via,   # 空=直接命中零級;非空=經 kar 側 guṇa 詞頭
             })
             taken += 1
         if taken >= cap:
@@ -220,6 +286,8 @@ def _glosses(lemmas, conn, lang="en", sel=None):
 
 
 def analyze(word: str, lang: str = "en", sel=None) -> dict:
+    if has_devanagari(word):          # 點天城體詞 → 先轉 IAST 再查（語法庫存 IAST）
+        word = deva_to_iast(word)
     w = normalize(word)
     if not w:
         return {"word": word, "analyses": [], "glosses": [], "lemmas": []}

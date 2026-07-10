@@ -1,6 +1,6 @@
 """Flask 應用工廠。"""
-from flask import Flask, g, request, make_response
-from . import config, db, auth, i18n
+from flask import Flask, g, request, make_response, render_template
+from . import config, db, auth, i18n, access
 
 
 def create_app():
@@ -20,6 +20,13 @@ def create_app():
     def _load_user():
         auth.load_current_user()
         g.lang = i18n.resolve_lang()
+        # 內容分級門控：受限用戶（無邀請碼註冊者）直訪 members 板塊 → 403。
+        # 放在用戶加載之後；abort() 會拋 HTTPException 交給 403 handler。
+        return access.enforce()
+
+    @app.errorhandler(403)
+    def _forbidden(e):
+        return render_template("403.html"), 403
 
     @app.after_request
     def _persist_lang(resp):
@@ -43,9 +50,10 @@ def create_app():
             "SITE_LICENSE_URL": config.SITE_LICENSE_URL,
             "t": i18n.t,
             "lang": g.get("lang", i18n.DEFAULT_LANG),
-            "html_lang": i18n.HTML_LANG.get(g.get("lang", i18n.DEFAULT_LANG), "zh-Hans"),
+            "html_lang": i18n.HTML_LANG.get(g.get("lang", i18n.DEFAULT_LANG), "zh-Hant"),
             "status_label": i18n.status_label,
             "lang_switch": i18n.lang_switch,
+            "can_see": access.can_see,   # 導航門控：{% if can_see('library') %}
         }
 
     from .views_auth import bp as auth_bp
@@ -57,6 +65,11 @@ def create_app():
     from .views_refs import bp as refs_bp
     from .views_drill import bp as drill_bp
     from .views_learn import bp as learn_bp
+    from .views_progress import bp as progress_bp
+    from .views_hub import bp as hub_bp
+    from .views_tools import bp as tools_bp
+    from .views_spoken import bp as spoken_bp
+    from .views_contact import bp as contact_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
     app.register_blueprint(admin_bp)
@@ -66,6 +79,11 @@ def create_app():
     app.register_blueprint(refs_bp)
     app.register_blueprint(drill_bp)
     app.register_blueprint(learn_bp)
+    app.register_blueprint(progress_bp)
+    app.register_blueprint(hub_bp)
+    app.register_blueprint(tools_bp)
+    app.register_blueprint(spoken_bp)
+    app.register_blueprint(contact_bp)
 
     @app.template_filter("filesize")
     def _filesize_filter(size):

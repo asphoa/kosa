@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>我的進度 · pāṭha</title>
+<link rel="stylesheet" href="assets/style.css">
+<script>window.__I18N={"kosa":"kośa：{n} 詞"}</script>
+<style>
+.me-wrap{max-width:760px;margin:1.4rem auto;padding:0 1rem}
+.me-hi{font-size:1.5rem;color:var(--anchor);font-family:var(--iast);margin:.2rem 0 .1rem}
+.me-sub{color:var(--soft);font-size:.9rem;margin-bottom:1.2rem}
+.me-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem}
+.me-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem}
+.me-num{font-size:2rem;font-weight:700;line-height:1.1}
+.me-lbl{font-size:.82rem;color:var(--soft);margin-top:.2rem}
+.me-card.kosa .me-num{color:var(--kosa)} .me-card.done .me-num{color:var(--story)}
+.me-card.week .me-num{color:var(--build)} .me-card.srs .me-num{color:var(--anchor)}
+.me-card.drill .me-num{color:var(--cryst)}
+.me-card a{display:inline-block;margin-top:.5rem;font-size:.82rem;color:var(--build)}
+.me-gate{background:var(--anchor-bg);border:1px solid #eadcae;border-radius:14px;padding:1.4rem;text-align:center}
+.me-gate .btn{display:inline-block;background:var(--anchor);color:#fff;padding:.55rem 1.4rem;border-radius:10px;margin-top:.7rem;font-weight:600}
+.me-gate .btn.alt{background:none;color:var(--soft);border:1px solid var(--line)}
+.me-bar{height:8px;background:#efe9dc;border-radius:99px;overflow:hidden;margin-top:.5rem}
+.me-bar>i{display:block;height:100%;background:var(--story);border-radius:99px}
+.me-tools{margin-top:1.4rem;display:flex;gap:.5rem;flex-wrap:wrap}
+.me-tools a{border:1px solid var(--line);border-radius:10px;padding:.5rem .9rem;font-size:.9rem;color:var(--ink);background:var(--card)}
+.me-tools a:hover{background:#efeae0}
+</style>
+</head>
+<body data-lang="zh">
+<header class="topbar">
+<a class="brand" href="index.html">पाठ <span>pāṭha · 梵語學堂</span></a>
+<nav class="topnav"><a href="aksara.html">字橋</a><a href="sandhi.html">連聲</a><a href="reader.html">閱讀</a><a href="tools.html">帶走</a><a href="loanwords.html">借詞</a><a href="/static/reader/srs.html">生詞本</a><a href="/static/reader/drill.html">詞形操練</a></nav>
+<nav class="langsw"><a class="lgsw on" href="me.html">中</a><a class="lgsw" href="en/me.html">EN</a><a class="lgsw" href="th/me.html">ไทย</a></nav>
+<div class="prog" id="prog"></div>
+</header>
+<main>
+<div class="me-wrap" id="me-root">
+  <div class="me-sub">載入中…</div>
+</div>
+</main>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+  "use strict";
+  var root = document.getElementById("me-root");
+  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function ls(k){try{return JSON.parse(localStorage.getItem(k)||"[]");}catch(e){return [];}}
+  function getJSON(u){return fetch(u,{headers:{Accept:"application/json"}}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
+  var TOTAL_LESSONS=40;
+
+  function gate(){
+    root.innerHTML=
+      '<div class="me-gate">'+
+      '<h2 style="margin:.2rem 0;color:var(--anchor)">登錄後查看你的學習進度</h2>'+
+      '<p style="color:var(--soft)">用老師發的班級邀請碼註冊，進度會自動跨設備同步（手機、平板、電腦通用）；認領的詞、完成的課、生詞本與操練成績都會保存在你的帳號下。</p>'+
+      '<div><a class="btn" href="/register">用班級碼註冊</a> <a class="btn alt" href="/login">已有帳號 · 登錄</a></div>'+
+      '</div>'+
+      '<div class="me-tools">'+
+        '<a href="index.html">← 課程脊柱</a><a href="/static/reader/srs.html">生詞本</a>'+
+        '<a href="/static/reader/">閱讀庫</a>'+
+      '</div>';
+  }
+
+  function sum(o){var t=0;for(var k in o)t+=(+o[k]||0);return t;}
+
+  function render(who, learn, srs, drill){
+    var kosa=(learn&&learn.kosa)||ls("paatha_kosa_v1");
+    var done=(learn&&learn.done)||ls("paatha_done_v1");
+    var week=(learn&&learn.week)||parseInt(localStorage.getItem("paatha_week")||"0",10)||0;
+    var pct=Math.round((done.length/TOTAL_LESSONS)*100);
+    var bank=(srs&&srs.bank)||[]; var rev=sum((srs&&srs.log)||{});
+    var dcards=(drill&&drill.cards)?Object.keys(drill.cards).length:0;
+    var drev=sum((drill&&drill.log)||{});
+    root.innerHTML=
+      '<h1 class="me-hi">'+esc(who.name)+' · namaste</h1>'+
+      '<p class="me-sub">你的學習進度（已登錄，跨設備同步中）</p>'+
+      '<div class="me-grid">'+
+        card("kosa",kosa.length,"認領入 kośa 的詞","index.html","去認領更多 →")+
+        card("done",done.length+" / "+TOTAL_LESSONS,"完成的課",null,null,pct)+
+        card("week",week?("第 "+week+" 週"):"—","當前進度週","index.html","在脊柱上標記 →")+
+        card("srs",bank.length,"生詞本詞數（復習 "+rev+" 次）","/static/reader/srs.html","去復習 →")+
+        card("drill",dcards,"操練過的詞形（判分 "+drev+" 次）","/static/reader/drill.html","去操練 →")+
+      '</div>'+
+      '<div class="me-tools">'+
+        '<a href="index.html">← 課程脊柱</a>'+
+        '<a href="/reader">解析閱讀</a>'+
+        '<a href="/static/reader/">閱讀庫</a>'+
+        '<a href="/dictionaries">詞典庫</a>'+
+      '</div>';
+  }
+  function card(cls,num,lbl,href,link,pct){
+    var h='<div class="me-card '+cls+'"><div class="me-num">'+esc(num)+'</div><div class="me-lbl">'+esc(lbl)+'</div>';
+    if(pct!=null)h+='<div class="me-bar"><i style="width:'+pct+'%"></i></div>';
+    if(href&&link)h+='<a href="'+href+'">'+esc(link)+'</a>';
+    return h+'</div>';
+  }
+
+  getJSON("/api/whoami").then(function(who){
+    if(!who||!who.auth){ gate(); return; }
+    Promise.all([getJSON("/api/learn/progress"),getJSON("/api/srs"),getJSON("/api/drill/progress")])
+      .then(function(res){
+        render(who,(res[0]&&res[0].data)||null,(res[1]&&res[1].data)||null,(res[2]&&res[2].data)||null);
+      });
+  });
+})();
+</script>
+</body>
+</html>

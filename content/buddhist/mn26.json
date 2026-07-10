@@ -1,0 +1,2419 @@
+{
+ "uid": "mn26",
+ "acronym": "MN 26",
+ "title": {
+  "pli": "Pāsarāsisutta",
+  "en": "The Noble Quest",
+  "th": "การแสวงหาอันประเสริฐ"
+ },
+ "collection": {
+  "zh": "中部 26",
+  "en": "Majjhima Nikāya 26",
+  "th": "มัชฌิมนิกาย 26"
+ },
+ "blurb": {
+  "zh": "《聖求經》（Ariyapariyesanā / Pāsarāsi）——佛陀自述出家、尋道、成道與初轉法輪。中部長經，散文。",
+  "en": "The Noble Quest (Ariyapariyesanā / Pāsarāsi) — the Buddha's own account of his going forth, search, awakening, and first teaching. A long prose discourse.",
+  "th": "การแสวงหาอันประเสริฐ (อริยปริเยสนา / ปาสราสิ) — เรื่องราวการออกบวช การแสวงหา การตรัสรู้ และการแสดงธรรมครั้งแรก จากพระโอษฐ์ พระสูตรร้อยแก้วขนาดยาว"
+ },
+ "verse": false,
+ "license": "CC0 1.0 Universal（公有領域）",
+ "source": "SuttaCentral · Bilara",
+ "source_url": "https://suttacentral.net/mn26",
+ "translators": {
+  "pli": "Mahāsaṅgīti Tipiṭaka (root-pli-ms)",
+  "th": "dhiranandi · SuttaCentral",
+  "en": "Bhikkhu Sujato · SuttaCentral"
+ },
+ "n_segments": 363,
+ "blocks": [
+  {
+   "n": "1",
+   "segs": [
+    {
+     "k": "mn26:1.1",
+     "pli": "Evaṁ me sutaṁ—",
+     "th": "ข้าพเจ้าได้รับฟังมาดังนี้",
+     "en": "So I have heard."
+    },
+    {
+     "k": "mn26:1.2",
+     "pli": "ekaṁ samayaṁ bhagavā sāvatthiyaṁ viharati jetavane anāthapiṇḍikassa ārāme.",
+     "th": "ครั้งหนึ่ง พระพุทธเจ้าประทับอยู่ที่พระวิหารเชตวัน อารามของอนาถบิณฑิกเศรษฐี กรุงสาวัตถี",
+     "en": "At one time the Buddha was staying near Sāvatthī in Jeta’s Grove, Anāthapiṇḍika’s monastery."
+    }
+   ]
+  },
+  {
+   "n": "2",
+   "segs": [
+    {
+     "k": "mn26:2.1",
+     "pli": "Atha kho bhagavā pubbaṇhasamayaṁ nivāsetvā pattacīvaramādāya sāvatthiṁ piṇḍāya pāvisi.",
+     "th": "ในเวลาเช้า เมื่อพระพุทธเจ้าทรงนุ่งห่มเรียบร้อยแล้ว ทรงถือบาตรและจีวร เสด็จเข้าไปบิณฑบาตในกรุงสาวัตถี",
+     "en": "Then the Buddha robed up in the morning and, taking his bowl and robe, entered Sāvatthī for alms."
+    },
+    {
+     "k": "mn26:2.2",
+     "pli": "Atha kho sambahulā bhikkhū yenāyasmā ānando tenupasaṅkamiṁsu; upasaṅkamitvā āyasmantaṁ ānandaṁ etadavocuṁ:",
+     "th": "ภิกษุจำนวนหนึ่งได้เข้าไปหาพระอานนท์ และกล่าวกับท่านว่า",
+     "en": "Then several mendicants went up to Venerable Ānanda and said to him,"
+    },
+    {
+     "k": "mn26:2.3",
+     "pli": "“cirassutā no, āvuso ānanda, bhagavato sammukhā dhammī kathā.",
+     "th": "“ท่านอานนท์ พวกเราไม่ได้ฟังธรรมเฉพาะพระพักตร์พระพุทธเจ้ามานานแล้ว",
+     "en": "“Reverend, it’s been a long time since we’ve heard a Dhamma talk from the Buddha."
+    },
+    {
+     "k": "mn26:2.4",
+     "pli": "Sādhu mayaṁ, āvuso ānanda, labheyyāma bhagavato sammukhā dhammiṁ kathaṁ savanāyā”ti.",
+     "th": "ท่านอานนท์ ขอให้พวกเราได้ฟังธรรมจากพระพุทธเจ้าโดยตรงเถิด”",
+     "en": "It would be good if we got to hear a Dhamma talk from the Buddha.”"
+    },
+    {
+     "k": "mn26:2.5",
+     "pli": "“Tena hāyasmanto yena rammakassa brāhmaṇassa assamo tenupasaṅkamatha;",
+     "th": "“ถ้าเช่นนั้น พวกท่านจงไปยังอาศรมของพราหมณ์ชื่อรัมมกะ",
+     "en": "“Well then, reverends, go to the brahmin Rammaka’s hermitage."
+    },
+    {
+     "k": "mn26:2.6",
+     "pli": "appeva nāma labheyyātha bhagavato sammukhā dhammiṁ kathaṁ savanāyā”ti.",
+     "th": "บางที ท่านอาจจะได้ฟังธรรมจากพระพุทธเจ้าโดยตรง”",
+     "en": "Hopefully you’ll get to hear a Dhamma talk from the Buddha.”"
+    },
+    {
+     "k": "mn26:2.7",
+     "pli": "“Evamāvuso”ti kho te bhikkhū āyasmato ānandassa paccassosuṁ.",
+     "th": "ภิกษุเหล่านั้นรับคำพระอานนท์",
+     "en": "“Yes, reverend,” they replied."
+    }
+   ]
+  },
+  {
+   "n": "3",
+   "segs": [
+    {
+     "k": "mn26:3.1",
+     "pli": "Atha kho bhagavā sāvatthiyaṁ piṇḍāya caritvā pacchābhattaṁ piṇḍapātapaṭikkanto āyasmantaṁ ānandaṁ āmantesi:",
+     "th": "เมื่อพระพุทธเจ้าเสด็จกลับจากบิณฑบาตและฉันภัตตาหารแล้ว  พระองค์ตรัสกับพระอานนท์ว่า",
+     "en": "Then, after the meal, on his return from almsround, the Buddha addressed Ānanda,"
+    },
+    {
+     "k": "mn26:3.2",
+     "pli": "“āyāmānanda, yena pubbārāmo migāramātupāsādo tenupasaṅkamissāma divāvihārāyā”ti.",
+     "th": "“อานนท์ เราไปยังปราสาทของมารดาแห่งมิคาระในบุพพาราม เพื่อพักกลางวันกันเถิด”",
+     "en": "“Come, Ānanda, let’s go to the stilt longhouse of Migāra’s mother in the Eastern Monastery for the day’s meditation.”"
+    },
+    {
+     "k": "mn26:3.3",
+     "pli": "“Evaṁ, bhante”ti kho āyasmā ānando bhagavato paccassosi.",
+     "th": "พระอานนท์ทูลรับพระดำรัส",
+     "en": "“Yes, sir,” Ānanda replied."
+    },
+    {
+     "k": "mn26:3.4",
+     "pli": "Atha kho bhagavā āyasmatā ānandena saddhiṁ yena pubbārāmo migāramātupāsādo tenupasaṅkami divāvihārāya.",
+     "th": "พระพุทธเจ้าจึงเสด็จพร้อมกับพระอานนท์ไปพักผ่อนกลางวันที่บุพพาราม",
+     "en": "So the Buddha went with Ānanda to the Eastern Monastery for the day’s meditation."
+    },
+    {
+     "k": "mn26:3.5",
+     "pli": "Atha kho bhagavā sāyanhasamayaṁ paṭisallānā vuṭṭhito āyasmantaṁ ānandaṁ āmantesi:",
+     "th": "ในเวลาเย็น พระพุทธเจ้าเสด็จออกจากที่พักผ่อน แล้วตรัสกับพระอานนท์ว่า",
+     "en": "In the late afternoon the Buddha came out of retreat and addressed Ānanda,"
+    },
+    {
+     "k": "mn26:3.6",
+     "pli": "“āyāmānanda, yena pubbakoṭṭhako tenupasaṅkamissāma gattāni parisiñcitun”ti.",
+     "th": "“อานนท์ เราไปอาบน้ำที่บุพพโกฏฐกะกันเถิด”",
+     "en": "“Come, Ānanda, let’s go to the eastern gate to bathe.”"
+    },
+    {
+     "k": "mn26:3.7",
+     "pli": "“Evaṁ, bhante”ti kho āyasmā ānando bhagavato paccassosi.",
+     "th": "พระอานนท์ทูลรับพระดำรัส",
+     "en": "“Yes, sir,” Ānanda replied."
+    },
+    {
+     "k": "mn26:3.8",
+     "pli": "Atha kho bhagavā āyasmatā ānandena saddhiṁ yena pubbakoṭṭhako tenupasaṅkami gattāni parisiñcituṁ.",
+     "th": "พระพุทธเจ้าจึงเสด็จไปสรงน้ำที่ท่าบุพพโกฏฐกะกับพระอานนท์",
+     "en": "So the Buddha went with Ānanda to the eastern gate to bathe."
+    },
+    {
+     "k": "mn26:3.9",
+     "pli": "Pubbakoṭṭhake gattāni parisiñcitvā paccuttaritvā ekacīvaro aṭṭhāsi gattāni pubbāpayamāno.",
+     "th": "เมื่อสรงน้ำเสร็จแล้ว พระองค์กลับมาทรงจีวร ประทับพักพระวรกายให้แห้ง",
+     "en": "When he had bathed and emerged from the water he stood in one robe drying his limbs."
+    },
+    {
+     "k": "mn26:3.10",
+     "pli": "Atha kho āyasmā ānando bhagavantaṁ etadavoca:",
+     "th": "พระอานนท์ได้กราบทูลพระพุทธเจ้าว่า",
+     "en": "Then Ānanda said to the Buddha,"
+    },
+    {
+     "k": "mn26:3.11",
+     "pli": "“ayaṁ, bhante, rammakassa brāhmaṇassa assamo avidūre.",
+     "th": "“ข้าแต่พระองค์ผู้เจริญ อาศรมของพราหมณ์ชื่อ รัมมกะ อยู่ไม่ไกลจากที่นี่",
+     "en": "“Sir, the hermitage of the brahmin Rammaka is nearby."
+    },
+    {
+     "k": "mn26:3.12",
+     "pli": "Ramaṇīyo, bhante, rammakassa brāhmaṇassa assamo;",
+     "th": "เป็นสถานที่น่ารื่นรมย์",
+     "en": "It’s so delightful,"
+    },
+    {
+     "k": "mn26:3.13",
+     "pli": "pāsādiko, bhante, rammakassa brāhmaṇassa assamo.",
+     "th": "และน่าเลื่อมใส",
+     "en": "so lovely."
+    },
+    {
+     "k": "mn26:3.14",
+     "pli": "Sādhu, bhante, bhagavā yena rammakassa brāhmaṇassa assamo tenupasaṅkamatu anukampaṁ upādāyā”ti.",
+     "th": "ขอพระองค์ทรงกรุณาเสด็จไปด้วยเถิด”",
+     "en": "Please visit it out of sympathy.”"
+    },
+    {
+     "k": "mn26:3.15",
+     "pli": "Adhivāsesi bhagavā tuṇhībhāvena.",
+     "th": "พระพุทธเจ้าทรงนิ่งเป็นการตอบรับ",
+     "en": "The Buddha consented with silence."
+    }
+   ]
+  },
+  {
+   "n": "4",
+   "segs": [
+    {
+     "k": "mn26:4.1",
+     "pli": "Atha kho bhagavā yena rammakassa brāhmaṇassa assamo tenupasaṅkami.",
+     "th": "แล้วจึงเสด็จไปยังอาศรมของรัมมกพราหมณ์",
+     "en": "He went to the brahmin Rammaka’s hermitage."
+    },
+    {
+     "k": "mn26:4.2",
+     "pli": "Tena kho pana samayena sambahulā bhikkhū rammakassa brāhmaṇassa assame dhammiyā kathāya sannisinnā honti.",
+     "th": "ขณะนั้น ภิกษุหลายรูปกำลังนั่งสนทนาธรรมกันอยู่ในอาศรมนั้น",
+     "en": "Now at that time several mendicants were sitting together in the hermitage talking about the teaching."
+    },
+    {
+     "k": "mn26:4.3",
+     "pli": "Atha kho bhagavā bahidvārakoṭṭhake aṭṭhāsi kathāpariyosānaṁ āgamayamāno.",
+     "th": "พระพุทธเจ้าจึงประทับยืนอยู่ด้านนอกซุ้มประตู ทรงคอยให้ภิกษุเหล่านั้นสนทนากันจบ",
+     "en": "The Buddha stood outside the door waiting for the talk to end."
+    },
+    {
+     "k": "mn26:4.4",
+     "pli": "Atha kho bhagavā kathāpariyosānaṁ viditvā ukkāsitvā aggaḷaṁ ākoṭesi.",
+     "th": "เมื่อทรงทราบว่า ภิกษุเหล่านั้นสนทนากันจบแล้ว จึงทรงกระแอม แล้วเคาะบานประตู",
+     "en": "When he knew the talk had ended he cleared his throat and knocked on the door-panel."
+    },
+    {
+     "k": "mn26:4.5",
+     "pli": "Vivariṁsu kho te bhikkhū bhagavato dvāraṁ.",
+     "th": "ภิกษุเหล่านั้นเปิดประตูรับพระพุทธเจ้า",
+     "en": "The mendicants opened the door for the Buddha,"
+    },
+    {
+     "k": "mn26:4.6",
+     "pli": "Atha kho bhagavā rammakassa brāhmaṇassa assamaṁ pavisitvā paññatte āsane nisīdi.",
+     "th": "พระองค์จึงเสด็จเข้าไปในอาศรมของรัมมกพราหมณ์ ประทับนั่งบนอาสนะที่ได้จัดไว้",
+     "en": "and he entered the hermitage, where he sat on the seat spread out"
+    },
+    {
+     "k": "mn26:4.7",
+     "pli": "Nisajja kho bhagavā bhikkhū āmantesi:",
+     "th": "แล้วตรัสถามภิกษุเหล่านั้นว่า",
+     "en": "and addressed the mendicants,"
+    },
+    {
+     "k": "mn26:4.8",
+     "pli": "“kāya nuttha, bhikkhave, etarahi kathāya sannisinnā? Kā ca pana vo antarākathā vippakatā”ti?",
+     "th": "“ภิกษุทั้งหลาย เมื่อครู่ พวกเธอนั่งสนทนากันด้วยเรื่องอะไร สนทนาเรื่องอะไรค้างไว้หรือ”",
+     "en": "“Mendicants, what were you sitting talking about just now? What conversation was left unfinished?”"
+    },
+    {
+     "k": "mn26:4.9",
+     "pli": "“Bhagavantameva kho no, bhante, ārabbha dhammī kathā vippakatā, atha bhagavā anuppatto”ti.",
+     "th": "“ข้าแต่พระองค์ผู้เจริญ สิ่งที่ข้าพระองค์ทั้งหลายสนทนาค้างอยู่นั้น คือ ปรารภถึงพระองค์ ก็พอดีพระองค์เสด็จมาถึง”",
+     "en": "“Sir, our unfinished discussion on the teaching was about the Buddha himself when the Buddha arrived.”"
+    },
+    {
+     "k": "mn26:4.10",
+     "pli": "“Sādhu, bhikkhave.",
+     "th": "“ดีแล้ว ภิกษุทั้งหลาย",
+     "en": "“Good, mendicants!"
+    },
+    {
+     "k": "mn26:4.11",
+     "pli": "Etaṁ kho, bhikkhave, tumhākaṁ patirūpaṁ kulaputtānaṁ saddhā agārasmā anagāriyaṁ pabbajitānaṁ yaṁ tumhe dhammiyā kathāya sannisīdeyyātha.",
+     "th": "การที่พวกเธอผู้เป็นกุลบุตรที่ได้ออกจากเรือนมาเป็นผู้ไม่มีเรือนและบวชเป็นบรรพชิตด้วยศรัทธา นั่งสนทนาธรรมกันนั้น เป็นสิ่งสมควรยิ่ง",
+     "en": "It’s appropriate for gentlemen like you, who have gone forth out of faith from the lay life to homelessness, to sit together and talk about the teaching."
+    },
+    {
+     "k": "mn26:4.12",
+     "pli": "Sannipatitānaṁ vo, bhikkhave, dvayaṁ karaṇīyaṁ—",
+     "th": "เมื่อพวกเธอนั่งอยู่ด้วยกัน ควรทำแค่หนึ่งในสองอย่างนี้ คือ",
+     "en": "When you’re sitting together you should do one of two things:"
+    },
+    {
+     "k": "mn26:4.13",
+     "pli": "dhammī vā kathā, ariyo vā tuṇhībhāvo.",
+     "th": "สนทนาธรรมกัน หรือ ดำรงอยู่ในความสงบเงียบอันประเสริฐ",
+     "en": "discuss the teachings or keep noble silence."
+    }
+   ]
+  },
+  {
+   "n": "5",
+   "segs": [
+    {
+     "k": "mn26:5.1",
+     "pli": "Dvemā, bhikkhave, pariyesanā—",
+     "th": "ภิกษุทั้งหลาย การแสวงหามี 2 อย่าง",
+     "en": "Mendicants, there are these two quests:"
+    },
+    {
+     "k": "mn26:5.2",
+     "pli": "ariyā ca pariyesanā, anariyā ca pariyesanā.",
+     "th": "การแสวงหาที่ประเสริฐ และการแสวงหาที่ไม่ประเสริฐ",
+     "en": "the noble quest and the ignoble quest."
+    },
+    {
+     "k": "mn26:5.3",
+     "pli": "Katamā ca, bhikkhave, anariyā pariyesanā?",
+     "th": "การแสวงหาที่ไม่ประเสริฐคืออะไร",
+     "en": "And what is the ignoble quest?"
+    },
+    {
+     "k": "mn26:5.4",
+     "pli": "Idha, bhikkhave, ekacco attanā jātidhammo samāno jātidhammaṁyeva pariyesati, attanā jarādhammo samāno jarādhammaṁyeva pariyesati, attanā byādhidhammo samāno byādhidhammaṁyeva pariyesati, attanā maraṇadhammo samāno maraṇadhammaṁyeva pariyesati, attanā sokadhammo samāno sokadhammaṁyeva pariyesati, attanā saṅkilesadhammo samāno saṅkilesadhammaṁyeva pariyesati.",
+     "th": "การแสวงหาที่ไม่ประเสริฐ คือ การที่คนบางคนซึ่งตนเองต้องเกิดใหม่ แต่ก็ยังใฝ่แสวงหาสิ่งที่อยู่ในวิสัยแห่งการเกิดใหม่เช่นกันอยู่นั่นแหละ  ตนเองต้องประสบความแก่ชรา ความเจ็บไข้ ความตาย ความเศร้าโศก และความหมองมัว แต่ก็ยังใฝ่แสวงหาสิ่งที่อยู่ในวิสัยแห่งสิ่งเหล่านี้เช่นกันอยู่นั่นแหละ",
+     "en": "It’s when someone who is themselves liable to be reborn seeks what is also liable to be reborn. Themselves liable to grow old, fall sick, die, sorrow, and become corrupted, they seek what is also liable to these things."
+    }
+   ]
+  },
+  {
+   "n": "6",
+   "segs": [
+    {
+     "k": "mn26:6.1",
+     "pli": "Kiñca, bhikkhave, jātidhammaṁ vadetha?",
+     "th": "ภิกษุทั้งหลาย สิ่งใดเรียกว่าอยู่ในวิสัยแห่งการเกิดใหม่น่ะหรือ",
+     "en": "And what should be described as liable to be reborn?"
+    },
+    {
+     "k": "mn26:6.2",
+     "pli": "Puttabhariyaṁ, bhikkhave, jātidhammaṁ, dāsidāsaṁ jātidhammaṁ, ajeḷakaṁ jātidhammaṁ, kukkuṭasūkaraṁ jātidhammaṁ, hatthigavāssavaḷavaṁ jātidhammaṁ, jātarūparajataṁ jātidhammaṁ.",
+     "th": "บุตร ภรรยา ทาสหญิง ทาสชาย แพะ แกะ ไก่ หมู ช้าง วัว ม้า ลา ทองคำ และเงิน เป็นสิ่งที่อยู่ในวิสัยแห่งการเกิดใหม่",
+     "en": "Partners and children, male and female bondservants, goats and sheep, chickens and pigs, elephants and cattle, and gold and currency are liable to be reborn."
+    },
+    {
+     "k": "mn26:6.3",
+     "pli": "Jātidhammā hete, bhikkhave, upadhayo.",
+     "th": "สิ่งในครอบครองเหล่านี้อยู่ในวิสัยแห่งการเกิดใหม่",
+     "en": "These attachments are liable to be reborn."
+    },
+    {
+     "k": "mn26:6.4",
+     "pli": "Etthāyaṁ gathito mucchito ajjhāpanno attanā jātidhammo samāno jātidhammaṁyeva pariyesati.",
+     "th": "ผู้ที่ติดพัน ลุ่มหลง หมกมุ่นในสิ่งดังกล่าว ทั้งที่ตนเองยังต้องเกิดใหม่นั้น ก็จะมัวแสวงหาสิ่งที่อยู่ในวิสัยแห่งการเกิดใหม่เช่นกัน",
+     "en": "Someone who is tied, infatuated, and attached to such things, themselves liable to being reborn, seeks what is also liable to be reborn."
+    }
+   ]
+  },
+  {
+   "n": "7",
+   "segs": [
+    {
+     "k": "mn26:7.1",
+     "pli": "Kiñca, bhikkhave, jarādhammaṁ vadetha?",
+     "th": "ภิกษุทั้งหลาย สิ่งใดเรียกว่าอยู่ในวิสัยแห่งความแก่ชราน่ะหรือ",
+     "en": "And what should be described as liable to grow old?"
+    },
+    {
+     "k": "mn26:7.2",
+     "pli": "Puttabhariyaṁ, bhikkhave, jarādhammaṁ, dāsidāsaṁ jarādhammaṁ, ajeḷakaṁ jarādhammaṁ, kukkuṭasūkaraṁ jarādhammaṁ, hatthigavāssavaḷavaṁ jarādhammaṁ, jātarūparajataṁ jarādhammaṁ.",
+     "th": "บุตร ภรรยา ทาสหญิง ทาสชาย แพะ แกะ ไก่ หมู ช้าง วัว ม้า ลา ทองคำ และเงิน เป็นสิ่งที่อยู่ในวิสัยแห่งความแก่ชรา",
+     "en": "Partners and children, male and female bondservants, goats and sheep, chickens and pigs, elephants and cattle, and gold and currency are liable to grow old."
+    },
+    {
+     "k": "mn26:7.3",
+     "pli": "Jarādhammā hete, bhikkhave, upadhayo.",
+     "th": "สิ่งในครอบครองเหล่านี้อยู่ในวิสัยแห่งความแก่ชรา",
+     "en": "These attachments are liable to grow old."
+    },
+    {
+     "k": "mn26:7.4",
+     "pli": "Etthāyaṁ gathito mucchito ajjhāpanno attanā jarādhammo samāno jarādhammaṁyeva pariyesati.",
+     "th": "ผู้ที่ติดพัน ลุ่มหลง หมกมุ่นในสิ่งดังกล่าว ทั้งที่ตนเองยังต้องแก่ชรานั้น ก็จะมัวแสวงหาสิ่งที่อยู่ในวิสัยแห่งความแก่ชราเช่นกัน",
+     "en": "Someone who is tied, infatuated, and attached to such things, themselves liable to grow old, seeks what is also liable to grow old."
+    }
+   ]
+  },
+  {
+   "n": "8",
+   "segs": [
+    {
+     "k": "mn26:8.1",
+     "pli": "Kiñca, bhikkhave, byādhidhammaṁ vadetha?",
+     "th": "ภิกษุทั้งหลาย สิ่งใดเรียกว่าอยู่ในวิสัยแห่งความเจ็บไข้น่ะหรือ",
+     "en": "And what should be described as liable to fall sick?"
+    },
+    {
+     "k": "mn26:8.2",
+     "pli": "Puttabhariyaṁ, bhikkhave, byādhidhammaṁ, dāsidāsaṁ byādhidhammaṁ, ajeḷakaṁ byādhidhammaṁ, kukkuṭasūkaraṁ byādhidhammaṁ, hatthigavāssavaḷavaṁ byādhidhammaṁ.",
+     "th": "บุตร ภรรยา ทาสหญิง ทาสชาย แพะ แกะ ไก่ หมู ช้าง วัว ม้า ลา ทองคำ และเงิน เป็นสิ่งที่อยู่ในวิสัยแห่งความเจ็บไข้",
+     "en": "Partners and children, male and female bondservants, goats and sheep, chickens and pigs, and elephants and cattle are liable to fall sick."
+    },
+    {
+     "k": "mn26:8.3",
+     "pli": "Byādhidhammā hete, bhikkhave, upadhayo.",
+     "th": "สิ่งในครอบครองเหล่านี้อยู่ในวิสัยแห่งความเจ็บไข้",
+     "en": "These attachments are liable to fall sick."
+    },
+    {
+     "k": "mn26:8.4",
+     "pli": "Etthāyaṁ gathito mucchito ajjhāpanno attanā byādhidhammo samāno byādhidhammaṁyeva pariyesati.",
+     "th": "ผู้ที่ติดพัน ลุ่มหลง หมกมุ่นในสิ่งดังกล่าว ทั้งที่ตนเองยังต้องเจ็บไข้นั้น ก็จะมัวแสวงหาสิ่งที่อยู่ในวิสัยแห่งความเจ็บไข้เช่นกัน",
+     "en": "Someone who is tied, infatuated, and attached to such things, themselves liable to falling sick, seeks what is also liable to fall sick."
+    }
+   ]
+  },
+  {
+   "n": "9",
+   "segs": [
+    {
+     "k": "mn26:9.1",
+     "pli": "Kiñca, bhikkhave, maraṇadhammaṁ vadetha?",
+     "th": "ภิกษุทั้งหลาย สิ่งใดเรียกว่าอยู่ในวิสัยแห่งความตายน่ะหรือ",
+     "en": "And what should be described as liable to die?"
+    },
+    {
+     "k": "mn26:9.2",
+     "pli": "Puttabhariyaṁ, bhikkhave, maraṇadhammaṁ, dāsidāsaṁ maraṇadhammaṁ, ajeḷakaṁ maraṇadhammaṁ, kukkuṭasūkaraṁ maraṇadhammaṁ, hatthigavāssavaḷavaṁ maraṇadhammaṁ.",
+     "th": "บุตร ภรรยา ทาสหญิง ทาสชาย แพะ แกะ ไก่ หมู ช้าง วัว ม้า ลา ทองคำ และเงิน เป็นสิ่งที่อยู่ในวิสัยแห่งความตาย",
+     "en": "Partners and children, male and female bondservants, goats and sheep, chickens and pigs, and elephants and cattle are liable to die."
+    },
+    {
+     "k": "mn26:9.3",
+     "pli": "Maraṇadhammā hete, bhikkhave, upadhayo.",
+     "th": "สิ่งในครอบครองเหล่านี้อยู่ในวิสัยแห่งความตาย",
+     "en": "These attachments are liable to die."
+    },
+    {
+     "k": "mn26:9.4",
+     "pli": "Etthāyaṁ gathito mucchito ajjhāpanno attanā maraṇadhammo samāno maraṇadhammaṁyeva pariyesati.",
+     "th": "ผู้ที่ติดพัน ลุ่มหลง หมกมุ่นในสิ่งดังกล่าว ทั้งที่ตนเองยังต้องตายนั้น ก็จะมัวแสวงหาสิ่งที่อยู่ในวิสัยแห่งความตายเช่นกัน",
+     "en": "Someone who is tied, infatuated, and attached to such things, themselves liable to die, seeks what is also liable to die."
+    }
+   ]
+  },
+  {
+   "n": "10",
+   "segs": [
+    {
+     "k": "mn26:10.1",
+     "pli": "Kiñca, bhikkhave, sokadhammaṁ vadetha?",
+     "th": "ภิกษุทั้งหลาย สิ่งใดเรียกว่าอยู่ในวิสัยแห่งความเศร้าโศกน่ะหรือ",
+     "en": "And what should be described as liable to sorrow?"
+    },
+    {
+     "k": "mn26:10.2",
+     "pli": "Puttabhariyaṁ, bhikkhave, sokadhammaṁ, dāsidāsaṁ sokadhammaṁ, ajeḷakaṁ sokadhammaṁ, kukkuṭasūkaraṁ sokadhammaṁ, hatthigavāssavaḷavaṁ sokadhammaṁ.",
+     "th": "บุตร ภรรยา ทาสหญิง ทาสชาย แพะ แกะ ไก่ หมู ช้าง วัว ม้า ลา ทองคำ และเงิน เป็นสิ่งที่อยู่ในวิสัยแห่งความเศร้าโศก",
+     "en": "Partners and children, male and female bondservants, goats and sheep, chickens and pigs, and elephants and cattle are liable to sorrow."
+    },
+    {
+     "k": "mn26:10.3",
+     "pli": "Sokadhammā hete, bhikkhave, upadhayo.",
+     "th": "สิ่งในครอบครองเหล่านี้อยู่ในวิสัยแห่งความเศร้าโศก",
+     "en": "These attachments are liable to sorrow."
+    },
+    {
+     "k": "mn26:10.4",
+     "pli": "Etthāyaṁ gathito mucchito ajjhāpanno attanā sokadhammo samāno sokadhammaṁyeva pariyesati.",
+     "th": "ผู้ที่ติดพัน ลุ่มหลง หมกมุ่นในสิ่งดังกล่าว ทั้งที่ตนเองยังต้องเศร้าโศกนั้น ก็จะมัวแสวงหาสิ่งที่อยู่ในวิสัยแห่งความเศร้าโศกเช่นกัน",
+     "en": "Someone who is tied, infatuated, and attached to such things, themselves liable to sorrow, seeks what is also liable to sorrow."
+    }
+   ]
+  },
+  {
+   "n": "11",
+   "segs": [
+    {
+     "k": "mn26:11.1",
+     "pli": "Kiñca, bhikkhave, saṅkilesadhammaṁ vadetha?",
+     "th": "ภิกษุทั้งหลาย สิ่งใดเรียกว่าอยู่ในวิสัยแห่งการมีความหมองมัวหรือกิเลสน่ะหรือ",
+     "en": "And what should be described as liable to corruption?"
+    },
+    {
+     "k": "mn26:11.2",
+     "pli": "Puttabhariyaṁ, bhikkhave, saṅkilesadhammaṁ, dāsidāsaṁ saṅkilesadhammaṁ, ajeḷakaṁ saṅkilesadhammaṁ, kukkuṭasūkaraṁ saṅkilesadhammaṁ, hatthigavāssavaḷavaṁ saṅkilesadhammaṁ, jātarūparajataṁ saṅkilesadhammaṁ.",
+     "th": "บุตร ภรรยา ทาสหญิง ทาสชาย แพะ แกะ ไก่ หมู ช้าง วัว ม้า ลา ทองคำ และเงิน เป็นสิ่งที่อยู่ในวิสัยแห่งการมีความหมองมัวหรือกิเลส",
+     "en": "Partners and children, male and female bondservants, goats and sheep, chickens and pigs, elephants and cattle, and gold and currency are liable to corruption."
+    },
+    {
+     "k": "mn26:11.3",
+     "pli": "Saṅkilesadhammā hete, bhikkhave, upadhayo.",
+     "th": "สิ่งในครอบครองเหล่านี้อยู่ในวิสัยแห่งการมีความหมองมัวหรือกิเลส",
+     "en": "These attachments are liable to corruption."
+    },
+    {
+     "k": "mn26:11.4",
+     "pli": "Etthāyaṁ gathito mucchito ajjhāpanno attanā saṅkilesadhammo samāno saṅkilesadhammaṁyeva pariyesati.",
+     "th": "ผู้ที่ติดพัน ลุ่มหลง หมกมุ่นในสิ่งดังกล่าว ทั้งที่ตนเองยังมีความหมองมัวหรือกิเลสนั้น ก็จะมัวแสวงหาสิ่งที่อยู่ในวิสัยแห่งการมีความหมองมัวหรือกิเลสเช่นกัน",
+     "en": "Someone who is tied, infatuated, and attached to such things, themselves liable to corruption, seeks what is also liable to corruption."
+    },
+    {
+     "k": "mn26:11.5",
+     "pli": "Ayaṁ, bhikkhave, anariyā pariyesanā.",
+     "th": "นี่คือการแสวงหาที่ไม่ประเสริฐ",
+     "en": "This is the ignoble quest."
+    }
+   ]
+  },
+  {
+   "n": "12",
+   "segs": [
+    {
+     "k": "mn26:12.1",
+     "pli": "Katamā ca, bhikkhave, ariyā pariyesanā?",
+     "th": "การแสวงหาที่ประเสริฐคืออะไร",
+     "en": "And what is the noble quest?"
+    },
+    {
+     "k": "mn26:12.2",
+     "pli": "Idha, bhikkhave, ekacco attanā jātidhammo samāno jātidhamme ādīnavaṁ viditvā ajātaṁ anuttaraṁ yogakkhemaṁ nibbānaṁ pariyesati, attanā jarādhammo samāno jarādhamme ādīnavaṁ viditvā ajaraṁ anuttaraṁ yogakkhemaṁ nibbānaṁ pariyesati, attanā byādhidhammo samāno byādhidhamme ādīnavaṁ viditvā abyādhiṁ anuttaraṁ yogakkhemaṁ nibbānaṁ pariyesati, attanā maraṇadhammo samāno maraṇadhamme ādīnavaṁ viditvā amataṁ anuttaraṁ yogakkhemaṁ nibbānaṁ pariyesati, attanā sokadhammo samāno sokadhamme ādīnavaṁ viditvā asokaṁ anuttaraṁ yogakkhemaṁ nibbānaṁ pariyesati, attanā saṅkilesadhammo samāno saṅkilesadhamme ādīnavaṁ viditvā asaṅkiliṭṭhaṁ anuttaraṁ yogakkhemaṁ nibbānaṁ pariyesati.",
+     "th": "การแสวงหาที่ประเสริฐ คือ การที่คนบางคนซึ่งอยู่ในวิสัยที่ยังต้องเกิดใหม่ แต่ได้ตระหนักถึงโทษภัยของการต้องเกิดใหม่ จึงแสวงหาสิ่งอันเป็นที่พึ่งสูงสุดหลุดพ้นจากแอก คือ การดับสนิท ที่พ้นวิสัยแห่งการเกิดใหม่  ตนเองต้องประสบความแก่ชรา ความเจ็บไข้ ความตาย ความเศร้าโศก และกิเลสหรือความหมองมัว แต่ได้ตระหนักถึงโทษภัยของสิ่งเหล่านี้ จึงแสวงหาสิ่งอันเป็นที่พึ่งสูงสุดหลุดพ้นจากแอก คือ การดับสนิท ที่พ้นวิสัยแห่งความแก่ชรา ความเจ็บไข้ ความตาย ความเศร้าโศก และความหมองมัวหรือกิเลส",
+     "en": "It’s when someone who is themselves liable to be reborn, understanding the drawbacks in being liable to be reborn, seeks that which is free of rebirth, the supreme sanctuary from the yoke, extinguishment. Themselves liable to grow old, fall sick, die, sorrow, and become corrupted, understanding the drawbacks in these things, they seek that which is free of old age, sickness, death, sorrow, and corruption, the supreme sanctuary from the yoke, extinguishment."
+    },
+    {
+     "k": "mn26:12.3",
+     "pli": "Ayaṁ, bhikkhave, ariyā pariyesanā.",
+     "th": "นี่คือการแสวงหาที่ประเสริฐ",
+     "en": "This is the noble quest."
+    }
+   ]
+  },
+  {
+   "n": "13",
+   "segs": [
+    {
+     "k": "mn26:13.1",
+     "pli": "Ahampi sudaṁ, bhikkhave, pubbeva sambodhā anabhisambuddho bodhisattova samāno attanā jātidhammo samāno jātidhammaṁyeva pariyesāmi, attanā jarādhammo samāno jarādhammaṁyeva pariyesāmi, attanā byādhidhammo samāno byādhidhammaṁyeva pariyesāmi, attanā maraṇadhammo samāno maraṇadhammaṁyeva pariyesāmi, attanā sokadhammo samāno sokadhammaṁyeva pariyesāmi, attanā saṅkilesadhammo samāno saṅkilesadhammaṁyeva pariyesāmi.",
+     "th": "ภิกษุทั้งหลาย ก่อนที่เราจะตรัสรู้ เมื่อเรายังเป็นเพียงโพธิสัตว์ แต่มีความตั้งใจแน่วแน่ที่จะค้นพบสัจธรรม เราก็ยังต้องเกิดใหม่ แต่ก็ยังแสวงหาสิ่งที่อยู่ในวิสัยที่ต้องเกิดใหม่เช่นกันอยู่นั่นแหละ  ตัวเราเองยังต้องประสบความแก่ชรา ความเจ็บไข้ ความตาย ความเศร้าโศก และกิเลสหรือความหมองมัว แต่ก็ยังแสวงหาสิ่งที่อยู่ในวิสัยที่ต้องประสบความแก่ชรา ความเจ็บไข้ ความตาย ความเศร้าโศก และกิเลสหรือความหมองมัวเช่นกันอยู่นั่นแหละ",
+     "en": "Mendicants, before my awakening—when I was still unawakened but intent on awakening—I too, being liable to be reborn, sought what is also liable to be reborn. Myself liable to grow old, fall sick, die, sorrow, and become corrupted, I sought what is also liable to these things."
+    },
+    {
+     "k": "mn26:13.2",
+     "pli": "Tassa mayhaṁ, bhikkhave, etadahosi:",
+     "th": "แล้วเราก็ฉุกคิดขึ้นมาว่า",
+     "en": "Then it occurred to me:"
+    },
+    {
+     "k": "mn26:13.3",
+     "pli": "‘kiṁ nu kho ahaṁ attanā jātidhammo samāno jātidhammaṁyeva pariyesāmi, attanā jarādhammo samāno …pe… byādhidhammo samāno … maraṇadhammo samāno … sokadhammo samāno … attanā saṅkilesadhammo samāno saṅkilesadhammaṁyeva pariyesāmi?",
+     "th": "ในเมื่อเราเองยังต้องเกิดใหม่ ยังต้องประสบความแก่ชรา ความเจ็บไข้ ความตาย ความเศร้าโศก และกิเลสหรือความหมองมัว เหตุใดเราจึงมัวแสวงหาสิ่งที่อยู่ในวิสัยที่ต้องประสบความแก่ชรา ความเจ็บไข้ ความตาย ความเศร้าโศก และกิเลสหรือความหมองมัวเช่นกันอยู่นั่นแหละ",
+     "en": "‘Why do I, being liable to be reborn, grow old, fall sick, sorrow, die, and become corrupted, seek things that have the same nature?"
+    },
+    {
+     "k": "mn26:13.4",
+     "pli": "Yannūnāhaṁ attanā jātidhammo samāno jātidhamme ādīnavaṁ viditvā ajātaṁ anuttaraṁ yogakkhemaṁ nibbānaṁ pariyeseyyaṁ, attanā jarādhammo samāno jarādhamme ādīnavaṁ viditvā ajaraṁ anuttaraṁ yogakkhemaṁ nibbānaṁ pariyeseyyaṁ, attanā byādhidhammo samāno byādhidhamme ādīnavaṁ viditvā abyādhiṁ anuttaraṁ yogakkhemaṁ nibbānaṁ pariyeseyyaṁ, attanā maraṇadhammo samāno maraṇadhamme ādīnavaṁ viditvā amataṁ anuttaraṁ yogakkhemaṁ nibbānaṁ pariyeseyyaṁ, attanā sokadhammo samāno sokadhamme ādīnavaṁ viditvā asokaṁ anuttaraṁ yogakkhemaṁ nibbānaṁ pariyeseyyaṁ, attanā saṅkilesadhammo samāno saṅkilesadhamme ādīnavaṁ viditvā asaṅkiliṭṭhaṁ anuttaraṁ yogakkhemaṁ nibbānaṁ pariyeseyyan’ti.",
+     "th": "ทำไมเราไม่แสวงหาสิ่งอันเป็นที่พึ่งสูงสุดหลุดพ้นจากแอก คือ การดับสนิท ที่พ้นวิสัยแห่งการเกิดใหม่ ความแก่ชรา ความเจ็บไข้ ความตาย ความเศร้าโศก และความหมองมัวหรือกิเลส”",
+     "en": "Why don’t I seek that which is free of rebirth, old age, sickness, death, sorrow, and corruption, the supreme sanctuary from the yoke, extinguishment?’"
+    }
+   ]
+  },
+  {
+   "n": "14",
+   "segs": [
+    {
+     "k": "mn26:14.1",
+     "pli": "So kho ahaṁ, bhikkhave, aparena samayena daharova samāno susukāḷakeso, bhadrena yobbanena samannāgato paṭhamena vayasā akāmakānaṁ mātāpitūnaṁ assumukhānaṁ rudantānaṁ kesamassuṁ ohāretvā kāsāyāni vatthāni acchādetvā agārasmā anagāriyaṁ pabbajiṁ.",
+     "th": "ต่อมาไม่นาน ขณะที่เรายังมีผมดำสนิท เปี่ยมด้วยพลังแห่งความหนุ่มแน่น ในวัยที่สมบูรณ์พร้อมแห่งชีวิต แม้พระมารดาและพระบิดาไม่ทรงปรารถนาให้เราบวช ทรงกันแสง พระพักตร์อาบด้วยน้ำพระเนตร แต่เราก็ปลงผมและหนวด นุ่งห่มผ้ากาสาวพัสตร์ ออกจากชีวิตผู้ครองเรือนไปสู่ชีวิตของผู้สละเรือน",
+     "en": "Some time later, while still with pristine black hair, blessed with youth, in the prime of life—though my mother and father wished otherwise, weeping with tearful faces—I shaved off my hair and beard, dressed in ocher robes, and went forth from the lay life to homelessness."
+    }
+   ]
+  },
+  {
+   "n": "15",
+   "segs": [
+    {
+     "k": "mn26:15.1",
+     "pli": "So evaṁ pabbajito samāno kiṅkusalagavesī anuttaraṁ santivarapadaṁ pariyesamāno yena āḷāro kālāmo tenupasaṅkamiṁ. upasaṅkamitvā āḷāraṁ kālāmaṁ etadavocaṁ:",
+     "th": "เมื่อเราได้ออกบวชแล้ว ก็เริ่มค้นหาสิ่งที่เป็นกุศล โดยแสวงหาทางสงบระงับอันประเสริฐสูงสุด  เราได้เข้าไปหาอาฬารดาบส กาลามโคตร และกล่าวกับท่านว่า",
+     "en": "Once I had gone forth I set out to discover what is skillful, seeking the supreme state of sublime peace. I approached Āḷāra Kālāma and said to him,"
+    },
+    {
+     "k": "mn26:15.2",
+     "pli": "‘icchāmahaṁ, āvuso kālāma, imasmiṁ dhammavinaye brahmacariyaṁ caritun’ti.",
+     "th": "“ท่านกาลามะ ข้าพเจ้าปรารถนาจะดำเนินชีวิตพรหมจรรย์ ในแนวทางการสอนและการฝึกอบรมนี้”",
+     "en": "‘Reverend Kālāma, I wish to lead the spiritual life in this teaching and training.’"
+    },
+    {
+     "k": "mn26:15.3",
+     "pli": "Evaṁ vutte, bhikkhave, āḷāro kālāmo maṁ etadavoca:",
+     "th": "ท่านอาฬารดาบส กล่าวตอบเราว่า",
+     "en": "Āḷāra Kālāma replied,"
+    },
+    {
+     "k": "mn26:15.4",
+     "pli": "‘viharatāyasmā;",
+     "th": "“เชิญอยู่เถิด ท่าน",
+     "en": "‘Stay, venerable."
+    },
+    {
+     "k": "mn26:15.5",
+     "pli": "tādiso ayaṁ dhammo yattha viññū puriso nacirasseva sakaṁ ācariyakaṁ sayaṁ abhiññā sacchikatvā upasampajja vihareyyā’ti.",
+     "th": "คำสอนนี้ ผู้มีปัญญาย่อมสามารถรู้แจ้งได้ในไม่ช้าถึงคำสอนของอาจารย์ตน ด้วยความรฺู้ยิ่งโดยตรงของตนเอง และดำรงอยู่ในภาวะที่ได้บรรลุแจ้งแล้ว”",
+     "en": "This teaching is such that a sensible person can soon realize their own tradition with their own insight and live having achieved it.’"
+    },
+    {
+     "k": "mn26:15.6",
+     "pli": "So kho ahaṁ, bhikkhave, nacirasseva khippameva taṁ dhammaṁ pariyāpuṇiṁ.",
+     "th": "แล้วเราก็เรียนรู้จดจำคำสอนนั้นได้อย่างรวดเร็ว",
+     "en": "I quickly memorized that teaching."
+    },
+    {
+     "k": "mn26:15.7",
+     "pli": "So kho ahaṁ, bhikkhave, tāvatakeneva oṭṭhapahatamattena lapitalāpanamattena ñāṇavādañca vadāmi theravādañca, ‘jānāmi passāmī’ti ca paṭijānāmi ahañceva aññe ca.",
+     "th": "เพียงการท่องและกล่าวทวนคำสอนนั้น เราสามารถถ่ายทอดได้ด้วยความรู้และความมั่นใจ  เราประกาศได้ว่า เรารู้ เราเห็น และมีผู้อื่นที่กล่าวอ้างเช่นเดียวกันนี้",
+     "en": "As far as lip-recital and verbal repetition went, I spoke the doctrine of knowledge, the elder doctrine. I claimed to know and see, and so did others."
+    },
+    {
+     "k": "mn26:15.8",
+     "pli": "Tassa mayhaṁ, bhikkhave, etadahosi:",
+     "th": "แล้วเราก็ฉุกคิดขึ้นมาว่า",
+     "en": "Then it occurred to me,"
+    },
+    {
+     "k": "mn26:15.9",
+     "pli": "‘na kho āḷāro kālāmo imaṁ dhammaṁ kevalaṁ saddhāmattakena sayaṁ abhiññā sacchikatvā upasampajja viharāmīti pavedeti;",
+     "th": "“คำกล่าวของอาฬารดาบส กาลามโคตร ที่ประกาศว่า ‘เราได้รู้แจ้งถึงคำสอนนี้ ด้วยความรู้ยิ่งโดยตรงของตนเอง และดำรงอยู่ในภาวะที่ได้บรรลุแจ้งแล้ว’ นั้น ไม่ได้ตั้งอยู่บนศรัทธาเพียงประการเดียว",
+     "en": "‘It is not solely by mere faith that Āḷāra Kālāma declares: “I realize this teaching with my own insight, and live having achieved it.”"
+    },
+    {
+     "k": "mn26:15.10",
+     "pli": "addhā āḷāro kālāmo imaṁ dhammaṁ jānaṁ passaṁ viharatī’ti.",
+     "th": "จากการที่ได้รู้ได้เห็นคำสั่งสอนนี้  ท่านคงต้องภาวนาด้วยอย่างแน่นอน",
+     "en": "Surely he meditates knowing and seeing this teaching.’"
+    },
+    {
+     "k": "mn26:15.11",
+     "pli": "Atha khvāhaṁ, bhikkhave, yena āḷāro kālāmo tenupasaṅkamiṁ; upasaṅkamitvā āḷāraṁ kālāmaṁ etadavocaṁ:",
+     "th": "เราจึงเข้าไปหาอาฬารดาบส กาลามโคตร แล้วถามว่า",
+     "en": "So I approached Āḷāra Kālāma and said to him,"
+    },
+    {
+     "k": "mn26:15.12",
+     "pli": "‘kittāvatā no, āvuso kālāma, imaṁ dhammaṁ sayaṁ abhiññā sacchikatvā upasampajja viharāmīti pavedesī’ti?",
+     "th": "“ท่านกาลามะ ท่านกล่าวว่าท่านได้รู้แจ้งคำสอนนี้ด้วยความรู้ยิ่งโดยตรงของตนเอง ท่านได้รู้แจ้งถึงระดับใดหรือ",
+     "en": "‘Reverend Kālāma, to what extent do you say you’ve realized this teaching with your own insight?’"
+    },
+    {
+     "k": "mn26:15.13",
+     "pli": "Evaṁ vutte, bhikkhave, āḷāro kālāmo ākiñcaññāyatanaṁ pavedesi.",
+     "th": "เมื่อเราถามเช่นนี้ อาฬารดาบส กาลามโคตร จึงประกาศว่าท่านได้เข้าถึงอากิญจัญญายตนฌาน",
+     "en": "When I said this, he declared the dimension of nothingness."
+    },
+    {
+     "k": "mn26:15.14",
+     "pli": "Tassa mayhaṁ, bhikkhave, etadahosi:",
+     "th": "แล้วเราก็ฉุกคิดขึ้นมาว่า",
+     "en": "Then it occurred to me,"
+    },
+    {
+     "k": "mn26:15.15",
+     "pli": "‘na kho āḷārasseva kālāmassa atthi saddhā, mayhampatthi saddhā;",
+     "th": "“มิใช่แต่อาฬารดาบส กาลามโคตรเท่านั้น ที่มีศรัทธา",
+     "en": "‘It’s not just Āḷāra Kālāma who has faith,"
+    },
+    {
+     "k": "mn26:15.16",
+     "pli": "na kho āḷārasseva kālāmassa atthi vīriyaṁ, mayhampatthi vīriyaṁ;",
+     "th": "ความเพียร",
+     "en": "energy,"
+    },
+    {
+     "k": "mn26:15.17",
+     "pli": "na kho āḷārasseva kālāmassa atthi sati, mayhampatthi sati;",
+     "th": "สติ",
+     "en": "mindfulness,"
+    },
+    {
+     "k": "mn26:15.18",
+     "pli": "na kho āḷārasseva kālāmassa atthi samādhi, mayhampatthi samādhi;",
+     "th": "สมาธิ",
+     "en": "immersion,"
+    },
+    {
+     "k": "mn26:15.19",
+     "pli": "na kho āḷārasseva kālāmassa atthi paññā, mayhampatthi paññā.",
+     "th": "และปัญญา  เราเองก็มีสิ่งเหล่านี้เช่นกัน",
+     "en": "and wisdom; I too have these things."
+    },
+    {
+     "k": "mn26:15.20",
+     "pli": "Yannūnāhaṁ yaṁ dhammaṁ āḷāro kālāmo sayaṁ abhiññā sacchikatvā upasampajja viharāmīti pavedeti, tassa dhammassa sacchikiriyāya padaheyyan’ti.",
+     "th": "เหตุใดเราไม่ลองพยายามเข้าถึงคำสอนนั้นด้วยตนเอง เหมือนที่อาฬารดาบส กาลามโคตรได้ประกาศว่า เขาได้รู้แจ้งด้วยความรู้ยิ่งโดยตรงของตนเอง",
+     "en": "Why don’t I make an effort to realize the same teaching that Āḷāra Kālāma says he has realized with his own insight?’"
+    },
+    {
+     "k": "mn26:15.21",
+     "pli": "So kho ahaṁ, bhikkhave, nacirasseva khippameva taṁ dhammaṁ sayaṁ abhiññā sacchikatvā upasampajja vihāsiṁ.",
+     "th": "ในไม่ช้า เราได้รู้แจ้งถึงคำสอนนี้ ด้วยความรู้ยิ่งโดยตรงของตนเอง และดำรงอยู่ในภาวะที่ได้บรรลุแจ้งแล้ว",
+     "en": "I quickly realized that teaching with my own insight, and lived having achieved it."
+    },
+    {
+     "k": "mn26:15.22",
+     "pli": "Atha khvāhaṁ, bhikkhave, yena āḷāro kālāmo tenupasaṅkamiṁ; upasaṅkamitvā āḷāraṁ kālāmaṁ etadavocaṁ:",
+     "th": "เราจึงเข้าไปหาอาฬารดาบส กาลามโคตร และกล่าวว่า",
+     "en": "So I approached Āḷāra Kālāma and said to him,"
+    },
+    {
+     "k": "mn26:15.23",
+     "pli": "‘Ettāvatā no, āvuso kālāma, imaṁ dhammaṁ sayaṁ abhiññā sacchikatvā upasampajja pavedesī’ti?",
+     "th": "“ท่านกาลามะ ตามที่ท่านประกาศว่า ได้บรรลุแจ้งคำสอนนี้แล้วด้วยความรู้ยิ่งโดยตรงของตนเอง  ท่านรู้แจ้งถึงระดับนี้หรืออย่างไร",
+     "en": "‘Reverend Kālāma, is it up to this point that you realized this teaching with your own insight, and declare having achieved it?’"
+    },
+    {
+     "k": "mn26:15.24",
+     "pli": "‘Ettāvatā kho ahaṁ, āvuso, imaṁ dhammaṁ sayaṁ abhiññā sacchikatvā upasampajja pavedemī’ti.",
+     "th": "อาฬารดาบส กาลามโคตรตอบรับว่า “ใช่แล้ว ท่าน”",
+     "en": "‘I have, reverend.’"
+    },
+    {
+     "k": "mn26:15.25",
+     "pli": "‘Ahampi kho, āvuso, ettāvatā imaṁ dhammaṁ sayaṁ abhiññā sacchikatvā upasampajja viharāmī’ti.",
+     "th": "“ข้าพเจ้าก็เช่นกัน ข้าพเจ้ารู้แจ้งถึงคำสอนนี้ด้วยความรู้ยิ่งโดยตรงของตนเองได้ถึงระดับนี้แล้ว และดำรงอยู่ในภาวะที่ได้บรรลุแจ้งแล้ว”",
+     "en": "‘I too, reverend, have realized this teaching with my own insight up to this point, and live having achieved it.’"
+    },
+    {
+     "k": "mn26:15.26",
+     "pli": "‘Lābhā no, āvuso, suladdhaṁ no, āvuso,",
+     "th": "“เป็นลาภอันใหญ่หลวงของพวกข้าพเจ้ายิ่งนัก",
+     "en": "‘We are fortunate, reverend, so very fortunate"
+    },
+    {
+     "k": "mn26:15.27",
+     "pli": "ye mayaṁ āyasmantaṁ tādisaṁ sabrahmacāriṁ passāma.",
+     "th": "ที่ได้บุคคลเช่นท่านมาเป็นผู้ประพฤติธรรมร่วมกันในชีวิตพรหมจรรย์นี้",
+     "en": "to see a venerable such as yourself as one of our spiritual companions!"
+    },
+    {
+     "k": "mn26:15.28",
+     "pli": "Iti yāhaṁ dhammaṁ sayaṁ abhiññā sacchikatvā upasampajja pavedemi taṁ tvaṁ dhammaṁ sayaṁ abhiññā sacchikatvā upasampajja viharasi.",
+     "th": "คำสอนที่ข้าพเจ้าได้รู้แจ้งด้วยความรู้ยิ่งโดยตรงของตนเอง และได้ประกาศว่าข้าพเจ้าได้บรรลุแจ้งแล้วนั้น ท่านก็ได้รู้แจ้งด้วยความรู้ยิ่งโดยตรงของท่านเอง และดำรงอยู่ในภาวะที่ได้บรรลุแจ้งแล้ว",
+     "en": "So the teaching that I’ve realized with my own insight, and declare having achieved it, you’ve realized with your own insight, and dwell having achieved it."
+    },
+    {
+     "k": "mn26:15.29",
+     "pli": "Yaṁ tvaṁ dhammaṁ sayaṁ abhiññā sacchikatvā upasampajja viharasi tamahaṁ dhammaṁ sayaṁ abhiññā sacchikatvā upasampajja pavedemi.",
+     "th": "คำสอนที่ท่านได้รู้แจ้งด้วยความรู้ยิ่งโดยตรงของท่านเองและดำรงอยู่ในภาวะที่ได้บรรลุแจ้งแล้ว ข้าพเจ้าก็ได้รู้แจ้งด้วยความรู้ยิ่งโดยตรงของตนเอง และขอประกาศว่า ข้าพเจ้าได้บรรลุแจ้งแล้ว",
+     "en": "The teaching that you’ve realized with your own insight, and dwell having achieved it, I’ve realized with my own insight, and declare having achieved it."
+    },
+    {
+     "k": "mn26:15.30",
+     "pli": "Iti yāhaṁ dhammaṁ jānāmi taṁ tvaṁ dhammaṁ jānāsi, yaṁ tvaṁ dhammaṁ jānāsi tamahaṁ dhammaṁ jānāmi.",
+     "th": "ดังนั้น คำสอนใดที่ข้าพเจ้ารู้แจ้ง ท่านก็รู้แจ้ง  คำสอนใดที่ท่านรู้แจ้ง ข้าพเจ้าก็รู้แจ้ง",
+     "en": "So the teaching that I know, you know, and the teaching that you know, I know."
+    },
+    {
+     "k": "mn26:15.31",
+     "pli": "Iti yādiso ahaṁ tādiso tuvaṁ, yādiso tuvaṁ tādiso ahaṁ.",
+     "th": "ข้าพเจ้าเป็นเช่นใด ท่านก็เป็นเช่นนั้น  ท่านเป็นเช่นใด ข้าพเจ้าก็เป็นเช่นนั้น",
+     "en": "I am like you and you are like me."
+    },
+    {
+     "k": "mn26:15.32",
+     "pli": "Ehi dāni, āvuso, ubhova santā imaṁ gaṇaṁ pariharāmā’ti.",
+     "th": "มาเถิดท่าน เราทั้งสองมาร่วมดูแลชุมชนนี้ด้วยกันเถิด",
+     "en": "Come now, reverend! We should both lead this community together.’"
+    },
+    {
+     "k": "mn26:15.33",
+     "pli": "Iti kho, bhikkhave, āḷāro kālāmo ācariyo me samāno attano antevāsiṁ maṁ samānaṁ attanā samasamaṁ ṭhapesi, uḷārāya ca maṁ pūjāya pūjesi.",
+     "th": "อาฬารดาบส กาลามโคตร ผู้เป็นอาจารย์ของเราก็ยกเราผู้เป็นศิษย์ให้มีฐานะเสมอท่าน และยกย่องสรรเสริญเราอย่างสูง",
+     "en": "And that is how my tutor Āḷāra Kālāma placed me, his pupil, on the same position as him, and honored me with high praise."
+    },
+    {
+     "k": "mn26:15.34",
+     "pli": "Tassa mayhaṁ, bhikkhave, etadahosi:",
+     "th": "แล้วเราก็ฉุกคิดขึ้นมาว่า",
+     "en": "Then it occurred to me,"
+    },
+    {
+     "k": "mn26:15.35",
+     "pli": "‘nāyaṁ dhammo nibbidāya na virāgāya na nirodhāya na upasamāya na abhiññāya na sambodhāya na nibbānāya saṁvattati, yāvadeva ākiñcaññāyatanūpapattiyā’ti.",
+     "th": "คำสอนนี้ไม่ได้นำไปสู่ความเบื่อหน่ายในกองทุกข์ ความสิ้นความใคร่ในกามคุณ ความดับทุกข์ สภาวะอันสงบ ความรู้ยิ่ง การตรัสรู้ และพระนิพพาน  หากแต่นำไปถึงเพียงการเกิดใหม่ในภพอากิญจัญญายตนะเท่านั้น",
+     "en": "‘This teaching doesn’t lead to disillusionment, dispassion, cessation, peace, insight, awakening, and extinguishment. It only leads as far as rebirth in the dimension of nothingness.’"
+    },
+    {
+     "k": "mn26:15.36",
+     "pli": "So kho ahaṁ, bhikkhave, taṁ dhammaṁ analaṅkaritvā tasmā dhammā nibbijja apakkamiṁ.",
+     "th": "เมื่อเห็นว่าคำสอนนั้นไม่ตอบสนองต่อการแสวงหาของเรา เราจึงลาจากไปด้วยความผิดหวัง",
+     "en": "Realizing that this teaching was inadequate, I left disappointed."
+    }
+   ]
+  },
+  {
+   "n": "16",
+   "segs": [
+    {
+     "k": "mn26:16.1",
+     "pli": "So kho ahaṁ, bhikkhave, kiṁ kusalagavesī anuttaraṁ santivarapadaṁ pariyesamāno yena udako rāmaputto tenupasaṅkamiṁ; upasaṅkamitvā udakaṁ rāmaputtaṁ etadavocaṁ:",
+     "th": "เราเริ่มค้นหาว่าสิ่งที่เป็นกุศล โดยแสวงหาทางสงบระงับอันประเสริฐสูงสุด  เราได้เข้าไปหาอุททกดาบส รามบุตร แล้วกล่าวว่า",
+     "en": "I set out to discover what is skillful, seeking the supreme state of sublime peace. I approached Uddaka son of Rāma and said to him,"
+    },
+    {
+     "k": "mn26:16.2",
+     "pli": "‘icchāmahaṁ, āvuso, imasmiṁ dhammavinaye brahmacariyaṁ caritun’ti.",
+     "th": "“ข้าพเจ้าปรารถนาจะดำเนินชีวิตพรหมจรรย์ ในแนวทางการสอนและการฝึกอบรมนี้”",
+     "en": "‘Reverend, I wish to lead the spiritual life in this teaching and training.’"
+    },
+    {
+     "k": "mn26:16.3",
+     "pli": "Evaṁ vutte, bhikkhave, udako rāmaputto maṁ etadavoca:",
+     "th": "อุททกดาบส กล่าวตอบว่า",
+     "en": "Uddaka replied,"
+    },
+    {
+     "k": "mn26:16.4",
+     "pli": "‘viharatāyasmā;",
+     "th": "“เชิญอยู่เถิดท่าน",
+     "en": "‘Stay, venerable."
+    },
+    {
+     "k": "mn26:16.5",
+     "pli": "tādiso ayaṁ dhammo yattha viññū puriso nacirasseva sakaṁ ācariyakaṁ sayaṁ abhiññā sacchikatvā upasampajja vihareyyā’ti.",
+     "th": "คำสอนนี้ ผู้มีปัญญาย่อมสามารถรู้แจ้งได้ในไม่ช้าถึงคำสอนของอาจารย์ตน ด้วยความรฺู้ยิ่งโดยตรงของตนเอง และดำรงอยู่ในภาวะที่ได้บรรลุแจ้งแล้ว”",
+     "en": "This teaching is such that a sensible person can soon realize their own tradition with their own insight and live having achieved it.’"
+    },
+    {
+     "k": "mn26:16.6",
+     "pli": "So kho ahaṁ, bhikkhave, nacirasseva khippameva taṁ dhammaṁ pariyāpuṇiṁ.",
+     "th": "แล้วเราก็เรียนรู้จดจำคำสอนนั้นได้อย่างรวดเร็ว",
+     "en": "I quickly memorized that teaching."
+    },
+    {
+     "k": "mn26:16.7",
+     "pli": "So kho ahaṁ, bhikkhave, tāvatakeneva oṭṭhapahatamattena lapitalāpanamattena ñāṇavādañca vadāmi theravādañca, ‘jānāmi passāmī’ti ca paṭijānāmi ahañceva aññe ca.",
+     "th": "เพียงการท่องและกล่าวทวนคำสอนนั้น เราสามารถถ่ายทอดได้ด้วยความรู้และความมั่นใจ  เราประกาศได้ว่า เรารู้ เราเห็น และมีผู้อื่นที่กล่าวอ้างเช่นเดียวกันนี้",
+     "en": "As far as lip-recital and verbal repetition went, I spoke the doctrine of knowledge, the elder doctrine. I claimed to know and see, and so did others."
+    },
+    {
+     "k": "mn26:16.8",
+     "pli": "Tassa mayhaṁ, bhikkhave, etadahosi:",
+     "th": "แล้วเราก็ฉุกคิดขึ้นมาว่า",
+     "en": "Then it occurred to me,"
+    },
+    {
+     "k": "mn26:16.9",
+     "pli": "‘na kho rāmo imaṁ dhammaṁ kevalaṁ saddhāmattakena sayaṁ abhiññā sacchikatvā upasampajja viharāmīti pavedesi;",
+     "th": "“คำกล่าวของอุททกดาบส รามบุตร ที่ประกาศว่า ‘เราได้รู้แจ้งถึงคำสอนนี้ ด้วยความรู้ยิ่งโดยตรงของตนเอง และดำรงอยู่ในภาวะที่ได้บรรลุแจ้งแล้ว’ นั้น ไม่ได้ตั้งอยู่บนศรัทธาเพียงประการเดียว",
+     "en": "‘It is not solely by mere faith that Rāma declared: “I realize this teaching with my own insight, and live having achieved it.”"
+    },
+    {
+     "k": "mn26:16.10",
+     "pli": "addhā rāmo imaṁ dhammaṁ jānaṁ passaṁ vihāsī’ti.",
+     "th": "จากการที่ได้รู้ได้เห็นคำสั่งสอนนี้  ท่านคงต้องภาวนาด้วยอย่างแน่นอน",
+     "en": "Surely he meditated knowing and seeing this teaching.’"
+    },
+    {
+     "k": "mn26:16.11",
+     "pli": "Atha khvāhaṁ, bhikkhave, yena udako rāmaputto tenupasaṅkamiṁ; upasaṅkamitvā udakaṁ rāmaputtaṁ etadavocaṁ:",
+     "th": "เราจึงเข้าไปหาอุททกดาบส รามบุตร แล้วถามว่า",
+     "en": "So I approached Uddaka son of Rāma and said to him,"
+    },
+    {
+     "k": "mn26:16.12",
+     "pli": "‘kittāvatā no, āvuso, rāmo imaṁ dhammaṁ sayaṁ abhiññā sacchikatvā upasampajja viharāmīti pavedesī’ti?",
+     "th": "“ท่านรามบุตร ท่านกล่าวว่าท่านได้รู้แจ้งคำสอนนี้ด้วยความรู้ยิ่งโดยตรงของตนเอง ท่านได้รู้แจ้งถึงระดับใดหรือ",
+     "en": "‘Reverend, to what extent did Rāma say he’d realized this teaching with his own insight?’"
+    },
+    {
+     "k": "mn26:16.13",
+     "pli": "Evaṁ vutte, bhikkhave, udako rāmaputto nevasaññānāsaññāyatanaṁ pavedesi.",
+     "th": "เมื่อเราถามเช่นนี้ อุททกดาบส รามบุตร จึงประกาศว่าท่านได้เข้าถึงภาวะที่มีสัญญาก็ไม่ใช่ ไม่มีสัญญาก็ไม่ใช่",
+     "en": "When I said this, Uddaka son of Rāma declared the dimension of neither perception nor non-perception."
+    },
+    {
+     "k": "mn26:16.14",
+     "pli": "Tassa mayhaṁ, bhikkhave, etadahosi:",
+     "th": "แล้วเราก็ฉุกคิดขึ้นมาว่า",
+     "en": "Then it occurred to me,"
+    },
+    {
+     "k": "mn26:16.15",
+     "pli": "‘na kho rāmasseva ahosi saddhā, mayhampatthi saddhā;",
+     "th": "“มิใช่แต่อุททกดาบส รามบุตรเท่านั้น ที่มีศรัทธา",
+     "en": "‘It’s not just Rāma who had faith,"
+    },
+    {
+     "k": "mn26:16.16",
+     "pli": "na kho rāmasseva ahosi vīriyaṁ, mayhampatthi vīriyaṁ;",
+     "th": "ความเพียร",
+     "en": "energy,"
+    },
+    {
+     "k": "mn26:16.17",
+     "pli": "na kho rāmasseva ahosi sati, mayhampatthi sati;",
+     "th": "สติ",
+     "en": "mindfulness,"
+    },
+    {
+     "k": "mn26:16.18",
+     "pli": "na kho rāmasseva ahosi samādhi, mayhampatthi samādhi,",
+     "th": "สมาธิ",
+     "en": "immersion,"
+    },
+    {
+     "k": "mn26:16.19",
+     "pli": "na kho rāmasseva ahosi paññā, mayhampatthi paññā.",
+     "th": "และปัญญา  เราเองก็มีสิ่งเหล่านี้เช่นกัน",
+     "en": "and wisdom; I too have these things."
+    },
+    {
+     "k": "mn26:16.20",
+     "pli": "Yannūnāhaṁ yaṁ dhammaṁ rāmo sayaṁ abhiññā sacchikatvā upasampajja viharāmīti pavedesi, tassa dhammassa sacchikiriyāya padaheyyan’ti.",
+     "th": "เหตุใดเราไม่ลองพยายามเข้าถึงคำสอนนั้นด้วยตนเอง เหมือนที่อุททกดาบส รามบุตรได้ประกาศว่า เขาได้รู้แจ้งด้วยความรู้ยิ่งโดยตรงของตนเอง”",
+     "en": "Why don’t I make an effort to realize the same teaching that Rāma said he had realized with his own insight?’"
+    },
+    {
+     "k": "mn26:16.21",
+     "pli": "So kho ahaṁ, bhikkhave, nacirasseva khippameva taṁ dhammaṁ sayaṁ abhiññā sacchikatvā upasampajja vihāsiṁ.",
+     "th": "ในไม่ช้า เราได้รู้แจ้งถึงคำสอนนี้ ด้วยความรู้ยิ่งโดยตรงของตนเอง และดำรงอยู่ในภาวะที่ได้บรรลุแจ้งแล้ว",
+     "en": "I quickly realized that teaching with my own insight, and lived having achieved it."
+    },
+    {
+     "k": "mn26:16.22",
+     "pli": "Atha khvāhaṁ, bhikkhave, yena udako rāmaputto tenupasaṅkamiṁ; upasaṅkamitvā udakaṁ rāmaputtaṁ etadavocaṁ:",
+     "th": "เราจึงเข้าไปหาอุททกดาบส รามบุตร และกล่าวว่า",
+     "en": "So I approached Uddaka son of Rāma and said to him,"
+    },
+    {
+     "k": "mn26:16.23",
+     "pli": "‘Ettāvatā no, āvuso, rāmo imaṁ dhammaṁ sayaṁ abhiññā sacchikatvā upasampajja pavedesī’ti?",
+     "th": "“ท่านรามบุตร ท่านได้บรรลุแจ้งคำสอนนี้ด้วยความรู้ยิ่งโดยตรงของตนเองถึงระดับนี้ และประกาศว่าท่านได้บรรลุแล้วใช่หรือไม่”",
+     "en": "‘Reverend, had Rāma realized this teaching with his own insight up to this point, and declared having achieved it?’"
+    },
+    {
+     "k": "mn26:16.24",
+     "pli": "‘Ettāvatā kho, āvuso, rāmo imaṁ dhammaṁ sayaṁ abhiññā sacchikatvā upasampajja pavedesī’ti.",
+     "th": "“ใช่แล้ว ท่าน”",
+     "en": "‘He had, reverend.’"
+    },
+    {
+     "k": "mn26:16.25",
+     "pli": "‘Ahampi kho, āvuso, ettāvatā imaṁ dhammaṁ sayaṁ abhiññā sacchikatvā upasampajja viharāmī’ti.",
+     "th": "“ข้าพเจ้าก็เช่นกัน ข้าพเจ้ารู้แจ้งถึงคำสอนนี้ด้วยความรู้ยิ่งโดยตรงของตนเองได้ถึงระดับนี้แล้ว และดำรงอยู่ในภาวะที่ได้บรรลุแจ้งแล้ว”",
+     "en": "‘I too have realized this teaching with my own insight up to this point, and live having achieved it.’"
+    },
+    {
+     "k": "mn26:16.26",
+     "pli": "‘Lābhā no, āvuso, suladdhaṁ no, āvuso,",
+     "th": "“เป็นลาภอันใหญ่หลวงของพวกข้าพเจ้ายิ่งนัก",
+     "en": "‘We are fortunate, reverend, so very fortunate"
+    },
+    {
+     "k": "mn26:16.27",
+     "pli": "ye mayaṁ āyasmantaṁ tādisaṁ sabrahmacāriṁ passāma.",
+     "th": "ที่ได้บุคคลเช่นท่านมาเป็นผู้ประพฤติธรรมร่วมกันในชีวิตพรหมจรรย์นี้",
+     "en": "to see a venerable such as yourself as one of our spiritual companions!"
+    },
+    {
+     "k": "mn26:16.28",
+     "pli": "Iti yaṁ dhammaṁ rāmo sayaṁ abhiññā sacchikatvā upasampajja pavedesi, taṁ tvaṁ dhammaṁ sayaṁ abhiññā sacchikatvā upasampajja viharasi.",
+     "th": "คำสอนที่ข้าพเจ้าได้รู้แจ้งด้วยความรู้ยิ่งโดยตรงของตนเอง และได้ประกาศว่าข้าพเจ้าได้บรรลุแจ้งแล้วนั้น ท่านก็ได้รู้แจ้งด้วยความรู้ยิ่งโดยตรงของท่านเอง และดำรงอยู่ในภาวะที่ได้บรรลุแจ้งแล้ว",
+     "en": "So the teaching that Rāma had realized with his own insight, and declared having achieved it, you’ve realized with your own insight, and dwell having achieved it."
+    },
+    {
+     "k": "mn26:16.29",
+     "pli": "Yaṁ tvaṁ dhammaṁ sayaṁ abhiññā sacchikatvā upasampajja viharasi, taṁ dhammaṁ rāmo sayaṁ abhiññā sacchikatvā upasampajja pavedesi.",
+     "th": "คำสอนที่ท่านได้รู้แจ้งด้วยความรู้ยิ่งโดยตรงของท่านเองและดำรงอยู่ในภาวะที่ได้บรรลุแจ้งแล้ว ข้าพเจ้าก็ได้รู้แจ้งด้วยความรู้ยิ่งโดยตรงของตนเอง และขอประกาศว่า ข้าพเจ้าได้บรรลุแจ้งแล้ว",
+     "en": "The teaching that you’ve realized with your own insight, and dwell having achieved it, Rāma had realized with his own insight, and declared having achieved it."
+    },
+    {
+     "k": "mn26:16.30",
+     "pli": "Iti yaṁ dhammaṁ rāmo abhiññāsi taṁ tvaṁ dhammaṁ jānāsi, yaṁ tvaṁ dhammaṁ jānāsi, taṁ dhammaṁ rāmo abhiññāsi.",
+     "th": "ดังนั้น คำสอนใดที่ข้าพเจ้ารู้แจ้ง ท่านก็รู้แจ้ง  คำสอนใดที่ท่านรู้แจ้ง ข้าพเจ้าก็รู้แจ้ง",
+     "en": "So the teaching that Rāma directly knew, you know, and the teaching you know, Rāma directly knew."
+    },
+    {
+     "k": "mn26:16.31",
+     "pli": "Iti yādiso rāmo ahosi tādiso tuvaṁ, yādiso tuvaṁ tādiso rāmo ahosi.",
+     "th": "ข้าพเจ้าเป็นเช่นใด ท่านก็เป็นเช่นนั้น  ท่านเป็นเช่นใด ข้าพเจ้าก็เป็นเช่นนั้น",
+     "en": "Rāma was like you and you are like Rāma."
+    },
+    {
+     "k": "mn26:16.32",
+     "pli": "Ehi dāni, āvuso, tuvaṁ imaṁ gaṇaṁ pariharā’ti.",
+     "th": "มาเถิดท่าน เชิญท่านมาเป็นผู้นำชุมชนนี้เถิด”",
+     "en": "Come now, reverend! You should lead this community.’"
+    },
+    {
+     "k": "mn26:16.33",
+     "pli": "Iti kho, bhikkhave, udako rāmaputto sabrahmacārī me samāno ācariyaṭṭhāne maṁ ṭhapesi, uḷārāya ca maṁ pūjāya pūjesi.",
+     "th": "อุททกดาบส รามบุตร ผู้ร่วมปฏิบัติชีวิตพรหมจรรย์ของเราก็ยกเราให้มีฐานะเป็นอาจารย์และยกย่องสรรเสริญเราอย่างสูง",
+     "en": "And that is how my spiritual companion Uddaka son of Rāma placed me in the position of a tutor and honored me with high praise."
+    },
+    {
+     "k": "mn26:16.34",
+     "pli": "Tassa mayhaṁ, bhikkhave, etadahosi:",
+     "th": "แล้วเราก็ฉุกคิดขึ้นมาว่า",
+     "en": "Then it occurred to me,"
+    },
+    {
+     "k": "mn26:16.35",
+     "pli": "‘nāyaṁ dhammo nibbidāya na virāgāya na nirodhāya na upasamāya na abhiññāya na sambodhāya na nibbānāya saṁvattati, yāvadeva nevasaññānāsaññāyatanūpapattiyā’ti.",
+     "th": "คำสอนนี้ไม่ได้นำไปสู่ความเบื่อหน่ายในกองทุกข์ ความสิ้นความใคร่ในกามคุณ ความดับทุกข์ สภาวะอันสงบ ความรู้ยิ่ง การตรัสรู้ และพระนิพพาน  หากแต่นำไปถึงเพียงการเกิดใหม่ในภพเนวสัญญานาสัญญายาตนะเท่านั้น",
+     "en": "‘This teaching doesn’t lead to disillusionment, dispassion, cessation, peace, insight, awakening, and extinguishment. It only leads as far as rebirth in the dimension of neither perception nor non-perception.’"
+    },
+    {
+     "k": "mn26:16.36",
+     "pli": "So kho ahaṁ, bhikkhave, taṁ dhammaṁ analaṅkaritvā tasmā dhammā nibbijja apakkamiṁ.",
+     "th": "เมื่อเห็นว่าคำสอนนั้นไม่ตอบสนองต่อการแสวงหาของเรา เราจึงลาจากไปด้วยความผิดหวัง",
+     "en": "Realizing that this teaching was inadequate, I left disappointed."
+    }
+   ]
+  },
+  {
+   "n": "17",
+   "segs": [
+    {
+     "k": "mn26:17.1",
+     "pli": "So kho ahaṁ, bhikkhave, kiṁ kusalagavesī anuttaraṁ santivarapadaṁ pariyesamāno magadhesu anupubbena cārikaṁ caramāno yena uruvelā senānigamo tadavasariṁ.",
+     "th": "ภิกษุทั้งหลาย เราคงค้นหาสิ่งที่เป็นกุศล โดยแสวงหาทางสงบระงับอันประเสริฐสูงสุด  เราเที่ยวจาริกไปในเขตแคว้นมคธโดยลำดับ และได้เดินทางมาถึงตำบลอุรุเวลาเสนานิคม",
+     "en": "I set out to discover what is skillful, seeking the supreme state of sublime peace. Traveling stage by stage in the Magadhan lands, I arrived at the town of Senā in Uruvelā."
+    },
+    {
+     "k": "mn26:17.2",
+     "pli": "Tatthaddasaṁ ramaṇīyaṁ bhūmibhāgaṁ, pāsādikañca vanasaṇḍaṁ, nadiñca sandantiṁ setakaṁ supatitthaṁ ramaṇīyaṁ, samantā ca gocaragāmaṁ.",
+     "th": "เราได้เห็นอาณาบริเวณอันน่าเพลินตาเพลินใจ ประกอบด้วยป่าละเมาะอันร่มรื่น และแม่น้ำใสไหลผ่าน ริมฝั่งเป็นหาดเรียบงามน่ารื่นรมย์  อีกทั้ง มีหมู่บ้านสำหรับไปบิณฑบาตอยู่ใกล้ ๆ",
+     "en": "There I saw a delightful park, a lovely grove with a flowing river that was clean and charming, with smooth banks. And nearby was a village to resort to for alms."
+    },
+    {
+     "k": "mn26:17.3",
+     "pli": "Tassa mayhaṁ, bhikkhave, etadahosi:",
+     "th": "แล้วเราก็ฉุกคิดขึ้นมาว่า",
+     "en": "Then it occurred to me,"
+    },
+    {
+     "k": "mn26:17.4",
+     "pli": "‘ramaṇīyo vata bho bhūmibhāgo, pāsādiko ca vanasaṇḍo, nadī ca sandati setakā supatitthā ramaṇīyā, samantā ca gocaragāmo.",
+     "th": "“บริเวณนี้น่าเพลินตาเพลินใจยิ่งนัก มีป่าละเมาะอันร่มรื่น และแม่น้ำใสไหลผ่าน ริมฝั่งเป็นหาดเรียบงามน่ารื่นรมย์  อีกทั้ง มีหมู่บ้านสำหรับไปบิณฑบาตอยู่ใกล้ ๆ",
+     "en": "‘This park is truly delightful, a lovely grove with a flowing river that’s clean and charming, with smooth banks. And nearby there’s a village to resort to for alms."
+    },
+    {
+     "k": "mn26:17.5",
+     "pli": "Alaṁ vatidaṁ kulaputtassa padhānatthikassa padhānāyā’ti.",
+     "th": "เป็นที่เหมาะแก่การบำเพ็ญเพียรของผู้ต้องการจะบำเพ็ญเพียร”",
+     "en": "This is good enough for striving for a gentleman wanting to strive.’"
+    },
+    {
+     "k": "mn26:17.6",
+     "pli": "So kho ahaṁ, bhikkhave, tattheva nisīdiṁ—",
+     "th": "เราจึงนั่งลง ณ ที่นั้น คิดว่า",
+     "en": "So I sat down right there, thinking,"
+    },
+    {
+     "k": "mn26:17.7",
+     "pli": "alamidaṁ padhānāyāti.",
+     "th": "“ที่นี่เหมาะแก่การบำเพ็ญเพียร”",
+     "en": "‘This is good enough for striving.’"
+    }
+   ]
+  },
+  {
+   "n": "18",
+   "segs": [
+    {
+     "k": "mn26:18.1",
+     "pli": "So kho ahaṁ, bhikkhave, attanā jātidhammo samāno jātidhamme ādīnavaṁ viditvā ajātaṁ anuttaraṁ yogakkhemaṁ nibbānaṁ pariyesamāno ajātaṁ anuttaraṁ yogakkhemaṁ nibbānaṁ ajjhagamaṁ, attanā jarādhammo samāno jarādhamme ādīnavaṁ viditvā ajaraṁ anuttaraṁ yogakkhemaṁ nibbānaṁ pariyesamāno ajaraṁ anuttaraṁ yogakkhemaṁ nibbānaṁ ajjhagamaṁ, attanā byādhidhammo samāno byādhidhamme ādīnavaṁ viditvā abyādhiṁ anuttaraṁ yogakkhemaṁ nibbānaṁ pariyesamāno abyādhiṁ anuttaraṁ yogakkhemaṁ nibbānaṁ ajjhagamaṁ, attanā maraṇadhammo samāno maraṇadhamme ādīnavaṁ viditvā amataṁ anuttaraṁ yogakkhemaṁ nibbānaṁ ajjhagamaṁ, attanā sokadhammo samāno sokadhamme ādīnavaṁ viditvā asokaṁ anuttaraṁ yogakkhemaṁ nibbānaṁ ajjhagamaṁ, attanā saṅkilesadhammo samāno saṅkilesadhamme ādīnavaṁ viditvā asaṅkiliṭṭhaṁ anuttaraṁ yogakkhemaṁ nibbānaṁ pariyesamāno asaṅkiliṭṭhaṁ anuttaraṁ yogakkhemaṁ nibbānaṁ ajjhagamaṁ.",
+     "th": "ภิกษุทั้งหลาย เราผู้อยู่ในวิสัยที่ยังต้องเกิดใหม่ แต่ได้ตระหนักถึงโทษภัยของการต้องเกิดใหม่ จึงแสวงหาสิ่งอันเป็นที่พึ่งสูงสุดหลุดพ้นจากแอก คือ การดับสนิท ที่พ้นวิสัยแห่งการเกิดใหม่   และเราก็ได้พบสิ่งนั้นแล้ว  เราผู้อยู่ในวิสัยที่ต้องประสบความแก่ชรา ความเจ็บไข้ ความตาย ความเศร้าโศก และกิเลสหรือความหมองมัว แต่ได้ตระหนักถึงโทษภัยของสิ่งเหล่านี้ จึงแสวงหาสิ่งอันเป็นที่พึ่งสูงสุดหลุดพ้นจากแอก คือ การดับสนิท ที่พ้นวิสัยแห่งความแก่ชรา ความเจ็บไข้ ความตาย ความเศร้าโศก และความหมองมัวหรือกิเลส  และเราก็ได้พบสิ่งนั้นแล้ว",
+     "en": "And so, being myself liable to be reborn, understanding the drawbacks in being liable to be reborn, I sought that which is free of rebirth, the supreme sanctuary from the yoke, extinguishment—and I found it. Being myself liable to grow old, fall sick, die, sorrow, and become corrupted, understanding the drawbacks in these things, I sought that which is free of old age, sickness, death, sorrow, and corruption, the supreme sanctuary from the yoke, extinguishment—and I found it."
+    },
+    {
+     "k": "mn26:18.2",
+     "pli": "Ñāṇañca pana me dassanaṁ udapādi:",
+     "th": "ปัญญาหยั่งรู้อันเกิดจากสมาธิได้เกิดแก่เรา",
+     "en": "Knowledge and vision arose in me:"
+    },
+    {
+     "k": "mn26:18.3",
+     "pli": "‘akuppā me vimutti, ayamantimā jāti, natthi dāni punabbhavo’ti.",
+     "th": "“ความหลุดพ้นจากกิเลสของเรานั้นไม่สั่นคลอน ชาตินี้เป็นชาติสุดท้าย  เราจะไม่มีการเกิดอีกต่อไป”",
+     "en": "‘My freedom is unshakable; this is my last rebirth; now there’ll be no more future lives.’"
+    }
+   ]
+  },
+  {
+   "n": "19",
+   "segs": [
+    {
+     "k": "mn26:19.1",
+     "pli": "Tassa mayhaṁ, bhikkhave, etadahosi:",
+     "th": "เราพิจารณาเห็นว่า",
+     "en": "Then it occurred to me,"
+    },
+    {
+     "k": "mn26:19.2",
+     "pli": "‘adhigato kho myāyaṁ dhammo gambhīro duddaso duranubodho santo paṇīto atakkāvacaro nipuṇo paṇḍitavedanīyo.",
+     "th": "“ธรรมะที่เราได้ค้นพบนี้ ลึกซึ้ง เห็นได้ยาก เข้าใจได้ยาก สงบ ละเอียดซับซ้อน พ้นขอบเขตแห่งการนึกคิดด้วยเหตุผล ล้ำเลิศ เป็นสิ่งที่ผู้มีปัญญาเท่านั้นที่จะประสบได้",
+     "en": "‘This principle I have discovered is deep, hard to see, hard to understand, peaceful, sublime, beyond the scope of logic, subtle, comprehensible to the astute."
+    },
+    {
+     "k": "mn26:19.3",
+     "pli": "Ālayarāmā kho panāyaṁ pajā ālayaratā ālayasammuditā.",
+     "th": "แต่คนเราชอบยึดมั่นถือมั่น และพอใจและยินดีในการยึดถือดังกล่าว",
+     "en": "But people like clinging, they love it and enjoy it."
+    },
+    {
+     "k": "mn26:19.4",
+     "pli": "Ālayarāmāya kho pana pajāya ālayaratāya ālayasammuditāya duddasaṁ idaṁ ṭhānaṁ yadidaṁ—idappaccayatā paṭiccasamuppādo.",
+     "th": "จึงเป็นการยากที่จะเห็นประเด็นความจริงนี้ ซึ่งคือ ความเป็นไปตามความสัมพันธ์แห่งเหตุปัจจัย และสภาพอาศัยปัจจัยเกิดขึ้น",
+     "en": "It’s hard for them to see this topic; that is, specific conditionality, dependent origination."
+    },
+    {
+     "k": "mn26:19.5",
+     "pli": "Idampi kho ṭhānaṁ duddasaṁ yadidaṁ—sabbasaṅkhārasamatho sabbūpadhipaṭinissaggo taṇhākkhayo virāgo nirodho nibbānaṁ.",
+     "th": "อีกทั้ง เป็นการยากที่จะเห็นประเด็นความจริงต่อไปนี้ อันได้แก่ ความสงบนิ่งแห่งเจตจำนง การละความยึดมั่นในสิ่งที่ได้มา การลดความทะยานอยาก ความเบื่อหน่ายในทุกข์ การดับความทุกข์ และพระนิพพาน",
+     "en": "It’s also hard for them to see this topic; that is, the stilling of all activities, the letting go of all attachments, the ending of craving, fading away, cessation, extinguishment."
+    },
+    {
+     "k": "mn26:19.6",
+     "pli": "Ahañceva kho pana dhammaṁ deseyyaṁ, pare ca me na ājāneyyuṁ, so mamassa kilamatho, sā mamassa vihesā’ti.",
+     "th": "ถ้าเราสอนหลักธรรมนี้ คนอื่นอาจไม่เข้าใจเรา ก็จะเป็นความลำบากเหน็ดเหนื่อยแก่เรา",
+     "en": "And if I were to teach this principle, others might not understand me, which would be wearying and troublesome for me.’"
+    },
+    {
+     "k": "mn26:19.7",
+     "pli": "Apissu maṁ, bhikkhave, imā anacchariyā gāthāyo paṭibhaṁsu pubbe assutapubbā:",
+     "th": "ภิกษุทั้งหลาย ในขณะนั้น บทร้อยกรองนี้ก็ปรากฏขึ้นในใจเรา เป็นถ้อยคำที่เราไม่เคยได้ยินมาก่อน",
+     "en": "And then these verses, which were neither supernaturally inspired, nor learned before in the past, occurred to me:"
+    },
+    {
+     "k": "mn26:19.8",
+     "pli": "‘Kicchena me adhigataṁ,",
+     "th": "“หลักธรรมนี้แม้เราก็บรรลุได้ด้วยความยากลำบาก",
+     "en": "‘I’ve struggled hard to realize this,"
+    },
+    {
+     "k": "mn26:19.9",
+     "pli": "halaṁ dāni pakāsituṁ;",
+     "th": "อย่าไปสอนผู้อื่นเลย",
+     "en": "enough with trying to explain it!"
+    },
+    {
+     "k": "mn26:19.10",
+     "pli": "Rāgadosaparetehi,",
+     "th": "เพราะคนที่ยังถูกครอบงำด้วยความยินดีในกามารมณ์และความคิดประทุษร้าย",
+     "en": "Those mired in greed and hate"
+    },
+    {
+     "k": "mn26:19.11",
+     "pli": "nāyaṁ dhammo susambudho.",
+     "th": "ย่อมไม่อาจเข้าใจคำสอนนี้ได้อย่างถ่องแท้",
+     "en": "can’t really understand this teaching."
+    },
+    {
+     "k": "mn26:19.12",
+     "pli": "Paṭisotagāmiṁ nipuṇaṁ,",
+     "th": "หลักธรรมนี้ทวนกระแสแห่งโลก",
+     "en": "It goes against the stream, subtle,"
+    },
+    {
+     "k": "mn26:19.13",
+     "pli": "gambhīraṁ duddasaṁ aṇuṁ;",
+     "th": "มีความลึกซึ้ง เข้าใจยาก ละเอียดลออยิ่ง",
+     "en": "deep, obscure, and very fine."
+    },
+    {
+     "k": "mn26:19.14",
+     "pli": "Rāgarattā na dakkhanti,",
+     "th": "คนที่หมกมุ่นยินดีในกามารมณ์จะไม่สามารถเข้าใจได้",
+     "en": "Those besotted by greed cannot see,"
+    },
+    {
+     "k": "mn26:19.15",
+     "pli": "tamokhandhena āvuṭā’ti.",
+     "th": "เพราะจิตใจถูกห่อหุ้มไปด้วยความมืดมน”",
+     "en": "for they’re cloaked in a mass of darkness.’"
+    },
+    {
+     "k": "mn26:19.16",
+     "pli": "Itiha me, bhikkhave, paṭisañcikkhato appossukkatāya cittaṁ namati, no dhammadesanāya.",
+     "th": "เมื่อเราคิดเห็นเช่นนี้ จิตก็โน้มเอียงไปในทางไม่สนใจจะสอนหลักธรรมนี้",
+     "en": "So, as I reflected like this, my mind inclined to remaining passive, not to teaching the Dhamma."
+    }
+   ]
+  },
+  {
+   "n": "20",
+   "segs": [
+    {
+     "k": "mn26:20.1",
+     "pli": "Atha kho, bhikkhave, brahmuno sahampatissa mama cetasā cetoparivitakkamaññāya etadahosi:",
+     "th": "ขณะนั้น สหัมบดีพรหมทราบความคิดของเรา จึงกังวลว่า",
+     "en": "Then the divinity Sahampati, knowing my train of thought, thought,"
+    },
+    {
+     "k": "mn26:20.2",
+     "pli": "‘nassati vata bho loko, vinassati vata bho loko, yatra hi nāma tathāgatassa arahato sammāsambuddhassa appossukkatāya cittaṁ namati, no dhammadesanāyā’ti.",
+     "th": "“โลกจะย่อยยับอับปางเสียแล้ว เพราะพระสัมมาสัมพุทธเจ้ามีพระทัยโน้มเอียงจะทรงนิ่งเฉย ไม่แสดงธรรม”",
+     "en": "‘Oh lord! The world will be lost, the world will perish! For the mind of the Realized One, the perfected one, the fully awakened Buddha, inclines to remaining passive, not to teaching the Dhamma.’"
+    },
+    {
+     "k": "mn26:20.3",
+     "pli": "Atha kho, bhikkhave, brahmā sahampati—seyyathāpi nāma balavā puriso samiñjitaṁ vā bāhaṁ pasāreyya, pasāritaṁ vā bāhaṁ samiñjeyya; evameva—brahmaloke antarahito mama purato pāturahosi.",
+     "th": "จากนั้น สหัมบดีพรหมก็หายตัวจากพรหมโลกมาปรากฏอยู่เบื้องหน้าเราอย่างง่ายดายเปรียบได้กับคนแข็งแรงเหยียดแขนออกหรืองอแขนเข้าเท่านั้นเอง",
+     "en": "Then, as easily as a strong person would extend or contract their arm, he vanished from the realm of divinity and reappeared in front of me."
+    },
+    {
+     "k": "mn26:20.4",
+     "pli": "Atha kho, bhikkhave, brahmā sahampati ekaṁsaṁ uttarāsaṅgaṁ karitvā yenāhaṁ tenañjaliṁ paṇāmetvā maṁ etadavoca:",
+     "th": "แล้วสหัมบดีพรหมก็ห่มผ้าพาดเฉียงบ่าข้างหนึ่ง ประนมมือต่อเรา และกล่าวกับเราว่า",
+     "en": "He arranged his robe over one shoulder, raised his cupped palms toward me, and said,"
+    },
+    {
+     "k": "mn26:20.5",
+     "pli": "‘desetu, bhante, bhagavā dhammaṁ, desetu sugato dhammaṁ.",
+     "th": "“ข้าแต่พระองค์ผู้เจริญ ขอพระองค์ทรงสั่งสอนธรรมด้วยเถิด”",
+     "en": "‘Sir, let the Blessed One teach the Dhamma! Let the Holy One teach the Dhamma!"
+    },
+    {
+     "k": "mn26:20.6",
+     "pli": "Santi sattā apparajakkhajātikā, assavanatā dhammassa parihāyanti.",
+     "th": "มีสัตว์ที่มีธุลีในดวงตาเพียงเล็กน้อย ที่จะเสื่อมถอยเพราะไม่ได้ฟังธรรม",
+     "en": "There are beings with little dust in their eyes. They’re in decline because they haven’t heard the teaching."
+    },
+    {
+     "k": "mn26:20.7",
+     "pli": "Bhavissanti dhammassa aññātāro’ti.",
+     "th": "มีสัตว์ที่มีวิสัยที่จะเข้าใจธรรมได้อยู่",
+     "en": "There will be those who understand the teaching!’"
+    },
+    {
+     "k": "mn26:20.8",
+     "pli": "Idamavoca, bhikkhave, brahmā sahampati.",
+     "th": "นี่คือสิ่งที่สหัมบดีพรหมกล่าว",
+     "en": "That’s what the divinity Sahampati said."
+    },
+    {
+     "k": "mn26:20.9",
+     "pli": "Idaṁ vatvā athāparaṁ etadavoca:",
+     "th": "จากนั้น สหัมบดีพรหมก็กล่าวต่อว่า",
+     "en": "Then he went on to say:"
+    },
+    {
+     "k": "mn26:20.10",
+     "pli": "‘Pāturahosi magadhesu pubbe,",
+     "th": "“ก่อนนี้ ในแคว้นมคธ",
+     "en": "‘Among the Magadhans there appeared in the past"
+    },
+    {
+     "k": "mn26:20.11",
+     "pli": "Dhammo asuddho samalehi cintito;",
+     "th": "ปรากฏคำสอนที่ไม่บริสุทธิ์จากพวกที่ยังมีความหมองมัว",
+     "en": "an impure teaching thought up by the stained."
+    },
+    {
+     "k": "mn26:20.12",
+     "pli": "Apāpuretaṁ amatassa dvāraṁ,",
+     "th": "ขอพระองค์จงทรงเปิดประตูสู่การหลุดพ้นจากความตายเถิด",
+     "en": "Fling open the door to freedom from death!"
+    },
+    {
+     "k": "mn26:20.13",
+     "pli": "Suṇantu dhammaṁ vimalenānubuddhaṁ.",
+     "th": "ขอสัตว์ทั้งหลายจงได้ฟังธรรมที่พระองค์ผู้ทรงหมดมลทินได้ค้นพบ",
+     "en": "Let them hear the teaching the immaculate one discovered."
+    },
+    {
+     "k": "mn26:20.14",
+     "pli": "Sele yathā pabbatamuddhaniṭṭhito,",
+     "th": "ดุจคนที่อยู่บนยอดเขา",
+     "en": "Standing high on a rocky mountain,"
+    },
+    {
+     "k": "mn26:20.15",
+     "pli": "Yathāpi passe janataṁ samantato;",
+     "th": "ที่สามารถเห็นผู้คนได้โดยรอบ",
+     "en": "you can see the people all around."
+    },
+    {
+     "k": "mn26:20.16",
+     "pli": "Tathūpamaṁ dhammamayaṁ sumedha,",
+     "th": "โดยนัยเดียวกัน พระองค์ผู้มีพระปรีชา ทรงปัญญายิ่ง",
+     "en": "In just the same way, All-seer, so intelligent,"
+    },
+    {
+     "k": "mn26:20.17",
+     "pli": "Pāsādamāruyha samantacakkhu;",
+     "th": "ขอพระองค์ผู้ได้เสด็จขึ้นปราสาทแห่งสัจธรรม",
+     "en": "having ascended the Temple of Truth,"
+    },
+    {
+     "k": "mn26:20.18",
+     "pli": "Sokāvatiṇṇaṁ janatamapetasoko,",
+     "th": "หมดซึ่งความโศกเศร้า โปรดจงมองดูผู้คน",
+     "en": "rid of sorrow, look upon the people"
+    },
+    {
+     "k": "mn26:20.19",
+     "pli": "Avekkhassu jātijarābhibhūtaṁ.",
+     "th": "ที่ยังเต็มไปด้วยความเศร้าโศก ทุกข์ทนภายใต้อำนาจแห่งการเวียนว่ายตายเกิด",
+     "en": "swamped with sorrow, overcome by rebirth and old age."
+    },
+    {
+     "k": "mn26:20.20",
+     "pli": "Uṭṭhehi vīra vijitasaṅgāma,",
+     "th": "ขอพระองค์ผู้ทรงเป็นวีรบุรุษ พระผู้ชนะศึก",
+     "en": "Rise, hero! Victor in battle, caravan leader,"
+    },
+    {
+     "k": "mn26:20.21",
+     "pli": "Satthavāha aṇaṇa vicara loke;",
+     "th": "ผู้นำฝูงชน ผู้ทรงพ้นภาระหนี้ ทรงกรุณาเสด็จเดินทางโปรดสัตว์ในโลก",
+     "en": "wander the world cleared of debt."
+    },
+    {
+     "k": "mn26:20.22",
+     "pli": "Desassu bhagavā dhammaṁ,",
+     "th": "ขอพระองค์ผู้ประเสริฐทรงสั่งสอนธรรม",
+     "en": "Let the Blessed One teach the Dhamma!"
+    },
+    {
+     "k": "mn26:20.23",
+     "pli": "Aññātāro bhavissantī’ti.",
+     "th": "จะมีผู้เข้าใจธรรม”",
+     "en": "There will be those who understand!’"
+    }
+   ]
+  },
+  {
+   "n": "21",
+   "segs": [
+    {
+     "k": "mn26:21.1",
+     "pli": "Atha kho ahaṁ, bhikkhave, brahmuno ca ajjhesanaṁ viditvā sattesu ca kāruññataṁ paṭicca buddhacakkhunā lokaṁ volokesiṁ.",
+     "th": "ภิกษุทั้งหลาย เมื่อเราได้ฟังคำร้องขอของสหัมบดีพรหม เราจึงสำรวจโลกด้วยพุทธจักษุ ด้วยความกรุณาต่อสัตว์ทั้งหลาย",
+     "en": "Then, understanding the Divinity’s invitation, I surveyed the world with the eye of a Buddha, because of my compassion for sentient beings."
+    },
+    {
+     "k": "mn26:21.2",
+     "pli": "Addasaṁ kho ahaṁ, bhikkhave, buddhacakkhunā lokaṁ volokento satte apparajakkhe mahārajakkhe, tikkhindriye mudindriye, svākāre dvākāre, suviññāpaye duviññāpaye, appekacce paralokavajjabhayadassāvine viharante, appekacce na paralokavajjabhayadassāvine viharante.",
+     "th": "และเราก็ได้เห็นเหล่าสัตว์ผู้มีธุลีในดวงตาเพียงเล็กน้อย และผู้มีธุลีในดวงตามาก มีผู้มีอินทรีย์กล้าและผู้มีอินทรีย์อ่อนแอ มีผู้มีคุณลักษณะที่ดีและผู้มีลักษณะไม่ดี มีผู้ที่สอนง่ายและผู้ที่สอนยาก และมีผู้ที่เห็นปัญหาและอันตรายของโลกหน้า ในขณะที่คนอื่นไม่เห็น",
+     "en": "And I saw sentient beings with little dust in their eyes, and some with much dust in their eyes; with keen faculties and with weak faculties, with good qualities and with bad qualities, easy to teach and hard to teach. And some of them lived seeing the danger in the fault to do with the next world, while others did not."
+    },
+    {
+     "k": "mn26:21.3",
+     "pli": "Seyyathāpi nāma uppaliniyaṁ vā paduminiyaṁ vā puṇḍarīkiniyaṁ vā appekaccāni uppalāni vā padumāni vā puṇḍarīkāni vā udake jātāni udake saṁvaḍḍhāni udakānuggatāni antonimuggaposīni, appekaccāni uppalāni vā padumāni vā puṇḍarīkāni vā udake jātāni udake saṁvaḍḍhāni udakānuggatāni samodakaṁ ṭhitāni, appekaccāni uppalāni vā padumāni vā puṇḍarīkāni vā udake jātāni udake saṁvaḍḍhāni udakaṁ accuggamma ṭhitāni anupalittāni udakena;",
+     "th": "เปรียบได้กับบึงน้ำที่มีดอกบัวสีน้ำเงิน สีชมพู หรือสีขาว  บางต้นเกิดในน้ำและโตในน้ำโดยไม่เคยพ้นผิวน้ำ จมอยู่ใต้น้ำ  บางต้นเกิดในน้ำ โตในน้ำจนแตะผิวน้ำ  บางต้นเกิดในน้ำ โตในน้ำ และเจริญงามชูพ้นผิวน้ำ โดยไม่มีหยาดน้ำใด ๆ เกาะ",
+     "en": "It’s like a pool with blue water lilies, or pink or white lotuses. Some of them sprout and grow in the water without rising above it, thriving underwater. Some of them sprout and grow in the water reaching the water’s surface. And some of them sprout and grow in the water but rise up above the water and stand with no water clinging to them."
+    },
+    {
+     "k": "mn26:21.4",
+     "pli": "evameva kho ahaṁ, bhikkhave, buddhacakkhunā lokaṁ volokento addasaṁ satte apparajakkhe mahārajakkhe, tikkhindriye mudindriye, svākāre dvākāre, suviññāpaye duviññāpaye, appekacce paralokavajjabhayadassāvine viharante, appekacce na paralokavajjabhayadassāvine viharante.",
+     "th": "ในทำนองเดียวกัน เราเห็นเหล่าสัตว์ผู้มีธุลีในดวงตาเพียงเล็กน้อย และผู้มีธุลีในดวงตามาก",
+     "en": "In the same way, I saw sentient beings with little dust in their eyes, and some with much dust in their eyes."
+    },
+    {
+     "k": "mn26:21.5",
+     "pli": "Atha khvāhaṁ, bhikkhave, brahmānaṁ sahampatiṁ gāthāya paccabhāsiṁ:",
+     "th": "แล้วเราก็ตอบสหัมบดีพรหมเป็นบทร้อยกรองว่า",
+     "en": "Then I replied in verse to the divinity Sahampati:"
+    },
+    {
+     "k": "mn26:21.6",
+     "pli": "‘Apārutā tesaṁ amatassa dvārā,",
+     "th": "“ประตูสู่การหลุดพ้นจากความตายได้เปิดแล้ว",
+     "en": "‘Flung open are the doors to freedom from death!"
+    },
+    {
+     "k": "mn26:21.7",
+     "pli": "Ye sotavanto pamuñcantu saddhaṁ;",
+     "th": "ให้ผู้ที่มีหูไว้ฟังได้ตั้งจิตมั่นศรัทธา",
+     "en": "Let those with ears to hear commit to faith."
+    },
+    {
+     "k": "mn26:21.8",
+     "pli": "Vihiṁsasaññī paguṇaṁ na bhāsiṁ,",
+     "th": "ท่านพรหม เพราะคิดว่า จะเป็นความลำบากเหน็ดเหนื่อย เราจึงไม่ได้สอน",
+     "en": "Thinking it would be troublesome, Divinity, I did not teach"
+    },
+    {
+     "k": "mn26:21.9",
+     "pli": "Dhammaṁ paṇītaṁ manujesu brahme’ti.",
+     "th": "หลักธรรมอันละเอียดซับซ้อนยิ่งนี้แก่มวลมนุษย์”",
+     "en": "the sophisticated, sublime Dhamma among mankind.’"
+    },
+    {
+     "k": "mn26:21.10",
+     "pli": "Atha kho, bhikkhave, brahmā sahampati ‘katāvakāso khomhi bhagavatā dhammadesanāyā’ti maṁ abhivādetvā padakkhiṇaṁ katvā tatthevantaradhāyi.",
+     "th": "เมื่อทราบว่า เราเห็นชอบกับคำร้องขอของท่านที่ขอให้เราสั่งสอนธรรมแล้ว สหัมบดีพรหมจึงกราบเราและกระทำประทักษิณ ก่อนจะหายตัวไป",
+     "en": "Then the divinity Sahampati, knowing that his request for me to teach the Dhamma had been granted, bowed and respectfully circled me, keeping me on his right, before vanishing right there."
+    }
+   ]
+  },
+  {
+   "n": "22",
+   "segs": [
+    {
+     "k": "mn26:22.1",
+     "pli": "Tassa mayhaṁ, bhikkhave, etadahosi:",
+     "th": "แล้วเราก็คิดว่า",
+     "en": "Then I thought,"
+    },
+    {
+     "k": "mn26:22.2",
+     "pli": "‘kassa nu kho ahaṁ paṭhamaṁ dhammaṁ deseyyaṁ;",
+     "th": "“เราควรแสดงธรรมแก่ใครเป็นคนแรกหนอ",
+     "en": "‘Who should I teach first of all?"
+    },
+    {
+     "k": "mn26:22.3",
+     "pli": "ko imaṁ dhammaṁ khippameva ājānissatī’ti?",
+     "th": "ใครจะเข้าใจคำสอนนี้ได้โดยเร็ว”",
+     "en": "Who will quickly understand this teaching?’"
+    },
+    {
+     "k": "mn26:22.4",
+     "pli": "Tassa mayhaṁ, bhikkhave, etadahosi:",
+     "th": "แล้วเราก็ฉุกคิดขึ้นมาว่า",
+     "en": "Then it occurred to me,"
+    },
+    {
+     "k": "mn26:22.5",
+     "pli": "‘ayaṁ kho āḷāro kālāmo paṇḍito viyatto medhāvī dīgharattaṁ apparajakkhajātiko.",
+     "th": "“อาฬารดาบส กาลามโคตร เป็นผู้มีปัญญา มีความรู้ความสามารถ ฉลาด  และมีธุลีในดวงตาเพียงเล็กน้อยมาเป็นเวลานานแล้ว",
+     "en": "‘That Āḷāra Kālāma is astute, competent, clever, and has long had little dust in his eyes."
+    },
+    {
+     "k": "mn26:22.6",
+     "pli": "Yannūnāhaṁ āḷārassa kālāmassa paṭhamaṁ dhammaṁ deseyyaṁ.",
+     "th": "เราน่าจะแสดงธรรมแก่เธอเป็นคนแรก",
+     "en": "Why don’t I teach him first of all?"
+    },
+    {
+     "k": "mn26:22.7",
+     "pli": "So imaṁ dhammaṁ khippameva ājānissatī’ti.",
+     "th": "เธอจะเข้าใจคำสอนนี้ได้โดยเร็ว”",
+     "en": "He’ll quickly understand the teaching.’"
+    },
+    {
+     "k": "mn26:22.8",
+     "pli": "Atha kho maṁ, bhikkhave, devatā upasaṅkamitvā etadavoca:",
+     "th": "แต่แล้วเทวดาตนหนึ่งเข้ามาหาเราแล้วบอกว่า",
+     "en": "But a deity came to me and said,"
+    },
+    {
+     "k": "mn26:22.9",
+     "pli": "‘sattāhakālaṅkato, bhante, āḷāro kālāmo’ti.",
+     "th": "“ข้าแต่พระองค์ผู้เจริญ อาฬารดาบส กาลามโคตร ตายไปเมื่อเจ็ดวันก่อน”",
+     "en": "‘Sir, Āḷāra Kālāma passed away seven days ago.’"
+    },
+    {
+     "k": "mn26:22.10",
+     "pli": "Ñāṇañca pana me dassanaṁ udapādi:",
+     "th": "ปัญญาหยั่งรู้อันเกิดจากสมาธิก็ได้เกิดแก่เราว่า",
+     "en": "And knowledge and vision arose in me,"
+    },
+    {
+     "k": "mn26:22.11",
+     "pli": "‘sattāhakālaṅkato āḷāro kālāmo’ti.",
+     "th": "“อาฬารดาบส กาลามโคตร ตายไปเมื่อเจ็ดวันก่อน”",
+     "en": "‘Āḷāra Kālāma passed away seven days ago.’"
+    },
+    {
+     "k": "mn26:22.12",
+     "pli": "Tassa mayhaṁ, bhikkhave, etadahosi:",
+     "th": "แล้วเราก็คิดว่า",
+     "en": "I thought,"
+    },
+    {
+     "k": "mn26:22.13",
+     "pli": "‘mahājāniyo kho āḷāro kālāmo.",
+     "th": "เป็นที่น่าเสียดายยิ่งสำหรับอาฬารดาบส กาลามโคตร",
+     "en": "‘This is a great loss for Āḷāra Kālāma."
+    },
+    {
+     "k": "mn26:22.14",
+     "pli": "Sace hi so imaṁ dhammaṁ suṇeyya, khippameva ājāneyyā’ti.",
+     "th": "เพราะถ้าเธอได้ฟังหลักธรรมนี้แล้ว เธอจะเข้าใจได้โดยเร็ว”",
+     "en": "If he had heard the teaching, he would have understood it quickly.’"
+    }
+   ]
+  },
+  {
+   "n": "23",
+   "segs": [
+    {
+     "k": "mn26:23.1",
+     "pli": "Tassa mayhaṁ, bhikkhave, etadahosi:",
+     "th": "แล้วเราก็คิดว่า",
+     "en": "Then I thought,"
+    },
+    {
+     "k": "mn26:23.2",
+     "pli": "‘kassa nu kho ahaṁ paṭhamaṁ dhammaṁ deseyyaṁ;",
+     "th": "“เราควรแสดงธรรมแก่ใครเป็นคนแรกหนอ",
+     "en": "‘Who should I teach first of all?"
+    },
+    {
+     "k": "mn26:23.3",
+     "pli": "ko imaṁ dhammaṁ khippameva ājānissatī’ti?",
+     "th": "ใครจะเข้าใจคำสอนนี้ได้โดยเร็ว”",
+     "en": "Who will quickly understand this teaching?’"
+    },
+    {
+     "k": "mn26:23.4",
+     "pli": "Tassa mayhaṁ, bhikkhave, etadahosi:",
+     "th": "แล้วเราก็ฉุกคิดว่า",
+     "en": "Then it occurred to me,"
+    },
+    {
+     "k": "mn26:23.5",
+     "pli": "‘ayaṁ kho udako rāmaputto paṇḍito viyatto medhāvī dīgharattaṁ apparajakkhajātiko.",
+     "th": "“อุททกดาบส รามบุตร เป็นผู้มีปัญญา มีความรู้ความสามารถ ฉลาด  และมีธุลีในดวงตาเพียงเล็กน้อยมาเป็นเวลานานแล้ว",
+     "en": "‘That Uddaka son of Rāma is astute, competent, clever, and has long had little dust in his eyes."
+    },
+    {
+     "k": "mn26:23.6",
+     "pli": "Yannūnāhaṁ udakassa rāmaputtassa paṭhamaṁ dhammaṁ deseyyaṁ.",
+     "th": "เราน่าจะแสดงธรรมแก่เธอเป็นคนแรก",
+     "en": "Why don’t I teach him first of all?"
+    },
+    {
+     "k": "mn26:23.7",
+     "pli": "So imaṁ dhammaṁ khippameva ājānissatī’ti.",
+     "th": "เธอจะเข้าใจคำสอนนี้ได้โดยเร็ว”",
+     "en": "He’ll quickly understand the teaching.’"
+    },
+    {
+     "k": "mn26:23.8",
+     "pli": "Atha kho maṁ, bhikkhave, devatā upasaṅkamitvā etadavoca:",
+     "th": "แต่แล้วเทวดาตนหนึ่งเข้ามาหาเราแล้วบอกว่า",
+     "en": "But a deity came to me and said,"
+    },
+    {
+     "k": "mn26:23.9",
+     "pli": "‘abhidosakālaṅkato, bhante, udako rāmaputto’ti.",
+     "th": "“ข้าแต่พระองค์ผู้เจริญ อุททกดาบส รามบุตร ตายไปเมื่อคืนที่ผ่านมา”",
+     "en": "‘Sir, Uddaka son of Rāma passed away just last night.’"
+    },
+    {
+     "k": "mn26:23.10",
+     "pli": "Ñāṇañca pana me dassanaṁ udapādi:",
+     "th": "ปัญญาหยั่งรู้อันเกิดจากสมาธิก็ได้เกิดแก่เราว่า",
+     "en": "And knowledge and vision arose in me,"
+    },
+    {
+     "k": "mn26:23.11",
+     "pli": "‘abhidosakālaṅkato udako rāmaputto’ti.",
+     "th": "“อุททกดาบส รามบุตร ตายไปเมื่อคืนที่ผ่านมา”",
+     "en": "‘Uddaka son of Rāma passed away just last night.’"
+    },
+    {
+     "k": "mn26:23.12",
+     "pli": "Tassa mayhaṁ, bhikkhave, etadahosi:",
+     "th": "แล้วเราก็คิดว่า",
+     "en": "I thought,"
+    },
+    {
+     "k": "mn26:23.13",
+     "pli": "‘mahājāniyo kho udako rāmaputto.",
+     "th": "“เป็นที่น่าเสียดายยิ่งสำหรับอุททกดาบส รามบุตร",
+     "en": "‘This is a great loss for Uddaka."
+    },
+    {
+     "k": "mn26:23.14",
+     "pli": "Sace hi so imaṁ dhammaṁ suṇeyya, khippameva ājāneyyā’ti.",
+     "th": "เพราะถ้าเธอได้ฟังหลักธรรมนี้แล้ว เธอจะเข้าใจได้โดยเร็ว”",
+     "en": "If he had heard the teaching, he would have understood it quickly.’"
+    }
+   ]
+  },
+  {
+   "n": "24",
+   "segs": [
+    {
+     "k": "mn26:24.1",
+     "pli": "Tassa mayhaṁ, bhikkhave, etadahosi:",
+     "th": "แล้วเราก็คิดขึ้นมาว่า",
+     "en": "Then I thought,"
+    },
+    {
+     "k": "mn26:24.2",
+     "pli": "‘kassa nu kho ahaṁ paṭhamaṁ dhammaṁ deseyyaṁ;",
+     "th": "“เราควรแสดงธรรมแก่ใครเป็นคนแรกหนอ",
+     "en": "‘Who should I teach first of all?"
+    },
+    {
+     "k": "mn26:24.3",
+     "pli": "ko imaṁ dhammaṁ khippameva ājānissatī’ti?",
+     "th": "ใครจะเข้าใจคำสอนนี้ได้โดยเร็ว”",
+     "en": "Who will quickly understand this teaching?’"
+    },
+    {
+     "k": "mn26:24.4",
+     "pli": "Tassa mayhaṁ, bhikkhave, etadahosi:",
+     "th": "แล้วเราก็ฉุกคิดขึ้นมาว่า",
+     "en": "Then it occurred to me,"
+    },
+    {
+     "k": "mn26:24.5",
+     "pli": "‘bahukārā kho me pañcavaggiyā bhikkhū, ye maṁ padhānapahitattaṁ upaṭṭhahiṁsu.",
+     "th": "“นักบวชปัญจวัคคีย์ได้ช่วยเหลือเรามาก พวกเขาเฝ้าปรนนิบัติดูแลเราในช่วงที่เรากำลังบำเพ็ญอย่างหนัก",
+     "en": "‘The group of five mendicants were very helpful to me. They looked after me during my time of resolute striving."
+    },
+    {
+     "k": "mn26:24.6",
+     "pli": "Yannūnāhaṁ pañcavaggiyānaṁ bhikkhūnaṁ paṭhamaṁ dhammaṁ deseyyan’ti.",
+     "th": "เราน่าจะแสดงธรรมแก่พวกเธอเป็นกลุ่มแรก”",
+     "en": "Why don’t I teach them first of all?’"
+    },
+    {
+     "k": "mn26:24.7",
+     "pli": "Tassa mayhaṁ, bhikkhave, etadahosi:",
+     "th": "แล้วเราก็คิดว่า",
+     "en": "Then I thought,"
+    },
+    {
+     "k": "mn26:24.8",
+     "pli": "‘kahaṁ nu kho etarahi pañcavaggiyā bhikkhū viharantī’ti?",
+     "th": "“นักบวชปัญจวัคคีย์อยู่ที่ไหนหนอ”",
+     "en": "‘Where are the group of five mendicants staying these days?’"
+    },
+    {
+     "k": "mn26:24.9",
+     "pli": "Addasaṁ kho ahaṁ, bhikkhave, dibbena cakkhunā visuddhena atikkantamānusakena pañcavaggiye bhikkhū bārāṇasiyaṁ viharante isipatane migadāye.",
+     "th": "ด้วยตาทิพย์อันบริสุทธิ์เหนือมนุษย์ เราก็ได้เห็นว่า นักบวชปัญจวัคคีย์กำลังอยู่ที่ป่าอิสิปตนมฤคทายวัน เขตกรุงพาราณสี",
+     "en": "With clairvoyance that is purified and superhuman I saw that the group of five mendicants were staying near Varanasi, in the deer park at Isipatana."
+    },
+    {
+     "k": "mn26:24.10",
+     "pli": "Atha khvāhaṁ, bhikkhave, uruvelāyaṁ yathābhirantaṁ viharitvā yena bārāṇasī tena cārikaṁ pakkamiṁ.",
+     "th": "ดังนั้น เมื่อเราพักอยู่ที่ตำบลอุรุเวลาตามที่เราประสงค์แล้ว จึงออกเดินทางไปกรุงพาราณสี",
+     "en": "So, when I had stayed in Uruvelā as long as I pleased, I set out for Varanasi."
+    }
+   ]
+  },
+  {
+   "n": "25",
+   "segs": [
+    {
+     "k": "mn26:25.1",
+     "pli": "Addasā kho maṁ, bhikkhave, upako ājīvako antarā ca gayaṁ antarā ca bodhiṁ addhānamaggappaṭipannaṁ.",
+     "th": "ขณะที่เรากำลังเดินทางระหว่างตําบลคยาและสถานที่ที่เราตรัสรู้ อาชีวกชื่ออุปกะได้เห็นเรา",
+     "en": "While I was traveling along the road between Gayā and Bodhgaya, the Ājīvaka ascetic Upaka saw me"
+    },
+    {
+     "k": "mn26:25.2",
+     "pli": "Disvāna maṁ etadavoca:",
+     "th": "และถามเราว่า",
+     "en": "and said,"
+    },
+    {
+     "k": "mn26:25.3",
+     "pli": "‘vippasannāni kho te, āvuso, indriyāni, parisuddho chavivaṇṇo pariyodāto.",
+     "th": "“ท่านผู้เจริญ อินทรีย์ของท่านผ่องใสนัก ผิวพรรณของท่าน บริสุทธิ์ ผุดผ่อง",
+     "en": "‘Reverend, your faculties are so very clear, and your complexion is pure and bright."
+    },
+    {
+     "k": "mn26:25.4",
+     "pli": "Kaṁsi tvaṁ, āvuso, uddissa pabbajito, ko vā te satthā, kassa vā tvaṁ dhammaṁ rocesī’ti?",
+     "th": "ท่านได้บรรพชาในสำนักใคร  ใครเป็นอาจารย์ของท่าน  ท่านเชื่อถือคำสอนของใคร”",
+     "en": "In whose name have you gone forth, reverend? Who is your Teacher? Whose teaching do you believe in?’"
+    },
+    {
+     "k": "mn26:25.5",
+     "pli": "Evaṁ vutte, ahaṁ, bhikkhave, upakaṁ ājīvakaṁ gāthāhi ajjhabhāsiṁ:",
+     "th": "เราจึงได้กล่าวตอบอุปกะเป็นบทร้อยกรองว่า",
+     "en": "I replied to Upaka in verse:"
+    },
+    {
+     "k": "mn26:25.6",
+     "pli": "‘Sabbābhibhū sabbavidūhamasmi,",
+     "th": "“เราเป็นผู้ชนะสิ่งทั้งปวง รู้แจ้งในสิ่งทั้งปวง",
+     "en": "‘I am the vanquisher of all, the knower of all,"
+    },
+    {
+     "k": "mn26:25.7",
+     "pli": "Sabbesu dhammesu anūpalitto;",
+     "th": "ไม่แปดเปื้อนในสิ่งทั้งปวง",
+     "en": "unsullied in the midst of all things."
+    },
+    {
+     "k": "mn26:25.8",
+     "pli": "Sabbañjaho taṇhākkhaye vimutto,",
+     "th": "เราได้ละทิ้งสิ่งทั้งหลายทั้งปวง เราได้หลุดพ้นแล้วเพราะสิ้นความทะยานอยาก",
+     "en": "I’ve given up all, freed through the ending of craving."
+    },
+    {
+     "k": "mn26:25.9",
+     "pli": "Sayaṁ abhiññāya kamuddiseyyaṁ.",
+     "th": "เนื่องจากเรารู้แจ้งด้วยตนเอง  เราจึงไม่เป็นศิษย์ผู้ใด",
+     "en": "Since I know for myself, whose follower should I be?"
+    },
+    {
+     "k": "mn26:25.10",
+     "pli": "Na me ācariyo atthi,",
+     "th": "เราไม่มีอาจารย์",
+     "en": "I have no tutor."
+    },
+    {
+     "k": "mn26:25.11",
+     "pli": "sadiso me na vijjati;",
+     "th": "ไม่มีผู้ใดเหมือนเรา",
+     "en": "There is no-one like me."
+    },
+    {
+     "k": "mn26:25.12",
+     "pli": "Sadevakasmiṁ lokasmiṁ,",
+     "th": "ในโลกซึ่งรวมถึงเทวดาทั้งหลาย",
+     "en": "In the world with its gods,"
+    },
+    {
+     "k": "mn26:25.13",
+     "pli": "natthi me paṭipuggalo.",
+     "th": "ไม่มีผู้ใดทัดเทียมเรา",
+     "en": "I have no rival."
+    },
+    {
+     "k": "mn26:25.14",
+     "pli": "Ahañhi arahā loke,",
+     "th": "เพราะในโลกนี้ เราเป็นพระอรหันต์",
+     "en": "For in this world, I am the perfected one;"
+    },
+    {
+     "k": "mn26:25.15",
+     "pli": "ahaṁ satthā anuttaro;",
+     "th": "เป็นศาสดาสูงสุด",
+     "en": "I am the supreme Teacher."
+    },
+    {
+     "k": "mn26:25.16",
+     "pli": "Ekomhi sammāsambuddho,",
+     "th": "เป็นผู้รู้แจ้งในสัจธรรมเพียงคนเดียว",
+     "en": "I alone am fully awakened,"
+    },
+    {
+     "k": "mn26:25.17",
+     "pli": "sītibhūtosmi nibbuto.",
+     "th": "สงบเย็น ดับกิเลสได้แล้ว",
+     "en": "cooled, quenched."
+    },
+    {
+     "k": "mn26:25.18",
+     "pli": "Dhammacakkaṁ pavattetuṁ,",
+     "th": "เรากำลังเดินทางไปเริ่มหมุนวงล้อแห่งธรรม",
+     "en": "I am going to the city of Kāsi"
+    },
+    {
+     "k": "mn26:25.19",
+     "pli": "Gacchāmi kāsinaṁ puraṁ;",
+     "th": "ณ เขตพระนครของแคว้นกาสี",
+     "en": "to roll forth the Wheel of Dhamma."
+    },
+    {
+     "k": "mn26:25.20",
+     "pli": "Andhībhūtasmiṁ lokasmiṁ,",
+     "th": "ในโลกนี้ที่จิตมืดบอด",
+     "en": "In this world that is so blind,"
+    },
+    {
+     "k": "mn26:25.21",
+     "pli": "Āhañchaṁ amatadundubhin’ti.",
+     "th": "เราหมายจะตีกลองแห่งการหลุดพ้นจากความตาย”",
+     "en": "I’ll beat the drum of freedom from death!’"
+    },
+    {
+     "k": "mn26:25.22",
+     "pli": "‘Yathā kho tvaṁ, āvuso, paṭijānāsi, arahasi anantajino’ti.",
+     "th": "“จากสิ่งที่ท่านกล่าวอ้าง ท่านคงเป็น ‘อนันตะชินะ (ผู้ชนะอันหาที่สุดมิได้)’”",
+     "en": "‘According to what you claim, reverend, you ought to be the Infinite Victor.’"
+    },
+    {
+     "k": "mn26:25.23",
+     "pli": "‘Mādisā ve jinā honti,",
+     "th": "“ผู้ชนะ (ชินะ) คือ ผู้ที่เป็นเช่นเรา",
+     "en": "‘The victors are those who, like me,"
+    },
+    {
+     "k": "mn26:25.24",
+     "pli": "ye pattā āsavakkhayaṁ;",
+     "th": "ที่ได้บรรลุถึงการหมดสิ้นซึ่งกิเลสที่หมักหมมในสันดาน",
+     "en": "have reached the ending of defilements."
+    },
+    {
+     "k": "mn26:25.25",
+     "pli": "Jitā me pāpakā dhammā,",
+     "th": "เราเอาชนะความชั่วมัวหมองได้แล้ว",
+     "en": "I have conquered bad qualities, Upaka—"
+    },
+    {
+     "k": "mn26:25.26",
+     "pli": "tasmāhamupaka jino’ti.",
+     "th": "ดังนั้น เราจึงเป็นผู้ชนะ”",
+     "en": "that’s why I’m a victor.’"
+    },
+    {
+     "k": "mn26:25.27",
+     "pli": "Evaṁ vutte, bhikkhave, upako ājīvako ‘hupeyyapāvuso’ti vatvā sīsaṁ okampetvā ummaggaṁ gahetvā pakkāmi.",
+     "th": "เมื่อเรากล่าวจบ อุปกะก็ส่ายศีรษะพูดว่า “ถ้าท่านว่าเช่นนั้น”  และเดินเลี้ยวตามเส้นทางสายรองจากไป",
+     "en": "When I had spoken, Upaka said: ‘If you say so, reverend.’ Shaking his head, he took a wrong turn and left."
+    }
+   ]
+  },
+  {
+   "n": "26",
+   "segs": [
+    {
+     "k": "mn26:26.1",
+     "pli": "Atha khvāhaṁ, bhikkhave, anupubbena cārikaṁ caramāno yena bārāṇasī isipatanaṁ migadāyo yena pañcavaggiyā bhikkhū tenupasaṅkamiṁ.",
+     "th": "ภิกษุทั้งหลาย เราจึงออกเดินทางต่อไปโดยลำดับ และไปหานักบวชปัญจวัคคีย์ที่ป่าอิสิปตนมฤคทายวัน เขตกรุงพาราณสี",
+     "en": "Traveling stage by stage, I arrived at Varanasi, and went to see the group of five mendicants in the deer park at Isipatana."
+    },
+    {
+     "k": "mn26:26.2",
+     "pli": "Addasaṁsu kho maṁ, bhikkhave, pañcavaggiyā bhikkhū dūrato āgacchantaṁ.",
+     "th": "นักบวชปัญจวัคคีย์ย์เห็นเราเดินมาแต่ไกล",
+     "en": "The group of five mendicants saw me coming off in the distance"
+    },
+    {
+     "k": "mn26:26.3",
+     "pli": "Disvāna aññamaññaṁ saṇṭhapesuṁ:",
+     "th": "จึงพูดตกลงกันว่า",
+     "en": "and stopped each other, saying,"
+    },
+    {
+     "k": "mn26:26.4",
+     "pli": "‘ayaṁ kho, āvuso, samaṇo gotamo āgacchati bāhulliko padhānavibbhanto āvatto bāhullāya.",
+     "th": "“สมณโคดมกำลังมา ท่านหมกมุ่นในความสุขสบาย ละความเพียร แล้วหวนกลับไปเสพสุข",
+     "en": "‘Here comes the ascetic Gotama. He’s so indulgent; he strayed from the struggle and returned to indulgence."
+    },
+    {
+     "k": "mn26:26.5",
+     "pli": "So neva abhivādetabbo, na paccuṭṭhātabbo; nāssa pattacīvaraṁ paṭiggahetabbaṁ.",
+     "th": "พวกเราไม่ต้องไหว้ ไม่ต้องลุกขึ้นยืนรับ ไม่ต้องรับบาตรจีวร",
+     "en": "We shouldn’t bow to him or rise for him or receive his bowl and robe."
+    },
+    {
+     "k": "mn26:26.6",
+     "pli": "Api ca kho āsanaṁ ṭhapetabbaṁ, sace ākaṅkhissati nisīdissatī’ti.",
+     "th": "แต่เราอาจจะปูที่นั่งก็ได้ ถ้าท่านอยากนั่ง ก็นั่งได้”",
+     "en": "But we can set out a seat; he can sit if he likes.’"
+    },
+    {
+     "k": "mn26:26.7",
+     "pli": "Yathā yathā kho ahaṁ, bhikkhave, upasaṅkamiṁ tathā tathā pañcavaggiyā bhikkhū nāsakkhiṁsu sakāya katikāya saṇṭhātuṁ.",
+     "th": "แต่เมื่อเราเข้าไปใกล้ พวกปัญจวัคคีย์ก็ไม่สามารถทำตามที่ตกลงกันไว้ได้",
+     "en": "Yet as I drew closer, the group of five mendicants were unable to stop themselves per their own agreement."
+    },
+    {
+     "k": "mn26:26.8",
+     "pli": "Appekacce maṁ paccuggantvā pattacīvaraṁ paṭiggahesuṁ, appekacce āsanaṁ paññapesuṁ, appekacce pādodakaṁ upaṭṭhapesuṁ.",
+     "th": "บางคนลุกขึ้นทักทายและรับบาตรและจีวรของเรา  บางคนปูที่นั่งให้  บางคนตั้งน้ำสำหรับล้างเท้าให้",
+     "en": "Some came out to greet me and receive my bowl and robe, some spread out a seat, while others set out water for washing my feet."
+    },
+    {
+     "k": "mn26:26.9",
+     "pli": "Api ca kho maṁ nāmena ca āvusovādena ca samudācaranti.",
+     "th": "แต่พวกเขายังเรียกขานเราโดยใช้ชื่อเรา และใช้คำว่า “อาวุโส”",
+     "en": "But they still addressed me by name and as ‘reverend’."
+    }
+   ]
+  },
+  {
+   "n": "27",
+   "segs": [
+    {
+     "k": "mn26:27.1",
+     "pli": "Evaṁ vutte, ahaṁ, bhikkhave, pañcavaggiye bhikkhū etadavocaṁ:",
+     "th": "เราจึงบอกปัญจวัคคีย์ว่า",
+     "en": "So I said to them,"
+    },
+    {
+     "k": "mn26:27.2",
+     "pli": "‘mā, bhikkhave, tathāgataṁ nāmena ca āvusovādena ca samudācaratha.",
+     "th": "“อย่าเรียกขานเราโดยใช้ชื่อเรา และใช้คำว่า ‘อาวุโส’",
+     "en": "‘Mendicants, don’t address me by name and as “reverend”."
+    },
+    {
+     "k": "mn26:27.3",
+     "pli": "Arahaṁ, bhikkhave, tathāgato sammāsambuddho.",
+     "th": "ตถาคตได้สำเร็จเป็นอรหันต์ ตรัสรู้ด้วยตนเอง",
+     "en": "The Realized One is perfected, a fully awakened Buddha."
+    },
+    {
+     "k": "mn26:27.4",
+     "pli": "Odahatha, bhikkhave, sotaṁ, amatamadhigataṁ, ahamanusāsāmi, ahaṁ dhammaṁ desemi.",
+     "th": "เธอทั้งหลายจงฟัง  เราได้บรรลุถึงการหลุดพ้นจากความตาย  เราจะสอนพวกเธอ  เราจะแสดงธรรมแก่พวกเธอ",
+     "en": "Listen up, mendicants: I have achieved freedom from death! I shall instruct you, I will teach you the Dhamma."
+    },
+    {
+     "k": "mn26:27.5",
+     "pli": "Yathānusiṭṭhaṁ tathā paṭipajjamānā nacirasseva—yassatthāya kulaputtā sammadeva agārasmā anagāriyaṁ pabbajanti, tadanuttaraṁ—brahmacariyapariyosānaṁ diṭṭheva dhamme sayaṁ abhiññā sacchikatvā upasampajja viharissathā’ti.",
+     "th": "เธอทั้งหลายเมื่อปฏิบัติตามที่เราสอน ไม่นานนักก็จะรู้แจ้งถึงปลายทางอันสูงส่งแห่งชีวิตพรหมจรรย์ในชาตินี้  และด้วยปัญญาของตนเองโดยตรง  พวกเธอจะมีชีวิตที่ได้บรรลุซึ่งจุดหมายของเหล่ากุลบุตรผู้ออกจากเรือนบวชเป็นบรรพชิตผู้ไร้เรือน”",
+     "en": "By practicing as instructed you will soon realize the supreme end of the spiritual path in this very life. You will live having achieved with your own insight the goal for which gentlemen rightly go forth from the lay life to homelessness.’"
+    },
+    {
+     "k": "mn26:27.6",
+     "pli": "Evaṁ vutte, bhikkhave, pañcavaggiyā bhikkhū maṁ etadavocuṁ:",
+     "th": "แต่พวกเขากลับกล่าวกับเราว่า",
+     "en": "But they said to me,"
+    },
+    {
+     "k": "mn26:27.7",
+     "pli": "‘tāyapi kho tvaṁ, āvuso gotama, iriyāya tāya paṭipadāya tāya dukkarakārikāya nājjhagamā uttari manussadhammā alamariyañāṇadassanavisesaṁ, kiṁ pana tvaṁ etarahi bāhulliko padhānavibbhanto āvatto bāhullāya adhigamissasi uttari manussadhammā alamariyañāṇadassanavisesan’ti?",
+     "th": "“ท่านโคดม แม้ท่านประพฤติ ปฏิบัติ และบำเพ็ญทุกกรกิริยา ท่านก็ไม่ได้บรรลุธรรมวิเศษด้วยปัญญาหยั่งรู้อันเกิดจากสมาธิอันควรคู่กับอริยบุคคล  บัดนี้ ท่านกลับไปหมกมุ่นในความสุขสบาย ละความเพียร แล้วหวนกลับไปเสพสุข  ท่านจะบรรลุธรรมวิเศษเช่นนั้นได้อย่างไร”",
+     "en": "‘Reverend Gotama, even by that conduct, that practice, that grueling work you did not achieve any superhuman distinction in knowledge and vision worthy of the noble ones. How could you have achieved such a state now that you’ve become indulgent, strayed from the struggle and returned to indulgence?’"
+    },
+    {
+     "k": "mn26:27.8",
+     "pli": "Evaṁ vutte, ahaṁ, bhikkhave, pañcavaggiye bhikkhū etadavocaṁ:",
+     "th": "เราจึงกล่าวกับพวกเขาว่า",
+     "en": "So I said to them,"
+    },
+    {
+     "k": "mn26:27.9",
+     "pli": "‘na, bhikkhave, tathāgato bāhulliko, na padhānavibbhanto, na āvatto bāhullāya.",
+     "th": "“ตถาคตมิได้กลับไปหมกมุ่นในความสุขสบาย ละความเพียร แล้วหวนกลับไปเสพสุข",
+     "en": "‘The Realized One has not become indulgent, strayed from the struggle and returned to indulgence."
+    },
+    {
+     "k": "mn26:27.10",
+     "pli": "Arahaṁ, bhikkhave, tathāgato sammāsambuddho.",
+     "th": "ตถาคตได้สำเร็จเป็นอรหันต์ ตรัสรู้ด้วยตนเอง",
+     "en": "The Realized One is perfected, a fully awakened Buddha."
+    },
+    {
+     "k": "mn26:27.11",
+     "pli": "Odahatha, bhikkhave, sotaṁ, amatamadhigataṁ, ahamanusāsāmi, ahaṁ dhammaṁ desemi.",
+     "th": "เธอทั้งหลายจงฟัง  เราได้บรรลุถึงการหลุดพ้นจากความตาย  เราจะสอนพวกเธอ  เราจะแสดงธรรมแก่พวกเธอ",
+     "en": "Listen up, mendicants: I have achieved freedom from death! I shall instruct you, I will teach you the Dhamma."
+    },
+    {
+     "k": "mn26:27.12",
+     "pli": "Yathānusiṭṭhaṁ tathā paṭipajjamānā nacirasseva—yassatthāya kulaputtā sammadeva agārasmā anagāriyaṁ pabbajanti, tadanuttaraṁ—brahmacariyapariyosānaṁ diṭṭheva dhamme sayaṁ abhiññā sacchikatvā upasampajja viharissathā’ti.",
+     "th": "เธอทั้งหลายเมื่อปฏิบัติตามที่เราสอน ไม่นานนักก็จะรู้แจ้งถึงปลายทางอันสูงส่งแห่งชีวิตพรหมจรรย์ในชาตินี้  และด้วยปัญญาของตนเองโดยตรง  พวกเธอจะมีชีวิตที่ได้บรรลุซึ่งจุดหมายของเหล่ากุลบุตรผู้ออกจากเรือนบวชเป็นบรรพชิตผู้ไร้เรือน”",
+     "en": "By practicing as instructed you will soon realize the supreme end of the spiritual path in this very life.’"
+    },
+    {
+     "k": "mn26:27.13",
+     "pli": "Dutiyampi kho, bhikkhave, pañcavaggiyā bhikkhū maṁ etadavocuṁ:",
+     "th": "พวกเขาก็กล่าวกับเราเป็นครั้งที่ 2 ว่า",
+     "en": "But for a second time they said to me,"
+    },
+    {
+     "k": "mn26:27.14",
+     "pli": "‘tāyapi kho tvaṁ, āvuso gotama, iriyāya tāya paṭipadāya tāya dukkarakārikāya nājjhagamā uttari manussadhammā alamariyañāṇadassanavisesaṁ, kiṁ pana tvaṁ etarahi bāhulliko padhānavibbhanto āvatto bāhullāya adhigamissasi uttari manussadhammā alamariyañāṇadassanavisesan’ti?",
+     "th": "“ท่านโคดม… ท่านกลับไปหมกมุ่นในความสุขสบาย”",
+     "en": "‘Reverend Gotama … you’ve returned to indulgence.’"
+    },
+    {
+     "k": "mn26:27.15",
+     "pli": "Dutiyampi kho ahaṁ, bhikkhave, pañcavaggiye bhikkhū etadavocaṁ:",
+     "th": "เราจึงกล่าวกับพวกเขาเป็นครั้งที่ 2 ว่า",
+     "en": "So for a second time I said to them,"
+    },
+    {
+     "k": "mn26:27.16",
+     "pli": "‘na, bhikkhave, tathāgato bāhulliko …pe…",
+     "th": "“ตถาคตมิได้กลับไปหมกมุ่นในความสุขสบาย…”",
+     "en": "‘The Realized One has not become indulgent …’"
+    },
+    {
+     "k": "mn26:27.17",
+     "pli": "upasampajja viharissathā’ti.",
+     "th": "",
+     "en": ""
+    },
+    {
+     "k": "mn26:27.18",
+     "pli": "Tatiyampi kho, bhikkhave, pañcavaggiyā bhikkhū maṁ etadavocuṁ:",
+     "th": "แต่พวกเขาก็กล่าวกับเราเป็นครั้งที่ 3 อีกว่า",
+     "en": "But for a third time they said to me,"
+    },
+    {
+     "k": "mn26:27.19",
+     "pli": "‘tāyapi kho tvaṁ, āvuso gotama, iriyāya tāya paṭipadāya tāya dukkarakārikāya nājjhagamā uttari manussadhammā alamariyañāṇadassanavisesaṁ, kiṁ pana tvaṁ etarahi bāhulliko padhānavibbhanto āvatto bāhullāya adhigamissasi uttari manussadhammā alamariyañāṇadassanavisesan’ti?",
+     "th": "“ท่านโคดม แม้ท่านประพฤติ ปฏิบัติ และบำเพ็ญทุกกรกิริยา ท่านก็ไม่ได้บรรลุธรรมวิเศษด้วยปัญญาหยั่งรู้อันเกิดจากสมาธิอันควรคู่กับอริยบุคคล  บัดนี้ ท่านกลับไปหมกมุ่นในความสุขสบาย ละความเพียร แล้วหวนกลับไปเสพสุข  ท่านจะบรรลุธรรมวิเศษเช่นนั้นได้อย่างไร”",
+     "en": "‘Reverend Gotama, even by that conduct, that practice, that grueling work you did not achieve any superhuman distinction in knowledge and vision worthy of the noble ones. How could you have achieved such a state now that you’ve become indulgent, strayed from the struggle and returned to indulgence?’"
+    }
+   ]
+  },
+  {
+   "n": "28",
+   "segs": [
+    {
+     "k": "mn26:28.1",
+     "pli": "Evaṁ vutte, ahaṁ, bhikkhave, pañcavaggiye bhikkhū etadavocaṁ:",
+     "th": "เราจึงกล่าวกับพวกเขาว่า",
+     "en": "So I said to them,"
+    },
+    {
+     "k": "mn26:28.2",
+     "pli": "‘abhijānātha me no tumhe, bhikkhave, ito pubbe evarūpaṁ pabhāvitametan’ti?",
+     "th": "“เธอทั้งหลายจำได้ว่า เราเคยพูดเช่นนี้มาก่อนหรือ”",
+     "en": "‘Mendicants, have you ever known me to speak like this before?’"
+    },
+    {
+     "k": "mn26:28.3",
+     "pli": "‘No hetaṁ, bhante’.",
+     "th": "“ไม่เคยเลย ข้าแต่พระองค์ผู้เจริญ”",
+     "en": "‘No sir, we have not.’"
+    },
+    {
+     "k": "mn26:28.4",
+     "pli": "‘Arahaṁ, bhikkhave, tathāgato sammāsambuddho.",
+     "th": "ตถาคตได้สำเร็จเป็นอรหันต์ ตรัสรู้ด้วยตนเอง",
+     "en": "‘The Realized One is perfected, a fully awakened Buddha."
+    },
+    {
+     "k": "mn26:28.5",
+     "pli": "Odahatha, bhikkhave, sotaṁ, amatamadhigataṁ, ahamanusāsāmi, ahaṁ dhammaṁ desemi.",
+     "th": "เธอทั้งหลายจงฟัง  เราได้บรรลุถึงการหลุดพ้นจากความตาย  เราจะสอนพวกเธอ  เราจะแสดงธรรมแก่พวกเธอ",
+     "en": "Listen up, mendicants: I have achieved freedom from death! I shall instruct you, I will teach you the Dhamma."
+    },
+    {
+     "k": "mn26:28.6",
+     "pli": "Yathānusiṭṭhaṁ tathā paṭipajjamānā nacirasseva—yassatthāya kulaputtā sammadeva agārasmā anagāriyaṁ pabbajanti, tadanuttaraṁ—brahmacariyapariyosānaṁ diṭṭheva dhamme sayaṁ abhiññā sacchikatvā upasampajja viharissathā’ti.",
+     "th": "เธอทั้งหลาย เมื่อปฏิบัติตามที่เราสอน ไม่นานนักก็จะรู้แจ้งถึงปลายทางอันสูงส่งแห่งชีวิตพรหมจรรย์ในชาตินี้  และด้วยปัญญาของตนเองโดยตรง  พวกเธอจะมีชีวิตที่ได้บรรลุซึ่งจุดหมายของเหล่ากุลบุตรผู้ออกจากเรือนบวชเป็นบรรพชิตผู้ไร้เรือน”",
+     "en": "By practicing as instructed you will soon realize the supreme end of the spiritual path in this very life. You will live having achieved with your own insight the goal for which gentlemen rightly go forth from the lay life to homelessness.’"
+    }
+   ]
+  },
+  {
+   "n": "29",
+   "segs": [
+    {
+     "k": "mn26:29.1",
+     "pli": "Asakkhiṁ kho ahaṁ, bhikkhave, pañcavaggiye bhikkhū saññāpetuṁ.",
+     "th": "เราสามารถโน้มน้าวใจปัญจวัคคีย์ให้เชื่อเราได้",
+     "en": "I was able to persuade the group of five mendicants."
+    },
+    {
+     "k": "mn26:29.2",
+     "pli": "Dvepi sudaṁ, bhikkhave, bhikkhū ovadāmi, tayo bhikkhū piṇḍāya caranti.",
+     "th": "หลังจากนั้น บางครั้ง เราจะสอนนักบวชสองคน ในขณะที่อีกสามคนไปบิณฑบาต",
+     "en": "Then sometimes I advised two mendicants, while the other three went for alms."
+    },
+    {
+     "k": "mn26:29.3",
+     "pli": "Yaṁ tayo bhikkhū piṇḍāya caritvā āharanti tena chabbaggiyā yāpema.",
+     "th": "เราทั้งหกฉันอาหารตที่นักบวชสามคนนั้นบิณฑบาตมา",
+     "en": "Then those three would feed all six of us with what they brought back."
+    },
+    {
+     "k": "mn26:29.4",
+     "pli": "Tayopi sudaṁ, bhikkhave, bhikkhū ovadāmi, dve bhikkhū piṇḍāya caranti.",
+     "th": "บางครั้ง เราจะสอนนักบวชสามคน ในขณะที่อีกสองคนไปบิณฑบาต",
+     "en": "Sometimes I advised three mendicants, while the other two went for alms."
+    },
+    {
+     "k": "mn26:29.5",
+     "pli": "Yaṁ dve bhikkhū piṇḍāya caritvā āharanti tena chabbaggiyā yāpema.",
+     "th": "เราทั้งหกฉันอาหารที่นักบวชสองคนนั้นได้บิณฑบาตมา",
+     "en": "Then those two would feed all six of us with what they brought back."
+    }
+   ]
+  },
+  {
+   "n": "30",
+   "segs": [
+    {
+     "k": "mn26:30.1",
+     "pli": "Atha kho, bhikkhave, pañcavaggiyā bhikkhū mayā evaṁ ovadiyamānā evaṁ anusāsiyamānā attanā jātidhammā samānā jātidhamme ādīnavaṁ viditvā ajātaṁ anuttaraṁ yogakkhemaṁ nibbānaṁ pariyesamānā ajātaṁ anuttaraṁ yogakkhemaṁ nibbānaṁ ajjhagamaṁsu, attanā jarādhammā samānā jarādhamme ādīnavaṁ viditvā ajaraṁ anuttaraṁ yogakkhemaṁ nibbānaṁ pariyesamānā ajaraṁ anuttaraṁ yogakkhemaṁ nibbānaṁ ajjhagamaṁsu, attanā byādhidhammā samānā …pe… attanā maraṇadhammā samānā … attanā sokadhammā samānā … attanā saṅkilesadhammā samānā saṅkilesadhamme ādīnavaṁ viditvā asaṅkiliṭṭhaṁ anuttaraṁ yogakkhemaṁ nibbānaṁ pariyesamānā asaṅkiliṭṭhaṁ anuttaraṁ yogakkhemaṁ nibbānaṁ ajjhagamaṁsu.",
+     "th": "เมื่อเราแนะนำและสั่งสอนนักบวชปัญจวัคคีย์เช่นนี้ พวกเขาแม้เป็นผู้อยู่ในวิสัยที่ยังต้องเกิดใหม่ แต่ได้ตระหนักถึงโทษภัยของการต้องเกิดใหม่ จึงแสวงหาสิ่งอันเป็นที่พึ่งสูงสุดหลุดพ้นจากแอก คือ การดับสนิท ที่พ้นวิสัยแห่งการเกิดใหม่   และพวกเขาก็ได้พบสิ่งนั้นแล้ว  พวกเขาแม้เป็นผู้อยู่ในวิสัยที่ต้องประสบความแก่ชรา ความเจ็บไข้ ความตาย ความเศร้าโศก และกิเลสหรือความหมองมัว แต่ได้ตระหนักถึงโทษภัยของสิ่งเหล่านี้ จึงแสวงหาสิ่งอันเป็นที่พึ่งสูงสุดหลุดพ้นจากแอก คือ การดับสนิท ที่พ้นวิสัยแห่งความแก่ชรา ความเจ็บไข้ ความตาย ความเศร้าโศก และความหมองมัวหรือกิเลส  และพวกเขาก็ได้พบสิ่งนั้นแล้ว",
+     "en": "As the group of five mendicants were being advised and instructed by me like this, being themselves liable to be reborn, understanding the drawbacks in being liable to be reborn, they sought that which is free of rebirth, the supreme sanctuary from the yoke, extinguishment—and they found it. Being themselves liable to grow old, fall sick, die, sorrow, and become corrupted, understanding the drawbacks in these things, they sought that which is free of old age, sickness, death, sorrow, and corruption, the supreme sanctuary from the yoke, extinguishment—and they found it."
+    },
+    {
+     "k": "mn26:30.2",
+     "pli": "Ñāṇañca pana nesaṁ dassanaṁ udapādi:",
+     "th": "ปัญญาหยั่งรู้อันเกิดจากสมาธิได้เกิดแก่พวกเขา",
+     "en": "Knowledge and vision arose in them:"
+    },
+    {
+     "k": "mn26:30.3",
+     "pli": "‘akuppā no vimutti, ayamantimā jāti, natthi dāni punabbhavo’ti.",
+     "th": "“ความหลุดพ้นจากกิเลสของพวกเรานั้นไม่สั่นคลอน ชาตินี้เป็นชาติสุดท้าย  พวกเราจะไม่มีการเกิดอีกต่อไป”",
+     "en": "‘Our freedom is unshakable; this is our last rebirth; now there’ll be no more future lives.’"
+    }
+   ]
+  },
+  {
+   "n": "31",
+   "segs": [
+    {
+     "k": "mn26:31.1",
+     "pli": "Pañcime, bhikkhave, kāmaguṇā.",
+     "th": "“ภิกษุทั้งหลาย กามคุณมี 5 อย่าง",
+     "en": "Mendicants, there are these five kinds of sensual stimulation."
+    },
+    {
+     "k": "mn26:31.2",
+     "pli": "Katame pañca?",
+     "th": "5 อย่างอะไรบ้าง",
+     "en": "What five?"
+    },
+    {
+     "k": "mn26:31.3",
+     "pli": "Cakkhuviññeyyā rūpā iṭṭhā kantā manāpā piyarūpā kāmūpasaṁhitā rajanīyā,",
+     "th": "รูปที่จะรับรู้ทางตา ซึ่งเป็นที่ต้องใจ น่าใคร่ น่าพอใจ น่าชอบใจ ชวนปรารถนา และเร้าอารมณ์",
+     "en": "Sights known by the eye, which are likable, desirable, agreeable, pleasant, sensual, and arousing."
+    },
+    {
+     "k": "mn26:31.4",
+     "pli": "sotaviññeyyā saddā …pe…",
+     "th": "เสียงที่จะรับรู้ทางหู…",
+     "en": "Sounds known by the ear …"
+    },
+    {
+     "k": "mn26:31.5",
+     "pli": "ghānaviññeyyā gandhā …",
+     "th": "กลิ่นที่จะรับรู้ทางจมูก…",
+     "en": "Smells known by the nose …"
+    },
+    {
+     "k": "mn26:31.6",
+     "pli": "jivhāviññeyyā rasā …",
+     "th": "รสที่จะรับรู้ทางลิ้น…",
+     "en": "Tastes known by the tongue …"
+    },
+    {
+     "k": "mn26:31.7",
+     "pli": "kāyaviññeyyā phoṭṭhabbā iṭṭhā kantā manāpā piyarūpā kāmūpasaṁhitā rajanīyā.",
+     "th": "สิ่งที่มาถูกต้องกายที่จะรับรู้ทางร่างกาย ซึ่งเป็นที่ต้องใจ น่าใคร่ น่าพอใจ น่าชอบใจ ชวนปรารถนา และเร้าอารมณ์",
+     "en": "Touches known by the body, which are likable, desirable, agreeable, pleasant, sensual, and arousing."
+    },
+    {
+     "k": "mn26:31.8",
+     "pli": "Ime kho, bhikkhave, pañca kāmaguṇā.",
+     "th": "ภิกษุทั้งหลาย นี่คือกามคุณทั้ง 5 อย่าง",
+     "en": "These are the five kinds of sensual stimulation."
+    }
+   ]
+  },
+  {
+   "n": "32",
+   "segs": [
+    {
+     "k": "mn26:32.1",
+     "pli": "Ye hi keci, bhikkhave, samaṇā vā brāhmaṇā vā ime pañca kāmaguṇe gathitā mucchitā ajjhopannā anādīnavadassāvino anissaraṇapaññā paribhuñjanti, te evamassu veditabbā:",
+     "th": "มีสมณพราหมณ์ที่พอใจเพลิดเพลินกับกามคุณทั้ง 5 อย่างนี้ ติดพัน ลุ่มหลง หมกมุ่น ไม่เห็นโทษ และไม่มีความรู้ที่จะหนีออกมา  พวกเธอควรเข้าใจว่า สมณพราหมณ์พวกนั้น",
+     "en": "There are ascetics and brahmins who enjoy these five kinds of sensual stimulation tied, infatuated, attached, blind to the drawbacks, and not understanding the escape. You should understand that they"
+    },
+    {
+     "k": "mn26:32.2",
+     "pli": "‘anayamāpannā byasanamāpannā yathākāmakaraṇīyā pāpimato’.",
+     "th": "ได้ประสบเภทภัย ความหายนะ  และมารใจบาปจะทำอะไรกับพวกเขาก็ได้ตามใจ",
+     "en": "have met with calamity and disaster, and the Wicked One can do with them what he wants."
+    },
+    {
+     "k": "mn26:32.3",
+     "pli": "Seyyathāpi, bhikkhave, āraññako mago baddho pāsarāsiṁ adhisayeyya.",
+     "th": "สมมุติเปรียบเทียบกับกวางป่าที่นอนติดกับดัก",
+     "en": "Suppose a deer in the wilderness was lying caught on a pile of snares."
+    },
+    {
+     "k": "mn26:32.4",
+     "pli": "So evamassa veditabbo:",
+     "th": "พวกเธอก็รู้ว่า",
+     "en": "You’d know that it"
+    },
+    {
+     "k": "mn26:32.5",
+     "pli": "‘anayamāpanno byasanamāpanno yathākāmakaraṇīyo luddassa.",
+     "th": "กวางนี้ได้ประสบเภทภัย ความหายนะ  นายพรานใจะทำอะไรกับมันก็ได้ตามใจ",
+     "en": "has met with calamity and disaster, and the hunter can do with them what he wants."
+    },
+    {
+     "k": "mn26:32.6",
+     "pli": "Āgacchante ca pana ludde yena kāmaṁ na pakkamissatī’ti.",
+     "th": "เมื่อนายพรานมา มันก็หนีไปไหนไม่ได้ตามต้องการ",
+     "en": "And when the hunter comes, it cannot flee where it wants."
+    },
+    {
+     "k": "mn26:32.7",
+     "pli": "Evameva kho, bhikkhave, ye hi keci samaṇā vā brāhmaṇā vā ime pañca kāmaguṇe gathitā mucchitā ajjhopannā anādīnavadassāvino anissaraṇapaññā paribhuñjanti, te evamassu veditabbā:",
+     "th": "ในลักษณะเดียวกัน ก็มีสมณพราหมณ์ที่พอใจเพลิดเพลินกับกามคุณทั้ง 5 อย่างนี้ ติดพัน ลุ่มหลง หมกมุ่น ไม่เห็นโทษ และไม่มีความรู้ที่จะหนีออกมา  พวกเธอควรเข้าใจว่า สมณพราหมณ์พวกนั้น",
+     "en": "In the same way, there are ascetics and brahmins who enjoy these five kinds of sensual stimulation tied, infatuated, attached, blind to the drawbacks, and not understanding the escape. You should understand that they"
+    },
+    {
+     "k": "mn26:32.8",
+     "pli": "‘anayamāpannā byasanamāpannā yathākāmakaraṇīyā pāpimato’.",
+     "th": "ได้ประสบเภทภัย ความหายนะ  และมารใจบาปจะทำอะไรกับพวกเขาก็ได้ตามใจ",
+     "en": "have met with calamity and disaster, and the Wicked One can do with them what he wants."
+    }
+   ]
+  },
+  {
+   "n": "33",
+   "segs": [
+    {
+     "k": "mn26:33.1",
+     "pli": "Ye ca kho keci, bhikkhave, samaṇā vā brāhmaṇā vā ime pañca kāmaguṇe agathitā amucchitā anajjhopannā ādīnavadassāvino nissaraṇapaññā paribhuñjanti, te evamassu veditabbā:",
+     "th": "มีสมณพราหมณ์ที่พอใจเพลิดเพลินกับกามคุณทั้ง 5 อย่างนี้ โดยไม่ติดพัน ไม่ลุ่มหลง ไม่หมกมุ่น แต่เห็นโทษและมีความรู้ที่จะหนีออกมา  พวกเธอควรเข้าใจว่า สมณพราหมณ์พวกนั้น",
+     "en": "There are ascetics and brahmins who enjoy these five kinds of sensual stimulation without being tied, infatuated, or attached, seeing the drawbacks, and understanding the escape. You should understand that they"
+    },
+    {
+     "k": "mn26:33.2",
+     "pli": "‘na anayamāpannā na byasanamāpannā na yathākāmakaraṇīyā pāpimato’.",
+     "th": "ยังไม่ประสบเภทภัย ความหายนะ  และมารใจบาปจะทำอะไรกับพวกเขาไม่ได้ตามใจ",
+     "en": "haven’t met with calamity and disaster, and the Wicked One cannot do what he wants with them."
+    },
+    {
+     "k": "mn26:33.3",
+     "pli": "Seyyathāpi, bhikkhave, āraññako mago abaddho pāsarāsiṁ adhisayeyya.",
+     "th": "สมมุติเปรียบเทียบกับกวางป่าที่นอนบนบ่วงแต่ไม่ติดกับ",
+     "en": "Suppose a deer in the wilderness was lying on a pile of snares without being caught."
+    },
+    {
+     "k": "mn26:33.4",
+     "pli": "So evamassa veditabbo:",
+     "th": "พวกเธอก็รู้ว่า",
+     "en": "You’d know that it"
+    },
+    {
+     "k": "mn26:33.5",
+     "pli": "‘na anayamāpanno na byasanamāpanno na yathākāmakaraṇīyo luddassa.",
+     "th": "กวางนี้ยังได้ประสบเภทภัย ความหายนะ  นายพรานใจะทำอะไรกับมันไม่ได้ตามใจ",
+     "en": "hasn’t met with calamity and disaster, and the hunter cannot do what he wants with them."
+    },
+    {
+     "k": "mn26:33.6",
+     "pli": "Āgacchante ca pana ludde yena kāmaṁ pakkamissatī’ti.",
+     "th": "เมื่อนายพรานมา มันก็หนีไปไหนได้ตามต้องการ",
+     "en": "And when the hunter comes, it can flee where it wants."
+    },
+    {
+     "k": "mn26:33.7",
+     "pli": "Evameva kho, bhikkhave, ye hi keci samaṇā vā brāhmaṇā vā ime pañca kāmaguṇe agathitā amucchitā anajjhopannā ādīnavadassāvino nissaraṇapaññā paribhuñjanti, te evamassu veditabbā:",
+     "th": "ในลักษณะเดียวกัน ก็มีสมณพราหมณ์ที่พอใจเพลิดเพลินกับกามคุณทั้ง 5 อย่างนี้ โดยไม่ติดพัน ไม่ลุ่มหลง ไม่หมกมุ่น แต่เห็นโทษและมีความรู้ที่จะหนีออกมา  พวกเธอควรเข้าใจว่า สมณพราหมณ์พวกนั้น",
+     "en": "In the same way, there are ascetics and brahmins who enjoy these five kinds of sensual stimulation without being tied, infatuated, or attached, seeing the drawbacks, and understanding the escape. You should understand that they"
+    },
+    {
+     "k": "mn26:33.8",
+     "pli": "‘na anayamāpannā na byasanamāpannā na yathākāmakaraṇīyā pāpimato’.",
+     "th": "ยังไม่ประสบเภทภัย ความหายนะ  และมารใจบาปจะทำอะไรกับพวกเขาไม่ได้ตามใจ",
+     "en": "haven’t met with calamity and disaster, and the Wicked One cannot do what he wants with them."
+    }
+   ]
+  },
+  {
+   "n": "34",
+   "segs": [
+    {
+     "k": "mn26:34.1",
+     "pli": "Seyyathāpi, bhikkhave, āraññako mago araññe pavane caramāno vissattho gacchati, vissattho tiṭṭhati, vissattho nisīdati, vissattho seyyaṁ kappeti.",
+     "th": "สมมุติเปรียบเทียบกับกวางป่าที่ท่องเที่ยวไปในป่า และยืน เดิน นั่ง นอนได้อย่างวางใจ",
+     "en": "Suppose there was a wild deer wandering in the forest that walked, stood, sat, and laid down in confidence."
+    },
+    {
+     "k": "mn26:34.2",
+     "pli": "Taṁ kissa hetu?",
+     "th": "เพราะเหตุใดน่ะหรือ",
+     "en": "Why is that?"
+    },
+    {
+     "k": "mn26:34.3",
+     "pli": "Anāpāthagato, bhikkhave, luddassa.",
+     "th": "เพราะมันอยู่นอกอาณาบริเวณที่พรานป่าล่าสัตว์",
+     "en": "Because it’s out of the hunter’s range."
+    },
+    {
+     "k": "mn26:34.4",
+     "pli": "Evameva kho, bhikkhave, bhikkhu vivicceva kāmehi vivicca akusalehi dhammehi savitakkaṁ savicāraṁ vivekajaṁ pītisukhaṁ paṭhamaṁ jhānaṁ upasampajja viharati.",
+     "th": "ในลักษณะเดียวกัน ภิกษุที่ตัดขาดจากความสุขที่เกิดจากรูป รส กลิ่น เสียง สัมผัส ตลอดจนสิ่งที่ไม่ดีมีโทษทั้งหลายแล้วนั้น จะบรรลุและดำรงอยู่ในฌานที่ 1 ซึ่งมีลักษณะ 5 ประการ คือ ความตรึก ความตรอง ความอิ่มใจ ความสบายใจ และความมีจิตแน่วแน่อยู่ในสิ่งยึดหน่วงจิตอันเดียว",
+     "en": "In the same way, a mendicant, quite secluded from sensual pleasures, secluded from unskillful qualities, enters and remains in the first absorption, which has the rapture and bliss born of seclusion, while placing the mind and keeping it connected."
+    },
+    {
+     "k": "mn26:34.5",
+     "pli": "Ayaṁ vuccati, bhikkhave, bhikkhu andhamakāsi māraṁ apadaṁ, vadhitvā māracakkhuṁ adassanaṁ gato pāpimato.",
+     "th": "เราเรียกภิกษุนี้ว่าเป็นผู้ที่บดบังดวงตาของมารจนมืดมิดอย่างสิ้นเชิง และเมื่อได้ทำลายการมองเห็นของมารแล้ว ก็หายตัวไปสู่ที่ที่มารใจบาปไม่อาจเห็นได้",
+     "en": "This is called a mendicant who has blinded Māra, put out his eyes without a trace, and gone where the Wicked One cannot see."
+    }
+   ]
+  },
+  {
+   "n": "35",
+   "segs": [
+    {
+     "k": "mn26:35.1",
+     "pli": "Puna caparaṁ, bhikkhave, bhikkhu vitakkavicārānaṁ vūpasamā ajjhattaṁ sampasādanaṁ cetaso ekodibhāvaṁ avitakkaṁ avicāraṁ samādhijaṁ pītisukhaṁ dutiyaṁ jhānaṁ upasampajja viharati.",
+     "th": "นอกจากนี้ เมื่อภิกษุทำให้การตรึกและการตรองสงบลงได้ จิตรวมเป็นหนึ่งและมีความกระจ่างใสภายใน ภิกษุนั้นก็บรรลุและดำรงอยู่ในฌานที่ 2  ซึ่งประกอบด้วยความอิ่มใจ (ปีติ ) และ ความสบายใจ (สุข) อันเกิดจากสมาธิ",
+     "en": "Furthermore, as the placing of the mind and keeping it connected are stilled, a mendicant enters and remains in the second absorption, which has the rapture and bliss born of immersion, with internal clarity and mind at one, without placing the mind and keeping it connected."
+    },
+    {
+     "k": "mn26:35.2",
+     "pli": "Ayaṁ vuccati, bhikkhave …pe… pāpimato.",
+     "th": "เราเรียกภิกษุนี้ว่าเป็นผู้ที่บดบังดวงตาของมารจนมืดมิดอย่างสิ้นเชิง…",
+     "en": "This is called a mendicant who has blinded Māra …"
+    }
+   ]
+  },
+  {
+   "n": "36",
+   "segs": [
+    {
+     "k": "mn26:36.1",
+     "pli": "Puna caparaṁ, bhikkhave, bhikkhu pītiyā ca virāgā upekkhako ca viharati, sato ca sampajāno, sukhañca kāyena paṭisaṁvedeti yaṁ taṁ ariyā ācikkhanti ‘upekkhako satimā sukhavihārī’ti tatiyaṁ jhānaṁ upasampajja viharati.",
+     "th": "นอกจากนี้ เมื่อภิกษุทำให้ความอิ่มใจและความสบายใจจางไปได้ ภิกษุนั้นก็บรรลุและดำรงอยู่ในฌานที่ 3 เจริญสมาธิด้วยอุเบกขา สติและสัมปชัญญะ ประสบความสุขที่พระอริยะเรียกว่า ‘เจริญสมาธิอยู่ในสุข โดยมีอุเบกขาและสติบริสุทธิ์’",
+     "en": "Furthermore, with the fading away of rapture, a mendicant enters and remains in the third absorption, where they meditate with equanimity, mindful and aware, personally experiencing the bliss of which the noble ones declare, ‘Equanimous and mindful, one meditates in bliss.’"
+    },
+    {
+     "k": "mn26:36.2",
+     "pli": "Ayaṁ vuccati, bhikkhave …pe… pāpimato.",
+     "th": "เราเรียกภิกษุนี้ว่าเป็นผู้ที่บดบังดวงตาของมารจนมืดมิดอย่างสิ้นเชิง…",
+     "en": "This is called a mendicant who has blinded Māra …"
+    }
+   ]
+  },
+  {
+   "n": "37",
+   "segs": [
+    {
+     "k": "mn26:37.1",
+     "pli": "Puna caparaṁ, bhikkhave, bhikkhu sukhassa ca pahānā dukkhassa ca pahānā pubbeva somanassadomanassānaṁ atthaṅgamā adukkhamasukhaṁ upekkhāsatipārisuddhiṁ catutthaṁ jhānaṁ upasampajja viharati.",
+     "th": "นอกจากนี้ เมื่อภิกษุละวางความสบายใจและความรู้สึกไม่สบายกาย อีกทั้งความดีใจและความเสียใจก่อน ๆ ก็หมดไป ภิกษุนั้นได้บรรลุและดำรงอยู่ในฌานที่ 4 ปราศจากสุขหรือทุกข์ มีอุเบกขาและสติที่บริสุทธิ์",
+     "en": "Furthermore, with the giving up of pleasure and pain and the disappearance of former happiness and sadness, a mendicant enters and remains in the fourth absorption, without pleasure or pain, with pure equanimity and mindfulness."
+    },
+    {
+     "k": "mn26:37.2",
+     "pli": "Ayaṁ vuccati, bhikkhave …pe… pāpimato.",
+     "th": "เราเรียกภิกษุนี้ว่าเป็นผู้ที่บดบังดวงตาของมารจนมืดมิดอย่างสิ้นเชิง…",
+     "en": "This is called a mendicant who has blinded Māra …"
+    }
+   ]
+  },
+  {
+   "n": "38",
+   "segs": [
+    {
+     "k": "mn26:38.1",
+     "pli": "Puna caparaṁ, bhikkhave, bhikkhu sabbaso rūpasaññānaṁ samatikkamā paṭighasaññānaṁ atthaṅgamā nānattasaññānaṁ amanasikārā ‘ananto ākāso’ti ākāsānañcāyatanaṁ upasampajja viharati.",
+     "th": "นอกจากนี้ เมื่อภิกษุข้ามพ้นความหมายรู้ในรูปโดยสิ้นเชิง ความหมายรู้ในการกระทบกระทั่งแห่งจิตดับหายไป อีกทั้ง ไม่ใส่ใจความหมายรู้ในความหลากหลายต่าง ๆ  หากแต่ตระหนักรู้เพียงว่า ‘อากาศหาที่สุดมิได้’ ภิกษุนั้นได้บรรลุและดำรงอยู่ในฌานซึ่งกําหนดที่ว่างหาที่สุดมิได้เป็นสิ่งที่ยึดหน่วงจิต",
+     "en": "Furthermore, a mendicant, going totally beyond perceptions of form, with the disappearance of perceptions of impingement, not focusing on perceptions of diversity, aware that ‘space is infinite’, enters and remains in the dimension of infinite space."
+    },
+    {
+     "k": "mn26:38.2",
+     "pli": "Ayaṁ vuccati, bhikkhave …pe… pāpimato.",
+     "th": "เราเรียกภิกษุนี้ว่าเป็นผู้ที่บดบังดวงตาของมารจนมืดมิดอย่างสิ้นเชิง…",
+     "en": "This is called a mendicant who has blinded Māra …"
+    }
+   ]
+  },
+  {
+   "n": "39",
+   "segs": [
+    {
+     "k": "mn26:39.1",
+     "pli": "Puna caparaṁ, bhikkhave, bhikkhu sabbaso ākāsānañcāyatanaṁ samatikkamma ‘anantaṁ viññāṇan’ti viññāṇañcāyatanaṁ upasampajja viharati.",
+     "th": "นอกจากนี้ เมื่อภิกษุข้ามพ้นฌานซึ่งกําหนดที่ว่างหาที่สุดมิได้เป็นสิ่งที่ยึดหน่วงจิต และตระหนักรู้เพียงว่า ‘ความรับรู้หาที่สุดมิได้’ ภิกษุนั้นได้บรรลุและดำรงอยู่ในฌานซึ่งกําหนด ‘ความรับรู้ที่หาที่สุดมิได้’ เป็นสิ่งที่ยึดหน่วงจิต",
+     "en": "Furthermore, a mendicant, going totally beyond the dimension of infinite space, aware that ‘consciousness is infinite’, enters and remains in the dimension of infinite consciousness."
+    },
+    {
+     "k": "mn26:39.2",
+     "pli": "Ayaṁ vuccati, bhikkhave …pe… pāpimato.",
+     "th": "เราเรียกภิกษุนี้ว่าเป็นผู้ที่บดบังดวงตาของมารจนมืดมิดอย่างสิ้นเชิง…",
+     "en": "This is called a mendicant who has blinded Māra …"
+    }
+   ]
+  },
+  {
+   "n": "40",
+   "segs": [
+    {
+     "k": "mn26:40.1",
+     "pli": "Puna caparaṁ, bhikkhave, bhikkhu sabbaso viññāṇañcāyatanaṁ samatikkamma ‘natthi kiñcī’ti ākiñcaññāyatanaṁ upasampajja viharati.",
+     "th": "นอกจากนี้ เมื่อภิกษุข้ามพ้นฌานซึ่งกําหนด ‘ความรับรู้ที่หาที่สุดมิได้’ เป็นสิ่งที่ยึดหน่วงจิต และตระหนักรู้เพียงว่า ‘ไม่มีอะไรเลย’ ภิกษุนั้นได้บรรลุและดำรงอยู่ในฌานซึ่งกําหนด ‘ภาวะที่ไม่มีอะไรเลย’ เป็นสิ่งที่ยึดหน่วงจิต",
+     "en": "Furthermore, a mendicant, going totally beyond the dimension of infinite consciousness, aware that ‘there is nothing at all’, enters and remains in the dimension of nothingness."
+    },
+    {
+     "k": "mn26:40.2",
+     "pli": "Ayaṁ vuccati, bhikkhave …pe… pāpimato.",
+     "th": "เราเรียกภิกษุนี้ว่าเป็นผู้ที่บดบังดวงตาของมารจนมืดมิดอย่างสิ้นเชิง…",
+     "en": "This is called a mendicant who has blinded Māra …"
+    }
+   ]
+  },
+  {
+   "n": "41",
+   "segs": [
+    {
+     "k": "mn26:41.1",
+     "pli": "Puna caparaṁ, bhikkhave, bhikkhu sabbaso ākiñcaññāyatanaṁ samatikkamma nevasaññānāsaññāyatanaṁ upasampajja viharati.",
+     "th": "นอกจากนี้ เมื่อภิกษุข้ามพ้นฌานซึ่งกําหนด ‘ภาวะที่ไม่มีอะไรเลย’ เป็นเป็นสิ่งที่ยึดหน่วงจิต ภิกษุนั้นได้บรรลุและดำรงอยู่ในฌานซึ่งกําหนด ‘ภาวะที่ทั้งมีและไม่มีความจําได้หมายรู้’ เป็นสิ่งที่ยึดหน่วงจิต",
+     "en": "Furthermore, a mendicant, going totally beyond the dimension of nothingness, enters and remains in the dimension of neither perception nor non-perception."
+    },
+    {
+     "k": "mn26:41.2",
+     "pli": "Ayaṁ vuccati, bhikkhave …pe… pāpimato.",
+     "th": "เราเรียกภิกษุนี้ว่าเป็นผู้ที่บดบังดวงตาของมารจนมืดมิดอย่างสิ้นเชิง…",
+     "en": "This is called a mendicant who has blinded Māra …"
+    }
+   ]
+  },
+  {
+   "n": "42",
+   "segs": [
+    {
+     "k": "mn26:42.1",
+     "pli": "Puna caparaṁ, bhikkhave, bhikkhu sabbaso nevasaññānāsaññāyatanaṁ samatikkamma saññāvedayitanirodhaṁ upasampajja viharati, paññāya cassa disvā āsavā parikkhīṇā honti.",
+     "th": "นอกจากนี้ เมื่อภิกษุข้ามพ้นฌานซึ่งกําหนด ‘ภาวะที่ทั้งมีและไม่มีความจําได้หมายรู้’ เป็นสิ่งที่ยึดหน่วงจิต ภิกษุนั้นได้บรรลุและดำรงอยู่ในภาวะแห่งการดับสิ้นซึ่งความจําได้หมายรู้และความรู้สึกสุขทุกข์  และเนื่องจากเห็นด้วยปัญญา กิเลสที่หมักหมมในสันดานของภิกษุนั้นย่อมสิ้นไป",
+     "en": "Furthermore, a mendicant, going totally beyond the dimension of neither perception nor non-perception, enters and remains in the cessation of perception and feeling. And, having seen with wisdom, their defilements come to an end."
+    },
+    {
+     "k": "mn26:42.2",
+     "pli": "Ayaṁ vuccati, bhikkhave, bhikkhu andhamakāsi māraṁ apadaṁ, vadhitvā māracakkhuṁ adassanaṁ gato pāpimato.",
+     "th": "เราเรียกภิกษุนี้ว่าเป็นผู้ที่บดบังดวงตาของมารจนมืดมิดอย่างสิ้นเชิง และเมื่อได้ทำลายการมองเห็นของมารแล้ว ก็หายตัวไปสู่ที่ที่มารใจบาปไม่อาจเห็นได้",
+     "en": "This is called a mendicant who has blinded Māra, put out his eyes without a trace, and gone where the Wicked One cannot see."
+    },
+    {
+     "k": "mn26:42.3",
+     "pli": "Tiṇṇo loke visattikaṁ vissattho gacchati, vissattho tiṭṭhati, vissattho nisīdati, vissattho seyyaṁ kappeti.",
+     "th": "ภิกษุเหล่านั้นเป็นผู้ข้ามพ้นความยึดติดในโลกได้แล้ว ย่อมยืน เดิน นั่ง นอนได้อย่างวางใจ",
+     "en": "They’ve crossed over clinging to the world. And they walk, stand, sit, and lie down in confidence."
+    },
+    {
+     "k": "mn26:42.4",
+     "pli": "Taṁ kissa hetu?",
+     "th": "เพราะเหตุใดน่ะหรือ",
+     "en": "Why is that?"
+    },
+    {
+     "k": "mn26:42.5",
+     "pli": "Anāpāthagato, bhikkhave, pāpimato”ti.",
+     "th": "เพราะภิกษุเหล่านั้นพ้นขอบเขตของบ่วงมาร”",
+     "en": "Because they’re out of the Wicked One’s range.”"
+    },
+    {
+     "k": "mn26:42.6",
+     "pli": "Idamavoca bhagavā.",
+     "th": "พระพุทธเจ้าได้ตรัสไว้เช่นนี้",
+     "en": "That is what the Buddha said."
+    },
+    {
+     "k": "mn26:42.7",
+     "pli": "Attamanā te bhikkhū bhagavato bhāsitaṁ abhinandunti.",
+     "th": "ภิกษุเหล่านั้นชื่นชมยินดีกับคําตรัสของพระพุทธเจ้า",
+     "en": "Satisfied, the mendicants approved what the Buddha said."
+    },
+    {
+     "k": "mn26:42.8",
+     "pli": "Pāsarāsisuttaṁ niṭṭhitaṁ chaṭṭhaṁ.",
+     "th": "จบ ปาสราสิสูตรที่ 6",
+     "en": ""
+    }
+   ]
+  }
+ ]
+}

@@ -76,7 +76,7 @@
           </td>
           <td class="dl-cell" data-label="{{ t('th_source') }}">
             {% if d.source_size %}
-            <a class="dl-btn secondary" href="{{ url_for('main.dict_source', slug=d.slug) }}" title="MDict 鍵值源碼">
+            <a class="dl-btn secondary" href="{{ url_for('main.dict_source', slug=d.slug) }}" title="{{ t('dict_source_tip') }}">
               ↓ {{ d.source_size | filesize }}
             </a>
             {% else %}

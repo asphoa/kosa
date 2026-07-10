@@ -4,10 +4,13 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>梵語語料閱讀庫 · Sanskrit Reading Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Noto+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root{--bg:#faf7f0;--panel:#fff;--ink:#2b2722;--muted:#8a8175;--line:#e3dccd;--accent:#7a5230;--soft:#f0e6d6;--hi:#c8442b;--green:#0F6E56;
     --iast:"Gentium Plus","Charis SIL","Brill","Times New Roman",serif;
-    --sans:"Noto Sans CJK KR","PingFang TC","Helvetica Neue",system-ui,sans-serif;}
+    --sans:"Noto Sans KR","Noto Sans CJK KR","PingFang TC","Helvetica Neue",system-ui,sans-serif;}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6}
   header{padding:1.4rem 2rem .6rem;border-bottom:1px solid var(--line)}
@@ -112,7 +115,7 @@ function setLang(l){ui=l;SRS.langCookie(l);applyUI();}
 
 const T = {
   title:{zh:'梵語語料閱讀庫',en:'Sanskrit Reading Library',th:'คลังอ่านสันสกฤต'},
-  sub:{zh:'點任一部進入閱讀器：全文 · 三文切換（天城體/IAST/泰文）· 逐詞語法分析 · 多本詞典釋義。',
+  sub:{zh:'點任一部進入閱讀器：全文 · 文字切換（天城體/IAST）· 逐詞語法分析 · 多本詞典釋義。',
        en:'Open any text: full text · script switch · word-by-word grammatical analysis · multi-dictionary glosses.',
        th:'เปิดข้อความ: เต็มเรื่อง · สลับอักษร · วิเคราะห์ไวยากรณ์รายคำ · พจนานุกรมหลายเล่ม'},
   gold:{zh:'DCS 金標 · 人工標註',en:'DCS gold-standard',th:'DCS มาตรฐานทอง'},
@@ -126,21 +129,25 @@ const T = {
   search:{zh:'搜索書名（可輸羅馬轉寫，如 ramayana）…',en:'Search title (romanised ok, e.g. ramayana)…',th:'ค้นชื่อเรื่อง (โรมันได้)…'},
   texts:{zh:(a,b)=>b?`${a} / ${b} 部`:`${a} 部`,en:(a,b)=>b?`${a} / ${b} texts`:`${a} texts`,th:(a,b)=>b?`${a} / ${b} เรื่อง`:`${a} เรื่อง`},
   sent:{zh:n=>`${n} 頌`,en:n=>`${n}`,th:n=>`${n}`},
+  ch:{zh:n=>n+' 章',en:n=>n+' ch.',th:n=>n+' บท'},
   foot:{zh:'語料 DCS（人工標註）· 轉寫 Aksharamukha · 釋義 6 本離線詞典 · 全靜態',
         en:'Corpus: DCS (annotated) · transliteration Aksharamukha · 6 offline dictionaries · fully static',
         th:'คลัง DCS · ปริวรรต Aksharamukha · พจนานุกรม 6 เล่ม · สถิตทั้งหมด'},
-  beginnersec:{zh:'初學者推薦',en:'Beginner',th:'เริ่มต้น'},
-  bgRec:{zh:'推薦入門',en:'Recommended',th:'แนะนำ'},
+  beginnersec:{zh:'精選文本',en:'Featured',th:'คัดสรร'},
+  bgRec:{zh:'學者精校',en:'scholar-verified',th:'ตรวจแล้ว'},
   bgGloss:{zh:'逐詞分析',en:'Word-by-word',th:'วิเคราะห์รายคำ'},
   bgAudio:{zh:'▶ 音頻',en:'▶ Audio',th:'▶ เสียง'},
   bgTr:{zh:'英譯',en:'Translation',th:'คำแปล'},
   beginnerDesc:{
-    Nala:{zh:'Nalopākhyāna 試點版（MBh 3.49–54，186頌）· 逐詞分析 · 英譯 · 合成音頻',
-          en:'Nalopākhyāna pilot (MBh 3.49–54, 186 ślokas) · word analysis · English crib · audio',
-          th:'Nalopākhyāna (MBh 3.49–54) · วิเคราะห์คำ · แปลอังกฤษ · เสียง'},
-    Bhagavadgītā:{zh:'薄伽梵歌完整版（700頌）· 逐詞分析 · MITRA 英譯 · 合成音頻',
-                  en:'Bhagavadgītā complete (700 ślokas) · word analysis · MITRA translation · audio',
-                  th:'ภควัทคีตา ครบถ้วน (700 โศลก) · วิเคราะห์คำ · แปล · เสียง'},
+    Nala:{zh:'Nalopākhyāna 全本（MBh 3.49–78，30章943頌）· 逐詞分析 · 前186頌英譯與合成音頻',
+          en:'Nalopākhyāna, complete (MBh 3.49–78, 30 ch / 943 ślokas) · word analysis · English crib & audio for first 186',
+          th:'Nalopākhyāna ฉบับเต็ม (MBh 3.49–78, 30 บท 943 โศลก) · วิเคราะห์คำ · แปล/เสียง 186 โศลกแรก'},
+    Bhagavadgītā:{zh:'薄伽梵歌完整版（18章700頌）· 逐詞分析 · MITRA 英譯 · 合成音頻',
+                  en:'Bhagavadgītā, complete (18 ch / 700 ślokas) · word analysis · MITRA translation · audio',
+                  th:'ภควัทคีตา ครบถ้วน (18 บท 700 โศลก) · วิเคราะห์คำ · แปล · เสียง'},
+    'Mūlamadhyamakārikāḥ':{zh:'根本中論（Nāgārjuna，27章448頌）· 逐詞分析 · Batchelor 英譯 · 真人梵文誦讀',
+                  en:'Mūlamadhyamakakārikā (Nāgārjuna, 27 ch / 448 kārikās) · word analysis · Batchelor translation · Sanskrit recitation',
+                  th:'มูลมัธยมกการิกา (นาคารชุน, 27 บท) · วิเคราะห์รายคำ · แปลอังกฤษ · สวดสันสกฤต'},
   },
   collapse:{zh:'收起',en:'collapse',th:'ย่อ'},
   expand:{zh:'展開',en:'expand',th:'ขยาย'},
@@ -158,20 +165,29 @@ function catLabel(cat){
   return esc(l);
 }
 
+function sentLabel(c){
+  let s=T.sent[ui](c.n);
+  if(c.nch) s+=' · '+T.ch[ui](c.nch);
+  return s;
+}
+
+const FEATCAP={Nala:{audio:1,tr:1},'Bhagavadgītā':{audio:1,tr:1},'Mūlamadhyamakārikāḥ':{audio:1,tr:1}};
 function renderBeginner(){
-  const items=CAT.filter(c=>c.cat==='beginner');
+  const items=CAT.filter(c=>c.feat);
   if(!items.length){beginnerSec.innerHTML='';return;}
   let html=`<div class="sec-head"><h2>${T.beginnersec[ui]}</h2><span class="badge-sec">${T.bgRec[ui]}</span></div>`;
   html+=`<div class="beginner-grid">`;
   for(const c of items){
     const desc=(T.beginnerDesc[c.id]||{})[ui]||'';
+    const cap=FEATCAP[c.id]||{};
     html+=`<a class="card-beginner" href="read.html?t=${encodeURIComponent(c.id)}">
       <div class="ctitle">${esc(c.id)}</div>
       <div class="csub">${esc(desc)}</div>
       <div class="cbadges">
         <span class="cbadge gloss">${T.bgGloss[ui]}</span>
-        <span class="cbadge audio">${T.bgAudio[ui]}</span>
-        <span class="cbadge tr">${T.bgTr[ui]}</span>
+        ${cap.audio?`<span class="cbadge audio">${T.bgAudio[ui]}</span>`:''}
+        ${cap.tr?`<span class="cbadge tr">${T.bgTr[ui]}</span>`:''}
+        ${c.nch?`<span class="cbadge">${T.ch[ui](c.nch)}</span>`:''}
       </div>
     </a>`;
   }
@@ -184,7 +200,7 @@ function renderSections(){
   let html='';
   for(const cat of ORDER){
     if(cat==='beginner') continue;
-    const items=CAT.filter(c=>c.cat===cat);
+    const items=CAT.filter(c=>c.cat===cat && !c.feat);
     if(!items.length) continue;
     const coll=collapsed.has(cat);
     const label=catLabel(cat);
@@ -196,7 +212,7 @@ function renderSections(){
       </div>
       <div class="card-grid${coll?' collapsed':''}" id="grid-${cat}">`;
     for(const c of items.sort((a,b)=>a.id.localeCompare(b.id))){
-      html+=`<a class="card" href="read.html?t=${encodeURIComponent(c.id)}"><span class="nm">${esc(c.id)}</span><span class="n">${T.sent[ui](c.n)}</span></a>`;
+      html+=`<a class="card" href="read.html?t=${encodeURIComponent(c.id)}"><span class="nm">${esc(c.id)}</span><span class="n">${sentLabel(c)}</span></a>`;
     }
     html+=`</div></div>`;
   }
@@ -218,7 +234,7 @@ window.toggleSec=toggleSec;
 function renderSearch(term){
   const t=fold(term);
   const hits=CAT.filter(c=>fold(c.id).includes(t));
-  flatGrid.innerHTML=hits.map(c=>`<a class="card" href="read.html?t=${encodeURIComponent(c.id)}"><span class="nm">${esc(c.id)}</span><span class="n">${T.sent[ui](c.n)}</span></a>`).join('');
+  flatGrid.innerHTML=hits.map(c=>`<a class="card" href="read.html?t=${encodeURIComponent(c.id)}"><span class="nm">${esc(c.id)}</span><span class="n">${sentLabel(c)}</span></a>`).join('');
   flatDiv.style.display='block';
   beginnerSec.style.display='none';
   sections.style.display='none';

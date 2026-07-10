@@ -147,6 +147,14 @@
     background:rgba(216,207,174,.92); color:#16140e;
     border-color:rgba(216,207,174,.92); outline:none;
   }
+  /* 學生入口：極簡次級鏈接，通往梵語學堂（pāṭha），不搶主入口 */
+  #enter-alt{
+    pointer-events:auto; display:block; width:max-content; margin:1.2rem auto 0;
+    font-size:.74rem; letter-spacing:.16em; color:var(--ink-faint);
+    text-decoration:none; transition:color .4s ease;
+  }
+  #enter-alt:hover,#enter-alt:focus-visible{color:var(--gold);outline:none}
+  #enter-alt .dv{font-size:1.15em;letter-spacing:0;margin-right:.2em}
 
   /* ----- bindu sound toggle ----- */
   #bindu{
@@ -268,6 +276,7 @@
     <h1 class="wordmark">Sanskrit Corpus</h1>
     <div class="rule"></div>
     <a id="enter" href="https://kosa.asphodelus.me/dashboard">Enter</a>
+    <a id="enter-alt" href="https://kosa.asphodelus.me/learn/"><span class="dv" lang="sa" aria-hidden="true">पाठ</span><span lang="th">เรียนสันสกฤตสำหรับผู้เริ่มต้น</span> · Learn Sanskrit</a>
   </section>
 </div>
 </main>

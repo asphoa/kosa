@@ -6,13 +6,13 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="author" content="{{ SITE_AUTHOR }}">
   <meta name="dcterms.creator" content="{{ SITE_AUTHOR }}">
-  <meta name="dcterms.rights" content="© {{ SITE_YEAR }} {{ SITE_AUTHOR }} · {{ SITE_LICENSE }}">
+  <meta name="dcterms.rights" content="Original content © {{ SITE_YEAR }} {{ SITE_AUTHOR }} · {{ SITE_LICENSE }}. Third-party materials under their own licences — see /credits.">
   <meta name="dcterms.license" content="{{ SITE_LICENSE_URL }}">
   <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
   <title>{% block title %}{{ SITE_TITLE }}{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Serif+Thai:wght@400;600&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Serif+Thai:wght@400;600&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
 </head>
 <body>
@@ -30,20 +30,28 @@
       <nav class="nav">
       {% if current_user %}
         <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if request.endpoint=='main.dashboard' }}">{{ t('nav_progress') }}</a>
-        <a href="{{ url_for('main.library') }}" class="{{ 'active' if request.endpoint in ['main.library','main.reader','main.book_download'] }}">{{ t('nav_library') }}</a>
-        <a href="/static/reader/">{{ t('nav_readinglib') }}</a>
-        <a href="{{ url_for('main.dictionaries') }}" class="{{ 'active' if request.endpoint in ['main.dictionaries','main.dict_download'] }}">{{ t('nav_dictionaries') }}</a>
-        <a href="{{ url_for('main.reader_tool') }}" class="{{ 'active' if request.endpoint=='main.reader_tool' }}">{{ t('nav_reader') }}</a>
-        <a href="{{ url_for('search.page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('search.') }}">{{ t('nav_search') }}</a>
-        <a href="{{ url_for('refs.page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('refs.') }}">{{ t('nav_refs') }}</a>
-        <a href="/static/reader/srs.html">{{ t('nav_srs') }}</a>
-        <a href="/static/reader/drill.html">{{ t('nav_drill') }}</a>
-        <a href="{{ url_for('loanwords.browse') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('loanwords.') }}">{{ t('nav_loanwords') }}</a>
-        <a href="{{ url_for('main.capsule') }}" class="{{ 'active' if request.endpoint in ['main.capsule','main.capsule_doc'] }}">{{ t('nav_capsule') }}</a>
+        {% if can_see('library') %}<a href="{{ url_for('main.library') }}" class="{{ 'active' if request.endpoint in ['main.library','main.reader','main.book_download'] }}">{{ t('nav_library') }}</a>{% endif %}
+        <a href="/learn/{% if lang != 'zh' %}{{ lang }}/{% endif %}">{{ t('nav_learn') }}</a>
+        <a href="{{ url_for('tools.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('tools.') }}">{{ t('nav_tools') }}</a>
+        {% if can_see('readinglib') %}<a href="/static/reader/">{{ t('nav_readinglib') }}</a>{% endif %}
+        {% if can_see('dictionaries') %}<a href="{{ url_for('main.dictionaries') }}" class="{{ 'active' if request.endpoint in ['main.dictionaries','main.dict_download'] }}">{{ t('nav_dictionaries') }}</a>{% endif %}
+        {% if can_see('reader') %}<a href="{{ url_for('main.reader_tool') }}" class="{{ 'active' if request.endpoint=='main.reader_tool' }}">{{ t('nav_reader') }}</a>{% endif %}
+        {% if can_see('search') %}<a href="{{ url_for('search.page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('search.') }}">{{ t('nav_search') }}</a>{% endif %}
+        {# 主題欄目：外部開放語料的預留入口（吠陀 / 佛典 / 文法）#}
+        {% if can_see('vedic') %}<a href="{{ url_for('hub.vedic') }}" class="{{ 'active' if request.endpoint=='hub.vedic' }}">{{ t('nav_vedic') }}</a>{% endif %}
+        {% if can_see('buddhist') %}<a href="{{ url_for('hub.buddhist') }}" class="{{ 'active' if request.endpoint=='hub.buddhist' }}">{{ t('nav_buddhist') }}</a>{% endif %}
+        {% if can_see('grammar') %}<a href="{{ url_for('hub.grammar') }}" class="{{ 'active' if request.endpoint=='hub.grammar' }}">{{ t('nav_grammar') }}</a>{% endif %}
+        {% if can_see('spoken') %}<a href="{{ url_for('spoken.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('spoken.') }}">{{ t('nav_spoken') }}</a>{% endif %}
+        {% if can_see('refs') %}<a href="{{ url_for('refs.page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('refs.') }}">{{ t('nav_refs') }}</a>{% endif %}
+        {% if can_see('srs') %}<a href="/static/reader/srs.html">{{ t('nav_srs') }}</a>{% endif %}
+        {% if can_see('drill') %}<a href="/static/reader/drill.html">{{ t('nav_drill') }}</a>{% endif %}
+        {% if can_see('loanwords') %}<a href="{{ url_for('loanwords.browse') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('loanwords.') }}">{{ t('nav_loanwords') }}</a>{% endif %}
+        {% if can_see('capsule') %}<a href="{{ url_for('main.capsule') }}" class="{{ 'active' if request.endpoint in ['main.capsule','main.capsule_doc'] }}">{{ t('nav_capsule') }}</a>{% endif %}
         <a href="{{ url_for('main.achievements') }}" class="{{ 'active' if request.endpoint=='main.achievements' }}">{{ t('nav_achievements') }}</a>
         <a href="{{ url_for('main.cost') }}" class="{{ 'active' if request.endpoint=='main.cost' }}">{{ t('nav_cost') }}</a>
         <a href="{{ url_for('main.roadmap') }}" class="{{ 'active' if request.endpoint=='main.roadmap' }}">{{ t('nav_roadmap') }}</a>
         <a href="{{ url_for('main.about') }}" class="{{ 'active' if request.endpoint in ['main.about','main.about_doc'] }}">{{ t('nav_about') }}</a>
+        <a href="{{ url_for('contact.board') }}" class="{{ 'active' if request.endpoint=='contact.board' }}">{{ t('nav_contact') }}</a>
         {% if current_user['is_admin'] %}
         <a href="{{ url_for('admin.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin.') }}">{{ t('nav_admin') }}</a>
         {% endif %}
@@ -53,6 +61,8 @@
           <button class="btn-link" type="submit">{{ t('logout') }}</button>
         </form>
       {% else %}
+        <a href="/learn/{% if lang != 'zh' %}{{ lang }}/{% endif %}">{{ t('nav_learn') }}</a>
+        <a href="{{ url_for('tools.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('tools.') }}">{{ t('nav_tools') }}</a>
         <a href="/static/reader/">{{ t('nav_readinglib') }}</a>
         <a href="/static/reader/srs.html">{{ t('nav_srs') }}</a>
         <a href="{{ url_for('main.credits') }}" class="{{ 'active' if request.endpoint=='main.credits' }}">{{ t('foot_credits') }}</a>
@@ -71,6 +81,7 @@
     <span class="foot-sep">·</span>
     <span class="foot-copy">© {{ SITE_YEAR }} {{ SITE_AUTHOR }}</span>
     <span class="foot-sep">·</span>
+    <span class="foot-lic-scope">{{ t('foot_lic_scope') }}</span>
     <a class="foot-lic" href="{{ SITE_LICENSE_URL }}" target="_blank" rel="noopener license">{{ SITE_LICENSE }}</a>
     <span class="foot-sep">·</span>
     <a class="foot-credits" href="{{ url_for('main.credits') }}">{{ t('foot_credits') }}</a>

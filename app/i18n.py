@@ -9,7 +9,7 @@ from flask import g, request
 LANGS = ("zh", "en", "th")
 DEFAULT_LANG = "zh"
 LANG_NAMES = {"zh": "中文", "en": "EN", "th": "ไทย"}
-HTML_LANG = {"zh": "zh-Hans", "en": "en", "th": "th"}
+HTML_LANG = {"zh": "zh-Hant", "en": "en", "th": "th"}
 
 
 def resolve_lang() -> str:
@@ -61,6 +61,8 @@ STATUS = {
     "已歸檔":     {"zh": "已歸檔", "en": "Archived", "th": "จัดเก็บแล้ว"},
     "校對中":     {"zh": "校對中", "en": "In review", "th": "กำลังตรวจทาน"},
     "OCR 完成":   {"zh": "OCR 完成", "en": "OCR done", "th": "OCR เสร็จ"},
+    "雙源OCR+Opus終判": {"zh": "雙源OCR+Opus終判", "en": "Dual-source OCR · Opus-adjudicated", "th": "OCR สองแหล่ง · ตัดสินโดย Opus"},
+    "學習版":     {"zh": "學習版", "en": "Study edition", "th": "ฉบับเรียน"},
 }
 
 
@@ -68,6 +70,7 @@ STRINGS = {
     # ---- 導航 / chrome ----
     "nav_progress":     {"zh": "進度", "en": "Progress", "th": "ความคืบหน้า"},
     "nav_library":      {"zh": "文獻庫", "en": "Library", "th": "คลังเอกสาร"},
+    "nav_capsule":      {"zh": "膠囊庫", "en": "Capsules", "th": "คลังแคปซูล"},
     "nav_dictionaries": {"zh": "詞典庫", "en": "Dictionaries", "th": "พจนานุกรม"},
     "nav_reader":       {"zh": "解析閱讀", "en": "Reader", "th": "อ่านวิเคราะห์"},
     "nav_search":       {"zh": "語義檢索", "en": "Search", "th": "ค้นหา"},
@@ -108,16 +111,77 @@ STRINGS = {
     "cost_empty":       {"zh": "（暫無成本報告）", "en": "(No cost reports yet)", "th": "(ยังไม่มีรายงานต้นทุน)"},
     "nav_roadmap":      {"zh": "進行中", "en": "Roadmap", "th": "แผนงาน"},
     "nav_loanwords":    {"zh": "泰梵借詞", "en": "Thai–Skt", "th": "คำยืมสันสกฤต"},
-    "nav_about":        {"zh": "理念", "en": "About", "th": "แนวคิด"},
-    "nav_capsule":      {"zh": "教材", "en": "Lessons", "th": "บทเรียน"},
+    "nav_about":        {"zh": "理念", "en": "Methodology", "th": "วิธีการศึกษา"},
+    "nav_contact":      {"zh": "留言板", "en": "Contact", "th": "ติดต่อ"},
+
+    # ---- 主題欄目（外部開放語料的預留入口）----
+    "nav_vedic":        {"zh": "吠陀", "en": "Vedic", "th": "พระเวท"},
+    "nav_buddhist":     {"zh": "佛典", "en": "Buddhist", "th": "คัมภีร์พุทธ"},
+    "nav_grammar":      {"zh": "文法", "en": "Grammar", "th": "ไวยากรณ์"},
+    "hub_status_planned": {"zh": "籌備中", "en": "Planned", "th": "กำลังเตรียม"},
+    "hub_status_partial": {"zh": "部分上線", "en": "Partial", "th": "บางส่วน"},
+    "hub_status_live":    {"zh": "已上線", "en": "Live", "th": "พร้อมใช้"},
+    "hub_brings":       {"zh": "帶來", "en": "Adds", "th": "เพิ่ม"},
+    "hub_license":      {"zh": "授權", "en": "License", "th": "สัญญาอนุญาต"},
+    "hub_source":       {"zh": "來源站", "en": "Source", "th": "แหล่งข้อมูล"},
+    "hub_enter":        {"zh": "進入讀本", "en": "Open reader", "th": "เปิดอ่าน"},
+    # ---- 工具介紹（學習工具配置教程視頻）----
+    "nav_tools":        {"zh": "工具介紹", "en": "Study Tools", "th": "เครื่องมือเรียน"},
+    "tools_related":    {"zh": "相關", "en": "Related", "th": "ที่เกี่ยวข้อง"},
+    "tools_watch":      {"zh": "在 YouTube 觀看", "en": "Watch on YouTube", "th": "ดูบน YouTube"},
+    "tools_guide":      {"zh": "看圖文教程", "en": "Read the guide", "th": "อ่านคู่มือภาพ"},
+    "tools_pdf":        {"zh": "下載原版 PDF", "en": "Download PDF", "th": "ดาวน์โหลด PDF"},
+    # ---- 巴利讀本（SuttaCentral 三語段落對齊）----
+    "pali_h":           {"zh": "巴利讀本", "en": "Pali Reader", "th": "อ่านบาลี"},
+    "pali_lede":        {"zh": "段落對齊的巴利—泰—英三語讀本，數據來自 SuttaCentral（CC0 公版）。右上角可隱藏某一語言層。", "en": "A segment-aligned Pali–Thai–English reader; data from SuttaCentral (CC0 public domain). Hide a language layer at the top right.", "th": "คลังอ่านสามภาษา บาลี–ไทย–อังกฤษ แบบจัดเรียงตามท่อน ข้อมูลจาก SuttaCentral (CC0 สาธารณสมบัติ) ซ่อนภาษาใดภาษาหนึ่งได้ที่มุมขวาบน"},
+    "pali_segments":    {"zh": "段", "en": "segments", "th": "ท่อน"},
+    "pali_show_th":     {"zh": "泰譯", "en": "Thai", "th": "ไทย"},
+    "pali_show_en":     {"zh": "英譯", "en": "English", "th": "อังกฤษ"},
+    "pali_source":      {"zh": "來源", "en": "Source", "th": "แหล่งที่มา"},
+    "pali_source_note": {"zh": "全部文本為 SuttaCentral 的 CC0 公有領域數據（根本巴利＝Mahāsaṅgīti 版；泰譯＝dhiranandi；英譯＝Bhikkhu Sujato）。此為佛典欄目首批試點，後續按同法擴充。", "en": "All texts are CC0 public-domain data from SuttaCentral (root Pali = Mahāsaṅgīti; Thai = dhiranandi; English = Bhikkhu Sujato). This is the first pilot of the Buddhist section; more will be added the same way.", "th": "ข้อความทั้งหมดเป็นข้อมูลสาธารณสมบัติ CC0 จาก SuttaCentral (บาลีต้นฉบับ = Mahāsaṅgīti; ไทย = dhiranandi; อังกฤษ = Bhikkhu Sujato) นี่คือชุดนำร่องแรกของหมวดคัมภีร์พุทธ จะเพิ่มเติมด้วยวิธีเดียวกัน"},
+    # ---- Spoken Sanskrit 教學視頻(梵/泰/英同步字幕) ----
+    "nav_spoken":       {"zh": "口語梵語課", "en": "Spoken Sanskrit", "th": "สันสกฤตภาษาพูด"},
+    "sp_lede":          {"zh": "120課口語梵語教學視頻，梵語原句可點擊查詞，逐句同步泰語／英語譯文。", "en": "120 spoken-Sanskrit teaching lessons with word-clickable Sanskrit and synced Thai/English translation.", "th": "บทเรียนภาษาสันสกฤตแบบพูด 120 บท คำสันสกฤตคลิกดูความหมายได้ พร้อมคำแปลไทย/อังกฤษที่ซิงค์ตามประโยค"},
+    "sp_prev":          {"zh": "上一課", "en": "Previous", "th": "บทก่อนหน้า"},
+    "sp_next":          {"zh": "下一課", "en": "Next", "th": "บทถัดไป"},
+    "sp_autoscroll":    {"zh": "自動捲動", "en": "Auto-scroll", "th": "เลื่อนอัตโนมัติ"},
+    "hub_reserved_note": {"zh": "本欄目為擬引入的開放語料預留位置；標「籌備中」的資源正按授權與技術可行性分批接入，接好即改為「已上線」。", "en": "These sections reserve space for open corpora being brought in; resources marked “Planned” are being integrated in waves per license and feasibility, and flip to “Live” as they land.", "th": "ส่วนเหล่านี้กันที่ไว้สำหรับคลังข้อมูลแบบเปิดที่กำลังจะนำเข้ามา; รายการที่ระบุ “กำลังเตรียม” กำลังทยอยผนวกตามสัญญาอนุญาตและความเป็นไปได้ทางเทคนิค และจะเปลี่ยนเป็น “พร้อมใช้” เมื่อเสร็จ"},
     "capsule_h":        {"zh": "膠囊庫 · 梵語教材", "en": "Capsule Library · Sanskrit Lessons", "th": "คลังแคปซูล · บทเรียนสันสกฤต"},
     "capsule_lede":     {"zh": "為泰國學生設計的梵語教學法教材——用泰語裏的梵語同源詞解碼梵語。每課中／泰／英三語，右上角切換語言。", "en": "A Sanskrit pedagogy course for Thai learners — decoding Sanskrit through its Thai cognates. Each capsule in Chinese / Thai / English; switch language top-right.", "th": "ชุดบทเรียนไวยากรณ์สันสกฤตสำหรับผู้เรียนชาวไทย — ถอดรหัสสันสกฤตผ่านคำร่วมเชื้อสายในภาษาไทย แต่ละแคปซูลมีสามภาษา (จีน/ไทย/อังกฤษ) สลับภาษาได้ที่มุมขวาบน"},
     "nav_readinglib":   {"zh": "閱讀庫", "en": "Reading Library", "th": "ห้องอ่าน"},
+    "nav_learn":        {"zh": "梵語學堂", "en": "Learn (pāṭha)", "th": "เรียนสันสกฤต"},
     "nav_srs":          {"zh": "生詞本", "en": "Word bank", "th": "คลังคำ"},
     "nav_drill":        {"zh": "詞形操練", "en": "Drill", "th": "ฝึกผันรูป"},
     "nav_admin":        {"zh": "管理", "en": "Admin", "th": "จัดการ"},
+
+    # ---- 內容可見性（管理面板 + 403）----
+    "vis_h":       {"zh": "內容可見性", "en": "Content visibility", "th": "การเข้าถึงเนื้อหา"},
+    "vis_lede":    {"zh": "設定哪些板塊所有登錄用戶都能看，哪些只給憑邀請碼註冊的用戶。未設的板塊默認「僅邀請碼」。管理員始終能看全部。",
+                    "en": "Choose which sections every signed-in user can see, and which are only for invite-code users. Unset sections default to invite-only. Admins always see everything.",
+                    "th": "เลือกว่าส่วนใดผู้ใช้ที่ล็อกอินทุกคนเห็นได้ และส่วนใดเฉพาะผู้ใช้ที่มีรหัสเชิญ ส่วนที่ยังไม่ตั้งค่าจะเป็นเฉพาะผู้มีรหัสเชิญ ผู้ดูแลเห็นทั้งหมดเสมอ"},
+    "vis_public":  {"zh": "所有人", "en": "Everyone", "th": "ทุกคน"},
+    "vis_members": {"zh": "僅邀請碼", "en": "Invite only", "th": "เฉพาะรหัสเชิญ"},
+    "vis_section": {"zh": "板塊", "en": "Section", "th": "ส่วน"},
+    "vis_who":     {"zh": "誰能看", "en": "Who can see", "th": "ใครเห็นได้"},
+    "vis_save":    {"zh": "保存可見性設置", "en": "Save visibility", "th": "บันทึกการตั้งค่า"},
+    "vis_saved":   {"zh": "內容可見性已更新。", "en": "Content visibility updated.", "th": "อัปเดตการเข้าถึงเนื้อหาแล้ว"},
+    "forbidden_h": {"zh": "此內容僅向持邀請碼的用戶開放", "en": "This content is for invite-code members", "th": "เนื้อหานี้สำหรับผู้มีรหัสเชิญเท่านั้น"},
+    "forbidden_msg": {"zh": "你的帳號目前只能訪問公開內容。如果老師給了你邀請碼，可以用它重新註冊一個帳號來解鎖，或聯繫管理員。",
+                      "en": "Your account can currently access public content only. If your teacher gave you an invite code, register a new account with it to unlock, or contact the administrator.",
+                      "th": "บัญชีของคุณเข้าถึงได้เฉพาะเนื้อหาสาธารณะ หากอาจารย์ให้รหัสเชิญ ลงทะเบียนบัญชีใหม่ด้วยรหัสนั้นเพื่อปลดล็อก หรือติดต่อผู้ดูแล"},
+    "forbidden_back": {"zh": "← 返回", "en": "← Back", "th": "← กลับ"},
     "nav_prefs":        {"zh": "偏好設置", "en": "Preferences", "th": "ตั้งค่า"},
     "logout":           {"zh": "登出", "en": "Log out", "th": "ออกจากระบบ"},
+
+    # ---- 登錄/註冊錯誤消息 ----
+    "err_bad_credentials":  {"zh": "用戶名或密碼錯誤。", "en": "Incorrect username or password.", "th": "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง"},
+    "err_username_format":  {"zh": "用戶名需 3–32 位，僅限字母、數字、下劃線、連字符。", "en": "Username must be 3–32 characters: letters, digits, underscore, hyphen.", "th": "ชื่อผู้ใช้ต้องมี 3–32 ตัวอักษร: ตัวอักษร ตัวเลข ขีดล่าง ยัติภังค์"},
+    "err_password_short":   {"zh": "密碼至少 8 位。", "en": "Password must be at least 8 characters.", "th": "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร"},
+    "err_password_mismatch":{"zh": "兩次輸入的密碼不一致。", "en": "The two passwords do not match.", "th": "รหัสผ่านทั้งสองครั้งไม่ตรงกัน"},
+    "err_username_taken":   {"zh": "該用戶名已被占用。", "en": "That username is already taken.", "th": "ชื่อผู้ใช้นี้ถูกใช้แล้ว"},
+    "err_invite_invalid":   {"zh": "邀請碼無效。", "en": "Invalid invite code.", "th": "รหัสเชิญไม่ถูกต้อง"},
+    "err_invite_used":      {"zh": "該邀請碼已用盡（達到人數上限）。", "en": "That invite code is used up (seat limit reached).", "th": "รหัสเชิญนี้ถูกใช้ครบจำนวนแล้ว"},
+    "err_invite_expired":   {"zh": "該邀請碼已過期。", "en": "That invite code has expired.", "th": "รหัสเชิญนี้หมดอายุแล้ว"},
 
     # ---- 泰梵借詞 ----
     "lw_title":      {"zh": "泰-梵借詞表", "en": "Thai–Sanskrit Loanwords", "th": "คำยืมไทย–สันสกฤต"},
@@ -129,6 +193,7 @@ STRINGS = {
     "lw_col_dev":    {"zh": "天城體", "en": "Devanāgarī", "th": "เทวนาครี"},
     "lw_col_gloss":  {"zh": "釋義", "en": "Gloss", "th": "ความหมาย"},
     "lw_col_conf":   {"zh": "置信", "en": "Conf.", "th": "ความเชื่อมั่น"},
+    "lw_total":      {"zh": "總計", "en": "total", "th": "ทั้งหมด"},
     "lw_download":   {"zh": "下載 CSV", "en": "Download CSV", "th": "ดาวน์โหลด CSV"},
     "lw_review_cta": {"zh": "進入人工校對", "en": "Open review workspace", "th": "ไปยังการตรวจทาน"},
     "lw_browse":     {"zh": "瀏覽全表", "en": "Browse table", "th": "ดูตารางทั้งหมด"},
@@ -155,6 +220,7 @@ STRINGS = {
     "unit_page":  {"zh": "頁", "en": "pp.", "th": "หน้า"},
 
     # ---- 分類標籤 ----
+    "cat_STUDY": {"zh": "互動學習版", "en": "Interactive study editions", "th": "ฉบับเรียนแบบอินเทอร์แอ็กทีฟ"},
     "cat_A": {"zh": "核心教材與讀本", "en": "Core textbooks & readers", "th": "ตำราหลักและบทอ่าน"},
     "cat_B": {"zh": "Mayrhofer–Wackernagel 比較語法主線",
               "en": "Mayrhofer–Wackernagel comparative-grammar mainline",
@@ -179,21 +245,29 @@ STRINGS = {
     "f_password": {"zh": "密碼", "en": "Password", "th": "รหัสผ่าน"},
     "btn_login":  {"zh": "登錄", "en": "Sign in", "th": "เข้าสู่ระบบ"},
     "foot_no_account": {"zh": "還沒有帳號？", "en": "No account yet? ", "th": "ยังไม่มีบัญชี? "},
-    "link_register": {"zh": "用邀請碼註冊", "en": "Register with an invite code", "th": "ลงทะเบียนด้วยรหัสเชิญ"},
+    "link_register": {"zh": "註冊新帳號", "en": "Create an account", "th": "สร้างบัญชีใหม่"},
 
     # ---- 註冊 ----
     "reg_pagetitle": {"zh": "註冊", "en": "Register", "th": "ลงทะเบียน"},
     "reg_title": {"zh": "註冊帳號", "en": "Create an account", "th": "สร้างบัญชี"},
-    "reg_first": {"zh": "這是第一個帳號，將成為管理員，無需邀請碼。",
-                  "en": "This is the first account; it will become the administrator, no invite code needed.",
-                  "th": "นี่คือบัญชีแรก จะกลายเป็นผู้ดูแลระบบ ไม่ต้องใช้รหัสเชิญ"},
-    "reg_need_invite": {"zh": "註冊需要一枚邀請碼。", "en": "Registration requires an invite code.", "th": "การลงทะเบียนต้องใช้รหัสเชิญหนึ่งรหัส"},
+    "reg_first": {"zh": "這是第一個帳號，將成為管理員。",
+                  "en": "This is the first account; it will become the administrator.",
+                  "th": "นี่คือบัญชีแรก จะกลายเป็นผู้ดูแลระบบ"},
+    "reg_open": {"zh": "免費註冊，開始學習。填寫電郵、用戶名和密碼即可，註冊後可使用閱讀庫、詞典、生詞本、詞形操練等全部工具。",
+                 "en": "Sign up free to start learning. Enter your email, a username, and a password — that's it. Once registered you get the reading library, dictionaries, wordbook, drills, and all other tools.",
+                 "th": "ลงทะเบียนฟรีเพื่อเริ่มเรียน กรอกอีเมล ชื่อผู้ใช้ และรหัสผ่าน เท่านี้ก็ใช้คลังบทอ่าน พจนานุกรม สมุดคำศัพท์ แบบฝึกผันคำ และเครื่องมือทั้งหมดได้"},
+    "err_reg_unavailable": {"zh": "註冊暫時不可用，請稍後再試。", "en": "Registration is temporarily unavailable. Please try again later.", "th": "การลงทะเบียนไม่พร้อมใช้งานชั่วคราว กรุณาลองใหม่ภายหลัง"},
     "hint_username": {"zh": "3–32 位，字母、數字、下劃線、連字符。",
                       "en": "3–32 chars: letters, digits, underscore, hyphen.",
                       "th": "3–32 ตัวอักษร: ตัวอักษร ตัวเลข ขีดล่าง ยัติภังค์"},
     "hint_password": {"zh": "至少 8 位。", "en": "At least 8 characters.", "th": "อย่างน้อย 8 ตัวอักษร"},
     "f_password2": {"zh": "確認密碼", "en": "Confirm password", "th": "ยืนยันรหัสผ่าน"},
-    "f_invite": {"zh": "邀請碼", "en": "Invite code", "th": "รหัสเชิญ"},
+    "f_email": {"zh": "電郵", "en": "Email", "th": "อีเมล"},
+    "hint_email": {"zh": "用於找回密碼與重要通知，不會公開或分享。",
+                   "en": "Used for password recovery and important notices — never shown publicly or shared.",
+                   "th": "ใช้สำหรับกู้รหัสผ่านและการแจ้งเตือนสำคัญ ไม่เปิดเผยหรือแชร์ต่อ"},
+    "err_email_format": {"zh": "請輸入有效的電郵地址。", "en": "Please enter a valid email address.", "th": "กรุณากรอกอีเมลที่ถูกต้อง"},
+    "err_email_taken": {"zh": "該電郵已被註冊。", "en": "That email is already registered.", "th": "อีเมลนี้ถูกลงทะเบียนแล้ว"},
     "btn_create": {"zh": "創建帳號", "en": "Create account", "th": "สร้างบัญชี"},
     "foot_have_account": {"zh": "已有帳號？", "en": "Already have an account? ", "th": "มีบัญชีอยู่แล้ว? "},
     "link_login": {"zh": "登錄", "en": "Sign in", "th": "เข้าสู่ระบบ"},
@@ -242,6 +316,7 @@ STRINGS = {
     "th_year": {"zh": "年份", "en": "Year", "th": "ปี"},
     "th_dictfile": {"zh": "詞典檔案", "en": "Dictionary file", "th": "ไฟล์พจนานุกรม"},
     "th_source": {"zh": "源文件", "en": "Source file", "th": "ไฟล์ต้นฉบับ"},
+    "dict_source_tip": {"zh": "MDict 鍵值源碼", "en": "MDict key-value source", "th": "ซอร์สคีย์-ค่า MDict"},
     "th_preview": {"zh": "預覽", "en": "Preview", "th": "ดูตัวอย่าง"},
     "preview_btn": {"zh": "預覽 nara", "en": "Preview nara", "th": "ดู nara"},
     "preview_title": {"zh": "詞條預覽", "en": "Entry preview", "th": "ตัวอย่างรายการ"},
@@ -268,6 +343,21 @@ STRINGS = {
     "about_07": {"zh": "線上梵語閱讀庫：架構與方法", "en": "Online Sanskrit Reading Library: Architecture & Method", "th": "ห้องอ่านสันสกฤตออนไลน์: สถาปัตยกรรมและวิธีการ"},
     "about_08": {"zh": "梵語語音與自託管模型", "en": "Sanskrit Speech and Self-Hosted Models", "th": "เสียงภาษาสันสกฤตและแบบจำลองโฮสต์ด้วยตนเอง"},
     "about_09": {"zh": "梵語詞形操練", "en": "Sanskrit Morphological Drill", "th": "แบบฝึกหัดรูปคำภาษาสันสกฤต"},
+
+    # ---- Contact / 留言板 ----
+    "contact_h": {"zh": "留言板 · 問題回報", "en": "Contact / Report a Problem", "th": "กระดานข้อความ / แจ้งปัญหา"},
+    "contact_sub": {"zh": "網站哪裡壞了、慢了、看不懂——寫在這裡，全體登錄用戶可見，管理員會逐條處理。",
+                    "en": "Anything broken, slow, or confusing — post it here. Visible to all logged-in users; the admin works through them in order.",
+                    "th": "อะไรพัง ช้า หรือเข้าใจยาก — เขียนไว้ที่นี่ ผู้ใช้ที่เข้าสู่ระบบทุกคนมองเห็น ผู้ดูแลจะทยอยแก้ไข"},
+    "contact_f_body": {"zh": "留言內容", "en": "Message", "th": "ข้อความ"},
+    "contact_f_placeholder": {"zh": "例如：《薄伽梵歌》第 3 章第 5 頌的音頻播放不了……",
+                              "en": "e.g. the audio button on Gītā 3.5 doesn't play…",
+                              "th": "เช่น ปุ่มเล่นเสียงของ Gītā บทที่ 3 โศลก 5 กดไม่ทำงาน…"},
+    "contact_btn_post": {"zh": "發布留言", "en": "Post", "th": "โพสต์"},
+    "contact_empty": {"zh": "還沒有留言——第一個踩坑的人往往就是你。", "en": "No messages yet — someone has to be first.", "th": "ยังไม่มีข้อความ — เป็นคนแรกได้เลย"},
+    "contact_posted": {"zh": "已發布，謝謝回報。", "en": "Posted — thanks for the report.", "th": "โพสต์แล้ว ขอบคุณที่แจ้ง"},
+    "contact_err_empty": {"zh": "留言不能是空的。", "en": "Message can't be empty.", "th": "ข้อความห้ามว่าง"},
+    "contact_err_generic": {"zh": "發布失敗，請稍後再試。", "en": "Couldn't post — please try again shortly.", "th": "โพสต์ไม่สำเร็จ โปรดลองใหม่อีกครั้ง"},
 
     # ---- Reader / 解析閱讀 ----
     "reader_lib_pre": {"zh": "不貼文本也可以——271 部金標語料就在站內：",
@@ -304,18 +394,19 @@ STRINGS = {
     # ---- 頁腳署名 ----
     "foot_by": {"zh": "創建與編纂", "en": "Created & compiled by", "th": "สร้างและเรียบเรียงโดย"},
     "foot_credits": {"zh": "引用與致謝", "en": "Cite & Credits", "th": "การอ้างอิงและกิตติกรรม"},
+    "foot_lic_scope": {"zh": "原創部分", "en": "Original content", "th": "งานต้นฉบับ"},
     "foot_upstream": {
-        "zh": "詞典數據經科隆數字梵語詞典（CDSL）數字化；Héritage 詞典與語法引擎 © Gérard Huet。",
-        "en": "Dictionary data digitised by the Cologne Digital Sanskrit Dictionaries (CDSL); Héritage dictionary & grammatical engine © Gérard Huet.",
-        "th": "ข้อมูลพจนานุกรมแปลงเป็นดิจิทัลโดย Cologne Digital Sanskrit Dictionaries (CDSL); พจนานุกรมและเครื่องวิเคราะห์ไวยากรณ์ Héritage © Gérard Huet"},
+        "zh": "詞典數據經科隆數字梵語詞典（CDSL, CC BY-NC-SA 3.0）數字化；逐詞語法分析取自 Digital Corpus of Sanskrit（DCS, CC BY 4.0）；Héritage 詞典與語法引擎 © Gérard Huet（LGPLLR）。第三方文本、詞典、翻譯、音頻各依其自身許可——逐項見致謝頁。",
+        "en": "Dictionary data digitised by the Cologne Digital Sanskrit Dictionaries (CDSL, CC BY-NC-SA 3.0); per-word grammatical analysis from the Digital Corpus of Sanskrit (DCS, CC BY 4.0); Héritage dictionary & grammatical engine © Gérard Huet (LGPLLR). Third-party texts, dictionaries, translations and audio remain under their own licences — itemised on the Credits page.",
+        "th": "ข้อมูลพจนานุกรมแปลงเป็นดิจิทัลโดย Cologne Digital Sanskrit Dictionaries (CDSL, CC BY-NC-SA 3.0); การวิเคราะห์ไวยากรณ์ระดับคำจาก Digital Corpus of Sanskrit (DCS, CC BY 4.0); พจนานุกรมและเครื่องวิเคราะห์ Héritage © Gérard Huet (LGPLLR) ข้อความ พจนานุกรม คำแปล และเสียงจากภายนอกยังอยู่ภายใต้สัญญาอนุญาตของตน — ดูรายการในหน้ากิตติกรรม"},
 
     # ---- 引用與致謝頁 ----
     "credits_pagetitle": {"zh": "引用與致謝", "en": "Cite & Credits", "th": "การอ้างอิงและกิตติกรรม"},
     "credits_h": {"zh": "引用與致謝", "en": "Citation & Credits", "th": "การอ้างอิงและกิตติกรรม"},
     "credits_intro": {
-        "zh": "本資源由 {a} 選編、數字化與翻譯，匯集公有領域梵語辭書、OCR 校理的文獻，以及對 Héritage 梵語詞典的多語翻譯。",
-        "en": "This resource is compiled, digitised and translated by {a}, bringing together public-domain Sanskrit lexica, OCR-edited texts, and multilingual translations of the Héritage Sanskrit dictionary.",
-        "th": "ทรัพยากรนี้เรียบเรียง แปลงเป็นดิจิทัล และแปลโดย {a} รวบรวมพจนานุกรมสันสกฤตสาธารณสมบัติ ข้อความที่ปรับแก้ด้วย OCR และคำแปลหลายภาษาของพจนานุกรมสันสกฤต Héritage"},
+        "zh": "本資源由 {a} 選編、數字化與翻譯，匯集公有領域梵語辭書、OCR 校理的文獻、開放語料與語法分析（DCS、Héritage、MITRA、CBETA、SuttaCentral 等），以及自製教學膠囊與合成音頻。下方 colophon 逐項列出每個第三方來源及其許可。",
+        "en": "This resource is compiled, digitised and translated by {a}, bringing together public-domain Sanskrit lexica, OCR-edited texts, open corpora and grammatical analysis (DCS, Héritage, MITRA, CBETA, SuttaCentral, etc.), and original teaching capsules and synthesised audio. The colophon below itemises every third-party source and its licence.",
+        "th": "ทรัพยากรนี้เรียบเรียง แปลงเป็นดิจิทัล และแปลโดย {a} รวบรวมพจนานุกรมสันสกฤตสาธารณสมบัติ ข้อความที่ปรับแก้ด้วย OCR คลังข้อความและการวิเคราะห์ไวยากรณ์แบบเปิด (DCS, Héritage, MITRA, CBETA, SuttaCentral ฯลฯ) รวมถึงแคปซูลการสอนและเสียงสังเคราะห์ที่จัดทำเอง โดยรายการด้านล่างระบุแหล่งที่มาภายนอกแต่ละรายการพร้อมสัญญาอนุญาต"},
     "credits_cite_h": {"zh": "如何引用本資源", "en": "How to cite this resource", "th": "วิธีอ้างอิงทรัพยากรนี้"},
     "credits_cite_note": {
         "zh": "若您在研究或教學中使用了本站，敬請按下列格式引用：",
@@ -334,6 +425,23 @@ STRINGS = {
         "zh": "各部源辭書（19 世紀至 20 世紀初）本身屬公有領域學術成果，其原作者已標注於詞典庫各條目。",
         "en": "The source lexica themselves (19th to early 20th century) are public-domain scholarship; their original authors are credited on each entry in the dictionary library.",
         "th": "ตัวพจนานุกรมต้นฉบับ (คริสต์ศตวรรษที่ 19 ถึงต้นศตวรรษที่ 20) เป็นผลงานวิชาการสาธารณสมบัติ ผู้แต่งดั้งเดิมระบุไว้ในแต่ละรายการของคลังพจนานุกรม"},
+    "credits_colophon_h": {"zh": "逐項來源與許可", "en": "Full source & licence manifest", "th": "รายการแหล่งที่มาและสัญญาอนุญาตทั้งหมด"},
+    "credits_colophon_note": {
+        "zh": "下列各項各依其自身許可，未被本站原創許可重新許可；標「須署名／相同方式共享／非商業／禁改」者請按其條款使用。",
+        "en": "Each item below stays under its own licence and is not re-licensed by this site’s own terms; where an item is marked attribution / ShareAlike / NonCommercial / NoDerivatives, honour those terms.",
+        "th": "แต่ละรายการด้านล่างอยู่ภายใต้สัญญาอนุญาตของตนเอง มิได้ถูกอนุญาตใหม่ด้วยเงื่อนไขของเว็บนี้; หากระบุ ต้องให้เครดิต/แบ่งปันแบบเดียวกัน/ไม่เชิงพาณิชย์/ห้ามดัดแปลง โปรดปฏิบัติตามนั้น"},
+    "credits_grp_dict": {"zh": "詞典與辭書", "en": "Dictionaries & lexica", "th": "พจนานุกรมและอภิธาน"},
+    "credits_grp_corpus": {"zh": "語料與語法分析", "en": "Corpus & grammatical analysis", "th": "คลังข้อความและการวิเคราะห์ไวยากรณ์"},
+    "credits_grp_trans": {"zh": "翻譯與對齊語料", "en": "Translations & parallel corpora", "th": "คำแปลและคลังข้อความคู่ขนาน"},
+    "credits_grp_mmk": {"zh": "中論（MMK）閱讀", "en": "Mūlamadhyamakakārikā reading", "th": "การอ่านมูลมัธยมกการิกา"},
+    "credits_grp_audio": {"zh": "音頻", "en": "Audio", "th": "เสียง"},
+    "credits_grp_fonts": {"zh": "字體", "en": "Fonts", "th": "แบบอักษร"},
+    "credits_grp_tools": {"zh": "工具與衍生數據", "en": "Tools & derived data", "th": "เครื่องมือและข้อมูลอนุพันธ์"},
+    "credits_grp_restricted": {"zh": "受限 / 保留版権材料", "en": "Restricted / all-rights-reserved", "th": "วัสดุจำกัดสิทธิ์ / สงวนลิขสิทธิ์"},
+    "credits_restricted_note": {
+        "zh": "以下材料仍屬其作者與出版社版権，未經開放許可；僅對註冊用戶限量檢索／有限訪問，不提供再分發，各歸其權利人。",
+        "en": "The materials below remain the copyright of their authors and publishers with no open licence; they are offered only as limited search / access to registered users, are not redistributed, and are credited to their rights-holders.",
+        "th": "วัสดุด้านล่างยังเป็นลิขสิทธิ์ของผู้แต่งและสำนักพิมพ์ ไม่มีสัญญาอนุญาตแบบเปิด; ให้บริการเฉพาะการค้นหา/การเข้าถึงแบบจำกัดแก่ผู้ลงทะเบียนเท่านั้น ไม่มีการเผยแพร่ซ้ำ และให้เครดิตแก่เจ้าของสิทธิ์"},
     "credits_license_h": {"zh": "許可協議", "en": "Licence", "th": "สัญญาอนุญาต"},
     "credits_license_note": {
         "zh": "本站的原創部分（網站、OCR 校理文本、多語翻譯）以 {lic} 協議發佈：可自由分享與改作，唯須署名、不得商用、衍生作品須採用相同協議。上游材料（CDSL、Héritage 等）仍受其各自許可約束。",

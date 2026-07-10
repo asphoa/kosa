@@ -1,0 +1,543 @@
+{
+ "aṃś": [
+  "aś"
+ ],
+ "bah": [
+  "baṃh"
+ ],
+ "baṃh": [
+  "barh"
+ ],
+ "baṭh": [
+  "vaṭh"
+ ],
+ "bhṛ": [
+  "bhar"
+ ],
+ "bhṛṃś": [
+  "bhraṃś"
+ ],
+ "bhṝ": [
+  "bhar"
+ ],
+ "braṇ": [
+  "vraṇ"
+ ],
+ "bud": [
+  "bund"
+ ],
+ "bṛh": [
+  "barh"
+ ],
+ "cho": [
+  "chā"
+ ],
+ "chṛd": [
+  "chard"
+ ],
+ "chṛp": [
+  "charp"
+ ],
+ "cāy": [
+  "ci"
+ ],
+ "cṛp": [
+  "carp"
+ ],
+ "cṛt": [
+  "cart"
+ ],
+ "dad": [
+  "dā"
+ ],
+ "dai": [
+  "dā"
+ ],
+ "dambh": [
+  "dabh"
+ ],
+ "de": [
+  "dā"
+ ],
+ "dhe": [
+  "dhā"
+ ],
+ "dhinv": [
+  "dhi"
+ ],
+ "dhmā": [
+  "dham"
+ ],
+ "dhu": [
+  "dhū"
+ ],
+ "dhurv": [
+  "dhūrv"
+ ],
+ "dhvṛ": [
+  "dhvar"
+ ],
+ "dhyai": [
+  "dhyā"
+ ],
+ "dhṛ": [
+  "dhar"
+ ],
+ "dhṛj": [
+  "dharj"
+ ],
+ "dhṛṣ": [
+  "dharṣ"
+ ],
+ "do": [
+  "dā"
+ ],
+ "drai": [
+  "drā"
+ ],
+ "dvṛ": [
+  "dvar"
+ ],
+ "dyai": [
+  "dyā"
+ ],
+ "dāy": [
+  "dā"
+ ],
+ "dīdhī": [
+  "dhī"
+ ],
+ "dṛ": [
+  "dar"
+ ],
+ "dṛbh": [
+  "darbh"
+ ],
+ "dṛh": [
+  "darh"
+ ],
+ "dṛmp": [
+  "darp"
+ ],
+ "dṛp": [
+  "darp"
+ ],
+ "dṛph": [
+  "darph"
+ ],
+ "dṛś": [
+  "darś"
+ ],
+ "dṛṃh": [
+  "darh"
+ ],
+ "dṝ": [
+  "dar"
+ ],
+ "gai": [
+  "gā"
+ ],
+ "ghṛ": [
+  "ghar"
+ ],
+ "ghṛṇ": [
+  "gharṇ",
+  "ghraṇṇ"
+ ],
+ "ghṛṣ": [
+  "gharṣ"
+ ],
+ "glai": [
+  "glā"
+ ],
+ "gṛ": [
+  "gar"
+ ],
+ "gṛdh": [
+  "gardh"
+ ],
+ "gṛj": [
+  "garj"
+ ],
+ "gṛñj": [
+  "garj"
+ ],
+ "gṝ": [
+  "gar"
+ ],
+ "heḍ": [
+  "hīḍ"
+ ],
+ "hiḍ": [
+  "hīḍ"
+ ],
+ "hurch": [
+  "hūrch"
+ ],
+ "hvṛ": [
+  "hvar"
+ ],
+ "hṛ": [
+  "har",
+  "īīhar"
+ ],
+ "hṛṣ": [
+  "harṣ"
+ ],
+ "jai": [
+  "jā"
+ ],
+ "jāgṛ": [
+  "gar"
+ ],
+ "jṛmbh": [
+  "jrambh"
+ ],
+ "jṝ": [
+  "gar",
+  "jar"
+ ],
+ "khai": [
+  "khā"
+ ],
+ "khūrd": [
+  "khurd"
+ ],
+ "ki": [
+  "ci"
+ ],
+ "kurd": [
+  "kūrd"
+ ],
+ "kḷp": [
+  "kalp"
+ ],
+ "kṛ": [
+  "kar"
+ ],
+ "kṛt": [
+  "kart"
+ ],
+ "kṛv": [
+  "kar"
+ ],
+ "kṛś": [
+  "karś"
+ ],
+ "kṛṣ": [
+  "karṣ"
+ ],
+ "kṝ": [
+  "kar"
+ ],
+ "kṣai": [
+  "kṣā"
+ ],
+ "kṣaṇ": [
+  "kṣan"
+ ],
+ "kṣin": [
+  "kṣiṇ"
+ ],
+ "kṣmā": [
+  "kṣmāy"
+ ],
+ "me": [
+  "mā"
+ ],
+ "murch": [
+  "mūrch"
+ ],
+ "mṛ": [
+  "mar"
+ ],
+ "mṛc": [
+  "marc"
+ ],
+ "mṛd": [
+  "mard"
+ ],
+ "mṛdh": [
+  "mardh"
+ ],
+ "mṛj": [
+  "marj"
+ ],
+ "mṛś": [
+  "marś"
+ ],
+ "mṛḍ": [
+  "marḍ"
+ ],
+ "mṛṇ": [
+  "marṇ"
+ ],
+ "mṛṣ": [
+  "marṣ"
+ ],
+ "mṝ": [
+  "mar"
+ ],
+ "naṅkh": [
+  "nakh"
+ ],
+ "nṛt": [
+  "nart"
+ ],
+ "nṝ": [
+  "nar"
+ ],
+ "pai": [
+  "pā"
+ ],
+ "parth": [
+  "prath"
+ ],
+ "piṃś": [
+  "piś"
+ ],
+ "puṣ": [
+  "pūṣ"
+ ],
+ "pūrv": [
+  "purv"
+ ],
+ "pṛ": [
+  "par",
+  "īīīpar"
+ ],
+ "pṛc": [
+  "parc"
+ ],
+ "pṛj": [
+  "parj"
+ ],
+ "pṛḍ": [
+  "parḍ"
+ ],
+ "pṛṇ": [
+  "parṇ"
+ ],
+ "pṛṣ": [
+  "parṣ"
+ ],
+ "pṝ": [
+  "par"
+ ],
+ "rai": [
+  "rā"
+ ],
+ "raṇ": [
+  "ran"
+ ],
+ "siv": [
+  "sīv"
+ ],
+ "smṛ": [
+  "smar"
+ ],
+ "sphurj": [
+  "sphūrj"
+ ],
+ "sphṛ": [
+  "sphar"
+ ],
+ "spṛ": [
+  "spar"
+ ],
+ "spṛdh": [
+  "spardh"
+ ],
+ "spṛh": [
+  "sparh"
+ ],
+ "spṛś": [
+  "sparś"
+ ],
+ "sriv": [
+  "srīv"
+ ],
+ "stṛ": [
+  "star"
+ ],
+ "stṛh": [
+  "starh"
+ ],
+ "stṛkṣ": [
+  "starkṣ"
+ ],
+ "stṝ": [
+  "star"
+ ],
+ "svañj": [
+  "svaj"
+ ],
+ "syand": [
+  "syad"
+ ],
+ "sū": [
+  "su"
+ ],
+ "sṛ": [
+  "sar"
+ ],
+ "sṛbh": [
+  "sarbh"
+ ],
+ "sṛj": [
+  "sarj"
+ ],
+ "sṛp": [
+  "sarp"
+ ],
+ "trai": [
+  "trā"
+ ],
+ "tṛd": [
+  "tard"
+ ],
+ "tṛh": [
+  "tarh"
+ ],
+ "tṛkṣ": [
+  "tarkṣ"
+ ],
+ "tṛmp": [
+  "tarp"
+ ],
+ "tṛmph": [
+  "tarph"
+ ],
+ "tṛn": [
+  "tarṇ"
+ ],
+ "tṛp": [
+  "tarp"
+ ],
+ "tṛph": [
+  "tarph"
+ ],
+ "tṛḍ": [
+  "tarḍ"
+ ],
+ "tṛṃh": [
+  "tarh"
+ ],
+ "tṛṇ": [
+  "tarṇ"
+ ],
+ "tṛṣ": [
+  "tarṣ"
+ ],
+ "tṝ": [
+  "tar"
+ ],
+ "vakṣ": [
+  "ukṣ"
+ ],
+ "varh": [
+  "barh"
+ ],
+ "varha": [
+  "barh"
+ ],
+ "viḍ": [
+  "biḍ"
+ ],
+ "vuṅg": [
+  "buṅg"
+ ],
+ "vāvṛt": [
+  "vāvart"
+ ],
+ "vṛ": [
+  "var"
+ ],
+ "vṛc": [
+  "varc"
+ ],
+ "vṛdh": [
+  "vardh"
+ ],
+ "vṛj": [
+  "varj"
+ ],
+ "vṛk": [
+  "vark"
+ ],
+ "vṛkṣ": [
+  "varkṣ"
+ ],
+ "vṛt": [
+  "vart"
+ ],
+ "vṛś": [
+  "varś"
+ ],
+ "vṛṃh": [
+  "barh"
+ ],
+ "vṛṣ": [
+  "varṣ"
+ ],
+ "vṝ": [
+  "var"
+ ],
+ "śvi": [
+  "śvā"
+ ],
+ "śṛ": [
+  "śar"
+ ],
+ "śṛdh": [
+  "śardh"
+ ],
+ "śṝ": [
+  "śar"
+ ],
+ "ṛ": [
+  "ar"
+ ],
+ "ṛc": [
+  "arc"
+ ],
+ "ṛch": [
+  "arch"
+ ],
+ "ṛd": [
+  "ard"
+ ],
+ "ṛdh": [
+  "ardh"
+ ],
+ "ṛj": [
+  "arj"
+ ],
+ "ṛkṣ": [
+  "arkṣ"
+ ],
+ "ṛmpha": [
+  "arph"
+ ],
+ "ṛph": [
+  "arph"
+ ],
+ "ṛt": [
+  "art"
+ ],
+ "ṛñj": [
+  "arj"
+ ],
+ "ṛś": [
+  "arś"
+ ],
+ "ṛṇ": [
+  "arṇ"
+ ],
+ "ṛṣ": [
+  "arṣ"
+ ],
+ "ṝ": [
+  "ar"
+ ]
+}

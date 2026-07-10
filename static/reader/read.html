@@ -4,6 +4,9 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Sanskrit Reader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Serif+Thai:wght@400;600&family=Noto+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#faf7f0;--panel:#fff;--ink:#2b2722;--muted:#8a8175;--line:#e3dccd;
@@ -12,7 +15,7 @@
     --thai:"Noto Serif Thai","Sarabun","Thonburi",serif;
     --iast:"Gentium Plus","Charis SIL","Brill","Times New Roman",serif;
     --read:"Seravek","Gentium Plus","Charis SIL","Brill",sans-serif;
-    --sans:"Noto Sans CJK TC","PingFang TC","Helvetica Neue",system-ui,sans-serif;
+    --sans:"Noto Sans KR","Noto Sans CJK KR","PingFang TC","Helvetica Neue",system-ui,sans-serif;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6}
@@ -131,6 +134,40 @@
   #pop .psave:disabled{opacity:.55;cursor:default;border-color:var(--line);color:var(--gold)}
   #pop .pblkb{font-size:.9rem;line-height:1.64;color:#3a3530;font-family:var(--read);overflow-wrap:anywhere}
   #pop .pblk.th .pblkb{font-family:var(--thai)}
+  /* 詞典釋義的 CDSL/Heritage 語義標籤（body 保留原標籤，由 innerHTML 渲染）*/
+  #pop .pblkb s{font-style:italic;color:var(--accent);text-decoration:none}
+  #pop .pblkb i,#pop .pblkb .iast{font-style:italic}
+  #pop .pblkb .deva{font-family:var(--deva)}
+  #pop .pblkb lex,#pop .pblkb .lex{font-size:.85em;color:#9b2c2c;font-style:italic}
+  #pop .pblkb ls{font-size:.85em;color:var(--gold)}
+  #pop .pblkb ab{color:var(--muted)}
+  #pop .pblkb is,#pop .pblkb s1,#pop .pblkb sr{font-style:italic;color:var(--accent)}
+  #pop .pblkb hom{font-weight:700;color:var(--accent)}
+  #pop .pblkb .sub-anchor{font-weight:600;color:var(--accent)}
+  #pop .pblkb .sense{display:block;margin:.12rem 0}
+  #pop .pblkb .xref{color:var(--accent);text-decoration:none}
+  #pop .pblkb a.cgi-decl{color:var(--muted);text-decoration:none;font-style:italic}
+  #pop .pblkb a.cgi-decl:hover{text-decoration:underline}
+  #pop .pblkb .gsep{color:var(--line);padding:0 .1rem}
+  #pop .pblkb pb,#pop .pblkb .pb{display:none}
+  /* CDSL 系詞典（MW/Apte…）條目頭：Reader 注入釋義時剝掉了 dict.css，這裏補回頭詞與頁碼 pill 的樣式與間距
+     （否則 <span.hw-iast>para—tas</span><a.hw-page>p.586,3</a> 兩個 inline 元素貼死成「para—tasp.586,3」）*/
+  #pop .pblkb .entry{margin:0}
+  #pop .pblkb .entry-header{display:flex;align-items:baseline;flex-wrap:wrap;gap:.15rem .55rem;
+       padding-bottom:.28rem;margin-bottom:.35rem;border-bottom:1px dashed var(--line)}
+  #pop .pblkb .hw-deva{font-family:var(--deva);font-size:1.45rem;line-height:1.05;color:var(--accent)}
+  #pop .pblkb .hw-iast{font-family:var(--iast);font-style:italic;font-weight:600;font-size:1.05rem;
+       color:var(--accent);letter-spacing:.01em}
+  #pop .pblkb .hw-hom{display:inline-block;font-family:var(--sans);font-size:.6rem;font-weight:700;color:#fff;
+       background:var(--accent);border-radius:99px;min-width:1.25em;height:1.25em;line-height:1.25em;
+       text-align:center;padding:0 .28em;vertical-align:.12em}
+  #pop .pblkb .hw-meta{font-size:.74rem;color:var(--muted)}
+  #pop .pblkb .hw-key{display:none}
+  #pop .pblkb .hw-page{font-family:var(--sans);font-size:.64rem;color:var(--muted);background:var(--soft);
+       border:1px solid var(--line);border-radius:4px;padding:.1em .42em;text-decoration:none;
+       vertical-align:.06em;white-space:nowrap}
+  #pop .pblkb .hw-page:hover{border-color:var(--accent);color:var(--accent)}
+  #pop .pblkb .body-text{margin-left:.05rem}
   #pop .pfoot{display:flex;align-items:center;gap:.55rem;margin-top:.4rem}
   #pop .pok{font-size:.72rem;color:var(--gold)}
   #pop .pesc{margin-left:auto;font-size:.68rem;color:#b3a890}
@@ -147,7 +184,6 @@
   .txt.gran{font-family:"Noto Sans Grantha","Noto Serif","serif";font-size:1.4rem;line-height:2.1}
   .txt.hk,.txt.slp1,.txt.itrans,.txt.vel{font-family:var(--iast);font-size:1.12rem;line-height:1.85}
   .txt.tib_u{font-family:"Noto Serif Tibetan","Noto Sans Tibetan","Jomolhari",serif;font-size:1.35rem;line-height:2.5}
-  .txt.tib_w{font-family:var(--iast);font-size:1.12rem;line-height:1.85}
   .txt.my,.txt.km,.txt.ba,.txt.jv,.txt.mn_t,.txt.sharada,.txt.brahmi,.txt.siddham{font-size:1.3rem;line-height:2.1}
   /* 齒輪按鈕 */
   .gear-btn{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;padding:.3rem .65rem;cursor:pointer;font-size:.95rem;line-height:1;transition:color .12s,border-color .12s}
@@ -175,9 +211,57 @@
   .smod-opt.async-sc .sc-n::after{content:" *";color:#b09060}
   .smod-note{font-size:.7rem;color:var(--muted);margin-top:.4rem;line-height:1.55}
   #smodLangSel{width:100%;padding:.35rem .6rem;border:1px solid var(--line);border-radius:7px;font-size:.85rem;background:var(--bg);font-family:var(--sans);color:var(--ink)}
+  /* ── 章節導航 ── */
+  .chx{display:flex;align-items:center;gap:.3rem}
+  .chx .cbx>button{max-width:32vw}
+  .chnav{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;
+       width:1.9em;height:1.9em;display:flex;align-items:center;justify-content:center;cursor:pointer;
+       font-size:.9rem;padding:0;line-height:1}
+  .chnav:hover{border-color:var(--accent);color:var(--accent)}
+  .chnav:disabled{opacity:.35;cursor:default}
+  .chnav:disabled:hover{border-color:var(--line);color:var(--ink)}
+  /* 章節目錄（picker） */
+  .chp-top{color:var(--muted);font-size:.8rem;margin:.2rem 0 1rem;display:flex;gap:.6rem;align-items:baseline;flex-wrap:wrap}
+  .chp-top a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(--accent)}
+  .chp-top a:hover{color:var(--hi);border-color:var(--hi)}
+  .chp-sec{margin:1rem 0}
+  .chp-shead{display:flex;align-items:baseline;gap:.5rem;margin-bottom:.55rem;cursor:pointer;user-select:none}
+  .chp-shead h2{margin:0;font-size:.92rem;font-weight:600;color:var(--ink);font-family:var(--sans)}
+  .chp-shead .chp-scount{font-size:.72rem;color:var(--muted)}
+  .chp-shead .chp-tgl{font-size:.7rem;color:var(--muted);margin-left:auto}
+  .chp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.5rem}
+  .chp-grid.collapsed{display:none}
+  .chp-card{display:block;min-width:0;text-align:left;text-decoration:none;color:var(--ink);cursor:pointer;
+       background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:.55rem .75rem;
+       font-family:var(--sans)}
+  .chp-card:hover{border-color:var(--accent);background:var(--soft)}
+  .chp-card .chp-l{font-family:var(--iast);font-size:1.02rem;display:block}
+  .chp-card .chp-n{color:var(--muted);font-size:.7rem;display:block;margin:.15rem 0 .3rem;font-variant-numeric:tabular-nums}
+  .chp-card .chp-pv{color:#6f675b;font-size:.78rem;line-height:1.4;overflow:hidden;text-overflow:ellipsis;
+       white-space:nowrap;opacity:.85;display:block;min-width:0}
+  /* 章節閱讀視圖 */
+  .chh{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap;padding:.5rem 0 .8rem;border-bottom:1px solid var(--line);margin-bottom:.3rem}
+  .chh .chh-l{font-family:var(--iast);font-size:1.15rem;color:var(--accent)}
+  .chh .chh-pos{color:var(--muted);font-size:.78rem}
+  .chh .chplay{flex:0 0 auto;align-self:center;background:var(--panel);border:1px solid var(--line);border-radius:99px;width:1.9em;height:1.9em;cursor:pointer;color:var(--accent);font-size:.8rem;line-height:1;padding:0}
+  .chh .chplay::before{content:"\25B6";display:inline-block;margin-left:1px}
+  .chh .chplay:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .chh .chplay.playing{background:var(--hi);color:#fff;border-color:var(--hi)}
+  .chh .chplay.playing::before{content:"\25A0";margin-left:0}
+  .srccredit{margin-top:1.4rem;padding-top:.7rem;border-top:1px solid var(--line);color:var(--muted);font-size:.72rem;font-family:var(--sans);line-height:1.5}
+  .chfoot{display:flex;align-items:center;gap:.6rem;padding:1.2rem 0 .5rem;flex-wrap:wrap}
+  .chfoot button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;
+       padding:.4rem .85rem;font-size:.82rem;cursor:pointer;font-family:var(--sans)}
+  .chfoot button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  .chfoot button:disabled{opacity:.35;cursor:default}
+  .chfoot .chfoot-idx{margin-left:auto}
   @media (max-width:640px){
     header,.bar,main{padding-left:1rem;padding-right:1rem}
     .smod{padding-top:4rem;padding-left:.5rem;padding-right:.5rem}
+    .cbx>button,.chx .cbx>button{max-width:38vw}
+    .chp-grid{grid-template-columns:1fr 1fr}
+    .chfoot{justify-content:center}
+    .chfoot .chfoot-idx{margin-left:0;width:100%;text-align:center;order:3}
   }
   footer{padding:1rem 2rem;color:var(--muted);font-size:.74rem;border-top:1px solid var(--line);max-width:920px;margin:0 auto}
 </style>
@@ -201,7 +285,18 @@
       <div class="list" id="cbxList"></div>
     </div>
   </div>
-  <div class="seg" id="scriptSeg"><button data-s="d" class="on">देव</button><button data-s="t">IAST</button><button data-s="h">ไทย</button></div>
+  <div class="chx" id="chx" style="display:none">
+    <button class="chnav" id="chPrev" type="button" title="">‹</button>
+    <div class="cbx" id="chcbx">
+      <button id="chcbxBtn" type="button"><span class="tn" id="chcbxName"></span><span class="ar">▾</span></button>
+      <div class="panel" id="chcbxPanel">
+        <input id="chcbxQ" autocomplete="off" />
+        <div class="list" id="chcbxList"></div>
+      </div>
+    </div>
+    <button class="chnav" id="chNext" type="button" title="">›</button>
+  </div>
+  <div class="seg" id="scriptSeg"><button data-s="d" class="on">देव</button><button data-s="t">IAST</button></div>
   <input id="q" type="search" autocomplete="off" />
   <span class="count" id="count"></span>
   <button class="gear-btn" id="gearBtn" type="button" title="偏好設置">⚙</button>
@@ -251,14 +346,17 @@ let pref={};
 function loadPref(){try{return JSON.parse(localStorage.getItem(PREF_KEY))||{};}catch(e){return {};}}
 function savePref(){localStorage.setItem(PREF_KEY,JSON.stringify(pref));}
 pref=loadPref();
-let DATA=[], GLOSSES={}, BYT5={}, CAT=[], script=pref.script||'d', TID='', AUDIO_MAP={};
+let DATA=[], GLOSSES={}, BYT5={}, CAT=[], script=pref.script||'d', TID='', AUDIO_MAP={}, CHAUDIO={}, CREDIT='';
 let convCache={}, akshaLoading=false;
+// 章節導航狀態：CHAPTERS=null 或 {l,s,n}[]（長度≥2 才生效）；CH=-1 表示整部連讀；VIEW 僅在 CHAPTERS 存在時有意義
+let CHAPTERS=null, CH=-1, VIEW='read';
+let CH_STRIP=0;      // 各 label 共同前綴（到「, 」邊界）截去的字符數，供 stripLabel() 用
+let CH_GROUPS=null;  // 分組：null=不分組（單一扁平網格）；否則 [{key,items:[chIdx,...]}]
 
 const SCRIPT_GROUPS=[
   {label:{zh:'標準',en:'Standard',th:'มาตรฐาน'},scripts:[
     {id:'d',display:'देव',name:{zh:'天城體',en:'Devanagari',th:'เทวนาครี'},type:'pre'},
     {id:'t',display:'IAST',name:{zh:'IAST（拉丁）',en:'IAST (Latin)',th:'IAST'},type:'pre'},
-    {id:'h',display:'ไทย',name:{zh:'泰文（巴利）',en:'Thai (Pali)',th:'ไทย'},type:'pre'},
   ]},
   {label:{zh:'印度語支',en:'Indic Scripts',th:'อักษรอินเดีย'},scripts:[
     {id:'bn',display:'বাংলা',name:{zh:'孟加拉文',en:'Bengali',th:'เบงกาลี'},type:'sans',sans:'bengali'},
@@ -278,8 +376,7 @@ const SCRIPT_GROUPS=[
     {id:'vel',display:'VEL',name:{zh:'Velthuis',en:'Velthuis',th:'Velthuis'},type:'sans',sans:'velthuis'},
   ]},
   {label:{zh:'延伸（需聯網）',en:'Extended (online)',th:'ขยาย (ออนไลน์)'},scripts:[
-    {id:'tib_u',display:'ཀ',name:{zh:'藏文烏金體',en:'Tibetan Uchen',th:'ทิเบต'},type:'aksha',aksha:'TibetanUchen'},
-    {id:'tib_w',display:'TIB',name:{zh:'藏文 Wylie',en:'Tibetan Wylie',th:'ไวลี'},type:'aksha',aksha:'TibetanWylie'},
+    {id:'tib_u',display:'ཀ',name:{zh:'藏文烏金體',en:'Tibetan Uchen',th:'ทิเบต'},type:'aksha',aksha:'Tibetan'},
     {id:'my',display:'မ',name:{zh:'緬甸文',en:'Burmese',th:'พม่า'},type:'aksha',aksha:'Burmese'},
     {id:'km',display:'ក',name:{zh:'高棉文',en:'Khmer',th:'เขมร'},type:'aksha',aksha:'Khmer'},
     {id:'ba',display:'ᬩ',name:{zh:'峇里文',en:'Balinese',th:'บาหลี'},type:'aksha',aksha:'Balinese'},
@@ -291,6 +388,9 @@ const SCRIPT_GROUPS=[
     {id:'mn_t',display:'ᠮ',name:{zh:'蒙古文（傳統）',en:'Mongolian',th:'มองโกล'},type:'aksha',aksha:'Mongolian'},
   ]},
 ];
+// 已存偏好回退：泰文轉寫已下線（260709），舊 pref.script==='h' → 回天城體，避免孤兒選項
+const VALID_SCRIPTS=new Set(SCRIPT_GROUPS.flatMap(g=>g.scripts.map(s=>s.id)));
+if(!VALID_SCRIPTS.has(script)){ script='d'; pref.script='d'; savePref(); }
 const SANS_MAP={}, AKSHA_MAP={};
 SCRIPT_GROUPS.forEach(g=>g.scripts.forEach(s=>{
   if(s.type==='sans') SANS_MAP[s.id]=s.sans;
@@ -348,9 +448,52 @@ const T={
   loading:{zh:'載入中…',en:'Loading…',th:'กำลังโหลด…'},
   foot:{zh:'數據 DCS（人工標註金標）· 轉寫 Aksharamukha · 6 本離線詞典 · 全靜態',
         en:'Data: DCS (gold-standard manual annotation) · transliteration Aksharamukha · 6 offline dictionaries · fully static',
-        th:'ข้อมูล DCS (มาตรฐานทอง) · ปริวรรต Aksharamukha · พจนานุกรม 6 เล่ม · สถิต'}};
+        th:'ข้อมูล DCS (มาตรฐานทอง) · ปริวรรต Aksharamukha · พจนานุกรม 6 เล่ม · สถิต'},
+  chapter:{zh:'章節',en:'Chapter',th:'บท'},
+  chapterIndex:{zh:'章節目錄',en:'Chapter index',th:'สารบัญบท'},
+  backToIndex:{zh:'← 回到章節目錄',en:'← Back to chapter index',th:'← กลับสารบัญบท'},
+  readAll:{zh:'整部連讀',en:'Read whole text continuously',th:'อ่านทั้งเรื่องต่อเนื่อง'},
+  totalChapters:{zh:n=>`共 ${n} 章`,en:n=>`${n} chapters total`,th:n=>`ทั้งหมด ${n} บท`},
+  prevChapter:{zh:'上一章',en:'Previous chapter',th:'บทก่อนหน้า'},
+  nextChapter:{zh:'下一章',en:'Next chapter',th:'บทถัดไป'},
+  chapterPos:{zh:(a,b)=>`${a} / ${b}`,en:(a,b)=>`${a} / ${b}`,th:(a,b)=>`${a} / ${b}`},
+  versesCh:{zh:a=>`${a} 句`,en:a=>`${a} sent.`,th:a=>`${a} ปย.`},
+  pickChapter:{zh:'搜索章節…',en:'Search chapters…',th:'ค้นหาบท…'},
+  expand:{zh:'展開',en:'expand',th:'ขยาย'},
+  collapse:{zh:'收起',en:'collapse',th:'ย่อ'}};
 function fold(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[ṛṝ]/g,'r').replace(/[ḷḹ]/g,'l').replace(/[ṭḍ]/g,m=>({'ṭ':'t','ḍ':'d'}[m])).replace(/ṇ/g,'n').replace(/[śṣ]/g,'s').replace(/[ṅñ]/g,'n').replace(/ṃ/g,'m').replace(/ḥ/g,'h').toLowerCase();}
 function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function stripTags(h){const t=document.createElement('div');t.innerHTML=h||'';return (t.textContent||'').replace(/\s+/g,' ').trim();}
+/* ---- 章節標籤處理：算公共前綴（到「, 」邊界）、分組 ---- */
+function computeChapterLabels(){
+  CH_STRIP=0;CH_GROUPS=null;
+  if(!CHAPTERS||CHAPTERS.length<2)return;
+  // 最長公共前綴
+  let pre=CHAPTERS[0].l;
+  for(let i=1;i<CHAPTERS.length;i++){
+    const l=CHAPTERS[i].l;let j=0,m=Math.min(pre.length,l.length);
+    while(j<m&&pre[j]===l[j])j++;
+    pre=pre.slice(0,j);
+    if(!pre)break;
+  }
+  // 回退到最後一個「, 」邊界
+  const cut=pre.lastIndexOf(', ');
+  CH_STRIP=cut>=0?cut+2:0;
+  // 分組：剝離後若 >=2 個逗號分隔成分，按「除最後一段外」分組
+  const stripped=CHAPTERS.map(c=>c.l.slice(CH_STRIP));
+  const parts=stripped.map(s=>s.split(', ').map(x=>x.trim()));
+  if(parts.every(p=>p.length>=2)){
+    const order=[],byKey={};
+    parts.forEach((p,idx)=>{
+      const key=p.slice(0,-1).join(', ');
+      if(!byKey[key]){byKey[key]=[];order.push(key);}
+      byKey[key].push(idx);
+    });
+    if(order.length>1) CH_GROUPS=order.map(key=>({key,items:byKey[key]}));
+  }
+}
+function stripLabel(l){return l.slice(CH_STRIP);}
+function lastComponent(strippedLabel){const p=strippedLabel.split(', ');return p[p.length-1].trim();}
 const MAP={Case:{Nom:'nom.',Acc:'acc.',Ins:'instr.',Dat:'dat.',Abl:'abl.',Gen:'gen.',Loc:'loc.',Voc:'voc.',Cpd:'⟨cpd⟩'},Gender:{Masc:'m.',Fem:'f.',Neut:'n.'},Number:{Sing:'sg.',Dual:'du.',Plur:'pl.'},Tense:{Pres:'pres.',Past:'past',Fut:'fut.',Aor:'aor.',Perf:'perf.',Impf:'impf.'},Mood:{Ind:'ind.',Sub:'subj.',Opt:'opt.',Imp:'imper.',Jus:'juss.'},Person:{'1':'1','2':'2','3':'3'},Voice:{Act:'act.',Mid:'mid.',Pass:'pass.'},VerbForm:{Gdv:'gdv.',Inf:'inf.',Part:'part.',Conv:'abs.',Fin:''}};
 function morphText(m){if(!m)return T.indecl[ui];const p=[];for(const kv of m.split('|')){const[k,v]=kv.split('=');const l=(MAP[k]&&MAP[k][v])!==undefined?MAP[k][v]:v;if(l)p.push(l);}return p.join(' ')||T.indecl[ui];}
 function extraTokens(v){
@@ -466,7 +609,108 @@ function setScript(s){
   render();
   if(AKSHA_MAP[s]&&DATA.length&&!convCache[s+':'+(DATA[0].t||'')]) fetchAkshaScript(s);
 }
-function render(){closePop();stopAudio();const term=q.value.trim(),ft=fold(term);let html='',n=0;for(let i=0;i<DATA.length;i++){const v=DATA[i];if(term&&!(fold(v.t).includes(ft)||(v.d||'').includes(term)||(v.h||'').includes(term)))continue;n++;const pb=AUDIO_MAP[i]?`<button class="play" type="button" data-i="${i}" aria-label="play"></button>`:'';html+=`<div class="v" data-i="${i}"><div class="vhead"><div class="ref">${i+1}</div>${pb}<div class="txt ${script}">${esc(disp(v))}</div></div></div>`;}out.innerHTML=html||`<p style="color:var(--muted)">${esc(T.none[ui])}</p>`;count.textContent=term?T.verses[ui](n,DATA.length):T.verses[ui](DATA.length);}
+function sentenceRowHTML(i,v){
+  const pb=AUDIO_MAP[i]?`<button class="play" type="button" data-i="${i}" aria-label="play"></button>`:'';
+  return `<div class="v" data-i="${i}"><div class="vhead"><div class="ref">${i+1}</div>${pb}<div class="txt ${script}">${esc(disp(v))}</div></div></div>`;
+}
+function render(){
+  closePop();stopAudio();
+  const term=q.value.trim(),ft=fold(term);
+  if(term){renderSearchFlat(term,ft);return;}
+  if(CHAPTERS&&VIEW==='picker'){renderPicker();return;}
+  renderReadRange();
+}
+function renderSearchFlat(term,ft){
+  let html='',n=0;
+  for(let i=0;i<DATA.length;i++){
+    const v=DATA[i];
+    if(!(fold(v.t).includes(ft)||(v.d||'').includes(term)||(v.h||'').includes(term)))continue;
+    n++;html+=sentenceRowHTML(i,v);
+  }
+  out.innerHTML=html||`<p style="color:var(--muted)">${esc(T.none[ui])}</p>`;
+  count.textContent=T.verses[ui](n,DATA.length);
+}
+function renderReadRange(){
+  let s=0,n=DATA.length,chHtml='',footHtml='';
+  if(CHAPTERS&&CH>=0){
+    const ch=CHAPTERS[CH];s=ch.s;n=ch.n;
+    const chAud=CHAUDIO[ch.l]?`<button class="chplay" type="button" data-chl="${esc(ch.l)}" aria-label="recite chapter" title="${ui==='zh'?'整章誦讀':ui==='th'?'สวดทั้งบท':'Recite chapter'}"></button>`:'';
+    chHtml=`<div class="chh"><span class="chh-l" title="${esc(ch.l)}">${esc(stripLabel(ch.l))}</span>${chAud}
+      <span class="chh-pos">${esc(T.chapterPos[ui](CH+1,CHAPTERS.length))}</span></div>`;
+    footHtml=`<div class="chfoot">
+      <button id="chFootPrev" type="button"${CH<=0?' disabled':''}>‹ ${esc(T.prevChapter[ui])}</button>
+      <button id="chFootNext" type="button"${CH>=CHAPTERS.length-1?' disabled':''}>${esc(T.nextChapter[ui])} ›</button>
+      <button id="chFootIdx" type="button" class="chfoot-idx">${esc(T.chapterIndex[ui])}</button>
+    </div>`;
+  }
+  let html=chHtml;
+  for(let i=s;i<s+n;i++)html+=sentenceRowHTML(i,DATA[i]);
+  html+=footHtml;
+  if(CREDIT)html+=`<div class="srccredit">${esc(CREDIT)}</div>`;
+  out.innerHTML=html||`<p style="color:var(--muted)">${esc(T.none[ui])}</p>`;
+  if(CHAPTERS&&CH>=0){
+    count.textContent=T.versesCh[ui](n);
+    const pv=document.getElementById('chFootPrev'),nx=document.getElementById('chFootNext'),ix=document.getElementById('chFootIdx');
+    if(pv)pv.onclick=()=>gotoChapter(CH-1);
+    if(nx)nx.onclick=()=>gotoChapter(CH+1);
+    if(ix)ix.onclick=()=>gotoPicker();
+  }else{
+    count.textContent=T.verses[ui](DATA.length);
+  }
+}
+/* ---- 章節目錄（picker） ---- */
+function chapterPreviewHTML(ch){
+  const v=DATA[ch.s];if(!v)return'';
+  let t=disp(v);
+  if(t.length>70)t=t.slice(0,70)+'…';
+  return `<span class="chp-pv txt ${script}">${esc(t)}</span>`;
+}
+function chapterCardHTML(idx){
+  const ch=CHAPTERS[idx],lab=stripLabel(ch.l),last=lastComponent(lab);
+  return `<div class="chp-card" data-ci="${idx}" title="${esc(ch.l)}">
+    <span class="chp-l">${esc(last)}</span>
+    <span class="chp-n">${esc(T.verses[ui](ch.n))}</span>
+    ${chapterPreviewHTML(ch)}
+  </div>`;
+}
+function renderPicker(){
+  computeChapterLabels();
+  const total=CHAPTERS.length;
+  let html=`<div class="chp-top"><span>${esc(T.totalChapters[ui](total))}</span>
+    <a href="#" id="chpReadAll">${esc(T.readAll[ui])}</a></div>`;
+  const manyChapters=total>400;
+  if(CH_GROUPS){
+    CH_GROUPS.forEach((g,gi)=>{
+      const collapsedDefault=manyChapters&&gi>0;
+      html+=`<div class="chp-sec" data-gi="${gi}">
+        <div class="chp-shead" data-gi="${gi}">
+          <h2>${esc(g.key)}</h2><span class="chp-scount">${g.items.length}</span>
+          <span class="chp-tgl" id="chpTgl${gi}">${collapsedDefault?esc(T.expand[ui]):esc(T.collapse[ui])}</span>
+        </div>
+        <div class="chp-grid${collapsedDefault?' collapsed':''}" id="chpGrid${gi}">
+          ${g.items.map(chapterCardHTML).join('')}
+        </div>
+      </div>`;
+    });
+  }else{
+    html+=`<div class="chp-grid">${CHAPTERS.map((_,i)=>chapterCardHTML(i)).join('')}</div>`;
+  }
+  out.innerHTML=html;
+  count.textContent=T.totalChapters[ui](total);
+  const ra=document.getElementById('chpReadAll');
+  if(ra)ra.onclick=e=>{e.preventDefault();gotoFlatAll();};
+  out.querySelectorAll('.chp-shead').forEach(h=>{
+    h.onclick=()=>{
+      const gi=h.dataset.gi;
+      const grid=document.getElementById('chpGrid'+gi),tgl=document.getElementById('chpTgl'+gi);
+      const coll=grid.classList.toggle('collapsed');
+      tgl.textContent=coll?T.expand[ui]:T.collapse[ui];
+    };
+  });
+  out.querySelectorAll('.chp-card').forEach(c=>{
+    c.onclick=()=>gotoChapter(+c.dataset.ci);
+  });
+}
 const out=document.getElementById('out'),count=document.getElementById('count'),q=document.getElementById('q');
 const pop=document.getElementById('pop');
 let popWord=null;
@@ -479,6 +723,17 @@ function playVerse(i,btn){
   const fname=AUDIO_MAP[i];if(!fname)return;
   _audio=new Audio('audio/'+encodeURIComponent(TID)+'/'+fname);
   _playI=i;_playBtn=btn;btn.classList.add('playing');
+  const cleanup=()=>{if(_playBtn===btn){btn.classList.remove('playing');_playI=-1;_playBtn=null;_audio=null;}};
+  _audio.onended=cleanup;_audio.onerror=cleanup;
+  _audio.play().catch(cleanup);
+}
+function playChapter(label,btn){
+  const key='ch:'+label;
+  if(_playI===key){stopAudio();return;}
+  stopAudio();
+  const fname=CHAUDIO[label];if(!fname)return;
+  _audio=new Audio('audio/'+encodeURIComponent(TID)+'/'+encodeURIComponent(fname));
+  _playI=key;_playBtn=btn;btn.classList.add('playing');
   const cleanup=()=>{if(_playBtn===btn){btn.classList.remove('playing');_playI=-1;_playBtn=null;_audio=null;}};
   _audio.onended=cleanup;_audio.onerror=cleanup;
   _audio.play().catch(cleanup);
@@ -503,6 +758,8 @@ async function translateVerse(btn){
 out.addEventListener('click',e=>{
   const trBtn=e.target.closest('.tr-btn');
   if(trBtn){translateVerse(trBtn);e.stopPropagation();return;}
+  const chBtn=e.target.closest('.chplay');
+  if(chBtn){playChapter(chBtn.dataset.chl,chBtn);e.stopPropagation();return;}
   const playBtn=e.target.closest('.play');
   if(playBtn){playVerse(+playBtn.dataset.i,playBtn);e.stopPropagation();return;}
   const dim=e.target.closest('.chip.dim');
@@ -626,7 +883,7 @@ function renderLive(d){
       renderLive(d);updateSrsLink();};
     head.appendChild(btn);
     const body=document.createElement('div');body.className='pblkb';
-    const tmp=document.createElement('div');tmp.innerHTML=gl.html;body.textContent=tmp.textContent||'';
+    body.innerHTML=(gl.html||'').replace(/href="entry:\/\/[^"]*"/g,'');
     blk.appendChild(head);blk.appendChild(body);g.appendChild(blk);
   });
 }
@@ -713,7 +970,7 @@ function renderTabs(){
 function saveEntry(dictKey){
   const entry=GLOSSES[popWord.lemma]||{};
   SRS.bank.add({lemma:popWord.lemma,form:popWord.form,morph:popWord.morph,text:TID,sent:popWord.vi,
-                ctx:popWord.ctx.slice(0,200),gloss:String(entry[dictKey]||'').slice(0,400),dict:dictKey});
+                ctx:popWord.ctx.slice(0,200),gloss:stripTags(entry[dictKey]||'').slice(0,400),dict:dictKey});
   renderGloss();renderAdd();updateSrsLink();
 }
 function renderGloss(){
@@ -731,7 +988,7 @@ function renderGloss(){
     btn.textContent=inBank?T.inbank[ui]:T.add[ui];btn.disabled=inBank;
     btn.onclick=e=>{e.stopPropagation();saveEntry(k);};
     head.appendChild(btn);
-    const body=document.createElement('div');body.className='pblkb';body.textContent=entry[k];
+    const body=document.createElement('div');body.className='pblkb';body.innerHTML=entry[k]||'';
     blk.appendChild(head);blk.appendChild(body);g.appendChild(blk);
   });
   if(!shown){const d=document.createElement('div');d.className='pblkb';d.textContent=T.notin[ui];g.appendChild(d);}
@@ -750,9 +1007,10 @@ function rescuePop(){
 }
 function closePop(){rescuePop();document.querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on'));}
 document.getElementById('pClose').onclick=e=>{e.stopPropagation();closePop();};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePop();closeCbx();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePop();closeCbx();closeChCbx();}});
 document.addEventListener('click',e=>{
   if(!document.getElementById('cbx').contains(e.target))closeCbx();
+  if(!document.getElementById('chcbx').contains(e.target))closeChCbx();
 });
 /* ---- 文本切換 ---- */
 const cbxPanel=document.getElementById('cbxPanel'),cbxQ=document.getElementById('cbxQ'),cbxList=document.getElementById('cbxList');
@@ -780,6 +1038,82 @@ function renderCbx(term){
   }
   CAT.filter(match).forEach(c=>cbxList.appendChild(cbxItem(c)));
 }
+/* ---- 章節切換（第二個 combobox + 前後按鈕） ---- */
+const chx=document.getElementById('chx');
+const chcbxPanel=document.getElementById('chcbxPanel'),chcbxQ=document.getElementById('chcbxQ'),chcbxList=document.getElementById('chcbxList');
+const chcbxName=document.getElementById('chcbxName');
+const chPrevBtn=document.getElementById('chPrev'),chNextBtn=document.getElementById('chNext');
+document.getElementById('chcbxBtn').onclick=e=>{e.stopPropagation();
+  const open=chcbxPanel.classList.toggle('open');
+  if(open){chcbxQ.value='';renderChCbx('');chcbxQ.focus();}};
+function closeChCbx(){chcbxPanel.classList.remove('open');}
+chcbxQ.addEventListener('input',()=>renderChCbx(chcbxQ.value.trim()));
+chcbxQ.addEventListener('keydown',e=>{if(e.key==='Enter'){const it=chcbxList.querySelector('.item,.chcbx-idx');if(it)it.click();}});
+function chCbxItem(idx){
+  const ch=CHAPTERS[idx],lab=stripLabel(ch.l);
+  const d=document.createElement('div');d.className='item';
+  d.innerHTML=`<span class="id" style="font-family:var(--iast)">${esc(lab)}</span><span class="n">${ch.n.toLocaleString()}</span>`;
+  d.onclick=()=>{closeChCbx();gotoChapter(idx);};
+  return d;
+}
+function renderChCbx(term){
+  chcbxList.innerHTML='';
+  if(!CHAPTERS)return;
+  const ft=fold(term);
+  // 置頂：回章節目錄
+  const idxItem=document.createElement('div');idxItem.className='item chcbx-idx';
+  idxItem.innerHTML=`<span class="id">📖 ${esc(T.chapterIndex[ui])}</span>`;
+  idxItem.onclick=()=>{closeChCbx();gotoPicker();};
+  chcbxList.appendChild(idxItem);
+  const match=idx=>!term||fold(stripLabel(CHAPTERS[idx].l)).includes(ft);
+  if(CH_GROUPS){
+    CH_GROUPS.forEach(g=>{
+      const items=g.items.filter(match);
+      if(!items.length)return;
+      const h=document.createElement('div');h.className='ghead';h.textContent=g.key;chcbxList.appendChild(h);
+      items.forEach(idx=>chcbxList.appendChild(chCbxItem(idx)));
+    });
+  }else{
+    CHAPTERS.forEach((_,idx)=>{if(match(idx))chcbxList.appendChild(chCbxItem(idx));});
+  }
+}
+function updateChNav(){
+  const has=!!(CHAPTERS&&CHAPTERS.length>=2);
+  chx.style.display=has?'flex':'none';
+  if(!has)return;
+  chPrevBtn.title=T.prevChapter[ui];chNextBtn.title=T.nextChapter[ui];
+  if(VIEW==='read'&&CH>=0){
+    chcbxName.textContent=stripLabel(CHAPTERS[CH].l);
+    chPrevBtn.disabled=CH<=0;chNextBtn.disabled=CH>=CHAPTERS.length-1;
+  }else{
+    chcbxName.textContent=T.chapterIndex[ui];
+    chPrevBtn.disabled=true;chNextBtn.disabled=true;
+  }
+}
+chPrevBtn.onclick=()=>{if(CH>0)gotoChapter(CH-1);};
+chNextBtn.onclick=()=>{if(CHAPTERS&&CH<CHAPTERS.length-1)gotoChapter(CH+1);};
+function chapterUrl(chIdx){
+  let u='?t='+encodeURIComponent(TID);
+  if(chIdx==='all')u+='&ch=all';
+  else if(chIdx>=0)u+='&ch='+(chIdx+1);
+  return u;
+}
+function gotoChapter(idx,push){
+  if(!CHAPTERS||idx<0||idx>=CHAPTERS.length)return;
+  CH=idx;VIEW='read';
+  if(push!==false)history.pushState({t:TID,ch:idx+1},'',chapterUrl(idx));
+  updateChNav();render();scrollTo(0,0);
+}
+function gotoPicker(push){
+  CH=-1;VIEW='picker';
+  if(push!==false)history.pushState({t:TID,ch:null},'',chapterUrl(-1));
+  updateChNav();render();scrollTo(0,0);
+}
+function gotoFlatAll(push){
+  CH=-1;VIEW='read';
+  if(push!==false)history.pushState({t:TID,ch:'all'},'',chapterUrl('all'));
+  updateChNav();render();scrollTo(0,0);
+}
 /* ---- UI / 載入 ---- */
 function updateSrsLink(){document.getElementById('srsLink').textContent=T.srs[ui](SRS.bank.count(),SRS.cards.dueCount());}
 function applyUI(){SRS.navbar(ui,'/static/reader/',setLang);
@@ -789,8 +1123,10 @@ function applyUI(){SRS.navbar(ui,'/static/reader/',setLang);
   document.getElementById('h1').textContent=TID;document.getElementById('cbxName').textContent=TID;
   document.getElementById('goldBadge').textContent=T.gold[ui];
   document.getElementById('sub').textContent=T.sub[ui];
-  q.placeholder=T.search[ui];cbxQ.placeholder=T.pick[ui];
+  q.placeholder=T.search[ui];cbxQ.placeholder=T.pick[ui];chcbxQ.placeholder=T.pickChapter[ui];
+  updateChNav();
   document.getElementById('foot').textContent=T.foot[ui];
+  document.getElementById('gearBtn').title=({zh:'偏好設置',en:'Preferences',th:'ตั้งค่า'})[ui]||'偏好設置';
   document.title=TID+' · Sanskrit Reader';
   updateSrsLink();}
 document.getElementById('uiSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setLang(b.dataset.u);});
@@ -845,18 +1181,55 @@ document.getElementById('smodDicts').addEventListener('change',e=>{
   localStorage.setItem('srsv1.adicts',JSON.stringify(sel));
   cb.closest('.smod-opt').classList.toggle('sel',cb.checked);
 });
+// 找出絕對句索引 i（0-based）所在的章節下標；CHAPTERS 須已賦值
+function chapterOfIndex(i){
+  if(!CHAPTERS)return -1;
+  for(let c=0;c<CHAPTERS.length;c++){
+    const ch=CHAPTERS[c];
+    if(i>=ch.s&&i<ch.s+ch.n)return c;
+  }
+  return -1;
+}
 function loadText(id){
-  TID=id;closePop();SRS.prefs.recent(id);applyUI();
+  TID=id;closePop();SRS.prefs.recent(id);
+  // 每次換文本，章節狀態全部重置——嚴防跨文本殘留
+  CHAPTERS=null;CH=-1;VIEW='read';CH_STRIP=0;CH_GROUPS=null;
+  applyUI();
   out.innerHTML=`<p style="color:var(--muted)">${T.loading[ui]}</p>`;q.value='';
   Promise.all([
     fetch('data/'+encodeURIComponent(id)+'.json').then(r=>r.json()),
     fetch('data/'+encodeURIComponent(id)+'.gloss.json').then(r=>r.json()).catch(()=>({})),
     fetch('data/'+encodeURIComponent(id)+'.byt5.json').then(r=>r.ok?r.json():{}).catch(()=>({})),
-    fetch('audio/'+encodeURIComponent(id)+'/manifest.json').then(r=>r.ok?r.json():{verses:{}}).catch(()=>({verses:{}}))
-  ]).then(([d,g,b,a])=>{if(TID!==id)return;DATA=d;GLOSSES=g;BYT5=b;AUDIO_MAP=a.verses||{};render();
-    const ip=parseInt(new URLSearchParams(location.search).get('i')||'',10);
-    if(ip>=1&&ip<=DATA.length)jumpToVerse(ip-1);else scrollTo(0,0);})
-    .catch(e=>{out.innerHTML='<p style="color:var(--hi)">load error: '+e+'</p>';});
+    fetch('audio/'+encodeURIComponent(id)+'/manifest.json').then(r=>r.ok?r.json():{verses:{}}).catch(()=>({verses:{}})),
+    fetch('data/'+encodeURIComponent(id)+'.chapters.json').then(r=>r.ok?r.json():null).catch(()=>null)
+  ]).then(([d,g,b,a,ch])=>{if(TID!==id)return;
+    DATA=d;GLOSSES=g;BYT5=b;AUDIO_MAP=a.verses||{};CHAUDIO=a.chapters||{};CREDIT=a.credit||'';
+    // 已保存的延伸文字偏好：載入文本後補拉 Aksharamukha 轉換（否則只顯示 IAST 回退）
+    if(AKSHA_MAP[script]&&DATA.length&&!convCache[script+':'+(DATA[0].t||'')])fetchAkshaScript(script);
+    CHAPTERS=(Array.isArray(ch)&&ch.length>=2)?ch:null;
+    if(CHAPTERS)computeChapterLabels();
+    const params=new URLSearchParams(location.search);
+    const ip=parseInt(params.get('i')||'',10);
+    const chp=params.get('ch');
+    if(ip>=1&&ip<=DATA.length&&CHAPTERS){
+      const ci=chapterOfIndex(ip-1);
+      CH=ci>=0?ci:-1;VIEW=ci>=0?'read':'picker';
+      updateChNav();render();
+      jumpToVerse(ip-1);
+      return;
+    }
+    if(CHAPTERS&&chp==='all'){CH=-1;VIEW='read';updateChNav();render();scrollTo(0,0);return;}
+    if(CHAPTERS&&chp&&/^\d+$/.test(chp)){
+      const n=parseInt(chp,10)-1;
+      if(n>=0&&n<CHAPTERS.length){CH=n;VIEW='read';updateChNav();render();
+        if(ip>=1&&ip<=DATA.length)jumpToVerse(ip-1);else scrollTo(0,0);
+        return;}
+    }
+    if(CHAPTERS){CH=-1;VIEW='picker';updateChNav();render();scrollTo(0,0);return;}
+    // 無章節：一如既往，扁平渲染
+    VIEW='read';updateChNav();render();
+    if(ip>=1&&ip<=DATA.length)jumpToVerse(ip-1);else scrollTo(0,0);
+  }).catch(e=>{out.innerHTML='<p style="color:var(--hi)">load error: '+e+'</p>';});
 }
 function jumpToVerse(i){
   const el=out.querySelector('.v[data-i="'+i+'"]');
@@ -864,7 +1237,21 @@ function jumpToVerse(i){
   el.classList.add('anchor-hl');
   requestAnimationFrame(()=>el.scrollIntoView({block:'center'}));
 }
-window.addEventListener('popstate',()=>{const id=new URLSearchParams(location.search).get('t')||'';if(id&&id!==TID)loadText(id);});
+window.addEventListener('popstate',()=>{
+  const params=new URLSearchParams(location.search);
+  const id=params.get('t')||'';
+  if(id&&id!==TID){loadText(id);return;}
+  // 同一文本：僅從 URL 重新協調章節狀態，不重新抓取數據
+  if(!CHAPTERS){render();return;}
+  const chp=params.get('ch');
+  if(chp==='all'){CH=-1;VIEW='read';}
+  else if(chp&&/^\d+$/.test(chp)){
+    const n=parseInt(chp,10)-1;
+    if(n>=0&&n<CHAPTERS.length){CH=n;VIEW='read';}
+    else{CH=-1;VIEW='picker';}
+  }else{CH=-1;VIEW='picker';}
+  updateChNav();render();
+});
 fetch('data/catalog.json').then(r=>r.json()).then(d=>{CAT=d.sort((a,b)=>(b.feat?1:0)-(a.feat?1:0)||a.id.localeCompare(b.id));}).catch(()=>{});
 TID=new URLSearchParams(location.search).get('t')||'';
 applyUI();

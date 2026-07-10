@@ -5,7 +5,7 @@
     "type": "reveal",
     "title": "L00 · บทเปิดเผยความลับ",
     "short": "บทเปิดเผยความลับ",
-    "verified": false
+    "verified": true
   },
   {
     "slug": "P01",
@@ -13,7 +13,7 @@
     "type": "lesson",
     "title": "P01 · ประโยคภาษาสันสกฤตประโยคแรกของคุณ",
     "short": "ใช้คำที่คุณรู้อยู่",
-    "verified": false
+    "verified": true
   },
   {
     "slug": "P02",
@@ -21,7 +21,7 @@
     "type": "lesson",
     "title": "P02 · บทที่นามมาเกาะประโยค",
     "short": "หมวกทุกใบสวมอยู่บน",
-    "verified": false
+    "verified": true
   },
   {
     "slug": "P03",
@@ -29,7 +29,7 @@
     "type": "lesson",
     "title": "P03 · ครอบครัวกริยาผอมและปริศนาของ ṇ",
     "short": "ครอบครัวกริยาผอมแล",
-    "verified": false
+    "verified": true
   },
   {
     "slug": "J01",

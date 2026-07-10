@@ -36,6 +36,12 @@ def valid_username(name: str) -> bool:
     return bool(re.fullmatch(r"[A-Za-z0-9_-]{3,32}", name or ""))
 
 
+# 電郵格式：輕量校驗（不查 MX/送測試信），夠擋明顯打字錯誤即可
+def valid_email(addr: str) -> bool:
+    import re
+    return bool(re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", (addr or "").strip()))
+
+
 def load_current_user():
     """每次請求前調用，把當前用戶放進 g.user（未登錄為 None）。"""
     g.user = None

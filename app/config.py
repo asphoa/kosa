@@ -52,6 +52,22 @@ DICT_SQLITE = Path(
     os.environ.get("CORPUS_DICT_SQLITE",
         str(Path.home() / "Claude/Dictionaries/data/dict.sqlite"))
 )
+# 詞根引用統一擴鍵表（零級→guṇa 單向）：{零級 IAST: [guṇa 詞頭 IAST,…]}，
+# 使查零級根 kṛ 時亦命中德系詞典的 guṇa 詞頭 kar。缺失則不擴（graceful）。
+# 隨代碼同步:放 app/ 下(BASE_DIR/app);源在 Dictionaries/concordance/,由 gen 腳本複製過來。
+ROOT_EXPANSION = Path(
+    os.environ.get("CORPUS_ROOT_EXPANSION",
+        str(BASE_DIR / "app" / "reader_expansion.json"))
+)
+
+# 註冊模式：默認要求「班級邀請碼」自助註冊（每班一碼，可多次兌換、可設過期、帶班級標籤）。
+# 設環境變量 CORPUS_OPEN_REG=1 則切回完全開放註冊（無需碼，僅蜜罐 + 每 IP 限流防濫用）。
+OPEN_REGISTRATION = bool(os.environ.get("CORPUS_OPEN_REG"))
+
+# 內容分級（板塊白名單）總開關：**默認關**——所有登錄用戶（含無邀請碼者）看到全部，
+# 學生賬號與管理員所見相同。分級基建（full_access 列、section_visibility 表、/admin 面板）
+# 全部保留待用；日後要按版權/班級收緊，設 CORPUS_CONTENT_GATING=1 即啓用。
+CONTENT_GATING = bool(os.environ.get("CORPUS_CONTENT_GATING"))
 
 # 站點標識
 SITE_TITLE = os.environ.get("CORPUS_SITE_TITLE", "Sanskrit Corpus")
@@ -60,9 +76,15 @@ SITE_SUBTITLE = "वाणी · 梵典語料庫"
 # 署名 / 版權 / 許可（頁腳、致謝頁、作者元數據共用）
 SITE_AUTHOR = os.environ.get("CORPUS_AUTHOR", "Khan")
 SITE_YEAR = os.environ.get("CORPUS_YEAR", "2026")
-SITE_URL = os.environ.get("CORPUS_URL", "https://corpus.asphodelus.me")
-SITE_LICENSE = "CC BY-NC-SA 4.0"
+SITE_URL = os.environ.get("CORPUS_URL", "https://kosa.asphodelus.me")
+# ⚠ 許可範圍：SITE_LICENSE 只適用於本站的【原創部分】——網站代碼、OCR 校理文本、
+# 教學膠囊、多語翻譯與編排。第三方材料（CDSL 詞典、DCS 語法分析、Héritage、MITRA、
+# CBETA、Batchelor/BodhiSvara、字體等）各依其自身許可，不被此聲明重新許可；
+# 逐項來源與許可見 /credits colophon。無權把他人版権作品併入本許可（尤其 BY-SA 源
+# 如 MITRA-parallel / Wikimedia 筆順須隔離，見 260709 版権審計）。
+SITE_LICENSE = "CC BY-NC-SA 4.0"          # 僅原創部分
 SITE_LICENSE_URL = "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+SITE_LICENSE_SCOPE_URL = "/credits"       # 第三方材料的逐項許可清單
 
 
 def _load_secret_key() -> str:

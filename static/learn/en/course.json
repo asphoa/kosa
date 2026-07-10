@@ -5,7 +5,7 @@
     "type": "reveal",
     "title": "L00 · Unveiling Lesson",
     "short": "เปิดเผยความลับ",
-    "verified": false
+    "verified": true
   },
   {
     "slug": "P01",
@@ -13,7 +13,7 @@
     "type": "lesson",
     "title": "P01 · Your First Sanskrit Sentence",
     "short": "Built Entirely fro",
-    "verified": false
+    "verified": true
   },
   {
     "slug": "P02",
@@ -21,7 +21,7 @@
     "type": "lesson",
     "title": "P02 · The Lesson Where Nouns Grow onto Sentences",
     "short": "Every Hat Is Alrea",
-    "verified": false
+    "verified": true
   },
   {
     "slug": "P03",
@@ -29,7 +29,7 @@
     "type": "lesson",
     "title": "P03 · The Slim-Family Verbs and the Mystery of ṇ",
     "short": "The Slim-Family Ve",
-    "verified": false
+    "verified": true
   },
   {
     "slug": "J01",

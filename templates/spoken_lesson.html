@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% block title %}Spoken Sanskrit · L{{ doc.lesson }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap sp-wrap">
+  <div class="page-head">
+    <div class="hub-tabs" style="margin-bottom:.8rem">
+      <a href="{{ url_for('spoken.index') }}">← Spoken Sanskrit</a>
+    </div>
+    <h1 class="pr-title">Spoken Sanskrit — Lesson {{ doc.lesson }}</h1>
+    <div class="sp-nav">
+      {% if prev_uid %}<a href="{{ url_for('spoken.lesson', uid=prev_uid) }}">← {{ t('sp_prev') }}</a>{% else %}<span></span>{% endif %}
+      {% if next_uid %}<a href="{{ url_for('spoken.lesson', uid=next_uid) }}">{{ t('sp_next') }} →</a>{% endif %}
+    </div>
+  </div>
+
+  <div class="sp-player-wrap">
+    <div id="yt-player"></div>
+  </div>
+
+  <div class="sp-toggles">
+    <label><input type="checkbox" id="sp-tg-th" checked> {{ t('pali_show_th') }}</label>
+    <label><input type="checkbox" id="sp-tg-en" checked> {{ t('pali_show_en') }}</label>
+    <label><input type="checkbox" id="sp-autoscroll" checked> {{ t('sp_autoscroll') }}</label>
+  </div>
+
+  {# 字幕逐句伺服端渲染：譯文以 HTML 直出，不下發乾淨 JSON；iast/句號等元數據不進客戶端 #}
+  <div id="sp-cues" class="sp-cues">
+  {%- for c in cues %}
+    <div class="sp-cue" data-s="{{ c.start }}" data-e="{{ c.end }}">
+      {%- if c.type == 'hi' %}
+      <div class="sp-hi">{{ c.hindi }}</div>
+      {%- else %}
+      <div class="sp-sa">{% for w in c.devanagari.split() %}<span class="rd-word">{{ w }}</span> {% endfor %}</div>
+      {%- endif %}
+      <div class="sp-th">{{ c.thai }}</div>
+      <div class="sp-en">{{ c.english }}</div>
+    </div>
+  {%- endfor %}
+  </div>
+
+  <div id="rd-pop" class="rd-pop above" role="dialog">
+    <button type="button" class="rd-pop-close" id="rd-pop-close" aria-label="close">✕</button>
+    <div class="rd-pop-body" id="rd-pop-body"></div>
+    <div class="arr" id="rd-pop-arr"></div>
+  </div>
+</div>
+
+<style>
+.sp-wrap{max-width:900px}
+.sp-nav{display:flex;justify-content:space-between;margin-top:.5rem;font-size:.9rem}
+.sp-nav a{color:#6E2B2B;text-decoration:none}
+.sp-player-wrap{position:relative;width:100%;padding-top:56.25%;margin-top:1rem;background:#000;border-radius:6px;overflow:hidden}
+.sp-player-wrap iframe,#yt-player{position:absolute;top:0;left:0;width:100%;height:100%}
+.sp-toggles{display:flex;gap:1.2rem;margin-top:.9rem;font-size:.9rem;color:#6A6152}
+.sp-toggles label{cursor:pointer;user-select:none}
+.sp-toggles input{margin-right:.3rem;vertical-align:middle}
+.sp-cues{margin-top:1.2rem;max-height:60vh;overflow-y:auto;border:1px solid #E2D7C0;border-radius:6px;padding:.4rem 0}
+.sp-cue{padding:.55rem 1rem;border-left:3px solid transparent;cursor:pointer}
+.sp-cue:hover{background:#FBF8F2}
+.sp-cue.active{border-left-color:#6E2B2B;background:#FBF4E8}
+.sp-cue .sp-sa{font-family:"Gentium Plus",Georgia,serif;font-size:1.1rem;line-height:1.5;color:#2E2A23}
+.sp-cue .sp-hi{font-family:"Gentium Plus",Georgia,serif;font-size:1.05rem;line-height:1.5;color:#2E2A23}
+.sp-cue .sp-th{font-family:"Noto Serif Thai","Noto Sans Thai","Sarabun",serif;font-size:.98rem;line-height:1.6;color:#41506E;margin-top:.1rem}
+.sp-cue .sp-en{font-size:.92rem;line-height:1.55;color:#7A715F;margin-top:.08rem}
+.sp-cues.hide-th .sp-th{display:none}
+.sp-cues.hide-en .sp-en{display:none}
+.sp-tag{font-size:.7rem;color:#B0A488;margin-right:.4rem}
+</style>
+
+<script src="/static/reader/srs-core.js"></script>
+<script>
+(function () {
+  var ANALYZE_URL = {{ url_for('main.api_analyze') | tojson }};
+
+  // ---- 綁定伺服端已渲染的逐句面板（不下發字幕 JSON）----
+  var box = document.getElementById('sp-cues');
+  var cueEls = Array.prototype.slice.call(box.querySelectorAll('.sp-cue'));
+  // 時間軸僅為同步高亮所需的數字（非內容）；文字已在 DOM，不重複下發
+  var CT = cueEls.map(function (el) {
+    return [parseFloat(el.dataset.s), parseFloat(el.dataset.e)];
+  });
+  cueEls.forEach(function (el) {
+    el.addEventListener('click', function () {
+      if (player && player.seekTo) player.seekTo(parseFloat(el.dataset.s), true);
+    });
+  });
+  // 梵語行的可點查詞（伺服端已輸出 .rd-word span，這裡只掛事件）
+  box.querySelectorAll('.sp-sa .rd-word').forEach(function (w) {
+    w.addEventListener('click', function (e) { e.stopPropagation(); pick(w, w.textContent); });
+  });
+
+  var th = document.getElementById('sp-tg-th'), en = document.getElementById('sp-tg-en');
+  function syncToggle() {
+    box.classList.toggle('hide-th', !th.checked);
+    box.classList.toggle('hide-en', !en.checked);
+  }
+  th.addEventListener('change', syncToggle); en.addEventListener('change', syncToggle);
+
+  // ---- YouTube IFrame API：輪詢進度、高亮對應句、自動捲動 ----
+  var player = null, activeI = -1, timer = null;
+  var autoscroll = document.getElementById('sp-autoscroll');
+  window.onYouTubeIframeAPIReady = function () {
+    player = new YT.Player('yt-player', {
+      videoId: {{ doc.youtube_id | tojson }},
+      playerVars: { rel: 0 },
+      events: {
+        onStateChange: function (ev) {
+          if (ev.data === YT.PlayerState.PLAYING) { if (!timer) timer = setInterval(tick, 300); }
+          else { if (timer) { clearInterval(timer); timer = null; } }
+        }
+      }
+    });
+  };
+  var tag = document.createElement('script');
+  tag.src = 'https://www.youtube.com/iframe_api';
+  document.head.appendChild(tag);
+
+  function tick() {
+    if (!player || !player.getCurrentTime) return;
+    var t = player.getCurrentTime();
+    var i = CT.findIndex(function (ct) { return t >= ct[0] && t < ct[1]; });
+    if (i === -1 || i === activeI) return;
+    if (activeI >= 0) cueEls[activeI].classList.remove('active');
+    activeI = i;
+    cueEls[i].classList.add('active');
+    if (autoscroll.checked) cueEls[i].scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+
+  // ---- 點字查詞彈窗(精簡版，沿用 /reader 樣式與API) ----
+  var popEl = document.getElementById('rd-pop');
+  var popBody = document.getElementById('rd-pop-body');
+  var active = null;
+  var dictSel = (function () {
+    try { var v = JSON.parse(localStorage.getItem('srsv1.adicts')); if (Array.isArray(v) && v.length) return v; } catch (e) {}
+    return ['huet_heritage_aligned_en', 'monier_williams_1899'];
+  })();
+
+  function pick(el, word) {
+    if (active) active.classList.remove('on');
+    active = el; el.classList.add('on');
+    popBody.innerHTML = '<div class="rd-loading">…</div>';
+    placePop(el);
+    fetch(ANALYZE_URL + '?word=' + encodeURIComponent(word) + '&dicts=' + encodeURIComponent(dictSel.join(',')))
+      .then(function (r) { return r.json(); })
+      .then(function (d) { showPanel(word, d); placePop(el); })
+      .catch(function () { popBody.innerHTML = '<div class="rd-loading">⚠</div>'; });
+  }
+
+  function placePop(el) {
+    popEl.style.display = 'block';
+    if (matchMedia('(max-width:640px)').matches) return;
+    popEl.style.visibility = 'hidden';
+    requestAnimationFrame(function () {
+      var r = el.getBoundingClientRect();
+      var pw = popEl.offsetWidth, ph = popEl.offsetHeight;
+      var sx = scrollX, sy = scrollY;
+      var left = Math.max(8, Math.min(r.left + sx + r.width / 2 - pw / 3,
+                  document.documentElement.clientWidth - pw - 8 + sx));
+      var above = r.top - ph - 14 > 0;
+      popEl.classList.toggle('above', above);
+      popEl.classList.toggle('below', !above);
+      popEl.style.left = left + 'px';
+      popEl.style.top = (above ? r.top + sy - ph - 10 : r.bottom + sy + 10) + 'px';
+      var arr = document.getElementById('rd-pop-arr');
+      arr.style.left = Math.max(14, Math.min(r.left + sx + r.width / 2 - left - 6, pw - 26)) + 'px';
+      popEl.style.visibility = 'visible';
+    });
+  }
+
+  function closePop() {
+    popEl.style.display = 'none';
+    if (active) { active.classList.remove('on'); active = null; }
+  }
+  document.getElementById('rd-pop-close').addEventListener('click', closePop);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePop(); });
+  document.addEventListener('click', function (e) {
+    if (!popEl.contains(e.target) && !e.target.closest('.rd-word')) closePop();
+  });
+
+  function analysisLine(a) {
+    if (a.type === 'noun') return [a.gender, a.case, a.number].filter(Boolean).join(' · ');
+    return [a.voice, a.tense, a.person, a.number].filter(Boolean).join(' · ');
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; });
+  }
+  function showPanel(word, d) {
+    var h = '<div class="rd-head"><span class="rd-surface">' + esc(word) + '</span></div>';
+    if (!d.analyses.length && !d.glosses.length) {
+      popBody.innerHTML = h + '<div class="rd-note">—</div>'; return;
+    }
+    if (d.analyses.length) {
+      h += '<ul class="rd-analyses">';
+      d.analyses.forEach(function (a) {
+        h += '<li><span class="rd-lem">' + esc(a.lemma) + '</span><span class="rd-gram">' + analysisLine(a) + '</span></li>';
+      });
+      h += '</ul>';
+    }
+    d.glosses.forEach(function (g) {
+      h += '<div class="rd-gloss"><div class="rd-gloss-h"><span class="rd-gloss-lem">' + esc(g.lemma) + '</span></div>'
+         + '<div class="rd-gloss-b">' + g.html + '</div></div>';
+    });
+    popBody.innerHTML = h;
+  }
+})();
+</script>
+{% endblock %}

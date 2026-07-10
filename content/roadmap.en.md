@@ -46,7 +46,7 @@ OCR and layout formatting completed, readable and searchable, but page-by-page m
 - [Lessons 6–10](/library/SKT_Thai_6-10)　[Lessons 11–15](/library/SKT_Thai_11-15)　[Lessons 16–20](/library/SKT_Thai_16-20)　[Lessons 21–25](/library/SKT_Thai_21-25)　[Lessons 26–30](/library/SKT_Thai_26-30)　[Lessons 31–34](/library/SKT_Thai_31-34)
 
 **Thai-Sanskrit Etymology Monograph Batch**
-- [Thai_Sanskrit_Etymology_Batch1](/library/Thai_Sanskrit_Etymology_Batch1) — 8 monographs on the etymological influence of Pali/Sanskrit on Thai
+- Thai_Sanskrit_Etymology_Batch1 — 8 monographs on the etymological influence of Pali/Sanskrit on Thai (being split into volumes; not yet readable online)
 
 ## Planned (Not Yet Started)
 

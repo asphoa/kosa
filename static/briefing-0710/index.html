@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sanskrit Corpus — Project Briefing · 10 July 2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Sanskrit Corpus — project briefing prepared for the visit of Dr. Teerakiat, 10 July 2026. One utterance of om: a, u, m, and the silence after.">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path d="M10 27 A 16 13 0 0 0 38 27" fill="none" stroke="%23d8b85e" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="19" r="4.5" fill="%23d8b85e"/></svg>'>
+<style>
+  @font-face{
+    font-family:"UttaratamaSub";
+    src:url("fonts/uttaratama-sub.woff") format("woff");
+    font-display:swap;
+  }
+  @font-face{
+    font-family:"GentiumSub";
+    src:url("fonts/gentium-reg.woff") format("woff");
+    font-style:normal; font-display:swap;
+  }
+  @font-face{
+    font-family:"GentiumSub";
+    src:url("fonts/gentium-ital.woff") format("woff");
+    font-style:italic; font-display:swap;
+  }
+
+  :root{
+    --ink:#c9c3b6;
+    --ink-dim:#8a857a;
+    --ink-faint:#615d54;
+    --gold:#e0b964;
+    --indigo:#8d83e8;
+    --deep:#5d7fc9;
+    --ash:#d8cfae;
+    --bg:#060608;
+    --card:#100f13;
+    --line:rgba(216,207,174,.18);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"GentiumSub",Gentium,Georgia,serif;
+    font-size:clamp(1rem,1.15vw,1.12rem); line-height:1.65;
+  }
+  ::selection{background:rgba(224,185,100,.35)}
+  a{color:var(--gold); text-decoration:none; border-bottom:1px solid rgba(224,185,100,.35)}
+  a:hover{border-bottom-color:var(--gold)}
+  .wrap{max-width:46rem; margin:0 auto; padding:0 1.4rem}
+
+  /* ---------- masthead ---------- */
+  header{
+    text-align:center; padding:16vh 1.4rem 10vh;
+    background:radial-gradient(ellipse 90% 60% at 50% 30%, rgba(212,156,52,.10), rgba(0,0,0,0) 68%);
+  }
+  .om{
+    font-family:"UttaratamaSub","Devanagari MT",serif;
+    font-size:clamp(4.4rem,12vw,7rem); color:var(--ash); line-height:1.2;
+  }
+  h1.wordmark{
+    margin:1.2rem 0 0; font-weight:normal;
+    font-size:clamp(1.3rem,3vw,1.8rem); letter-spacing:.5em; text-indent:.5em;
+    color:var(--ink); text-transform:uppercase;
+  }
+  .mast-sub{
+    margin-top:1.1rem; color:var(--ink-dim); font-style:italic;
+    font-size:clamp(.95rem,1.6vw,1.05rem);
+  }
+  .mast-meta{
+    margin-top:2.4rem; color:var(--ink-dim);
+    font-size:.9rem; letter-spacing:.12em;
+  }
+  .rule{
+    width:5.5rem; height:1px; margin:1.6rem auto;
+    background:linear-gradient(90deg,transparent,rgba(216,207,174,.6),transparent);
+  }
+  .epigraph{
+    margin:4rem auto 0; max-width:34rem;
+    font-style:italic; color:var(--ink-dim); font-size:1.02rem;
+  }
+  .epigraph .src{
+    display:block; margin-top:.6em; font-style:normal;
+    font-size:.78em; letter-spacing:.1em; color:var(--ink-faint);
+  }
+
+  /* ---------- sections ---------- */
+  section{padding:4.5rem 0 1rem}
+  .phase-head{text-align:center; margin-bottom:3rem}
+  .aksara{
+    font-family:"UttaratamaSub","Devanagari MT",serif;
+    font-size:clamp(3rem,7vw,4.2rem); line-height:1.25; display:block;
+  }
+  #ph-a .aksara{color:var(--gold)}
+  #ph-u .aksara{color:var(--indigo)}
+  #ph-m .aksara{color:#aac1ee}
+  #ph-t .aksara{color:var(--ash)}
+  .ph-name{
+    margin-top:.3rem; font-size:1.05rem;
+    letter-spacing:.3em; text-indent:.3em; text-transform:lowercase; color:var(--ink);
+  }
+  .ph-gloss{
+    margin-top:.7rem; font-style:italic; color:var(--ink-dim); font-size:.98rem;
+  }
+  h2{
+    font-weight:normal; color:var(--ash); letter-spacing:.06em;
+    font-size:1.3rem; margin:2.8rem 0 .9rem;
+  }
+  h3{
+    font-weight:normal; color:var(--gold); letter-spacing:.04em;
+    font-size:1.08rem; margin:2rem 0 .6rem;
+  }
+  p{margin:.75em 0}
+  ul{padding-left:1.2em; margin:.6em 0}
+  li{margin:.4em 0}
+  .dim{color:var(--ink-dim)}
+  .status{font-size:.82em; color:var(--ink-faint); letter-spacing:.05em}
+  em.sa{font-style:italic}
+
+  /* big numbers band */
+  .numbers{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(12.5rem,1fr));
+    gap:1px; background:var(--line); border:1px solid var(--line);
+    margin:2.2rem 0;
+  }
+  .numbers div{background:var(--card); padding:1.2rem 1.1rem}
+  .numbers b{
+    display:block; font-weight:normal; color:var(--gold);
+    font-size:1.55rem; line-height:1.2;
+  }
+  .numbers span{color:var(--ink-dim); font-size:.88rem}
+
+  /* tables */
+  table{
+    width:100%; border-collapse:collapse; margin:1.4rem 0;
+    font-size:.95rem;
+  }
+  th{
+    text-align:left; font-weight:normal; color:var(--gold);
+    letter-spacing:.06em; font-size:.85rem; text-transform:uppercase;
+    padding:.55em .7em; border-bottom:1px solid var(--line);
+  }
+  td{
+    padding:.55em .7em; border-bottom:1px solid rgba(216,207,174,.09);
+    vertical-align:top;
+  }
+  td.num, th.num{text-align:right; white-space:nowrap}
+  tr.total td{border-top:1px solid var(--line); color:var(--ash)}
+  .tablewrap{overflow-x:auto}
+  .note{font-size:.86rem; color:var(--ink-faint); margin-top:.4rem}
+
+  .card{
+    background:var(--card); border:1px solid var(--line);
+    padding:1.3rem 1.5rem; margin:1.6rem 0;
+  }
+  .card h3{margin-top:.2rem}
+
+  ol.steps{padding-left:1.3em}
+  ol.steps li{margin:.6em 0}
+  code{
+    font-family:ui-monospace,Menlo,monospace; font-size:.88em;
+    color:var(--ash); background:rgba(216,207,174,.08);
+    padding:.1em .35em; border-radius:3px;
+  }
+
+  footer{
+    text-align:center; padding:5rem 1.4rem 4rem;
+    color:var(--ink-faint); font-size:.88rem;
+  }
+
+  /* ---------- print: flip to light ---------- */
+  @media print{
+    :root{
+      --ink:#2c2a24; --ink-dim:#5a564c; --ink-faint:#8a857a;
+      --gold:#8a6414; --indigo:#4a3fa8; --deep:#2c4f99;
+      --ash:#3c382e; --bg:#ffffff; --card:#f6f3ea;
+      --line:rgba(60,56,46,.3);
+    }
+    body{font-size:10.5pt}
+    header{padding:2rem 0 1rem; background:none}
+    section{padding:1.2rem 0 0; break-inside:auto}
+    .phase-head{margin-bottom:1.2rem}
+    a{color:var(--gold); border-bottom:none}
+    .numbers div,.card{background:var(--card)}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="om" lang="sa">ॐ</div>
+  <h1 class="wordmark">Sanskrit Corpus</h1>
+  <p class="mast-sub">a digital library for the study of Sanskrit<br>
+     Center for Sanskrit Studies · Silpakorn University</p>
+  <div class="rule"></div>
+  <p class="mast-meta">A PROJECT BRIEFING · PREPARED FOR THE VISIT OF DR. TEERAKIAT<br>FRIDAY 10 JULY 2026</p>
+  <p class="epigraph" lang="sa-Latn">asato mā sad gamaya ·
+    tamaso mā jyotir gamaya
+    <span class="src">from the unreal, lead me to the real; from darkness, lead me to light — Bṛhadāraṇyaka Upaniṣad 1.3.28</span>
+  </p>
+</header>
+
+<div class="wrap">
+
+<p>The front door of our website (<a href="https://kosa.asphodelus.me">kosa.asphodelus.me</a>)
+is built on the Māṇḍūkya Upaniṣad's reading of <em class="sa">oṃ</em>: the three sounds
+<em class="sa">a</em>, <em class="sa">u</em>, <em class="sa">m</em>, and the measureless fourth,
+<em class="sa">turīya</em> — the silence into which the syllable resolves. Since that text,
+with Gauḍapāda's kārikās upon it, is the seed of Advaita Vedānta itself, this briefing walks
+the same four steps: <strong>what is awake</strong> (what we have built),
+<strong>what is dreamt</strong> (where the idea leads), <strong>what it rests on</strong>
+(materials and method), and <strong>the fourth</strong> — what the project needs to
+continue, with an honest account of every baht.</p>
+
+<!-- ============================ A ============================ -->
+<section id="ph-a">
+  <div class="phase-head">
+    <span class="aksara" lang="sa">अ</span>
+    <p class="ph-name">a · waking</p>
+    <p class="ph-gloss"><span lang="sa-Latn">vaiśvānara</span> — the manifest: what exists and can be used today</p>
+  </div>
+
+  <div class="numbers">
+    <div><b>271 texts</b><span>754,726 sentences readable word-by-word, with full grammatical analysis</span></div>
+    <div><b>~40 books</b><span>≈ 9,500+ pages digitized from scans at scholarly accuracy</span></div>
+    <div><b>47 dictionaries</b><span>rebuilt &amp; downloadable; a unified database of 1.49 million entries</span></div>
+    <div><b>264,078 senses</b><span>of Monier-Williams 1899 machine-translated into Thai (first pass)</span></div>
+    <div><b>5,556 loanwords</b><span>Thai words traced to Sanskrit, searchable and reviewable online</span></div>
+    <div><b>120 lessons</b><span>of the Spoken Sanskrit video course converted to three-script text</span></div>
+    <div><b>1 synthetic voice</b><span>the first self-trained Sanskrit text-to-speech model; Gītā ch. 2 audible online</span></div>
+    <div><b>2 servers</b><span>the whole platform live &amp; fast from Thailand — at ฿0/month hosting</span></div>
+  </div>
+
+  <h3>Digitization</h3>
+  <p>A six-stage OCR pipeline (layout analysis → multi-engine recognition → reflow → anomaly
+  review → completion) has produced ≈ 40 finished books: Sanskrit primers and grammars
+  (Perry, Deshpande, Kale — 732 pp. with 202 paradigm-table tags; Coulson; Assimil, 844 pp.),
+  the Indo-European reference line (Mayrhofer's etymological dictionary, Wackernagel's
+  <em>Altindische Grammatik</em> — five volumes archived), Thai reference works (Bandhumetha's
+  loanword dictionary, cross-validated page-by-page), and seven books of Prof. Sombat's
+  readings (1,278 pages, dual-engine, disagreements adjudicated one page at a time).
+  Every difficult book is read by <strong>two or more independent engines and reconciled</strong> —
+  on a 1,500-page validation set this produced zero missing pages and zero truncation.</p>
+
+  <h3>Dictionaries</h3>
+  <p>All 44 Cologne Sanskrit dictionaries (Monier-Williams, Apte, Böhtlingk-Roth, Grassmann…)
+  rebuilt into modern, offline-usable form with correct fonts; the INRIA Heritage dictionary
+  in four editions including an <strong>English and a Thai translation, both complete and
+  quality-audited</strong>; a grammar-paradigm dictionary of 1.16 million declension forms and
+  132,000 conjugation rows; and the Royal Institute Dictionary (2011) with Sanskrit- and
+  Pali-derived entries colour-marked — 41,915 records.</p>
+
+  <h3>The reading platform</h3>
+  <p>At <a href="https://kosa.asphodelus.me">kosa.asphodelus.me</a>: a reading library of 271
+  classical texts where <strong>every word can be clicked</strong> — sandhi split, lemma,
+  case/number/gender or tense/mood/person, and glosses from six dictionaries; one-click script
+  switching between Devanagari, IAST and Thai; semantic search over all 754,726 sentences
+  (ask in English, find the Sanskrit); search inside 10 grammar reference books; declension
+  and conjugation drills with spaced-repetition flashcards; the Bhagavadgītā with verse-by-verse
+  English translation and, for chapter 2, a play button on every verse.</p>
+
+  <h3>Translations &amp; teaching materials</h3>
+  <p>Heritage dictionary French→English and French→Thai: complete (120 batches, zero critical
+  errors on final audit). Monier-Williams→Thai: full first pass done, now in quality review.
+  A Thai-first teaching method (the "four-corner framework", building on the ~half of formal
+  Thai vocabulary that is Indic) is written up; 38 cognate-based teaching capsules and a
+  16-week course skeleton are live on the site; a 30-rule Sanskrit→Thai sound-change decoder
+  card is drafted. <span class="status">Course lessons beyond week 8 are still being written.</span></p>
+</section>
+
+<!-- ============================ U ============================ -->
+<section id="ph-u">
+  <div class="phase-head">
+    <span class="aksara" lang="sa">उ</span>
+    <p class="ph-name">u · dream</p>
+    <p class="ph-gloss"><span lang="sa-Latn">taijasa</span> — the envisioned: where the idea leads</p>
+  </div>
+
+  <p>The idea has been the same from the first day: <strong>a complete Thai-language gateway to
+  Sanskrit</strong> — every tool a Thai student needs, from first alphabet to reading Kālidāsa,
+  free, in one place, and verified to a standard a scholar can cite. Nothing of this kind
+  exists in Thai; very little of it exists in any language.</p>
+
+  <ul>
+    <li><strong>A guided 16-week course site</strong> (<a href="https://kosa.asphodelus.me/learn">/learn</a>)
+    following Prof. Sombat's teaching calendar — lessons, audio, drills and self-tests that
+    students work through at home, so class time is spent reading.</li>
+    <li><strong>An AI tutor with a truth-layer.</strong> Three tiers: a conversational tutor on top,
+    the teacher's own lesson knowledge in the middle, and underneath a <em>deterministic</em>
+    grammatical engine (Heritage) plus the Cologne dictionaries — so the tutor can never
+    invent a form. Sanskrit is unusually suited to this: its grammar is formalizable.</li>
+    <li><strong>Thai reference dictionaries of record.</strong> Monier-Williams and Apte in Thai,
+    brought to publishable standard through staged human-audited review — the first
+    major Sanskrit dictionaries in Thai.</li>
+    <li><strong>An audible corpus.</strong> The full Bhagavadgītā (700 verses), the Nala episode,
+    and primer sentences, read by the project's own Sanskrit voice — audio for texts of
+    which no recordings exist anywhere.</li>
+    <li><strong>Digitizing the Center's own library.</strong> Over a thousand scanned volumes in
+    the collection await the pipeline that has now been proven on forty books.</li>
+    <li><strong>Students as co-builders.</strong> From this week the platform opens to our
+    M.A. and Ph.D. students; their reading questions and bug
+    reports become the improvement queue.</li>
+  </ul>
+</section>
+
+<!-- ============================ M ============================ -->
+<section id="ph-m">
+  <div class="phase-head">
+    <span class="aksara" lang="sa">म्</span>
+    <p class="ph-name">m · deep sleep</p>
+    <p class="ph-gloss"><span lang="sa-Latn">prājña</span> — the ground: materials and method beneath the surface</p>
+  </div>
+
+  <h3>Materials</h3>
+  <ul>
+    <li><strong>Digital Corpus of Sanskrit (DCS)</strong> — 5.66 million words with hand-verified
+    lemma and morphology: the gold-standard annotation layer of our reader.</li>
+    <li><strong>GRETIL</strong> (≈ 5,400 e-texts), <strong>SARIT</strong> (≈ 80 critical editions),
+    <strong>VedaWeb</strong> (the complete Ṛgveda with accent and morphology) — breadth corpora, all
+    under open licenses.</li>
+    <li><strong>Cologne Digital Sanskrit Dictionaries</strong> (44 works, 1832–2022) and the
+    <strong>INRIA Sanskrit Heritage engine</strong> (declension, conjugation, sandhi, segmentation).</li>
+    <li><strong>The Center's scanned library</strong> — Prof. Sombat's collection of 1,000+ volumes
+    across Sanskrit, Pali, Vedic studies, Buddhism, epigraphy and Thai — the raw material of
+    the next phase.</li>
+  </ul>
+
+  <h3>Method</h3>
+  <p>One rule governs everything: <strong>no single source is trusted.</strong> Difficult pages are
+  read by two or three independent OCR engines and reconciled; translations pass a
+  four-role relay (translator → bilingual cross-check → adjudicator → monolingual blind
+  reader) benchmarked against ISO 18587; every audit is logged. This is the philological
+  instinct — collate witnesses, weigh variants — applied to machines.</p>
+
+  <h3>Infrastructure — and why it costs almost nothing</h3>
+  <p>All heavy computation (morphological tagging, translation, embeddings, speech synthesis)
+  is done <em>once, offline</em>, and baked into static files. What the servers do at
+  request-time is serve those files. The result: the entire platform runs on a
+  <strong>free Oracle Cloud machine</strong> (4 CPU / 24 GB, ฿0/month) with a small DigitalOcean
+  mirror as backup, behind Cloudflare — responding to Thailand in a quarter of a second.
+  GPU work rides free tiers (Kaggle, Modal credits); metered API spending is reserved for
+  the one thing worth paying for: independent cross-validation. Every task's cost is logged
+  on the site itself (<code>/cost</code>).</p>
+</section>
+
+<!-- ============================ TURIYA ============================ -->
+<section id="ph-t">
+  <div class="phase-head">
+    <span class="aksara" lang="sa">ॐ</span>
+    <p class="ph-name">turīya · the fourth</p>
+    <p class="ph-gloss">not a fourth list — the whole, sustained: next steps and the account</p>
+  </div>
+
+  <h3>The next steps, in order of importance</h3>
+  <ol class="steps">
+    <li><strong>Scholarly review of the digitized backlog.</strong> 24+ books are fully OCR'd but
+    await expert proofreading — the project's true bottleneck is review throughput, not
+    technology.</li>
+    <li><strong>Finish the course.</strong> 19 of 30 lesson capsules (weeks 9–16) remain to be
+    written; the first two weeks' lessons (L00–P03) have now passed four-gate verification and are
+    live, with the remaining lessons to follow the same review before the term.</li>
+    <li><strong>Monier-Williams Thai, perfection pass.</strong> Quality review flagged 10,344
+    entries for adjudication (~3,130 estimated true errors); fixing these makes the first
+    citable Sanskrit–Thai dictionary of record.</li>
+    <li><strong>Digitize tranche 1 of the Center's library</strong> — the first ~100 volumes
+    (~30,000 pages) from the 1,000+ volume collection.</li>
+    <li><strong>Scale the audio corpus</strong> — full Gītā, Nala, alphabet sounds for beginners.</li>
+    <li><strong>Open the platform to students</strong> and run the feedback loop (accounts ready).</li>
+  </ol>
+
+  <h3>Table A — what has actually been spent (evidence-backed)</h3>
+  <div class="tablewrap">
+  <table>
+    <tr><th>Item</th><th>Period</th><th class="num">Amount</th></tr>
+    <tr><td>Google Cloud — Vertex AI OCR calls (real charge after ฿9,780 free credit was exhausted; reconciled against bank record)</td><td>Apr–May 2026</td><td class="num">฿7,023 <span class="dim">(≈ $213)</span></td></tr>
+    <tr><td>DeepSeek API — independent quality-check passes on dictionary translations</td><td>Jun 2026</td><td class="num">≈ ฿1,030 <span class="dim">(≈ $31)</span></td></tr>
+    <tr><td>Modal GPU — training the Sanskrit TTS voice + synthesizing Gītā ch. 2</td><td>Jun 2026</td><td class="num">≈ ฿85 <span class="dim">(≈ $2.5)</span></td></tr>
+    <tr class="total"><td>One-off metered spending, total</td><td></td><td class="num">≈ ฿8,100 <span class="dim">(≈ $247)</span></td></tr>
+    <tr><td>DigitalOcean backup server (Singapore)</td><td>monthly, since May 2026</td><td class="num">≈ ฿200 / mo <span class="dim">(≈ $6)</span></td></tr>
+    <tr><td>Domain name (asphodelus.me)</td><td>yearly</td><td class="num">≈ ฿650 / yr <span class="dim">(≈ $20)</span></td></tr>
+    <tr><td><strong>Claude Max subscription — the AI engine of the entire project</strong> (OCR proofreading, translation QC, lesson drafting), paid personally by the researcher since May 2026</td><td>monthly</td><td class="num">฿6,800 / mo <span class="dim">($200)</span></td></tr>
+    <tr><td>Claude — extra usage top-ups (prepaid, on top of the $200/mo plan, needed when heavy work sessions exceed it)</td><td>May–Jul 2026, 3 top-ups</td><td class="num">≈ ฿4,900 <span class="dim">(≈ $144.45)</span></td></tr>
+  </table>
+  </div>
+  <p class="note">Free resources doing heavy lifting at ฿0: Oracle Cloud free ARM server (hosts everything),
+  Kaggle free GPU (30 h/week), Modal monthly credits, Azure student credit ($100 — absorbed all Azure OCR),
+  a Gemini subscription used for bulk translation. Figures converted at ≈ ฿34/US$. Sources: Google Cloud
+  billing console reconciled with bank records (report of 26 May 2026); DeepSeek console CSV export;
+  Modal dashboard; Claude official invoices (Invoice-BK4EELCO-0001…0006). DigitalOcean/domain are standard
+  published rates; exact invoices to be attached.</p>
+
+  <h3>Table B — what the next steps need (12 months, separate items)</h3>
+  <div class="tablewrap">
+  <table>
+    <tr><th>#</th><th>Item</th><th>What it buys</th><th class="num">12-month estimate</th></tr>
+    <tr><td>1</td><td><strong>AI engine subscription</strong> (Claude Max, 12 mo)</td><td>The workhorse of steps 1–4: scholarly OCR proofreading, translation adjudication, lesson authoring. Currently borne personally — the single line most worth institutional support.</td><td class="num">฿79,000 <span class="dim">($2,400)</span></td></tr>
+    <tr><td>2</td><td>Cross-validation APIs (DeepSeek et al.)</td><td>Independent second opinions on MW/Apte Thai and newly digitized books — the "no single source" rule.</td><td class="num">฿5,000–10,000 <span class="dim">($150–300)</span></td></tr>
+    <tr><td>3</td><td>Library digitization, tranche 1</td><td>Cloud OCR + GPU second-engine for ~100 volumes (~30,000 pages) of the Center's collection.</td><td class="num">≈ ฿10,000 <span class="dim">($300)</span></td></tr>
+    <tr><td>4</td><td>Audio expansion</td><td>Full Gītā (700 verses), Nala, alphabet audio — mostly free GPU; small synthesis buffer.</td><td class="num">≈ ฿1,700 <span class="dim">($50)</span></td></tr>
+    <tr><td>5</td><td>Hosting resilience</td><td>Paid mirror server + snapshots + domain renewals — insurance for the day a free tier is withdrawn.</td><td class="num">฿4,000–6,600 <span class="dim">($120–200)</span></td></tr>
+    <tr><td>6</td><td>Contingency (~10%)</td><td>Price changes, re-runs, the unforeseen.</td><td class="num">≈ ฿10,000 <span class="dim">($300)</span></td></tr>
+    <tr class="total"><td></td><td>Total, excluding item 1</td><td></td><td class="num">≈ ฿31,000–38,000 <span class="dim">($940–1,150)</span></td></tr>
+    <tr class="total"><td></td><td>Total, including item 1</td><td></td><td class="num">≈ ฿110,000–117,000 <span class="dim">($3,300–3,550)</span></td></tr>
+  </table>
+  </div>
+  <p class="note">Human time (expert review, lesson writing) is contributed by the team and is not
+  billed here; the budget covers only compute, APIs and infrastructure. The project's standing
+  policy is free-tier-first: items 2–4 are metered ceilings, not commitments — unspent is unspent.
+  Larger compute (model training at scale) is being pursued separately through academic grant
+  programs (AWS / Azure / NVIDIA / Google research credits — proposals drafted).</p>
+
+  <div class="card">
+    <h3>A note on hosting (for the discussion of the private-server question)</h3>
+    <p>The corpus has never depended on the university's central server: it already runs on
+    exactly the architecture generally recommended — a cloud VPS reachable from Thailand in
+    ~0.2 s — except that the primary machine (Oracle Cloud, 4 CPU / 24 GB) is <strong>free</strong>,
+    and a DigitalOcean Singapore droplet serves as paid backup. Two clarifications for that
+    discussion: (i) the platform is <strong>custom Python (Flask + SQLite + pre-baked static
+    data), not WordPress/PHP</strong>, so control-panel shared hosting (cPanel/DirectAdmin) cannot
+    run it — any provider would have to be a VPS, administered the same way as now;
+    (ii) the search services want RAM (embeddings held in memory), which the free 24 GB
+    machine provides and a ฿3,000–5,000/yr Thai hosting plan would not. Recommendation:
+    keep the current architecture, and fund <em>resilience</em> (Table B, item 5) rather than a
+    migration. A Thai-hosted mirror can be added later if local invoicing or admin support
+    is preferred.</p>
+  </div>
+</section>
+
+<!-- ============================ HOW TO USE ============================ -->
+<section id="howto">
+  <div class="phase-head">
+    <p class="ph-name">using the corpus</p>
+    <p class="ph-gloss">a five-minute path for the meeting, and a quick start for students</p>
+  </div>
+
+  <h3>Demonstration path (5 minutes)</h3>
+  <ol class="steps">
+    <li>Open <a href="https://kosa.asphodelus.me">kosa.asphodelus.me</a> — scroll through the
+    <em class="sa">oṃ</em> gateway (a · u · m · the fourth), then Enter.</li>
+    <li>In the reading library (<code>/static/reader/</code>), open the <strong>Bhagavadgītā</strong>,
+    chapter 2: click any word to see sandhi split + full grammar + dictionary senses;
+    press play on a verse to hear the project's own Sanskrit voice.</li>
+    <li>Switch the whole text Devanagari → IAST → <strong>Thai script</strong> with one click.</li>
+    <li>Semantic search (<code>/search</code>): type <em>"what does Krishna say about grief"</em> —
+    the original Sanskrit passages return, found by meaning, not spelling.</li>
+    <li>Thai loanwords (<code>/loanwords</code>): search any Thai word — e.g. อาจารย์ — and see
+    its Sanskrit ancestry.</li>
+  </ol>
+
+  <h3>Student quick start</h3>
+  <ol class="steps">
+    <li>Take your <strong>username and password slip</strong> (distributed at the meeting), or ask
+    for an invite code to register your own username at <code>/register</code>.</li>
+    <li>Log in at <a href="https://kosa.asphodelus.me/login">kosa.asphodelus.me/login</a>.</li>
+    <li>Read: <code>/static/reader/</code> — 271 texts; search titles in roman letters; click words.</li>
+    <li>Look up: <code>/reader</code> — paste any Sanskrit passage and click words to analyze.</li>
+    <li>Practice: drills and spaced-repetition flashcards sync to your account.</li>
+    <li>Download: <code>/dictionaries</code> — 47 dictionaries for offline use (GoldenDict/MDict).</li>
+    <li><strong>Report problems.</strong> Anything wrong, slow, confusing, or missing — tell us.
+    Student eyes are this term's quality-assurance team.</li>
+  </ol>
+</section>
+
+</div>
+
+<footer>
+  <div class="rule"></div>
+  Sanskrit Corpus · Center for Sanskrit Studies, Silpakorn University<br>
+  prepared by Kang Jiayue (Khan) with Claude · 6 July 2026 · CC BY-NC-SA 4.0<br>
+  <span class="dim" lang="sa-Latn">om itīdaṃ sarvam — all this world is om (Taittirīya Up.)</span>
+</footer>
+
+</body>
+</html>
