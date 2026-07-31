@@ -303,9 +303,52 @@
   "html_books": {
     "StJames_Stories_of_Krishna_1_TH": {
       "title": "The Stories of Krishna — Part 1 · ฉบับเรียนภาษาไทย",
-      "subtitle": "แตะสลับ ไทย ⇄ EN · สันสกฤตสามอักษร เทวนาครี / IAST / ไทย · เฉลยแบบฝึกหัด",
+      "subtitle": "แตะสลับ ไทย ⇄ EN · สันสกฤตสองอักษร เทวนาครี / IAST · เฉลยแบบฝึกหัด",
       "author": "St James School, Sanskrit Dept. (eds. W. & E. Jessup)",
       "year": 1997,
+      "status": "學習版",
+      "entry": "index.html"
+    },
+    "StJames_Stories_of_Krishna_2_TH": {
+      "title": "The Stories of Krishna — Part 2 · ฉบับเรียนภาษาไทย",
+      "subtitle": "แตะสลับ ไทย ⇄ EN · สันสกฤตสองอักษร เทวนาครี / IAST · เฉลยแบบฝึกหัด",
+      "author": "St James School, Sanskrit Dept. (eds. W. & E. Jessup)",
+      "year": 1997,
+      "status": "學習版",
+      "entry": "index.html"
+    },
+    "StJames_Story_of_Rama_1_TH": {
+      "title": "The Story of Rāma — Part 1 · ฉบับเรียนภาษาไทย",
+      "subtitle": "แตะสลับ ไทย ⇄ EN · สันสกฤตสองอักษร เทวนาครี / IAST · เฉลยแบบฝึกหัด",
+      "author": "St James School, Sanskrit Dept. (eds. W. & E. Jessup)",
+      "status": "學習版",
+      "entry": "index.html"
+    },
+    "StJames_Story_of_Rama_2_TH": {
+      "title": "The Story of Rāma — Part 2 · ฉบับเรียนภาษาไทย",
+      "subtitle": "แตะสลับ ไทย ⇄ EN · สันสกฤตสองอักษร เทวนาครี / IAST · เฉลยแบบฝึกหัด",
+      "author": "St James School, Sanskrit Dept. (eds. W. & E. Jessup)",
+      "status": "學習版",
+      "entry": "index.html"
+    },
+    "StJames_Mahabharata_1_TH": {
+      "title": "Stories from the Mahābhārata — 1 · ฉบับเรียนภาษาไทย",
+      "subtitle": "แตะสลับ ไทย ⇄ EN · สันสกฤตสองอักษร เทวนาครี / IAST · เฉลยแบบฝึกหัด",
+      "author": "St James School, Sanskrit Dept. (eds. W. & E. Jessup)",
+      "status": "學習版",
+      "entry": "index.html"
+    },
+    "StJames_Mahabharata_2_TH": {
+      "title": "Stories from the Mahābhārata — 2 · ฉบับเรียนภาษาไทย",
+      "subtitle": "แตะสลับ ไทย ⇄ EN · สันสกฤตสองอักษร เทวนาครี / IAST · เฉลยแบบฝึกหัด",
+      "author": "St James School, Sanskrit Dept. (eds. W. & E. Jessup)",
+      "status": "學習版",
+      "entry": "index.html"
+    },
+    "StJames_Mahabharata_3_TH": {
+      "title": "Stories from the Mahābhārata — 3 · ฉบับเรียนภาษาไทย",
+      "subtitle": "แตะสลับ ไทย ⇄ EN · สันสกฤตสองอักษร เทวนาครี / IAST · เฉลยแบบฝึกหัด",
+      "author": "St James School, Sanskrit Dept. (eds. W. & E. Jessup)",
       "status": "學習版",
       "entry": "index.html"
     }
