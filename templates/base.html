@@ -42,7 +42,9 @@
         {% if can_see('buddhist') %}<a href="{{ url_for('hub.buddhist') }}" class="{{ 'active' if request.endpoint=='hub.buddhist' }}">{{ t('nav_buddhist') }}</a>{% endif %}
         {% if can_see('grammar') %}<a href="{{ url_for('hub.grammar') }}" class="{{ 'active' if request.endpoint=='hub.grammar' }}">{{ t('nav_grammar') }}</a>{% endif %}
         {% if can_see('spoken') %}<a href="{{ url_for('spoken.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('spoken.') }}">{{ t('nav_spoken') }}</a>{% endif %}
-        {% if can_see('refs') %}<a href="{{ url_for('refs.page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('refs.') }}">{{ t('nav_refs') }}</a>{% endif %}
+        {# /refs：審計 R4，整個板塊已鎖到 admin/creator（views_refs.py 用 roles.admin_only）。
+           導航也必須同步隱藏——否則 student 看得見入口、點進去吃 404，既難看又泄露板塊存在。#}
+        {% if is_admin and can_see('refs') %}<a href="{{ url_for('refs.page') }}" class="nav-restricted {{ 'active' if request.endpoint and request.endpoint.startswith('refs.') }}">{{ t('nav_refs') }} <span class="lock-dot" title="{{ t('restricted_tip') }}">⚠</span></a>{% endif %}
         {% if can_see('srs') %}<a href="/static/reader/srs.html">{{ t('nav_srs') }}</a>{% endif %}
         {% if can_see('drill') %}<a href="/static/reader/drill.html">{{ t('nav_drill') }}</a>{% endif %}
         {% if can_see('loanwords') %}<a href="{{ url_for('loanwords.browse') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('loanwords.') }}">{{ t('nav_loanwords') }}</a>{% endif %}
@@ -52,8 +54,12 @@
         <a href="{{ url_for('main.roadmap') }}" class="{{ 'active' if request.endpoint=='main.roadmap' }}">{{ t('nav_roadmap') }}</a>
         <a href="{{ url_for('main.about') }}" class="{{ 'active' if request.endpoint in ['main.about','main.about_doc'] }}">{{ t('nav_about') }}</a>
         <a href="{{ url_for('contact.board') }}" class="{{ 'active' if request.endpoint=='contact.board' }}">{{ t('nav_contact') }}</a>
-        {% if current_user['is_admin'] %}
+        {# ⚠ 這裏原本讀 current_user['is_admin'] —— 資料庫旗標，正是 2026-08-01 漏洞的形狀。
+           路由本身有 admin_required 擋着所以沒被提權，但導航會對 DB 裏 is_admin=1 的人
+           亮出後台入口，與 roles.py 的判斷不一致。改用 context 注入的 is_admin。#}
+        {% if is_admin %}
         <a href="{{ url_for('admin.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin.') }}">{{ t('nav_admin') }}</a>
+        <a href="{{ url_for('reports.content_status') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('reports.') }}">{{ t('nav_reports') }}</a>
         {% endif %}
         <a href="{{ url_for('main.preferences') }}" class="nav-prefs{{ ' active' if request.endpoint=='main.preferences' }}" title="{{ t('nav_prefs') }}">⚙</a>
         <span class="who">{{ current_user['username'] }}</span>

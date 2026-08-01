@@ -6,12 +6,17 @@
   <span class="badge {{ cls }}">{{ status_label(status) }}</span>
 {% endmacro %}
 
+{# 受限標誌：統一定義在 templates/_restricted.html，dictionaries.html 用同一個，
+   別在各頁自己發明樣式。只有 admin/creator 會看到受限項目，故此標誌實際只對他們渲染。#}
+{% from "_restricted.html" import restricted_badge, restricted_class with context %}
+
 {% block body %}
 <div class="wrap">
   <div class="page-head">
     <p class="kicker">{{ t('lib_total').replace('{n}', total|string) }}</p>
     <h1>{{ t('lib_h') }}</h1>
     <p class="lede">{{ t('lib_lede') }}</p>
+    {% if is_admin %}<p class="restricted-note">{{ t('restricted_note') }}</p>{% endif %}
   </div>
 
   {% if html_books %}
@@ -20,12 +25,13 @@
     <p class="cnt">{{ html_books|length }} {{ t('unit_book') }}</p>
     <div class="book-grid">
       {% for b in html_books %}
-      <a class="book-card" href="{{ url_for('main.study_book', slug=b.slug) }}">
+      <a class="book-card{{ restricted_class(b.slug, 'html_book') }}" href="{{ url_for('main.study_book', slug=b.slug) }}">
         <div class="bt">{{ b.title }}</div>
         {% if b.subtitle %}<div class="bs">{{ b.subtitle }}</div>{% endif %}
         <div class="ba">{{ b.author }}{% if b.year %} · {{ b.year }}{% endif %}</div>
         <div class="bm">
           {{ badge(b.status) }}
+          {{ restricted_badge(b.slug, 'html_book') }}
         </div>
       </a>
       {% endfor %}
@@ -39,13 +45,14 @@
     <p class="cnt">{{ books|length }} {{ t('unit_book') }}</p>
     <div class="book-grid">
       {% for b in books %}
-      <a class="book-card" href="{{ url_for('main.reader', slug=b.slug) }}">
+      <a class="book-card{{ restricted_class(b.slug, 'book') }}" href="{{ url_for('main.reader', slug=b.slug) }}">
         <div class="bt">{{ b.title }}</div>
         {% if b.subtitle %}<div class="bs">{{ b.subtitle }}</div>{% endif %}
         <div class="ba">{{ b.author }}{% if b.year %} · {{ b.year }}{% endif %}</div>
         <div class="bm">
           {{ badge(b.status) }}
           {% if b.pages %}<span class="pp">{{ b.pages }} {{ t('unit_page') }}</span>{% endif %}
+          {{ restricted_badge(b.slug, 'book') }}
         </div>
       </a>
       {% endfor %}

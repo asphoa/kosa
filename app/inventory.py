@@ -1,0 +1,408 @@
+"""內容版權清冊——**分類與鎖定共用的單一權威來源**。
+
+為什麼有這個文件
+------------------------------------------------
+2026-08-01 第一輪修復時，「哪些內容要鎖」是直接寫在 `roles.py` 的三個 frozenset 裏的，
+只有 slug、沒有依據。這樣有兩個問題：
+
+1. 依據散在 Obsidian 審計報告裏，代碼側看不到，改的人無從判斷某項該不該留；
+2. 「鎖不鎖」與「報表怎麼分類」如果各維護一份清單，遲早兜不上——
+   典型下場是報表說某本沒問題、實際卻鎖着（或反過來，更糟）。
+
+所以本文件是**唯一一份逐項清冊**：每項帶 `status`（三分類）＋ `basis`（版權依據）
+＋可選 `caveat`（未履行義務／待核事項）。
+
+- `roles.RESTRICTED_*` 由本文件 **派生**（`restricted_slugs()`），不再手寫；
+- `/reports/content` 報表也讀本文件渲染。
+
+改動內容時只需改這裏一處，鎖定與報表自動同步。
+
+三分類（對應 260709a 版権審計的 🔴 / 🟢 / 🟢-原創）
+------------------------------------------------
+- ``RESTRICTED``：在版權、無許可 → creator/admin 之外一律 404。
+- ``CLEAR``：公有領域，或開放授權且照原樣使用、義務已履行的第三方內容。
+  帶 ``caveat`` 的仍算 CLEAR，但報表會單獨標出「有待辦」。
+- ``AI``：我們自己做的東西——原創教材、AI 翻譯、AI 合成音頻、OCR 校理文本。
+  與 CLEAR 的區別是「自製」而非「照搬第三方」。
+
+依據來源＝Obsidian `000_Claude/40_網站與平台/260709a-kosa版権審計-分級清單與處置.md`。
+本文件只負責落地，不重做法律判斷；審計改判時同步改這裏。
+"""
+
+RESTRICTED = "restricted"
+CLEAR = "clear"
+AI = "ai"
+
+STATUS_ORDER = [RESTRICTED, CLEAR, AI]
+
+# 三分類的展示標籤（zh / en / th），報表模板用。
+STATUS_LABELS = {
+    RESTRICTED: {"zh": "有版權問題", "en": "Restricted", "th": "มีปัญหาลิขสิทธิ์"},
+    CLEAR:      {"zh": "無問題", "en": "Clear", "th": "ไม่มีปัญหา"},
+    AI:         {"zh": "我們自己生成", "en": "Our own / AI-generated", "th": "ผลิตเอง / AI"},
+}
+
+UNCLASSIFIED = "unclassified"   # 清冊裏查不到的新內容，報表單列一區提醒補分類
+
+
+def entry(status, basis, caveat=None):
+    """造一條清冊記錄。報表為動態內容（如膠囊庫逐篇）現造記錄時也用它。"""
+    return {"status": status, "basis": basis, "caveat": caveat}
+
+
+_e = entry   # 下面幾百行表格用短名，讀起來才不會被樣板字擠掉重點
+
+
+# ============================================================
+#  詞典（dict）——對應 dict_catalog.json 的 dicts 鍵
+# ============================================================
+
+DICTS = {
+    # ── 🔴 R2/R3 在版權 ──────────────────────────────────────
+    "royal_institute_2011": _e(
+        RESTRICTED,
+        "R3。ORST 持版權，泰國政府出版物不視為公有（著作權法 §7 只排除法律/判決類），"
+        "保護至 ~2063；源 GitHub 倉庫無 LICENSE、爬取所得，零轉授權。"),
+    "apte_practical_1957": _e(
+        RESTRICTED, "R2。Prasad Prakashan 修訂版自帶新版權；DSAL 頁面印有 © 聲明。"),
+    "apte_practical_1957_th": _e(
+        RESTRICTED, "R2。底本 Apte 1957 在版權 → 泰譯＝其派生作品，需 Prasad Prakashan 許可。"),
+    "edgerton_buddhist_hybrid_1953": _e(
+        RESTRICTED, "R2。Yale UP 1953，有版權 notice，續期則保護至 2048。"),
+    "stchoupak_dictionnaire_1959": _e(
+        RESTRICTED, "R2。Renou 歿 1966 → 法國 life+70 保護至 2036。"),
+    "mani_puranic_encyclopedia_1975": _e(
+        RESTRICTED, "R2。Motilal 1975；印度 life+60 ＋ 出版社版權。"),
+    "mehendale_mahabharata_cultural_index_1993": _e(
+        RESTRICTED, "R2。Mehendale 歿 2020 → 保護至 ~2080。"),
+    "meulenbeld_sanskrit_plants_1974": _e(
+        RESTRICTED, "R2。荷蘭 life+70 → ~2087。"),
+    "sharma_gupta_inscriptions_names_1978": _e(
+        RESTRICTED, "R2。1978，印度 life+60。"),
+    "sircar_indian_epigraphical_glossary_1966": _e(
+        RESTRICTED, "R2。Motilal 1966；Sircar 歿 1985 → ~2045。"),
+
+    # ── 🟢 公有領域辭書（1929 前出版）────────────────────────
+    "monier_williams_1899": _e(CLEAR, "1899 出版，公有領域；數字化層 CDSL（BY-NC-SA 3.0，已署名）。"),
+    "monier_williams_1872": _e(CLEAR, "1872 出版，公有領域；數字化層 CDSL。"),
+    "monier_williams_english_1851": _e(CLEAR, "1851 出版，公有領域；數字化層 CDSL。"),
+    "apte_practical_1890": _e(CLEAR, "1890 出版（未修訂版），公有領域；數字化層 CDSL。"),
+    "apte_student_english_sanskrit_1884": _e(CLEAR, "1884 出版，公有領域；數字化層 CDSL。"),
+    "cappeller_english_1891": _e(CLEAR, "1891 出版，公有領域；數字化層 CDSL。"),
+    "cappeller_woerterbuch_1887": _e(CLEAR, "1887 出版，公有領域；數字化層 CDSL。"),
+    "macdonell_practical_1893": _e(CLEAR, "1893 出版，公有領域；數字化層 CDSL。"),
+    "benfey_1866": _e(CLEAR, "1866 出版，公有領域；數字化層 CDSL。"),
+    "goldstuecker_1856": _e(CLEAR, "1856 出版，公有領域；數字化層 CDSL。"),
+    "wilson_1832": _e(CLEAR, "1832 出版，公有領域；數字化層 CDSL。"),
+    "vaidya_standard_1889": _e(CLEAR, "1889 出版，公有領域；數字化層 CDSL。"),
+    "yates_1846": _e(CLEAR, "1846 出版，公有領域；數字化層 CDSL。"),
+    "lanman_sanskrit_reader_1884": _e(CLEAR, "1884 出版，公有領域；數字化層 CDSL。"),
+    "borooah_english_sanskrit_1877": _e(CLEAR, "1877 出版，公有領域；數字化層 CDSL。"),
+    "boehtlingk_roth_grosses_1855": _e(CLEAR, "1855–1875 出版（PW 大詞典），公有領域；數字化層 CDSL。"),
+    "boehtlingk_kuerzere_fassung_1879": _e(CLEAR, "1879–1889 出版（pw 節縮本），公有領域；數字化層 CDSL。"),
+    "grassmann_woerterbuch_rigveda_1873": _e(CLEAR, "1873 出版，公有領域；數字化層 CDSL。"),
+    "schmidt_nachtraege_1928": _e(CLEAR, "1928 出版（1929 前），公有領域；數字化層 CDSL。"),
+    "burnouf_dictionnaire_1866": _e(CLEAR, "1866 出版，公有領域；數字化層 CDSL。"),
+    "bopp_glossarium_1847": _e(CLEAR, "1847 出版，公有領域；數字化層 CDSL。"),
+    "aufrecht_catalogus_catalogorum_1891": _e(CLEAR, "1891 出版，公有領域；數字化層 CDSL。"),
+    "macdonell_keith_vedic_index_1912": _e(CLEAR, "1912 出版，公有領域（審計 🟢 明列）。"),
+    "soerensen_mahabharata_names_1904": _e(CLEAR, "1904 出版，公有領域。"),
+    "vidyasagara_shabda_sagara_1900": _e(CLEAR, "1900 出版，公有領域。"),
+    "shabdakalpadruma_1886": _e(CLEAR, "1886 出版，公有領域（古典 kośa）。"),
+    "vacaspatya_1873": _e(CLEAR, "1873 出版，公有領域（古典 kośa）。"),
+    "halayudhakosha": _e(CLEAR, "Halāyudha，10 世紀古典 kośa，文本公有領域。"),
+    "abhidhanacintamani": _e(CLEAR, "Hemacandra，12 世紀古典 kośa，文本公有領域。"),
+    "abhidhanacintamani_parisistha": _e(CLEAR, "同上，Pariśiṣṭa 部分。"),
+    "abhidhanacintamani_silonchha": _e(CLEAR, "同上，Śilonchha 部分。"),
+    "boehtlingk_kvn_nachtraege_2022": _e(
+        CLEAR,
+        "底本 Böhtlingk 公有領域；2022 的 KVN 補遺整理＝CDSL 數字化層，"
+        "CC BY-NC-SA 3.0，署名 Cologne 且本站非商業、派生同許可 → 義務已履行。"),
+
+    # ── 🟢 Huet Héritage（LGPLLR，弱 copyleft，可嵌入）──────
+    "huet_heritage_native": _e(
+        CLEAR, "Gérard Huet, Héritage du Sanskrit，LGPLLR；保留其許可與署名即可自由嵌入。"),
+    "huet_heritage_aligned": _e(
+        CLEAR, "同上，本站只做 IAST 對齊重排，未改內容；LGPLLR 署名已列於 /credits。"),
+
+    # ── 🟡 待核作者歿年（審計自陳未定案，先按可用處理並標註）──
+    "fris_sanskrit_czech_russian": _e(
+        CLEAR,
+        "審計列 AMBER：Oldřich Friš 歿 1955，捷克 life+70 → 2026-01-01 起應已 PD。",
+        caveat="審計原文標「待核作者歿年」；歿年若有出入需重判。"),
+    "dikshitar_purana_index_1951": _e(
+        CLEAR,
+        "審計列 AMBER：Dikshitar 歿 1953，印度 life+60 → 已 PD。",
+        caveat="審計原文標「在泰/印已 PD 或待核」，未逐項定案。"),
+    "ramasubba_sastri_krdantarupamala_1965": _e(
+        CLEAR,
+        "審計列 AMBER：1965，泰國 life+50 下多半已 PD。",
+        caveat="作者歿年未核；歐美讀者視角下風險未清，建議補查後定案。"),
+
+    # ── 🟢 我們自己生成 ──────────────────────────────────────
+    "monier_williams_1899_th": _e(
+        AI,
+        "底本 MW-1899 為公有領域 → 我們的 AI 泰譯本由我們持版權（禮節上署名 Cologne）。"
+        "19.16 萬條，Gemini 全量翻譯 ＋ 結構化 QC。"),
+    "huet_heritage_aligned_en": _e(
+        AI, "Huet 詞條（LGPLLR）之上我們自製的英文對齊層；保留 Huet 署名與許可。"),
+    "huet_heritage_aligned_th": _e(
+        AI, "Huet 詞條（LGPLLR）之上我們自製的泰文翻譯層；保留 Huet 署名與許可。"),
+}
+
+
+# ============================================================
+#  OCR 整書（book）——對應 catalog.json 的 books 鍵
+# ============================================================
+
+BOOKS = {
+    # ── 🔴 R1 歐美在版權 ────────────────────────────────────
+    "Goldman_Devavanipravesika": _e(
+        RESTRICTED, "R1。Goldman 1999, UC Berkeley；作者健在，© 至 2094+。"),
+    "Ruppel_Cambridge_Intro": _e(
+        RESTRICTED, "R1。Ruppel 2017, CUP；作者健在，出版社活躍。"),
+    "Pancatantra_Olivelle": _e(
+        RESTRICTED, "R1。Olivelle 譯 2006, OUP；譯本自帶新版權，譯者健在——審計判風險最高。"),
+    "Salomon_Indian_Epigraphy": _e(
+        RESTRICTED, "R1。Salomon 1998, OUP；作者健在。"),
+    "Deshpande_Sanskrit_Primer": _e(
+        RESTRICTED, "R1。Deshpande 1999, U Michigan；作者健在。"),
+    "Mayrhofer_Sanskrit_Grammar_Alabama_1972": _e(
+        RESTRICTED, "R1。Mayrhofer 歿 2011 ＋ Ford 譯本自帶版權。"),
+    "Mayrhofer_Sanskrit_Grammatik_German": _e(
+        RESTRICTED, "R1。1978；Mayrhofer 歿 2011。"),
+    "Mayrhofer_BandI": _e(
+        RESTRICTED, "R1。EWAia Band I 1992, Carl Winter；歿 2011，出版社活躍。"),
+    "Mayrhofer_BandII": _e(
+        RESTRICTED, "R1。EWAia Band II 1996, Carl Winter。"),
+    "Goto_2013": _e(
+        RESTRICTED, "R1。Gotō, Old Indo-Aryan Morphology 2013；作者健在。"),
+    "tys": _e(
+        RESTRICTED, "R1。Coulson, Teach Yourself Sanskrit 2003 修訂版（Gombrich & Benson 修訂自帶新版權）。"),
+    "assimil": _e(
+        RESTRICTED, "R1。Balbir, Le sanskrit (Assimil) 2013；作者健在，Assimil 活躍。"),
+    "spoken_sanskrit": _e(
+        RESTRICTED, "R1。Chaturvedi, Spoken Sanskrit 1995；現代作品。"),
+
+    # ── 🔴 R1 泰文教材（泰國 life+50，均為現代書）──────────
+    "BeginningSanskrit1_Ravi_Thai": _e(
+        RESTRICTED, "R1。เริ่มเรียนภาษาสันสกฤต ๑（ระวี จันทร์ส่อง），現代泰文書。"),
+    "Sanskrit_Basic_MCRU": _e(
+        RESTRICTED, "R1。สันสกฤตพื้นฐาน（มหาจุฬาลงกรณราชวิทยาลัย），現代泰文書。"),
+    "Sanskrit_LitHistory_Thai": _e(
+        RESTRICTED, "R1。ประวัติวรรณคดีสันสกฤต，現代泰文書。"),
+    "SKT_Thai_1-5": _e(RESTRICTED, "R1。แบบเรียนภาษาสันสกฤต（ศ. วิสุทธ์），現代泰文教材。"),
+    "SKT_Thai_6-10": _e(RESTRICTED, "R1。同上。"),
+    "SKT_Thai_11-15": _e(RESTRICTED, "R1。同上。"),
+    "SKT_Thai_16-20": _e(RESTRICTED, "R1。同上。"),
+    "SKT_Thai_21-25": _e(RESTRICTED, "R1。同上。"),
+    "SKT_Thai_26-30": _e(RESTRICTED, "R1。同上。"),
+    "SKT_Thai_31-34": _e(RESTRICTED, "R1。同上。"),
+
+    # ── 🔴 St James 教材的 OCR 全文版（2026-08-01 第二輪補鎖）──
+    # ⚠ 第一輪只鎖了 html_books 裏的泰語互動學習版（*_TH），這 7 個 OCR 全文目錄
+    #   同屬審計 R1 的「St James 教材 7 本」，卻仍對 student 開放——同一批書、
+    #   兩套 slug，鎖了一套漏了一套。
+    "StJames_Stories_of_Krishna_1": _e(
+        RESTRICTED, "R1。St James School ~1997 倫敦，機構版權，UK life+70。（OCR 全文版）"),
+    "StJames_Stories_of_Krishna_2": _e(RESTRICTED, "R1。同上。（OCR 全文版）"),
+    "StJames_Story_of_Rama_1": _e(RESTRICTED, "R1。同上。（OCR 全文版）"),
+    "StJames_Story_of_Rama_2": _e(RESTRICTED, "R1。同上。（OCR 全文版）"),
+    "StJames_Mahabharata_1": _e(RESTRICTED, "R1。同上。（OCR 全文版）"),
+    "StJames_Mahabharata_2": _e(RESTRICTED, "R1。同上。（OCR 全文版）"),
+    "StJames_Mahabharata_3": _e(RESTRICTED, "R1。同上。（OCR 全文版）"),
+
+    # ── 🔴 2026-08-01 用戶拍板補鎖：歐美仍受保護、審計未判 RED 者 ──
+    "Renou_Grammaire_Vedique": _e(
+        RESTRICTED,
+        "審計附錄：Renou《Grammaire védique》1952，Renou 歿 1966 → 法國/歐盟 life+70 "
+        "保護至 2036。泰國 life+50 下已 PD，但對歐美讀者仍受保護 → 用戶拍板從嚴鎖定。"),
+    "Hauschild_Register": _e(
+        RESTRICTED,
+        "審計附錄：Hauschild 1964，歿 1972 → 歐盟 life+70 保護至 2042。"
+        "泰國已 PD、歐美未 PD → 從嚴鎖定。"),
+    "Wackernagel_BandII2": _e(
+        RESTRICTED,
+        "審計附錄：AiG II,2（1957），Debrunner 歿 1958 → 歐盟保護至 2028；"
+        "美國 1957 有 notice 亦仍在保護期 → 從嚴鎖定。"),
+
+    # ── 🔴 版本存疑，先鎖後查（用戶選「先鎖」而非「先查」）──
+    "Stenzler_Elementarbuch_1868": _e(
+        RESTRICTED,
+        "審計 🟢 條目自帶警告「⚠須確認供的是早期版非近代修訂版」。"
+        "Stenzler 1868 底本已 PD，但近代修訂版（Pischel/Geldner 續修至 20 世紀）另有版權；"
+        "本站這一份是哪個印次未核 → 用戶決定先按受限處理。",
+        caveat="待核：核實所供 PDF 的實際版次／印次；若確為 1868 早期版可改判 CLEAR。"),
+    "Kalidasa_Meghaduta_Kale_1947": _e(
+        RESTRICTED,
+        "審計 🟢 寫的是「Kale《Meghadūta》1926 版底 PD」，但本站目錄名標 1947——"
+        "1947 印次的注釋/導論若有增補則自帶版權，且 Kale 歿年未核。"
+        "版本對不上 → 用戶決定先按受限處理。",
+        caveat="待核：確認本站這一份是 1926 版重印還是 1947 增訂版；前者可改判 CLEAR。"),
+
+    # ── 🟢 公有領域 ──────────────────────────────────────────
+    "Lanman_Sanskrit_Reader_1884": _e(CLEAR, "1884 出版，公有領域（審計 🟢 明列）。"),
+    "Buhler_Leitfaden_1883": _e(CLEAR, "Bühler 1883，公有領域（審計 🟢 明列）。"),
+    "Wackernagel_BandI": _e(CLEAR, "AiG Band I 1896，公有領域（審計 🟢 明列）。"),
+    "Wackernagel_BandII1": _e(
+        CLEAR, "AiG II,1（1930）；審計附錄：自 2026-01-01 起美國亦入公有領域。"),
+    "Wackernagel_BandIII": _e(
+        CLEAR, "AiG III（1930）；同上，2026-01-01 起美國亦入公有領域。"),
+    "Perry_A_Sanskrit_Primer": _e(CLEAR, "Perry 1936；審計 🟢 明列為公有領域書。"),
+    "Higher_Sanskrit_Grammar_MR_Kale": _e(
+        CLEAR, "Kale《Higher Sanskrit Grammar》1894 底本已 PD（審計 🟢 明列）。"),
+}
+
+
+# ============================================================
+#  HTML 學習版（html_book）——對應 catalog.json 的 html_books 鍵
+# ============================================================
+
+_STJAMES_TH_BASIS = (
+    "R1。St James School 教材 ~1997 倫敦，機構版權，UK life+70；"
+    "整書供學生正是審計點名的核心暴露。本泰語互動學習版為其派生。")
+
+HTML_BOOKS = {
+    "StJames_Stories_of_Krishna_1_TH": _e(RESTRICTED, _STJAMES_TH_BASIS),
+    "StJames_Stories_of_Krishna_2_TH": _e(RESTRICTED, _STJAMES_TH_BASIS),
+    "StJames_Story_of_Rama_1_TH": _e(RESTRICTED, _STJAMES_TH_BASIS),
+    "StJames_Story_of_Rama_2_TH": _e(RESTRICTED, _STJAMES_TH_BASIS),
+    "StJames_Mahabharata_1_TH": _e(RESTRICTED, _STJAMES_TH_BASIS),
+    "StJames_Mahabharata_2_TH": _e(RESTRICTED, _STJAMES_TH_BASIS),
+    "StJames_Mahabharata_3_TH": _e(RESTRICTED, _STJAMES_TH_BASIS),
+}
+
+
+# ============================================================
+#  /refs 語義檢索語料（section 級，非 item 級）
+# ============================================================
+#  審計 R4：十本參考書的片段檢索。用戶拍板整個板塊鎖到 admin/creator，
+#  故 views_refs.py 三個路由全掛 roles.admin_only；此處僅供報表逐本說明。
+#  （其中 4 本本身已 PD，但功能整體鎖定，故一併列在受限區並註明。）
+
+REFS_SECTION_BASIS = (
+    "審計 R4：10 部二手參考書的語義檢索片段（13,954 塊）。多數為 all-rights-reserved "
+    "現代語法/詞源書，暴露程度取決於返回片段量；用戶拍板整個 /refs 板塊鎖到 admin/creator。")
+
+REFS_BOOKS = {
+    "Mayrhofer_BandI": _e(RESTRICTED, "EWAia I 1992, Carl Winter；在版權（同 R1）。2,325 塊。"),
+    "Mayrhofer_BandII": _e(RESTRICTED, "EWAia II 1996, Carl Winter；在版權（同 R1）。2,353 塊。"),
+    "Salomon_Indian_Epigraphy": _e(RESTRICTED, "Salomon 1998, OUP；在版權（同 R1）。1,628 塊。"),
+    "Renou_Grammaire_Vedique": _e(RESTRICTED, "Renou 1952；歿 1966，歐盟保護至 2036。775 塊。"),
+    "Wackernagel_BandII2": _e(RESTRICTED, "AiG II,2 1957；Debrunner 歿 1958，歐盟保護至 2028。668 塊。"),
+    "Kalidasa_Meghaduta_Kale_1947": _e(RESTRICTED, "Kale 1947 印次，版本存疑，先按受限處理。863 塊。"),
+    "Lanman_Sanskrit_Reader_1884": _e(
+        CLEAR, "1884，本身已公有領域；隨 /refs 板塊一併鎖定，非因其自身版權。4,465 塊。"),
+    "Wackernagel_BandI": _e(
+        CLEAR, "AiG I 1896，已公有領域；隨板塊鎖定。278 塊。"),
+    "Wackernagel_BandII1": _e(
+        CLEAR, "AiG II,1 1930，2026 起美國亦 PD；隨板塊鎖定。274 塊。"),
+    "Wackernagel_BandIII": _e(
+        CLEAR, "AiG III 1930，2026 起美國亦 PD；隨板塊鎖定。325 塊。"),
+}
+
+
+# ============================================================
+#  非 slug 的第三方資源與自製資產（報表第三塊，逐項列許可與義務）
+# ============================================================
+#  這些不是「一本書一個 slug」的東西（語法分析層、音頻、字體、數據集…），
+#  無法從目錄掃出來，故在此聲明。改動上游來源時同步改這裏。
+
+RESOURCES = [
+    # ── 🔴 尚未處置的在版權數據 ─────────────────────────────
+    {"key": "loanwords_th_defs", "name": "泰-梵借詞表的泰文釋義欄（gloss_th / JSON th 欄）",
+     **_e(RESTRICTED,
+          "R3 株連：這批逐字釋義與皇家學術院詞典 2011 同源（chameleonTK 爬取），"
+          "ORST 版權完整。審計處置意見＝刪除逐字定義、只留「哪個泰詞源自哪個梵詞」的事實派生。",
+          caveat="⚠ 尚未處置。CSV 5,041 條 gloss_th、learn 站 JSON 4,845 條 th 仍在線，"
+                 "且 /learn/ 靜態站無登錄牆。這是審計自列的最緊 RED，需用戶決定刪除或重建方式。")},
+
+    # ── 🟢 開放授權、義務已履行的第三方 ────────────────────
+    {"key": "dcs", "name": "DCS 逐詞語法分析（Reader ~270 部）",
+     **_e(CLEAR, "Digital Corpus of Sanskrit (Oliver Hellwig)，CC BY 4.0——僅需署名，無 NC/SA。"
+                 "/credits 已列持久署名行 → 義務已履行。")},
+    {"key": "cdsl", "name": "CDSL 詞典數字化層（dict.sqlite / MDX 的掃描與 XML）",
+     **_e(CLEAR, "CC BY-NC-SA 3.0（© The Sanskrit Library & Thomas Malten）。"
+                 "已署名 Cologne、本站非商業、派生同許可分發 → 義務已履行。"
+                 "⚠ 徽章範圍已收窄為「僅覆蓋公有領域辭書的數字化層」，不蓋在版權源典上。")},
+    {"key": "huet", "name": "Huet, Héritage du Sanskrit ＋衍生變格變位表",
+     **_e(CLEAR, "LGPLLR（LGPL 式弱 copyleft）。保留 Huet 許可與署名即可嵌入更大站點 → 已履行。")},
+    {"key": "cbeta", "name": "CBETA 漢傳佛典",
+     **_e(CLEAR, "CC BY-NC-SA 3.0 TW。署名 CBETA ＋原始版權、非商業、同許可、保留版本記、不改動 → 已履行。")},
+    {"key": "suttacentral", "name": "SuttaCentral（Sujato 英譯 ＋ Mahāsaṅgīti 巴利）",
+     **_e(CLEAR, "CC0，無條件——審計評為最優。",
+          caveat="須確認巴利讀本用的確是 Sujato 譯；若混入 Bhikkhu Bodhi/Wisdom 譯文則為 NC-ND，另判。")},
+    {"key": "mmk_batchelor", "name": "MMK 英譯（Batchelor / WisdomLib）",
+     **_e(CLEAR, "CC BY-NC-SA 3.0。署名 Batchelor ＋ WisdomLib、非商業、派生同許可 → 已履行。")},
+    {"key": "bodhisvara", "name": "BodhiSvara MMK 真人誦讀（~27 mp3）",
+     **_e(CLEAR, "CC BY-NC-ND 4.0。可原樣托管串流、非商業、署名 Prof. Kashinath Nyaupane。"
+                 "禁改＝只能整章播放，本站已按章播放 → 已履行。")},
+    {"key": "gretil", "name": "GRETIL 梵語原文",
+     **_e(CLEAR, "條款＝限學術非商業 ＋ 禮節署名；文本本身為古籍公有領域 → 已滿足。")},
+    {"key": "itihasa_vidyut_aksharamukha", "name": "Itihasa / Vidyut / Aksharamukha",
+     **_e(CLEAR, "Apache-2.0 / MIT / AGPL（僅軟件，轉寫輸出自由）→ 無障礙。")},
+
+    # ── 🟡 開放授權但義務未完成／須隔離 ────────────────────
+    {"key": "fonts_ofl", "name": "打包字體 Gentium Plus / Charis SIL / Noto",
+     **_e(CLEAR, "SIL OFL 1.1：可自由打包再分發，但須隨字體附 OFL 全文 ＋ SIL 版權聲明。",
+          caveat="⚠ 義務未完成：字體目錄仍缺 OFL.txt（審計待辦 #3，本輪未動）。")},
+    {"key": "mitra_parallel", "name": "MITRA-parallel 對齊數據集",
+     **_e(CLEAR, "CC BY-SA 4.0（非 NC）。署名 Dharmamitra ＋ ShareAlike。",
+          caveat="⚠ 與站點 BY-NC-SA 池不兼容，須作為獨立署名資產隔離，不可併入本站「改編作」。")},
+    {"key": "stroke_order", "name": "Wikimedia 筆順 GIF 派生中線（stroke-order.js）",
+     **_e(CLEAR, "Opiaterein = CC BY 3.0；JackPotte = CC BY-SA 3.0/GFDL。已署名。",
+          caveat="⚠ BY-SA 部分派生數據須以 BY-SA 分發並隔離。")},
+    {"key": "wiktionary_glosses", "name": "借詞表英文注（含 Wiktionary 殘留）",
+     **_e(CLEAR, "Wiktionary CC BY-SA ＋ GFDL。",
+          caveat="⚠ 須署名 Wiktionary ＋ ShareAlike，或剝離該欄；目前兩者皆未做。")},
+
+    # ── 🟢 我們自己生成 ────────────────────────────────────
+    {"key": "capsule", "name": "膠囊庫教學法教材（三語）",
+     **_e(AI, "我們的原創教材，你持版權，CC BY-NC-SA 4.0 自由發布。逐篇見下方膠囊庫清單。")},
+    {"key": "decoder", "name": "Decoder 卡 · 結晶課 · vocab/morph 教學注",
+     **_e(AI, "審計 🟢「你的原創」子區塊明列；你持版權。")},
+    {"key": "learn_lessons", "name": "/learn 學期一全集 40 課頁（中英泰）",
+     **_e(AI, "原創課程內容 ＋ AI 三語化；你持版權。")},
+    {"key": "matcha_audio", "name": "Matcha-TTS 合成音頻（Gītā 第二章、Nala、課句、字母音）",
+     **_e(AI, "底本梵語古籍 PD ＋ Matcha 引擎 MIT ＋ 機器輸出版權極薄 → 作為自有資產自由使用。")},
+    {"key": "ocr_text", "name": "OCR 校理文本（公有領域書的雙源互校成品）",
+     **_e(AI, "對 PD 底本的數字化與校理成果，屬本站原創編輯層；底本本身無版權障礙。")},
+    {"key": "site_code", "name": "站點代碼與 UI 文案",
+     **_e(AI, "你持版權；審計建議代碼另立 AGPL-3.0 或 MIT，與內容許可分開。")},
+    {"key": "nala_reader", "name": "Nala 初學閱讀版（MBh 3.49–78 全 943 頌）",
+     **_e(AI, "文本 PD ＋ 語法分析 DCS(BY 4.0) ＋ 英譯自製 → 無第三方障礙。")},
+    {"key": "vector_search", "name": "梵語語義檢索（MITRA-E 嵌入 DCS）",
+     **_e(AI, "我們自建的索引；底層 DCS 為 BY 4.0，MITRA 模型輸出依 Gemma Terms 已署名。")},
+]
+
+
+# ============================================================
+#  派生視圖（roles.py 與報表共用）
+# ============================================================
+
+_KIND_TABLES = {
+    "dict": DICTS,
+    "book": BOOKS,
+    "html_book": HTML_BOOKS,
+}
+
+
+def table(kind):
+    """某內容種類的完整清冊（slug → {status, basis, caveat}）。"""
+    return _KIND_TABLES.get(kind, {})
+
+
+def restricted_slugs(kind):
+    """該種類中被判為受限的 slug 集合——`roles.RESTRICTED_*` 由此派生。"""
+    return frozenset(s for s, e in _KIND_TABLES.get(kind, {}).items()
+                     if e["status"] == RESTRICTED)
+
+
+def lookup(kind, slug):
+    """查單項；清冊裏沒有的返回 UNCLASSIFIED 佔位（報表會單列提醒補分類）。"""
+    entry = _KIND_TABLES.get(kind, {}).get(slug)
+    if entry:
+        return entry
+    return {"status": UNCLASSIFIED,
+            "basis": "尚未列入版權清冊——新增內容請補進 app/inventory.py 後再判定。",
+            "caveat": None}

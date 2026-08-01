@@ -50,7 +50,8 @@
     {% else %}
       <a href="{{ url_for('loanwords.review', only='todo') }}">{{ t('rv_only_todo') }}</a>
     {% endif %}
-    {% if current_user['is_admin'] %}
+    {# 同 base.html：不讀資料庫 is_admin 旗標，用 roles 算出來的 context 變量。#}
+    {% if is_admin %}
       <a href="{{ url_for('loanwords.review_export') }}">↓ {{ t('rv_export') }}</a>
     {% endif %}
   </div>

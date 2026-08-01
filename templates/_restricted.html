@@ -1,0 +1,23 @@
+{# 受限內容的視覺標誌——全站統一的一份，別在各列表頁各寫一套。
+
+   用法：
+     {% from "_restricted.html" import restricted_badge, restricted_class with context %}
+     <a class="book-card{{ restricted_class(b.slug, 'book') }}">…{{ restricted_badge(b.slug, 'book') }}</a>
+
+   `with context` 是必須的——兩個 macro 都要用 context processor 注入的
+   `is_restricted` / `restricted_basis` / `t`，不帶 context 匯入會拿不到。
+
+   為什麼只給 admin 看：受限項目對 student 與匿名訪客根本不出現在列表裏
+   （content.py 那層已濾掉），所以這個標誌天然只對 creator/admin 渲染。
+   它解決的不是權限問題，是「admin 自己瀏覽時，受限品和正常內容混在一起認不出來」。
+#}
+
+{%- macro restricted_class(slug, kind) -%}
+{%- if is_restricted(slug, kind) %} is-restricted{% endif -%}
+{%- endmacro -%}
+
+{%- macro restricted_badge(slug, kind) -%}
+{%- if is_restricted(slug, kind) -%}
+<span class="badge restricted" title="{{ restricted_basis(slug, kind) }}">⚠ {{ t('restricted_badge') }}</span>
+{%- endif -%}
+{%- endmacro -%}

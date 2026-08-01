@@ -1,11 +1,16 @@
 {% extends "base.html" %}
 {% block title %}{{ t('dict_pagetitle') }} · {{ SITE_TITLE }}{% endblock %}
+
+{# 受限標誌與 library.html 共用同一份定義，別另寫樣式。#}
+{% from "_restricted.html" import restricted_badge, restricted_class with context %}
+
 {% block body %}
 <div class="wrap">
   <div class="page-head">
     <p class="kicker">{{ t('dict_count').replace('{n}', total|string) }}</p>
     <h1>{{ t('dict_h') }}</h1>
     <p class="lede">{{ t('dict_lede') }}</p>
+    {% if is_admin %}<p class="restricted-note">{{ t('restricted_note') }}</p>{% endif %}
   </div>
 
   <!-- 字體 -->
@@ -52,9 +57,9 @@
       </thead>
       <tbody>
         {% for d in books %}
-        <tr>
+        <tr class="{{ restricted_class(d.slug, 'dict') | trim }}">
           <td>
-            <div class="dt">{{ d.title }}</div>
+            <div class="dt">{{ d.title }} {{ restricted_badge(d.slug, 'dict') }}</div>
             {% if d.note %}<div class="dn">{{ d.note }}</div>{% endif %}
             {% set pv = preview_manifest.get(d.slug) %}
             {% if pv and pv.found %}

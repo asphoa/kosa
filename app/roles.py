@@ -28,17 +28,20 @@
 - **student**：其餘所有登錄帳號（含現有的 `khan`）。看不到受限內容。
 - **anon**：未登錄。等同 student，另受各路由自身的 `login_required` 管。
 
-給將來 /reports 用
+兩個 admin 裝飾器怎麼選
 ------------------------------------------------
-直接 `from .roles import admin_required` 掛在路由上，或在模板/邏輯裏用
-`roles.is_admin(user)`。**不要再開第二套白名單環境變量**——一套 `CORPUS_ADMINS`
-管到底，否則又會出現「兩套機制互不知情」的坑。
+- `admin_required`：站務頁（/admin）。匿名 → 跳登錄頁，student → 404。
+- `admin_only`：受版權管制的頁（/refs、/reports/content）。**匿名也 404**，
+  不泄露路徑存在性。
+
+在模板/邏輯裏判角色一律用 `roles.is_admin(user)`。**不要再開第二套白名單環境變量**
+——一套 `CORPUS_ADMINS` 管到底，否則又會出現「兩套機制互不知情」的坑。
 """
 import functools
 
 from flask import g, has_request_context, redirect, url_for, request, abort
 
-from . import config
+from . import config, inventory
 
 ROLE_ANON = "anon"
 ROLE_STUDENT = "student"
@@ -48,66 +51,20 @@ ROLE_CREATOR = "creator"
 
 # ============================================================
 #  受限內容清單（🔴RED：在版權、無許可）
-#  依據＝Obsidian 260709a-kosa版権審計 的 R1 / R2 兩節，版權判斷已定稿，
-#  本文件只負責落地存取控制，不重做法律判斷。
 #  這裏列出的 slug：creator / admin 可訪問，其餘一律 **404**
 #  （不是 403、不是跳登錄頁——不讓 student 與匿名訪客知道它存在）。
 # ============================================================
+#
+# ⚠ 2026-08-01 第二輪改動：這三個集合**不再手寫**，由 `app/inventory.py` 的
+#   逐項清冊派生。原因是同一批 slug 曾要維護兩份——一份決定「鎖不鎖」、
+#   一份供報表分類——兩份遲早兜不上，而兜不上的方向多半是「報表說沒問題、
+#   實際卻在裸奔」。現在鎖定與報表吃同一份資料，改內容只改 inventory.py。
+#
+#   版權依據（每項為什麼在這裏）也一併寫在 inventory.py，不再散落在註釋裏。
 
-# R2：在版權詞典（修訂版／編纂版自帶版權，CDSL 的 BY-NC-SA 不能對抗這些出版社）。
-# 其餘 40 本公有領域詞典維持現狀，對所有登錄用戶開放。
-RESTRICTED_DICTS = frozenset({
-    "royal_institute_2011",                      # R3 泰國皇家學術院詞典 2011（最緊）
-    "apte_practical_1957",                       # Prasad Prakashan 修訂版
-    "apte_practical_1957_th",                    # 上者的泰譯＝派生作品
-    "edgerton_buddhist_hybrid_1953",             # Yale UP
-    "stchoupak_dictionnaire_1959",               # Renou 歿 1966 → 法國保護至 2036
-    "mani_puranic_encyclopedia_1975",            # Motilal
-    "mehendale_mahabharata_cultural_index_1993",
-    "meulenbeld_sanskrit_plants_1974",
-    "sharma_gupta_inscriptions_names_1978",
-    "sircar_indian_epigraphical_glossary_1966",  # Motilal
-})
-
-# R1（HTML 學習版）：St James 教材 7 本，~1997 倫敦，機構版權，UK life+70。
-RESTRICTED_HTML_BOOKS = frozenset({
-    "StJames_Mahabharata_1_TH",
-    "StJames_Mahabharata_2_TH",
-    "StJames_Mahabharata_3_TH",
-    "StJames_Stories_of_Krishna_1_TH",
-    "StJames_Stories_of_Krishna_2_TH",
-    "StJames_Story_of_Rama_1_TH",
-    "StJames_Story_of_Rama_2_TH",
-})
-
-# R1（OCR 閱讀庫整書）：CONTENT_ROOT 下的目錄名。登錄牆只降被發現概率，
-# 不構成合法抗辯；整書複制在合理使用裏權重最差，故一併鎖進 creator/admin 層。
-RESTRICTED_BOOKS = frozenset({
-    "Goldman_Devavanipravesika",                 # Goldman 1999, UC Berkeley
-    "Ruppel_Cambridge_Intro",                    # Ruppel 2017, CUP
-    "Pancatantra_Olivelle",                      # Olivelle 譯 2006, OUP（風險最高）
-    "Salomon_Indian_Epigraphy",                  # Salomon 1998, OUP
-    "Deshpande_Sanskrit_Primer",                 # Deshpande 1999, U Michigan
-    "Mayrhofer_Sanskrit_Grammar_Alabama_1972",   # Ford 譯本自帶版權
-    "Mayrhofer_Sanskrit_Grammatik_German",       # 1978
-    "Mayrhofer_BandI",                           # EWAia I 1992, Carl Winter
-    "Mayrhofer_BandII",                          # EWAia II 1996, Carl Winter
-    "Goto_2013",                                 # Gotō, Old Indo-Aryan Morphology
-    "tys",                                       # Coulson, Teach Yourself Sanskrit 2003
-    "assimil",                                   # Balbir, Le sanskrit (Assimil) 2013
-    "spoken_sanskrit",                           # Chaturvedi, Spoken Sanskrit 1995
-    # 泰文教材（泰 life+50，均為現代書）
-    "BeginningSanskrit1_Ravi_Thai",              # เริ่มเรียนภาษาสันสกฤต ๑ (ระวี)
-    "Sanskrit_Basic_MCRU",                       # สันสกฤตพื้นฐาน (มจร)
-    "Sanskrit_LitHistory_Thai",                  # ประวัติวรรณคดีสันสกฤต
-    "SKT_Thai_1-5",                              # แบบเรียนภาษาสันสกฤต (ศ. วิสุทธ์)
-    "SKT_Thai_6-10",
-    "SKT_Thai_11-15",
-    "SKT_Thai_16-20",
-    "SKT_Thai_21-25",
-    "SKT_Thai_26-30",
-    "SKT_Thai_31-34",
-})
+RESTRICTED_DICTS = inventory.restricted_slugs("dict")
+RESTRICTED_BOOKS = inventory.restricted_slugs("book")
+RESTRICTED_HTML_BOOKS = inventory.restricted_slugs("html_book")
 
 # kind → 清單。access.enforce_restricted_item() 與 content.py 的列表過濾共用。
 RESTRICTED_SETS = {
@@ -193,21 +150,41 @@ def has_restricted_access(user=None) -> bool:
 #  裝飾器（/admin 現用；將來 /reports 直接複用同一個）
 # ============================================================
 
-def admin_required(view):
-    """admin 層專屬路由。
-
-    未登錄 → 跳登錄頁（creator 會話過期時還能自己登回來）；
-    已登錄但非 admin → **404**，對 student 而言該路由不存在。
-    """
+def _admin_gate(view, anon_404):
+    """admin 判定的共用實現。兩個裝飾器只差「匿名訪客怎麼辦」。"""
     @functools.wraps(view)
     def wrapped(*args, **kwargs):
         user = g.get("user")
         if user is None:
+            if anon_404:
+                abort(404)
             return redirect(url_for("auth.login", next=request.path))
         if not is_admin(user):
             abort(404)
         return view(*args, **kwargs)
     return wrapped
+
+
+def admin_required(view):
+    """admin 層專屬**站務**路由（/admin 等）。
+
+    未登錄 → 跳登錄頁（creator 會話過期時還能自己登回來）；
+    已登錄但非 admin → **404**，對 student 而言該路由不存在。
+    """
+    return _admin_gate(view, anon_404=False)
+
+
+def admin_only(view):
+    """admin 層專屬**受版權管制**的路由（/refs、內容狀態報表）。
+
+    與 admin_required 的唯一區別：匿名訪客也吃 404，不跳登錄頁。
+
+    為什麼要分兩個：跳登錄頁等於回答「這條路徑是存在的，只是你沒登錄」。
+    對站務頁（/admin）無所謂——誰都知道網站有後台；但對在版權材料，
+    連存在性都不該泄露，這與 access.enforce_restricted_item() 選 404 而非 403
+    是同一條理由。判斷邏輯仍是唯一的 is_admin()，沒有第二套身份系統。
+    """
+    return _admin_gate(view, anon_404=True)
 
 
 def creator_required(view):

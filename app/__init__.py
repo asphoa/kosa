@@ -2,7 +2,7 @@
 import logging
 
 from flask import Flask, g, request, make_response, render_template
-from . import config, db, auth, i18n, access, roles
+from . import config, db, auth, i18n, access, roles, inventory
 
 
 def create_app():
@@ -77,6 +77,12 @@ def create_app():
             "is_admin": roles.is_admin(g.get("user")),
             "is_creator": roles.is_creator(g.get("user")),
             "user_role": roles.role_of(g.get("user")),
+            # 列表頁的受限標誌：{% if is_restricted(b.slug, 'book') %}。
+            # 只有 admin/creator 會看到受限項目（其餘人在 content.py 那層就被濾掉了），
+            # 所以這個標誌實際只對他們渲染——目的是別讓受限品混在正常內容裏認不出來。
+            "is_restricted": roles.is_restricted,
+            # 標誌的懸停說明＝該項的版權依據，直接取自 inventory 清冊，不另寫一份文案。
+            "restricted_basis": lambda slug, kind: inventory.lookup(kind, slug)["basis"],
         }
 
     from .views_auth import bp as auth_bp
@@ -93,6 +99,7 @@ def create_app():
     from .views_tools import bp as tools_bp
     from .views_spoken import bp as spoken_bp
     from .views_contact import bp as contact_bp
+    from .views_reports import bp as reports_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
     app.register_blueprint(admin_bp)
@@ -107,6 +114,7 @@ def create_app():
     app.register_blueprint(tools_bp)
     app.register_blueprint(spoken_bp)
     app.register_blueprint(contact_bp)
+    app.register_blueprint(reports_bp)
 
     @app.template_filter("filesize")
     def _filesize_filter(size):

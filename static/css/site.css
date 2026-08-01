@@ -653,3 +653,112 @@ section.block > h2 .meta { font-size: .82rem; color: var(--muted); font-weight: 
   .rd-panel { position: static; max-height: none; }
   .rd-passage { font-size: 1.15rem; line-height: 1.95; }
 }
+
+/* ============================================================
+   受限內容標誌 ＋ 內容狀態報表（2026-08-01 版權處置第二輪）
+   ------------------------------------------------------------
+   受限項目只有 creator/admin 看得到（student 那邊在 content.py 就被濾掉了），
+   所以這組樣式實際只對他們渲染。目的不是權限，是別讓在版權的東西
+   混在正常內容裏認不出來。
+   配色沿用羊皮紙系，取偏磚紅的暖色，與既有 final/review/ocr 三色可區分。
+   ============================================================ */
+:root {
+  --st-restricted:   #A8462B;   /* 受限 — 磚紅 */
+  --tint-restricted: #FBEDE4;   /* 卡片/表格行底色 */
+  --line-restricted: #E5C0AC;
+}
+
+.badge.restricted {
+  background: var(--tint-restricted); color: var(--st-restricted);
+  border-color: var(--line-restricted); font-weight: 600;
+}
+
+/* 書卡：換底色 ＋ 左側色條改磚紅，遠看就能挑出來 */
+.book-card.is-restricted {
+  background: var(--tint-restricted);
+  border-left-color: var(--st-restricted);
+}
+
+/* 詞典表：整行換底色；再加一條左內陰影當色條（td 上沒法直接畫 border-left） */
+.dict-table tr.is-restricted { background: var(--tint-restricted); }
+.dict-table tr.is-restricted td:first-child {
+  box-shadow: inset 3px 0 0 var(--st-restricted);
+}
+
+/* 列表頁頂部給 admin 的一行說明 */
+.restricted-note {
+  margin: .6rem 0 0; font-size: .85rem; font-family: var(--sans);
+  color: var(--st-restricted); background: var(--tint-restricted);
+  border: 1px solid var(--line-restricted); border-radius: 8px;
+  padding: .45rem .75rem; display: inline-block;
+}
+
+/* 導航裏 /refs 的受限提示點 */
+.nav .lock-dot { font-size: .72em; opacity: .75; }
+
+/* ---------- /reports/content 內容狀態報表 ---------- */
+.rep-summary {
+  display: flex; gap: .75rem; flex-wrap: wrap; margin: 1.2rem 0 2rem;
+}
+.rep-stat {
+  flex: 1 1 150px; background: var(--surface-2); border: 1px solid var(--line);
+  border-left: 4px solid var(--line); border-radius: var(--radius);
+  padding: .8rem 1rem; box-shadow: var(--shadow);
+}
+.rep-stat .n { font-size: 1.7rem; font-weight: 700; line-height: 1.1; font-family: var(--sans); }
+.rep-stat .l { font-size: .82rem; color: var(--muted); font-family: var(--sans); margin-top: .2rem; }
+.rep-stat.restricted   { border-left-color: var(--st-restricted); }
+.rep-stat.restricted .n{ color: var(--st-restricted); }
+.rep-stat.clear        { border-left-color: var(--st-final); }
+.rep-stat.clear .n     { color: var(--st-final); }
+.rep-stat.ai           { border-left-color: var(--accent-2); }
+.rep-stat.ai .n        { color: var(--accent-2); }
+.rep-stat.unclassified { border-left-color: var(--st-review); }
+.rep-stat.unclassified .n { color: var(--st-review); }
+.rep-stat.caveat       { border-left-color: var(--st-review); }
+.rep-stat.caveat .n    { color: var(--st-review); }
+
+.rep-section { margin: 2.4rem 0; }
+.rep-section > h2 {
+  border-bottom: 2px solid var(--line); padding-bottom: .4rem; margin-bottom: .3rem;
+}
+.rep-section.restricted   > h2 { border-bottom-color: var(--st-restricted); }
+.rep-section.clear        > h2 { border-bottom-color: var(--st-final); }
+.rep-section.ai           > h2 { border-bottom-color: var(--accent-2); }
+.rep-section.unclassified > h2 { border-bottom-color: var(--st-review); }
+.rep-section .sec-lede { color: var(--ink-soft); font-size: .92rem; margin: .3rem 0 1.2rem; }
+
+.rep-group { margin: 1.4rem 0; }
+.rep-group h3 {
+  font-size: 1rem; font-family: var(--sans); color: var(--ink-soft);
+  margin: 0 0 .5rem; font-weight: 600;
+}
+.rep-group h3 .cnt { color: var(--muted); font-weight: 400; font-size: .88em; }
+
+.rep-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.rep-table th {
+  text-align: left; font-family: var(--sans); font-size: .78rem; color: var(--muted);
+  font-weight: 600; border-bottom: 1px solid var(--line); padding: .35rem .6rem;
+}
+.rep-table td {
+  border-bottom: 1px solid var(--line-soft); padding: .5rem .6rem; vertical-align: top;
+}
+.rep-table .c-item  { width: 26%; }
+.rep-table .c-basis { width: 74%; }
+.rep-table .slug {
+  font-family: var(--sans); font-size: .74rem; color: var(--muted);
+  display: block; margin-top: .15rem; word-break: break-all;
+}
+.rep-table tr.has-caveat { background: #FDF6E7; }
+.rep-caveat {
+  display: block; margin-top: .4rem; padding: .35rem .6rem;
+  border-left: 3px solid var(--st-review); background: #FBF1DC;
+  color: #6E4E12; font-size: .85rem; border-radius: 0 4px 4px 0;
+}
+
+@media (max-width: 640px) {
+  .rep-table, .rep-table tbody, .rep-table tr, .rep-table td { display: block; width: 100%; }
+  .rep-table thead { display: none; }
+  .rep-table tr { border-bottom: 1px solid var(--line); padding: .6rem 0; }
+  .rep-table td { border: 0; padding: .15rem 0; }
+}

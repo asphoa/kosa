@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ t('rep_pagetitle') }} · {{ SITE_TITLE }}{% endblock %}
+
+{#
+  內容版權狀態報表。資料全部由 views_reports._collect() 現掃現算，
+  這裏只負責排版——不要在模板裏補分類邏輯，分類的唯一權威是 app/inventory.py。
+#}
+
+{% macro rows_table(rows) %}
+<table class="rep-table">
+  <thead>
+    <tr>
+      <th class="c-item">{{ t('rep_th_item') }}</th>
+      <th class="c-basis">{{ t('rep_th_basis') }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+    <tr class="{{ 'has-caveat' if r.caveat }}">
+      <td class="c-item">
+        {{ r.name }}
+        <code class="slug">{{ r.slug }}</code>
+      </td>
+      <td class="c-basis">
+        {{ r.basis }}
+        {% if r.caveat %}
+        <span class="rep-caveat"><strong>{{ t('rep_caveat') }}：</strong>{{ r.caveat }}</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endmacro %}
+
+{% macro section(status, cls, head_key, lede_key) %}
+{% set groups = ordered.get(status, []) %}
+<section class="rep-section {{ cls }}">
+  <h2>{{ t(head_key) }} <span class="meta">{{ counts.get(status, 0) }}</span></h2>
+  <p class="sec-lede">{{ t(lede_key) }}</p>
+  {% if not groups %}
+    <p class="muted">{{ t('rep_none') }}</p>
+  {% endif %}
+  {% for gk, label_key, rows in groups %}
+  <div class="rep-group">
+    <h3>{{ t(label_key) }} <span class="cnt">· {{ rows|length }}</span></h3>
+    {% if gk == 'refs' %}<p class="sec-lede">{{ t('rep_refs_note') }}</p>{% endif %}
+    {{ rows_table(rows) }}
+  </div>
+  {% endfor %}
+</section>
+{% endmacro %}
+
+{% block body %}
+<div class="wrap">
+  <div class="page-head">
+    <p class="kicker">{{ t('rep_kicker') }}</p>
+    <h1>{{ t('rep_h') }}</h1>
+    <p class="lede">{{ t('rep_lede') }}</p>
+    <p class="note-line">{{ t('rep_src') }}</p>
+  </div>
+
+  <div class="rep-summary">
+    <div class="rep-stat restricted">
+      <div class="n">{{ counts.get(S.RESTRICTED, 0) }}</div>
+      <div class="l">{{ t('rep_stat_restricted') }}</div>
+    </div>
+    <div class="rep-stat clear">
+      <div class="n">{{ counts.get(S.CLEAR, 0) }}</div>
+      <div class="l">{{ t('rep_stat_clear') }}</div>
+    </div>
+    <div class="rep-stat ai">
+      <div class="n">{{ counts.get(S.AI, 0) }}</div>
+      <div class="l">{{ t('rep_stat_ai') }}</div>
+    </div>
+    <div class="rep-stat unclassified">
+      <div class="n">{{ counts.get(S.UNCLASSIFIED, 0) }}</div>
+      <div class="l">{{ t('rep_stat_unclassified') }}</div>
+    </div>
+    <div class="rep-stat caveat">
+      <div class="n">{{ caveats }}</div>
+      <div class="l">{{ t('rep_stat_caveat') }}</div>
+    </div>
+  </div>
+
+  {{ section(S.RESTRICTED, 'restricted', 'rep_restricted_h', 'rep_restricted_lede') }}
+  {{ section(S.CLEAR, 'clear', 'rep_clear_h', 'rep_clear_lede') }}
+  {{ section(S.AI, 'ai', 'rep_ai_h', 'rep_ai_lede') }}
+  {{ section(S.UNCLASSIFIED, 'unclassified', 'rep_unclassified_h', 'rep_unclassified_lede') }}
+</div>
+{% endblock %}
