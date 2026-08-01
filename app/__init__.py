@@ -1,6 +1,8 @@
 """Flask 應用工廠。"""
+import logging
+
 from flask import Flask, g, request, make_response, render_template
-from . import config, db, auth, i18n, access
+from . import config, db, auth, i18n, access, roles
 
 
 def create_app():
@@ -16,12 +18,28 @@ def create_app():
 
     db.init_db()
 
+    # 啓動時把兩層門控的**實際**狀態寫進日誌。2026-08-01 的教訓：代碼裏有個
+    # CONTENT_GATING 開關、生產 env 裏沒設，於是守衛一直是空轉的，而沒人看得出來。
+    # 現在 journalctl -u corpus-site 一眼能核對線上到底攔沒攔。
+    logging.getLogger(__name__).warning(
+        "[access] 版權硬鎖=恒開（%d 詞典 / %d 整書 / %d HTML書）· creator=%s · "
+        "admin 白名單=%s · 板塊粗分級=%s",
+        len(roles.RESTRICTED_DICTS), len(roles.RESTRICTED_BOOKS),
+        len(roles.RESTRICTED_HTML_BOOKS), config.CREATOR_USERNAME,
+        ",".join(sorted(config.ADMIN_WHITELIST)) or "（空）",
+        "開" if config.CONTENT_GATING else "關",
+    )
+
     @app.before_request
     def _load_user():
         auth.load_current_user()
         g.lang = i18n.resolve_lang()
-        # 內容分級門控：受限用戶（無邀請碼註冊者）直訪 members 板塊 → 403。
-        # 放在用戶加載之後；abort() 會拋 HTTPException 交給 403 handler。
+        # ① 版權硬鎖（恒生效）：在版權詞典/整書，非 admin 層 → 404。
+        rv = access.enforce_restricted_item()
+        if rv is not None:
+            return rv
+        # ② 板塊粗分級（受 CONTENT_GATING 管，默認關）：members 板塊 → 403。
+        # 均放在用戶加載之後；abort() 會拋 HTTPException 交給對應 handler。
         return access.enforce()
 
     @app.errorhandler(403)
@@ -53,7 +71,12 @@ def create_app():
             "html_lang": i18n.HTML_LANG.get(g.get("lang", i18n.DEFAULT_LANG), "zh-Hant"),
             "status_label": i18n.status_label,
             "lang_switch": i18n.lang_switch,
-            "can_see": access.can_see,   # 導航門控：{% if can_see('library') %}
+            "can_see": access.can_see,   # 板塊導航門控：{% if can_see('library') %}
+            # 角色門控：{% if is_admin %}…{% endif %}。將來 /reports 的導航入口
+            # 直接用這個，不要另開變量。
+            "is_admin": roles.is_admin(g.get("user")),
+            "is_creator": roles.is_creator(g.get("user")),
+            "user_role": roles.role_of(g.get("user")),
         }
 
     from .views_auth import bp as auth_bp

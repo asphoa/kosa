@@ -1,8 +1,14 @@
 """註冊 / 登錄 / 登出。
 
-註冊開放自助（2026-07-09 起改為電郵註冊，不再用邀請碼）：
-首個註冊者自動成為管理員；線上已有管理員，故後續皆普通用戶。
-所有自助註冊用戶一律 full_access=1（不再按有無邀請碼分受限／完整）。
+註冊開放自助（2026-07-09 起改為電郵註冊，不再用邀請碼）。
+
+⚠ 2026-08-01 安全修復：本文件曾對每個自助註冊者寫死 `full_access=1`
+（外加「首個註冊者自動成為管理員」）。站點開放註冊、無郵箱驗證，等於任何陌生人
+10 秒就能拿到與站長相同的完整存取權。**現在註冊一律不寫任何權限位**——新帳號
+就是 student。權限改由 app/roles.py 按 creator 帳號名＋CORPUS_ADMINS 白名單
+按需計算，資料庫裏的 is_admin / full_access 兩列已對授權無效，寫什麼都不提權。
+開放註冊本身按用戶要求保留不變。
+
 防濫用兩道：表單蜜罐隱藏欄（機器人會填、真人看不見）+ 每 IP 輕量限流
 （限額寬到一個班共用校園 NAT 同時註冊也不會被擋，只攔腳本洪水）。
 邀請碼機制（invites 表、/admin 管理頁、cohort 歸班）仍保留在庫裏供將來需要時使用，
@@ -103,9 +109,10 @@ def register():
             flash(error, "error")
             return render_template("register.html", first_user=first_user)
 
-        # 電郵註冊：不再有邀請碼分級，人人 full_access=1（管理員身份仍只給首個用戶）。
+        # 新帳號一律 student：不寫 is_admin、不寫 full_access（顯式傳 0，別依賴默認）。
+        # 要提權只有一條路——改 corpus.env 的 CORPUS_ADMINS 並重啓，見 app/roles.py。
         uid = db.create_user(conn, username, auth.hash_password(password), email=email,
-                             is_admin=1 if first_user else 0, full_access=1)
+                             is_admin=0, full_access=0)
         conn.commit()
         conn.close()
         session.clear()

@@ -1,8 +1,15 @@
-"""文獻庫內容層：掃描 OCR 成品目錄、合並元數據、渲染單本書（帶緩存）。"""
+"""文獻庫內容層：掃描 OCR 成品目錄、合並元數據、渲染單本書（帶緩存）。
+
+⚠ 存取控制：本層的三個列表函式（list_books / list_html_books / list_dicts）
+與 list_dict_slugs / html_book_dir 都會對非 admin 層用戶**濾掉在版權內容**
+（roles.RESTRICTED_*），因為「不讓 student 知道它存在」＝連目錄裏都不能出現。
+真正的攔截在 access.enforce_restricted_item()（404）；這裏是列表側的同一決策，
+兩處共用 roles.has_restricted_access()，不是另一套規則。
+"""
 import json
 import functools
 from pathlib import Path
-from . import config, markdown_render
+from . import config, markdown_render, roles
 
 _CATALOG_CACHE = None
 _DICT_CATALOG_CACHE = None
@@ -39,6 +46,11 @@ def _pretty(slug: str) -> str:
     return slug.replace("_", " ").replace("-", " ")
 
 
+def _hidden(slug: str, kind: str) -> bool:
+    """該 slug 對當前請求者是否應當隱藏（在版權且無權限）。"""
+    return roles.is_restricted(slug, kind) and not roles.has_restricted_access()
+
+
 def _main_md(book_dir: Path):
     cands = sorted(book_dir.glob("*_complete.md"))
     return cands[0] if cands else None
@@ -63,6 +75,8 @@ def list_books():
         return out
     for d in sorted(root.iterdir()):
         if not d.is_dir():
+            continue
+        if _hidden(d.name, "book"):     # 在版權整書：對 student/匿名不列出
             continue
         md = _main_md(d)
         if md is None:
@@ -158,6 +172,8 @@ def list_html_books():
     cat = _catalog().get("html_books", {})
     out = []
     for slug, meta in cat.items():
+        if _hidden(slug, "html_book"):   # St James 7 本：對 student/匿名不列出
+            continue
         d = HTML_BOOK_ROOT / slug
         entry = meta.get("entry", "index.html")
         if not (d / entry).is_file():
@@ -175,7 +191,10 @@ def list_html_books():
 
 
 def html_book_dir(slug: str):
-    """已編目 HTML 書的目錄；未編目或目錄不存在返回 None（只認編目，防目錄外泄）。"""
+    """已編目 HTML 書的目錄；未編目、目錄不存在、或無權訪問的在版權書返回 None
+    （只認編目，防目錄外泄；受限書由調用方 abort(404)）。"""
+    if _hidden(slug, "html_book"):
+        return None
     if slug not in _catalog().get("html_books", {}):
         return None
     d = HTML_BOOK_ROOT / slug
@@ -200,6 +219,8 @@ def list_dicts():
             continue
         if d.name not in cat:
             continue   # 只上架已編目詞典（試點/舊版/雜項目錄不外泄）
+        if _hidden(d.name, "dict"):   # 在版權詞典：對 student/匿名不列出
+            continue
         mdx = d / f"{d.name}.mdx"
         if not mdx.exists():
             continue
@@ -233,7 +254,8 @@ def list_dict_slugs():
         return set()
     cat = _dict_catalog().get("dicts", {})
     return {d.name for d in root.iterdir()
-            if d.is_dir() and d.name in cat and (d / f"{d.name}.mdx").exists()}
+            if d.is_dir() and d.name in cat and (d / f"{d.name}.mdx").exists()
+            and not _hidden(d.name, "dict")}
 
 
 # ---- 字體 ----

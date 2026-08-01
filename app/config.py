@@ -64,9 +64,37 @@ ROOT_EXPANSION = Path(
 # 設環境變量 CORPUS_OPEN_REG=1 則切回完全開放註冊（無需碼，僅蜜罐 + 每 IP 限流防濫用）。
 OPEN_REGISTRATION = bool(os.environ.get("CORPUS_OPEN_REG"))
 
-# 內容分級（板塊白名單）總開關：**默認關**——所有登錄用戶（含無邀請碼者）看到全部，
-# 學生賬號與管理員所見相同。分級基建（full_access 列、section_visibility 表、/admin 面板）
-# 全部保留待用；日後要按版權/班級收緊，設 CORPUS_CONTENT_GATING=1 即啓用。
+# ============================================================
+#  存取控制（三層角色：creator / admin / student）
+#  權威實現在 app/roles.py；那裏有 2026-08-01 漏洞的來龍去脈，改之前先讀。
+# ============================================================
+
+# creator：唯一固定帳號，擁有 admin 全部權限＋「誰是 admin」的任免權，
+# 且任何人（含 admin）都不能修改／停用／刪除它——防鎖死的安全閥。
+CREATOR_USERNAME = (os.environ.get("CORPUS_CREATOR") or "asphodelus").strip().lower()
+
+
+def _parse_admins(raw: str) -> frozenset:
+    """CORPUS_ADMINS：逗號分隔的 username 或 email，大小寫不敏感、忽略空項。"""
+    return frozenset(p.strip().lower() for p in (raw or "").split(",") if p.strip())
+
+
+# admin 白名單。**目前刻意為空**——導師、投資方都還沒註冊帳號。
+# 加人＝改 /opt/corpus/corpus.env 的 CORPUS_ADMINS，然後 systemctl restart corpus-site。
+# ⚠ 絕不要改成「讀資料庫裏某個旗標」：那正是 2026-08-01 漏洞的形狀（註冊流程
+#   對每個自助註冊者寫死 full_access=1）。權限按需從本配置計算，不落庫。
+ADMIN_WHITELIST = _parse_admins(os.environ.get("CORPUS_ADMINS", ""))
+
+# ─── 兩層門控的分工，別搞混（這是上次踩坑的地方）────────────────────────
+# ① **版權硬鎖（item 級，無開關、恒生效）**：roles.RESTRICTED_* 裏列名的
+#    在版權詞典／整書，只有 creator+admin 能訪問，其餘一律 404。
+#    它**不看** CONTENT_GATING，關掉下面那個開關也照樣攔——版權暴露不能靠一個
+#    可能忘了設的環境變量。
+# ② **板塊粗分級（section 級，可選）**：下面的 CONTENT_GATING 管的是 14 個
+#    導航板塊（library / reader / srs …）的整體可見性，供將來按班級收緊用，
+#    與版權無關。默認關＝所有登錄用戶看到全部板塊。
+#    它與 ① 共用同一個權限判斷（roles.has_restricted_access），不是兩套並行的
+#    身份系統；唯一區別是 ① 恒開、② 靠這個開關。
 CONTENT_GATING = bool(os.environ.get("CORPUS_CONTENT_GATING"))
 
 # 站點標識

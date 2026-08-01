@@ -1,11 +1,21 @@
-"""管理後台：用戶管理、密碼重置、邀請碼管理。僅管理員可訪問。"""
+"""管理後台：用戶管理、密碼重置、邀請碼管理。僅 admin 層（creator + 白名單）可訪問。
+
+⚠ creator 帳戶（config.CREATOR_USERNAME）在本後台**不可被任何人操作**——
+不能刪除、不能停用、不能重置密碼。這是防鎖死的安全閥：admin 白名單是環境變量驅動的，
+萬一某個 admin 誤操作或被盜，creator 仍能登錄進來收拾。見 app/roles.py。
+"""
 from datetime import datetime, timezone, timedelta
 from flask import Blueprint, render_template, redirect, url_for, request, flash, g
-from . import db, access
+from . import db, access, roles
 from .auth import admin_required, hash_password
 from .i18n import t
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
+
+
+def _is_creator_uid(conn, uid) -> bool:
+    row = db.get_user_by_id(conn, uid)
+    return row is not None and roles.is_creator(row)
 
 
 @bp.route("/")
@@ -13,7 +23,16 @@ bp = Blueprint("admin", __name__, url_prefix="/admin")
 def index():
     conn = db.get_db()
     users_raw = db.list_users(conn)
-    users = [dict(u) for u in users_raw]
+    # 用**實際生效**的角色覆蓋資料庫裏那兩個已失效的旗標，免得後台顯示與真實授權不符
+    # （舊面板照 is_admin/full_access 畫，而那兩列現在對授權毫無作用）。
+    users = []
+    for u in users_raw:
+        d = dict(u)
+        d["role"] = roles.role_of(u)
+        d["is_admin"] = 1 if roles.is_admin(u) else 0
+        d["full_access"] = d["is_admin"]
+        d["is_creator"] = roles.is_creator(u)
+        users.append(d)
     invites_raw = db.list_invites(conn)
     user_map = {u["id"]: u["username"] for u in users}
     invites = []
@@ -103,6 +122,10 @@ def delete_user(uid):
         conn.close()
         flash("用戶不存在。", "error")
         return redirect(url_for("admin.index"))
+    if roles.is_creator(row):
+        conn.close()
+        flash("creator 帳戶受保護，不可刪除。", "error")
+        return redirect(url_for("admin.index"))
     username = row["username"]
     with conn:
         db.delete_user(conn, uid)
@@ -118,6 +141,10 @@ def toggle_active(uid):
         flash("不能停用自己的帳號。", "error")
         return redirect(url_for("admin.index"))
     conn = db.get_db()
+    if _is_creator_uid(conn, uid):
+        conn.close()
+        flash("creator 帳戶受保護，不可停用。", "error")
+        return redirect(url_for("admin.index"))
     with conn:
         db.toggle_active(conn, uid)
     conn.close()
@@ -127,13 +154,14 @@ def toggle_active(uid):
 @bp.route("/user/<int:uid>/toggle-access", methods=["POST"])
 @admin_required
 def toggle_access(uid):
-    """切換用戶完整權限 ⇄ 受限。管理員恆為完整，不在此開關範圍。"""
-    conn = db.get_db()
-    row = db.get_user_by_id(conn, uid)
-    if row and not row["is_admin"]:
-        with conn:
-            db.toggle_full_access(conn, uid)
-    conn.close()
+    """⚠ 2026-08-01 起**已失效**，保留只為不讓後台舊表單按鈕 404。
+
+    users.full_access 這一列對授權不再有任何作用（權限改由 CORPUS_ADMINS
+    白名單按需計算，見 app/roles.py）。真去翻這個旗標只會造成「後台顯示已授權、
+    實際沒授權」的錯覺，比不做還糟，所以這裏乾脆不寫庫，只提示正確做法。
+    """
+    flash("此開關已停用。授權改為白名單制：編輯 /opt/corpus/corpus.env 的 "
+          "CORPUS_ADMINS 後 systemctl restart corpus-site。", "error")
     return redirect(url_for("admin.index"))
 
 
@@ -149,6 +177,10 @@ def reset_password(uid):
     if row is None:
         conn.close()
         flash("用戶不存在。", "error")
+        return redirect(url_for("admin.index"))
+    if roles.is_creator(row) and uid != g.user["id"]:
+        conn.close()
+        flash("creator 帳戶受保護，其他人不可重置其密碼。", "error")
         return redirect(url_for("admin.index"))
     with conn:
         db.set_password(conn, uid, hash_password(new_pw))

@@ -5,7 +5,7 @@ import json
 import zipfile
 from flask import Blueprint, render_template, redirect, url_for, abort, g, send_file, send_from_directory, Response
 from flask import request, jsonify
-from . import config, content, markdown_render, sanskrit
+from . import config, content, markdown_render, sanskrit, roles
 from .auth import login_required
 
 bp = Blueprint("main", __name__)
@@ -388,31 +388,45 @@ def reader_tool():
                            gram_labels=sanskrit.labels_for(g.lang))
 
 
+def _blocked_dicts():
+    """對當前用戶不可見的在版權詞典 id 集合（admin 層以上為空）。
+
+    Reader 的釋義來自 dict.sqlite，與 /dictionaries 的下載路由是**兩條獨立通道**；
+    只攔下載不攔釋義等於沒攔——dict.sqlite 裏眞裝着 Apte 1957（9 萬條）、
+    Edgerton、Stchoupak 等在版權詞典。
+    """
+    return frozenset() if roles.has_restricted_access() else roles.RESTRICTED_DICTS
+
+
 @bp.route("/api/analyze")
 @login_required
 def api_analyze():
     word = (request.args.get("word") or "").strip()
     if not word or len(word) > 60:
         return jsonify({"word": word, "analyses": [], "glosses": [], "lemmas": []})
-    # 用戶自選詞典（逗號分隔，白名單過濾、保序去重）
+    blocked = _blocked_dicts()
+    # 用戶自選詞典（逗號分隔，白名單過濾、保序去重、剔除受限本）
     raw = (request.args.get("dicts") or "").strip()
     sel = None
     if raw:
         seen = set()
         sel = [d for d in raw.split(",")
-               if d in sanskrit.SELECTABLE_DICTS and not (d in seen or seen.add(d))] or None
-    return jsonify(sanskrit.analyze(word, getattr(g, "lang", "en"), sel))
+               if d in sanskrit.SELECTABLE_DICTS and d not in blocked
+               and not (d in seen or seen.add(d))] or None
+    return jsonify(sanskrit.analyze(word, getattr(g, "lang", "en"), sel, blocked))
 
 
 @bp.route("/api/dicts")
 @login_required
 def api_dicts():
-    """全部可選詞典（id + 標題 + 分組），供 Reader 詞典選擇器列全庫任選。"""
+    """全部可選詞典（id + 標題 + 分組），供 Reader 詞典選擇器列全庫任選。
+    受限的在版權詞典對 student 不出現在選擇器裏（連名字都不給）。"""
     cat = content._dict_catalog()
     dmeta = cat.get("dicts", {})
     groups = cat.get("groups", {})
+    blocked = _blocked_dicts()
     out = []
-    for d in sorted(sanskrit.SELECTABLE_DICTS):
+    for d in sorted(sanskrit.SELECTABLE_DICTS - blocked):
         m = dmeta.get(d, {})
         out.append({
             "id": d,

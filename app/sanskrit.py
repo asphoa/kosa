@@ -236,23 +236,36 @@ def _conj_analyses(form, conn):
     return out
 
 
-def _glosses(lemmas, conn, lang="en", sel=None):
+def _glosses(lemmas, conn, lang="en", sel=None, blocked=frozenset()):
     """對每個候選詞幹取詞典釋義 HTML。
 
     sel 為用戶自選詞典列表（已驗證的 dict id）：只取這些詞典、按用戶順序，總量上限放寬到 12；
-    不傳則沿用按界面語言的默認優先序、上限 GLOSS_MAX。"""
-    gloss_order = list(sel) if sel else _gloss_order(lang)
-    cap = len(sel) if sel else GLOSS_MAX   # 用戶顯式選了多少就給多少（放開全庫自選）
+    不傳則沿用按界面語言的默認優先序、上限 GLOSS_MAX。
+
+    blocked：對當前用戶受限的在版權詞典 id。⚠ 這一步不能省——dict.sqlite 裏
+    確實裝着 Apte 1957、Edgerton、Stchoupak 等在版權詞典，而 apte_practical_1957
+    還在 _GLOSS_BASE 默認優先序裏；不濾的話 Reader 面板會照常把它們的正文吐給
+    任何登錄用戶，等於下載路由攔了、釋義接口沒攔。"""
+    gloss_order = [d for d in (list(sel) if sel else _gloss_order(lang)) if d not in blocked]
+    cap = len(gloss_order) if sel else GLOSS_MAX   # 用戶顯式選了多少就給多少（放開全庫自選）
+    if sel and not gloss_order:
+        return []
     out = []
     taken = 0
     for lemma in lemmas:
         # 零級→guṇa 擴鍵：查 lemma 本身 + 其 guṇa 詞頭別名（德系詞典把 kṛ 立目爲 kar）
         keys = [lemma] + [a for a in _ROOT_EXPAND.get(lemma, []) if a != lemma]
         ph = ",".join("?" * len(keys))
+        # 主匹配（entries.canonical_key 直接命中）+ 子錨點匹配（複合詞/派生詞別名經
+        # sub_lookup 重定向到母詞條，同 scripts/query.py 的離線查詢邏輯）
         rows = conn.execute(
             f"SELECT dict, page, homonym, body, canonical_key FROM entries "
-            f"WHERE canonical_key IN ({ph})",
-            keys
+            f"WHERE canonical_key IN ({ph}) "
+            f"UNION ALL "
+            f"SELECT e.dict, e.page, e.homonym, e.body, e.canonical_key "
+            f"FROM entries e JOIN sub_lookup s ON s.entry_id = e.id "
+            f"WHERE s.canonical_key IN ({ph})",
+            keys + keys
         ).fetchall()
         if not rows:
             continue
@@ -262,8 +275,10 @@ def _glosses(lemmas, conn, lang="en", sel=None):
         if sel:
             order = [d for d in gloss_order if d in by_dict]
         else:
+            # ⚠ 兜底分支會把 by_dict 裏**任何**詞典補進來（默認優先序之外的也上），
+            # 所以這裏必須再濾一次 blocked，否則受限詞典從這條路照樣泄出去。
             order = [d for d in gloss_order if d in by_dict] + \
-                    [d for d in by_dict if d not in gloss_order]
+                    [d for d in by_dict if d not in gloss_order and d not in blocked]
         for dct in order:
             if taken >= cap:
                 break
@@ -285,7 +300,7 @@ def _glosses(lemmas, conn, lang="en", sel=None):
     return out
 
 
-def analyze(word: str, lang: str = "en", sel=None) -> dict:
+def analyze(word: str, lang: str = "en", sel=None, blocked=frozenset()) -> dict:
     if has_devanagari(word):          # 點天城體詞 → 先轉 IAST 再查（語法庫存 IAST）
         word = deva_to_iast(word)
     w = normalize(word)
@@ -311,7 +326,7 @@ def analyze(word: str, lang: str = "en", sel=None) -> dict:
 
     dd = _ro(config.DICT_SQLITE)
     try:
-        glosses = _glosses(lemmas, dd, lang, sel)
+        glosses = _glosses(lemmas, dd, lang, sel, blocked)
     finally:
         dd.close()
 
