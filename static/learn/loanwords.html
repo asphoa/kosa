@@ -18,7 +18,7 @@
 <main>
 <a class="back" href="index.html">← 課程表</a>
 <div class="rhead"><h1>借詞 · 泰語裏的梵語詞</h1><p class="lede">泰語—梵語借詞對照表，共 5256 條——取公開詞典數據裏泰梵對應清楚的<b>高置信子集</b>，對應拿不準的一概不收；釋義仍在逐步覆核。泰文、IAST、英文都能搜。</p></div><div class="dctoolbar"><input class="dcsearch" placeholder="搜泰文／IAST／英文…" data-lwsearch></div><div class="lwinfo" id="lwinfo"></div><div class="wordgrid" id="lwresults"></div><script>
-window.__LW={"hint": "輸入至少 2 個字符開始搜——比如 ธรรม 或 dharma。", "none": "沒有匹配的詞條。", "more": "匹配超過 200 條，只顯示前 200 條——多打幾個字符收窄。", "count": "{n} 條"};
+window.__LW={"hint": "輸入至少 2 個字符開始搜——比如 ธรรม 或 dharma。", "none": "沒有匹配的詞條。", "more": "匹配超過 200 條，只顯示前 200 條——多打幾個字符收窄。", "locked": "此功能暫不開放（版權處理中）。", "count": "{n} 條"};
 (function(){
   var inp=document.querySelector("[data-lwsearch]");
   var res=document.getElementById("lwresults"),info=document.getElementById("lwinfo");
@@ -46,17 +46,33 @@ window.__LW={"hint": "輸入至少 2 個字符開始搜——比如 ธรรม
     else if(total>MAX)info.textContent=L.count.replace("{n}",total)+" — "+L.more;
     else info.textContent=L.count.replace("{n}",total);
   }
+  function degrade(){
+    var bar=document.querySelector(".dctoolbar");
+    if(bar)bar.style.display="none";
+    res.innerHTML="";
+    info.textContent=L.locked;
+  }
   function go(){
     if(DATA){render();return;}
     if(loading)return;
     loading=true;
-    fetch("assets/data/loanwords.json").then(function(r){return r.json();}).then(function(d){
+    fetch("assets/data/loanwords.json").then(function(r){
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      return r.json();
+    }).then(function(d){
       DATA=d.map(function(it){return [it,fold([it.t,it.d,it.i,it.e,it.th].join(" "))];});
       render();
-    });
+    }).catch(function(){loading=false;degrade();});
   }
-  inp.addEventListener("input",go);
-  info.textContent=L.hint;
+  /* 版權鎖（2026-08-01）：本表數據只對 admin/creator 開放，攔截在
+     app/access.py 的 _RESTRICTED_STATIC_*。載入時先 HEAD 探一次——非授權用戶
+     當場把搜索框收掉並給出說明，而不是等他打完字才拿一個 404 加一片空白。
+     授權用戶行為完全不變：仍是首次輸入才拉那 949KB，不預載。 */
+  fetch("assets/data/loanwords.json",{method:"HEAD"}).then(function(r){
+    if(!r.ok){degrade();return;}
+    inp.addEventListener("input",go);
+    info.textContent=L.hint;
+  }).catch(function(){degrade();});
 })();
 </script>
 </main>

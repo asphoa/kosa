@@ -313,9 +313,15 @@ RESOURCES = [
     {"key": "loanwords_th_defs", "name": "泰-梵借詞表的泰文釋義欄（gloss_th / JSON th 欄）",
      **_e(RESTRICTED,
           "R3 株連：這批逐字釋義與皇家學術院詞典 2011 同源（chameleonTK 爬取），"
-          "ORST 版權完整。審計處置意見＝刪除逐字定義、只留「哪個泰詞源自哪個梵詞」的事實派生。",
-          caveat="⚠ 尚未處置。CSV 5,041 條 gloss_th、learn 站 JSON 4,845 條 th 仍在線，"
-                 "且 /learn/ 靜態站無登錄牆。這是審計自列的最緊 RED，需用戶決定刪除或重建方式。")},
+          "ORST 版權完整。審計曾提「刪除逐字定義、只留哪個泰詞源自哪個梵詞」的重建方案，"
+          "用戶 2026-08-01 選了另一條：**不刪不洗，整份鎖進 admin/creator**，"
+          "與其餘在版權內容一視同仁。",
+          caveat="⚠ 只處置了 /learn 站的 JSON（access.py 的 _RESTRICTED_STATIC_* "
+                 "按路徑攔 before_request，6 個公開 URL 全數 404，admin 照常可取）。"
+                 "**CSV 那一份尚未處置**：/loanwords 瀏覽頁在 gloss_en 為空時回退顯示 "
+                 "gloss_th，/loanwords/download 更是把含 5,041 條 gloss_th 的整份 CSV "
+                 "交給任何登錄用戶——兩者都只有 login_required，student 看得到。"
+                 "曝光面比 JSON 小（非匿名可取）但同屬這批數據，需用戶拍板是否一併鎖。")},
 
     # ── 🟢 開放授權、義務已履行的第三方 ────────────────────
     {"key": "dcs", "name": "DCS 逐詞語法分析（Reader ~270 部）",

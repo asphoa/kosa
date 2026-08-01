@@ -5,6 +5,12 @@
     creator/admin 之外一律 **404**（不是 403、不是跳登錄頁——讓 student
     與匿名訪客連它存在都不知道）。不受 CONTENT_GATING 影響。
 
+    這一層攔三種形狀的東西，都在 enforce_restricted_item() 裏：
+      a) 有 slug 的路由（詞典／整書）——按 (endpoint, slug) 判，見 _ITEM_GUARD；
+      b) 預生成的詞典預覽片段——按 /static/preview/<slug>.html 路徑判；
+      c) 受限的**靜態數據檔**（借詞 JSON）——按路徑判，見 _RESTRICTED_STATIC_*。
+    b/c 都不經任何 view，掛裝飾器沒地方掛，只能攔在 before_request。
+
 **② 板塊粗分級（section 級，可選）** — enforce() / can_see()
     把 14 個導航板塊分成 public 與 members，由 /admin/visibility 設置，
     受 CORPUS_CONTENT_GATING 開關管，默認關。與版權無關，供將來按班級收緊。
@@ -153,6 +159,26 @@ _ITEM_GUARD = {
 # 這是本次修復裏最隱蔽的一個洞，必須按路徑攔。
 _PREVIEW_PREFIX = "/static/preview/"
 
+# ------------------------------------------------------------
+#  受限**靜態數據檔**（2026-08-01 第三輪）
+# ------------------------------------------------------------
+# 目前唯一一項：/learn/ 學生站的借詞 JSON。它的 `th` 欄（~4,845 條泰文釋義）
+# 與已鎖詞典 `royal_institute_2011` 同一批爬取所得，ORST 版權完整
+# （依據見 inventory.py 的 RESOURCES["loanwords_th_defs"]）。
+#
+# 為什麼不能沿用上面的 _ITEM_GUARD：那個按 (endpoint, slug) 判，而這是一個
+# **檔案**，沒有 slug；更麻煩的是同一份檔案有兩個互不相干的處理器在服務——
+#   ① /learn/assets/data/loanwords.json        → views_learn 的 catch-all 路由
+#   ② /static/learn/assets/data/loanwords.json → Flask 內建 static 處理器
+# 而 build.py 為每個語種各烤了一份副本（zh / en / th），於是實測有 6 個公開 URL
+# 指向同一份數據。掛裝飾器只能堵住 ①，且要逐語種掛。
+#
+# 故按**路徑**攔在 before_request：一處堵死全部入口，將來 build.py 多烤一個
+# 語種副本（/learn/de/assets/data/loanwords.json）或挪動目錄層級也自動在內。
+# 比對用 basename 而非完整路徑，就是為了不被目錄層級調整繞開。
+_RESTRICTED_STATIC_ROOTS = ("/learn/", "/static/learn/")
+_RESTRICTED_STATIC_NAMES = frozenset({"loanwords.json"})
+
 
 def enforce_restricted_item():
     """在版權內容（詞典／整書）的硬鎖：非 admin 層訪問 → 404。
@@ -174,3 +200,7 @@ def enforce_restricted_item():
         slug = path[len(_PREVIEW_PREFIX):-len(".html")]
         if roles.is_restricted(slug, "dict"):
             abort(404)
+
+    if (path.startswith(_RESTRICTED_STATIC_ROOTS)
+            and path.rsplit("/", 1)[-1] in _RESTRICTED_STATIC_NAMES):
+        abort(404)
