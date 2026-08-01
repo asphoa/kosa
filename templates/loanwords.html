@@ -68,7 +68,11 @@
         <td class="lw-skt">{{ r.sanskrit_thai }}</td>
         <td class="lw-iast">{{ r.sanskrit_iast }}</td>
         <td class="lw-dev">{{ r.sanskrit_dev }}</td>
-        <td class="lw-gloss">{{ r.gloss_en or r.gloss_th }}</td>
+        {# gloss_th 對無權者已在 views_loanwords.browse() 剝成空串（不是在這裏判角色——
+           模板判角色會漏，下載端點與校對頁也各有一份，統一在視圖層剝乾淨）。
+           於是這行對他們等價於「只顯示 gloss_en」，兩欄皆空時給破折號佔位，
+           免得整欄空白看起來像頁面壞了。 #}
+        <td class="lw-gloss">{{ r.gloss_en or r.gloss_th or '—' }}</td>
         <td><span class="conf {{ r.confidence }}">{{ r.confidence }}</span></td>
       </tr>
       {% endfor %}

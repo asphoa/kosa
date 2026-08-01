@@ -21,14 +21,34 @@ def create_app():
     # 啓動時把兩層門控的**實際**狀態寫進日誌。2026-08-01 的教訓：代碼裏有個
     # CONTENT_GATING 開關、生產 env 裏沒設，於是守衛一直是空轉的，而沒人看得出來。
     # 現在 journalctl -u corpus-site 一眼能核對線上到底攔沒攔。
-    logging.getLogger(__name__).warning(
-        "[access] 版權硬鎖=恒開（%d 詞典 / %d 整書 / %d HTML書）· creator=%s · "
+    log = logging.getLogger(__name__)
+    log.warning(
+        "[access] 版權硬鎖=恒開（%d 詞典 / %d 整書 / %d HTML書 / %d 資源）· creator=%s · "
         "admin 白名單=%s · 板塊粗分級=%s",
         len(roles.RESTRICTED_DICTS), len(roles.RESTRICTED_BOOKS),
-        len(roles.RESTRICTED_HTML_BOOKS), config.CREATOR_USERNAME,
+        len(roles.RESTRICTED_HTML_BOOKS), len(roles.RESTRICTED_RESOURCES),
+        config.CREATOR_USERNAME,
         ",".join(sorted(config.ADMIN_WHITELIST)) or "（空）",
         "開" if config.CONTENT_GATING else "關",
     )
+    # worker 專案分權的**實際**狀態。同樣是 2026-08-01 的教訓：機制在代碼裏、
+    # 配置在別處，只有把兩邊的交集打進日誌才看得出線上到底生不生效。
+    _cfg_ids, _inv_ids = set(config.PROJECT_MEMBERS), set(inventory.all_project_ids())
+    log.warning(
+        "[access] worker 專案分權：配置專案=%s · 清冊已標專案的項目 id=%s · 生效=%s",
+        ",".join(f"{p}({len(m)}人)" for p, m in sorted(config.PROJECT_MEMBERS.items()))
+        or "（空）",
+        ",".join(sorted(_inv_ids)) or "（空）",
+        "是" if (_cfg_ids & _inv_ids) else "否（機制在位但不放行任何內容）",
+    )
+    # 兩邊對不上是「加了人卻沒開內容」或「開了內容卻沒人」——都不會報錯，
+    # 只會靜默地什麼也不發生，所以必須在啓動時明着喊出來。
+    for _pid in sorted(_cfg_ids - _inv_ids):
+        log.warning("[access] ⚠ 專案 %s 有成員，但 inventory.py 裏沒有任何項目標了它"
+                    "——該成員登入後一項也看不到。", _pid)
+    for _pid in sorted(_inv_ids - _cfg_ids):
+        log.warning("[access] ⚠ 專案 %s 在 inventory.py 標了項目，但 CORPUS_PROJECTS "
+                    "裏沒有任何成員——該標籤目前不放行任何人。", _pid)
 
     @app.before_request
     def _load_user():
@@ -76,7 +96,13 @@ def create_app():
             # 直接用這個，不要另開變量。
             "is_admin": roles.is_admin(g.get("user")),
             "is_creator": roles.is_creator(g.get("user")),
+            # worker（專案工作人員）。⚠ 模板裏**不要**拿它當 admin 用：
+            # 它只表示「此人有某專案的逐項權限」，站務入口一律仍看 is_admin。
+            "is_worker": roles.is_worker(g.get("user")),
             "user_role": roles.role_of(g.get("user")),
+            # 逐項判斷，供模板決定要不要渲染某段受限內容（如借詞泰文釋義）：
+            # {% if can_view_item('loanwords_th_defs', 'resource') %}…{% endif %}
+            "can_view_item": roles.can_view_item,
             # 列表頁的受限標誌：{% if is_restricted(b.slug, 'book') %}。
             # 只有 admin/creator 會看到受限項目（其餘人在 content.py 那層就被濾掉了），
             # 所以這個標誌實際只對他們渲染——目的是別讓受限品混在正常內容裏認不出來。

@@ -45,9 +45,21 @@ STATUS_LABELS = {
 UNCLASSIFIED = "unclassified"   # 清冊裏查不到的新內容，報表單列一區提醒補分類
 
 
-def entry(status, basis, caveat=None):
-    """造一條清冊記錄。報表為動態內容（如膠囊庫逐篇）現造記錄時也用它。"""
-    return {"status": status, "basis": basis, "caveat": caveat}
+def entry(status, basis, caveat=None, projects=()):
+    """造一條清冊記錄。報表為動態內容（如膠囊庫逐篇）現造記錄時也用它。
+
+    ``projects``（2026-08-01 第四輪新增）：把本項目開放給哪些 **worker 專案**。
+    默認空清單＝不對任何 worker 開放，只有 creator/admin 看得見——與加這欄之前
+    的行為完全一致，所以這欄空着時整套 worker 機制是不生效的。
+
+    要讓某項對某專案的工作人員可見，需要**兩邊都改、取交集**：
+      ① 這裏填 ``projects=["專案id"]``（內容側的事實，屬代碼庫）；
+      ② `/opt/corpus/corpus.env` 的 `CORPUS_PROJECTS` 把人加進同一個專案 id
+         （人事，屬部署配置，改完 restart 即可，不用改代碼）。
+    只做 ① 沒人看得到；只做 ② 那人一項也看不到。詳見 config.py 的說明。
+    """
+    return {"status": status, "basis": basis, "caveat": caveat,
+            "projects": frozenset(projects)}
 
 
 _e = entry   # 下面幾百行表格用短名，讀起來才不會被樣板字擠掉重點
@@ -316,12 +328,14 @@ RESOURCES = [
           "ORST 版權完整。審計曾提「刪除逐字定義、只留哪個泰詞源自哪個梵詞」的重建方案，"
           "用戶 2026-08-01 選了另一條：**不刪不洗，整份鎖進 admin/creator**，"
           "與其餘在版權內容一視同仁。",
-          caveat="⚠ 只處置了 /learn 站的 JSON（access.py 的 _RESTRICTED_STATIC_* "
-                 "按路徑攔 before_request，6 個公開 URL 全數 404，admin 照常可取）。"
-                 "**CSV 那一份尚未處置**：/loanwords 瀏覽頁在 gloss_en 為空時回退顯示 "
-                 "gloss_th，/loanwords/download 更是把含 5,041 條 gloss_th 的整份 CSV "
-                 "交給任何登錄用戶——兩者都只有 login_required，student 看得到。"
-                 "曝光面比 JSON 小（非匿名可取）但同屬這批數據，需用戶拍板是否一併鎖。")},
+          caveat="2026-08-01 第四輪已補齊，四個出口全數處置："
+                 "① /learn 的 JSON 按路徑攔在 before_request（6 個公開 URL 全 404）；"
+                 "② /loanwords 瀏覽頁與 ③ /loanwords/review 校對頁的 gloss_th 在視圖層"
+                 "剝成空串（搜索匹配欄位一併剔除，免留查詢 oracle）；"
+                 "④ /loanwords/download 對無權者按欄刪除 gloss_th 後重寫 CSV"
+                 "（其餘九欄非 ORST 數據，故不整檔 404）。"
+                 "四處共用 roles.can_view_item(\"loanwords_th_defs\", \"resource\")，"
+                 "把本項的 projects 標進某個 worker 專案即可同時對該工作人員解鎖。")},
 
     # ── 🟢 開放授權、義務已履行的第三方 ────────────────────
     {"key": "dcs", "name": "DCS 逐詞語法分析（Reader ~270 部）",
@@ -386,16 +400,45 @@ RESOURCES = [
 #  派生視圖（roles.py 與報表共用）
 # ============================================================
 
+# RESOURCES 是 list（報表要保序），但存取控制要按 key 查 → 另建索引。
+# 這樣「非 slug 的資源」（借詞泰文釋義欄等）也能走與詞典/整書同一套受限判斷，
+# 而不是在 access.py 裏寫死一條特例路徑。kind 名 "resource"。
+RESOURCES_BY_KEY = {r["key"]: r for r in RESOURCES}
+
 _KIND_TABLES = {
     "dict": DICTS,
     "book": BOOKS,
     "html_book": HTML_BOOKS,
+    "resource": RESOURCES_BY_KEY,
 }
 
 
 def table(kind):
-    """某內容種類的完整清冊（slug → {status, basis, caveat}）。"""
+    """某內容種類的完整清冊（slug → {status, basis, caveat, projects}）。"""
     return _KIND_TABLES.get(kind, {})
+
+
+def projects_for(kind, slug):
+    """該項目開放給哪些 worker 專案（frozenset）。未列入清冊／未標專案 → 空集。
+
+    `roles.can_view_item()` 用它與「用戶所屬專案」取交集。空集＝除 creator/admin
+    外誰都看不到，這正是本輪的默認狀態。
+    """
+    e = _KIND_TABLES.get(kind, {}).get(slug)
+    return e.get("projects", frozenset()) if e else frozenset()
+
+
+def all_project_ids():
+    """清冊裏出現過的全部專案 id——啓動日誌與配置自檢用。
+
+    目的是抓「配置寫了 CORPUS_PROJECTS 但清冊裏沒有任何項目標這個 id」
+    （＝加了人卻沒開放內容，人登進來一項也看不到）這類靜默失配。
+    """
+    ids = set()
+    for tbl in _KIND_TABLES.values():
+        for e in tbl.values():
+            ids |= e.get("projects", frozenset())
+    return frozenset(ids)
 
 
 def restricted_slugs(kind):
@@ -411,4 +454,4 @@ def lookup(kind, slug):
         return entry
     return {"status": UNCLASSIFIED,
             "basis": "尚未列入版權清冊——新增內容請補進 app/inventory.py 後再判定。",
-            "caveat": None}
+            "caveat": None, "projects": frozenset()}

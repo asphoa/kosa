@@ -1,4 +1,4 @@
-"""三層角色（creator / admin / student）＋受限內容清單——**存取控制的單一權威來源**。
+"""四層角色（creator / admin / worker / student）＋受限內容清單——**存取控制的單一權威來源**。
 
 2026-08-01 事故背景（讀懂這段再改本文件）
 ------------------------------------------------
@@ -24,9 +24,26 @@
   「誰是 admin」的任免權。**任何人（含 admin）都不能修改／停用／刪除 creator 帳戶**，
   這是防鎖死的安全閥（見 `views_admin.py` 的 `_guard_creator`）。
 - **admin**：creator ∪ `CORPUS_ADMINS` 白名單（逗號分隔的 username 或 email，
-  大小寫不敏感）。能看受限內容，將來 `/reports` 欄目也用同一層。
+  大小寫不敏感）。能看**全部**受限內容，`/reports`、`/refs` 也是這一層。
+- **worker**（2026-08-01 第四輪新增）：`CORPUS_PROJECTS` 裏某個專案的成員。
+  **不是 admin 的子集**，是介於 admin 與 student 之間、範圍受限的一層：
+  只看得到「他所屬專案 ∩ 該項目 `projects` 標籤」有交集的那幾項受限內容，
+  其餘受限內容與 student 一樣 404；也**拿不到** admin 的站務能力
+  （`/admin`、`/reports/content`、`/refs` 全走 `is_admin()`，worker 一律 404）。
+  換句話說：worker ＝ student ＋ 他那幾項。
 - **student**：其餘所有登錄帳號（含現有的 `khan`）。看不到受限內容。
 - **anon**：未登錄。等同 student，另受各路由自身的 `login_required` 管。
+
+worker 的兩把鑰匙（缺一不可，故意分兩處）
+------------------------------------------------
+① **人事**在 `CORPUS_PROJECTS`（部署配置，改 env + restart，不動代碼）；
+② **內容**在 `inventory.py` 每項的 `projects=[…]`（內容側事實，屬代碼庫）。
+判斷＝兩者取交集。分開放是因為這兩件事的變更節奏與審核標準不同：
+換個人幫忙不該要求改代碼；而「哪份在版權材料對外多開一道口子」是版權決定，
+必須留在代碼庫裏有 diff、有 review，不能靠改一個環境變量悄悄放行。
+
+**本輪交付的是空機制**：`inventory.py` 裏沒有任何一項填了 `projects`，
+`CORPUS_PROJECTS` 也沒設 → 判斷恒為空交集，行為與加這套之前逐字節一致。
 
 兩個 admin 裝飾器怎麼選
 ------------------------------------------------
@@ -45,6 +62,7 @@ from . import config, inventory
 
 ROLE_ANON = "anon"
 ROLE_STUDENT = "student"
+ROLE_WORKER = "worker"
 ROLE_ADMIN = "admin"
 ROLE_CREATOR = "creator"
 
@@ -65,12 +83,17 @@ ROLE_CREATOR = "creator"
 RESTRICTED_DICTS = inventory.restricted_slugs("dict")
 RESTRICTED_BOOKS = inventory.restricted_slugs("book")
 RESTRICTED_HTML_BOOKS = inventory.restricted_slugs("html_book")
+# 非 slug 的受限資源（目前只有借詞表泰文釋義欄 loanwords_th_defs）。
+# 併進同一張 kind 表，讓它也能走 can_view_item()／worker 專案分權，
+# 而不是在 access.py 裏另寫一條特例。
+RESTRICTED_RESOURCES = inventory.restricted_slugs("resource")
 
 # kind → 清單。access.enforce_restricted_item() 與 content.py 的列表過濾共用。
 RESTRICTED_SETS = {
     "dict": RESTRICTED_DICTS,
     "book": RESTRICTED_BOOKS,
     "html_book": RESTRICTED_HTML_BOOKS,
+    "resource": RESTRICTED_RESOURCES,
 }
 
 
@@ -94,6 +117,12 @@ def _field(user, key):
     return (val or "").strip().lower() if isinstance(val, str) else ""
 
 
+def _identities(user) -> set:
+    """該用戶用來比對名單的身份串（username / email，已小寫去空）。
+    admin 白名單與 worker 專案名單都用它，兩處認人的規則因此必然一致。"""
+    return {_field(user, "username"), _field(user, "email")} - {""}
+
+
 def is_creator(user) -> bool:
     """唯一固定帳號，按 username 認。不可被任何人修改／降級／刪除。"""
     if user is None or not config.CREATOR_USERNAME:
@@ -112,8 +141,30 @@ def is_admin(user) -> bool:
         return True
     if not config.ADMIN_WHITELIST:
         return False
-    return bool({_field(user, "username"), _field(user, "email")} - {""}
-                & config.ADMIN_WHITELIST)
+    return bool(_identities(user) & config.ADMIN_WHITELIST)
+
+
+def projects_of(user) -> frozenset:
+    """該用戶所屬的 worker 專案 id 集合（username 或 email 命中皆算）。
+
+    與 is_admin() 同一風格：按需從 config.PROJECT_MEMBERS 算，**不讀資料庫欄位**。
+    admin/creator 不必列進任何專案——他們走 has_restricted_access() 那條全通路徑，
+    這個函式只管「範圍受限」的那一層。
+    """
+    if user is None or not config.PROJECT_MEMBERS:
+        return frozenset()
+    me = _identities(user)
+    if not me:
+        return frozenset()
+    return frozenset(pid for pid, members in config.PROJECT_MEMBERS.items()
+                     if me & members)
+
+
+def is_worker(user) -> bool:
+    """是否為某個專案的工作人員（且尚未是 admin——admin 不必降級稱呼）。"""
+    if user is None or is_admin(user):
+        return False
+    return bool(projects_of(user))
 
 
 def role_of(user) -> str:
@@ -123,6 +174,8 @@ def role_of(user) -> str:
         return ROLE_CREATOR
     if is_admin(user):
         return ROLE_ADMIN
+    if projects_of(user):
+        return ROLE_WORKER
     return ROLE_STUDENT
 
 
@@ -146,12 +199,50 @@ def has_restricted_access(user=None) -> bool:
     return is_admin(user)
 
 
+def can_view_item(slug, kind, user=None) -> bool:
+    """**逐項**存取判斷——路由守衛、列表過濾、釋義過濾一律走這一個函式。
+
+    判斷順序（與 CLAUDE 需求書的四條規則逐條對應）：
+      1. 不在受限清冊裏的內容 → 恒可見（本函式對普通內容無副作用，可以放心到處調）。
+      2. creator / admin → 恒可見，不受專案限制（走 has_restricted_access，
+         連「離線腳本無請求上下文」的既有語義也一併繼承，不另寫一套）。
+      3. 其餘用戶（含 student）→ 該項 `projects` 標籤 ∩ 該用戶所屬專案 非空才可見。
+      4. 否則不可見（調用方負責轉成 404，而非 403）。
+
+    這**不是**平行的第二套判斷：它把既有的 has_restricted_access() 包在第 2 步裏，
+    admin 那條路徑一個字節都沒改；worker 只是在它回 False 之後多了一次交集判斷。
+    `projects` 全空（本輪的狀態）時第 3 步恒為 False → 行為等同加它之前。
+    """
+    if not is_restricted(slug, kind):
+        return True
+    if has_restricted_access(user):
+        return True
+    if user is None:
+        user = current_user()
+    tags = inventory.projects_for(kind, slug)
+    return bool(tags and (tags & projects_of(user)))
+
+
+def blocked_slugs(kind, user=None) -> frozenset:
+    """該用戶**看不到**的受限 slug 集合（admin 為空集；worker 已扣掉自己專案的）。
+
+    給需要「一次拿一整份黑名單」的調用方用（Reader 的 dict.sqlite 釋義過濾），
+    語義與 can_view_item 完全一致——它就是逐項調 can_view_item 算出來的。
+    """
+    return frozenset(s for s in RESTRICTED_SETS.get(kind, frozenset())
+                     if not can_view_item(s, kind, user))
+
+
 # ============================================================
 #  裝飾器（/admin 現用；將來 /reports 直接複用同一個）
 # ============================================================
 
 def _admin_gate(view, anon_404):
-    """admin 判定的共用實現。兩個裝飾器只差「匿名訪客怎麼辦」。"""
+    """admin 判定的共用實現。兩個裝飾器只差「匿名訪客怎麼辦」。
+
+    ⚠ worker **不**從這裏放行，這是刻意的：專案分權開放的是「幾項受限內容」，
+    不是站務能力。/admin、/reports/content、/refs 對 worker 與 student 一樣 404。
+    要給誰站務權限只有 CORPUS_ADMINS 一條路，別在這裏加 `or is_worker(user)`。"""
     @functools.wraps(view)
     def wrapped(*args, **kwargs):
         user = g.get("user")

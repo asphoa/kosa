@@ -1,9 +1,11 @@
 """門控守衛。兩層，分工見 config.py 的說明，這裏是實現。
 
 **① 版權硬鎖（item 級，恒生效、無開關）** — enforce_restricted_item()
-    roles.RESTRICTED_{DICTS,BOOKS,HTML_BOOKS} 裏列名的在版權內容，
+    roles.RESTRICTED_{DICTS,BOOKS,HTML_BOOKS,RESOURCES} 裏列名的在版權內容，
     creator/admin 之外一律 **404**（不是 403、不是跳登錄頁——讓 student
     與匿名訪客連它存在都不知道）。不受 CONTENT_GATING 影響。
+    唯一的例外是 worker 專案分權：被標進他所屬專案的那幾項可見，其餘照舊 404
+    （見 roles.can_view_item；本輪交付時無任何項目標了專案，故此例外為空）。
 
     這一層攔三種形狀的東西，都在 enforce_restricted_item() 裏：
       a) 有 slug 的路由（詞典／整書）——按 (endpoint, slug) 判，見 _ITEM_GUARD；
@@ -91,7 +93,8 @@ def section_for(endpoint, path):
 
 
 def is_full(user) -> bool:
-    """完整權限＝admin 層以上。
+    """完整權限＝admin 層以上。**worker 不算**——專案分權開放的是逐項內容，
+    不是整個板塊；把 worker 放進來等於讓他繞過 ② 層看到所有 members 板塊。
 
     ⚠ 2026-08-01 改：舊實現是 `user["is_admin"] or user["full_access"]`，讀資料庫
     欄位；而註冊流程對每個自助註冊者寫死 full_access=1 → 人人「完整權限」。
@@ -176,31 +179,43 @@ _PREVIEW_PREFIX = "/static/preview/"
 # 故按**路徑**攔在 before_request：一處堵死全部入口，將來 build.py 多烤一個
 # 語種副本（/learn/de/assets/data/loanwords.json）或挪動目錄層級也自動在內。
 # 比對用 basename 而非完整路徑，就是為了不被目錄層級調整繞開。
+#
+# ⚠ 2026-08-01 第四輪：basename → **清冊 key**（原本只是一個 basename 集合）。
+# 改成映射是為了讓這個檔案也能被 worker 專案分權涵蓋——它現在與詞典/整書走
+# 同一個 roles.can_view_item()，只是 kind 為 "resource"、"slug" 為清冊 key。
+# 若不這麼做，「請人來核泰語詞源」這個正是用戶提的場景反而是唯一不能授權的東西。
 _RESTRICTED_STATIC_ROOTS = ("/learn/", "/static/learn/")
-_RESTRICTED_STATIC_NAMES = frozenset({"loanwords.json"})
+_RESTRICTED_STATIC_KEYS = {"loanwords.json": "loanwords_th_defs"}
 
 
 def enforce_restricted_item():
-    """在版權內容（詞典／整書）的硬鎖：非 admin 層訪問 → 404。
+    """在版權內容（詞典／整書／受限資料檔）的硬鎖：無權訪問 → 404。
 
     404 而非 403 是刻意的：403 等於告訴對方「這裏有東西，只是你看不到」，
     對版權材料而言連存在性都不該泄露。
+
+    ⚠ 第四輪改動：判斷從「是不是 admin」細化為 `roles.can_view_item(slug, kind)`
+    ——**逐項**判。對 creator/admin 結果不變（恒 True，函式第二步就是舊的
+    has_restricted_access）；對 worker 則按「該項 projects 標籤 ∩ 他的專案」放行。
+    不能再在函式開頭用 has_restricted_access 提前 return，那樣 worker 會在還沒
+    輪到逐項判斷之前就被當成 student 一刀切掉。
     """
-    if roles.has_restricted_access(g.get("user")):
-        return
+    user = g.get("user")
 
     rule = _ITEM_GUARD.get(request.endpoint)
     if rule:
         arg, kind = rule
-        if roles.is_restricted((request.view_args or {}).get(arg), kind):
+        slug = (request.view_args or {}).get(arg)
+        if not roles.can_view_item(slug, kind, user):
             abort(404)
 
     path = request.path or ""
     if path.startswith(_PREVIEW_PREFIX) and path.endswith(".html"):
         slug = path[len(_PREVIEW_PREFIX):-len(".html")]
-        if roles.is_restricted(slug, "dict"):
+        if not roles.can_view_item(slug, "dict", user):
             abort(404)
 
-    if (path.startswith(_RESTRICTED_STATIC_ROOTS)
-            and path.rsplit("/", 1)[-1] in _RESTRICTED_STATIC_NAMES):
-        abort(404)
+    if path.startswith(_RESTRICTED_STATIC_ROOTS):
+        key = _RESTRICTED_STATIC_KEYS.get(path.rsplit("/", 1)[-1])
+        if key and not roles.can_view_item(key, "resource", user):
+            abort(404)

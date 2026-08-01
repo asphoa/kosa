@@ -395,7 +395,7 @@ def _blocked_dicts():
     只攔下載不攔釋義等於沒攔——dict.sqlite 裏眞裝着 Apte 1957（9 萬條）、
     Edgerton、Stchoupak 等在版權詞典。
     """
-    return frozenset() if roles.has_restricted_access() else roles.RESTRICTED_DICTS
+    return roles.blocked_slugs("dict")
 
 
 @bp.route("/api/analyze")

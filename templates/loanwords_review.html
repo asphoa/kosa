@@ -67,7 +67,8 @@
       <div class="thai">{{ it.thai }}</div>
       <div class="skt-label">{{ t('lw_col_skt') }}</div>
       <div class="skt">{{ it.sanskrit_thai or '—' }}</div>
-      <div class="gloss">{{ it.gloss_th or it.gloss_en }}</div>
+      {# it.gloss_th 對無權者已在 views_loanwords.review() 置空（見該檔開頭說明）。#}
+      <div class="gloss">{{ it.gloss_th or it.gloss_en or '—' }}</div>
 
       <label>{{ t('rv_iast_label') }}</label>
       <input class="iast" type="text" value="{{ it.rv_iast or it.iast }}" spellcheck="false">

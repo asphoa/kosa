@@ -47,8 +47,13 @@ def _pretty(slug: str) -> str:
 
 
 def _hidden(slug: str, kind: str) -> bool:
-    """該 slug 對當前請求者是否應當隱藏（在版權且無權限）。"""
-    return roles.is_restricted(slug, kind) and not roles.has_restricted_access()
+    """該 slug 對當前請求者是否應當隱藏（在版權且無權限）。
+
+    2026-08-01 第四輪：改用逐項的 roles.can_view_item()，好讓 worker 在列表裏
+    看得見自己專案那幾本——否則會出現「直接輸網址進得去、目錄裏卻找不到」的
+    半吊子狀態。admin/匿名/student 的結果與改前完全相同。
+    """
+    return not roles.can_view_item(slug, kind)
 
 
 def _main_md(book_dir: Path):

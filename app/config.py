@@ -65,7 +65,7 @@ ROOT_EXPANSION = Path(
 OPEN_REGISTRATION = bool(os.environ.get("CORPUS_OPEN_REG"))
 
 # ============================================================
-#  存取控制（三層角色：creator / admin / student）
+#  存取控制（四層角色：creator / admin / worker / student）
 #  權威實現在 app/roles.py；那裏有 2026-08-01 漏洞的來龍去脈，改之前先讀。
 # ============================================================
 
@@ -84,6 +84,50 @@ def _parse_admins(raw: str) -> frozenset:
 # ⚠ 絕不要改成「讀資料庫裏某個旗標」：那正是 2026-08-01 漏洞的形狀（註冊流程
 #   對每個自助註冊者寫死 full_access=1）。權限按需從本配置計算，不落庫。
 ADMIN_WHITELIST = _parse_admins(os.environ.get("CORPUS_ADMINS", ""))
+
+
+# ─── worker（工作人員）專案分權，2026-08-01 第四輪 ────────────────────────
+# 需求：請人幫忙校特定專案（例：核泰語詞源準確性）時，得讓他看到**那個專案涉及的
+# 那幾項受限內容**，但不能因此看到全部受限內容，也不該拿到 admin 的站務能力。
+# 所以 worker 不是 admin 的子集，是**範圍受限**的一層：admin 是「全部受限內容」，
+# worker 是「我專案標到的那幾項」，其餘一律與 student 同待遇（404）。
+#
+# 格式（一個變量放多個專案，專案之間 `|`，專案內 `專案id:成員,成員`）：
+#
+#     CORPUS_PROJECTS="thai-etym:somchai,nid@example.com|kale:alice"
+#
+# - 專案 id：小寫、無空白，自取；要與 inventory.py 裏項目的 `projects=[…]` 對得上。
+# - 成員：username **或** email，大小寫不敏感，逗號分隔。
+# - 默認空 → 機制在位但不生效，一個人都不多看到任何東西。
+#
+# 加一個專案／加一個人＝改 /opt/corpus/corpus.env 的 CORPUS_PROJECTS，
+# 再 `systemctl restart corpus-site`；**要開放哪幾項**則是改 app/inventory.py
+# 對應項目的 `projects=[...]`（那是內容側的事實，屬於代碼庫，不放環境變量）。
+# 兩者取交集才可見——人在名單、且項目標了同一個 id。
+#
+# ⚠ 與 ADMIN_WHITELIST 同樣的鐵律：按需從配置計算，**不落庫**。不要新增
+#   users 表欄位來記「誰是 worker」，那正是 2026-08-01 漏洞的形狀。
+def _parse_projects(raw: str) -> dict:
+    """`p1:a,b|p2:c` → {"p1": frozenset({"a","b"}), "p2": frozenset({"c"})}。
+
+    容錯：忽略空段、缺冒號的段、成員為空的專案；重複的專案 id 合併成員
+    （而非後者覆蓋前者——覆蓋會讓人以為加了成員其實把人擠掉了）。
+    """
+    out = {}
+    for chunk in (raw or "").split("|"):
+        chunk = chunk.strip()
+        if not chunk or ":" not in chunk:
+            continue
+        pid, members = chunk.split(":", 1)
+        pid = pid.strip().lower()
+        who = frozenset(m.strip().lower() for m in members.split(",") if m.strip())
+        if not pid or not who:
+            continue
+        out[pid] = out.get(pid, frozenset()) | who
+    return out
+
+
+PROJECT_MEMBERS = _parse_projects(os.environ.get("CORPUS_PROJECTS", ""))
 
 # ─── 兩層門控的分工，別搞混（這是上次踩坑的地方）────────────────────────
 # ① **版權硬鎖（item 級，無開關、恒生效）**：roles.RESTRICTED_* 裏列名的
