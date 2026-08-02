@@ -8,92 +8,203 @@
     <p class="lede">{{ t('vidyut_lede') }}</p>
   </div>
 
-  <section class="block">
-    <form id="vform" onsubmit="return doSegment(event)">
-      <div style="display:flex;gap:.6em;flex-wrap:wrap">
-        <input id="q" type="text" required minlength="2" maxlength="2000" lang="sa"
-               placeholder="{{ t('vidyut_placeholder') }}"
-               style="flex:1;min-width:20em;font-size:1.05em;padding:.55em .8em">
-        <button type="submit" class="dl-btn" id="sbtn">{{ t('vidyut_btn') }}</button>
-        <button type="button" class="dl-btn" id="mbtn" onclick="return doMeter()">{{ t('vidyut_meter_btn') }}</button>
-      </div>
-    </form>
+  <style>
+    .vy-card{border:1px solid currentColor;border-radius:8px;padding:1.1em;margin-bottom:1.4em}
+    .vy-card h3{margin:0 0 .3em 0}
+    .vy-tag{display:inline-block;font-size:.72em;border-radius:3px;padding:0 .4em;
+            opacity:.7;border:1px solid currentColor;margin-left:.5em;vertical-align:middle}
+    .vy-row{display:flex;gap:.6em;flex-wrap:wrap;align-items:center;margin-top:.5em}
+    .vy-row input[type=text]{flex:1;min-width:14em;padding:.5em .7em;font-size:1em}
+    .vy-row select{padding:.5em .5em}
+    .vy-out{margin-top:.8em;font-size:.95em}
+    .vy-token{display:inline-block;margin:.25em .5em .25em 0;padding:.4em .7em;
+               border:1px solid currentColor;border-radius:6px;vertical-align:top}
+    .vy-note{font-size:.85em;opacity:.7;margin-top:.3em}
+  </style>
 
-    <div id="status" style="margin-top:1em;opacity:.8"></div>
-    <div id="meter" style="margin-top:.5em;font-size:.92em;opacity:.85"></div>
-    <ol id="results" style="margin-top:1em;padding-left:1.4em;list-style:none"></ol>
+  <!-- 1. lipi 轉寫 -->
+  <section class="vy-card">
+    <h3>{{ t('vidyut_lipi_h') }} <span class="vy-tag">production</span></h3>
+    <p class="vy-note">{{ t('vidyut_lipi_note') }}</p>
+    <div class="vy-row">
+      <input type="text" id="lipi_text" value="dharmakṣetre" lang="sa">
+      <select id="lipi_from">
+        <option value="iast" selected>IAST</option><option value="slp1">SLP1</option>
+        <option value="devanagari">Devanāgarī</option><option value="hk">Harvard-Kyoto</option>
+      </select>
+      →
+      <select id="lipi_to">
+        <option value="devanagari" selected>Devanāgarī</option><option value="iast">IAST</option>
+        <option value="slp1">SLP1</option><option value="telugu">Telugu</option>
+        <option value="kannada">Kannada</option><option value="tamil">Tamil</option>
+        <option value="bengali">Bengali</option>
+      </select>
+      <button class="dl-btn" onclick="doLipi()">{{ t('vidyut_run_btn') }}</button>
+    </div>
+    <div class="vy-out" id="lipi_out" lang="sa"></div>
+  </section>
+
+  <!-- 2. cheda 斷詞 -->
+  <section class="vy-card">
+    <h3>{{ t('vidyut_cheda_h') }} <span class="vy-tag">experimental</span></h3>
+    <p class="vy-note">{{ t('vidyut_lede') }}</p>
+    <div class="vy-row">
+      <input type="text" id="cheda_text" value="dharmakṣetre kurukṣetre samavetā yuyutsavaḥ" lang="sa">
+      <button class="dl-btn" onclick="doSegment()">{{ t('vidyut_run_btn') }}</button>
+    </div>
+    <div class="vy-out" id="cheda_status"></div>
+    <div class="vy-out" id="cheda_out"></div>
+  </section>
+
+  <!-- 3. chandas 格律 -->
+  <section class="vy-card">
+    <h3>{{ t('vidyut_chandas_h') }} <span class="vy-tag">experimental</span></h3>
+    <div class="vy-row">
+      <input type="text" id="meter_text" value="dharmakṣetre kurukṣetre samavetā yuyutsavaḥ māmakāḥ pāṇḍavāś caiva kim akurvata sañjaya" lang="sa">
+      <button class="dl-btn" onclick="doMeter()">{{ t('vidyut_run_btn') }}</button>
+    </div>
+    <div class="vy-out" id="meter_out"></div>
+  </section>
+
+  <!-- 4. sandhi 連音拆分 -->
+  <section class="vy-card">
+    <h3>{{ t('vidyut_sandhi_h') }} <span class="vy-tag">experimental</span></h3>
+    <p class="vy-note">{{ t('vidyut_sandhi_note') }}</p>
+    <div class="vy-row">
+      <input type="text" id="sandhi_text" value="rāmepicchati" lang="sa">
+      <button class="dl-btn" onclick="doSandhi()">{{ t('vidyut_run_btn') }}</button>
+    </div>
+    <div class="vy-out" id="sandhi_out"></div>
+  </section>
+
+  <!-- 5. kosha 詞典查詢 -->
+  <section class="vy-card">
+    <h3>{{ t('vidyut_kosha_h') }} <span class="vy-tag">production</span></h3>
+    <p class="vy-note">{{ t('vidyut_kosha_note') }}</p>
+    <div class="vy-row">
+      <input type="text" id="lookup_word" value="gacchati" lang="sa">
+      <button class="dl-btn" onclick="doLookup()">{{ t('vidyut_run_btn') }}</button>
+    </div>
+    <div class="vy-out" id="lookup_out"></div>
+  </section>
+
+  <!-- 6. prakriya 詞形生成 -->
+  <section class="vy-card">
+    <h3>{{ t('vidyut_prakriya_h') }} <span class="vy-tag">production</span></h3>
+    <p class="vy-note">{{ t('vidyut_prakriya_note') }}</p>
+    <div class="vy-row">
+      <input type="text" id="gen_root" value="gam" style="max-width:8em" lang="sa">
+      <select id="gen_lakara">
+        <option value="Lat" selected>Laṭ (present)</option><option value="Lit">Liṭ (perfect)</option>
+        <option value="Lut">Luṭ (periph. future)</option><option value="Lrt">Lṛṭ (future)</option>
+        <option value="Lot">Loṭ (imperative)</option><option value="Lan">Laṅ (imperfect)</option>
+        <option value="VidhiLin">Vidhi-liṅ (optative)</option><option value="Lun">Luṅ (aorist)</option>
+      </select>
+      <select id="gen_purusha">
+        <option value="Prathama" selected>3rd (prathama)</option>
+        <option value="Madhyama">2nd (madhyama)</option><option value="Uttama">1st (uttama)</option>
+      </select>
+      <select id="gen_vacana">
+        <option value="Eka" selected>sg. (eka)</option><option value="Dvi">du. (dvi)</option>
+        <option value="Bahu">pl. (bahu)</option>
+      </select>
+      <button class="dl-btn" onclick="doGenerate()">{{ t('vidyut_run_btn') }}</button>
+    </div>
+    <div class="vy-out" id="gen_out"></div>
   </section>
 </div>
 
 <script>
 function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+async function getJSON(url){ const r = await fetch(url); return r.json(); }
 
-function renderTokens(data){
-  const ol = document.getElementById('results'); ol.innerHTML = '';
-  if(!data.tokens || !data.tokens.length){
-    document.getElementById('status').textContent = '{{ t("vidyut_none") }}';
-    return;
-  }
-  document.getElementById('status').textContent = data.tokens.length + ' tokens';
+// 1. lipi
+async function doLipi(){
+  const text = document.getElementById('lipi_text').value.trim();
+  const from = document.getElementById('lipi_from').value;
+  const to = document.getElementById('lipi_to').value;
+  const out = document.getElementById('lipi_out');
+  out.textContent = '{{ t("vidyut_running") }}';
+  const data = await getJSON(`/api/vidyut/transliterate?text=${encodeURIComponent(text)}&from=${from}&to=${to}`);
+  out.textContent = data.error ? ('{{ t("vidyut_err") }}: ' + data.error) : data.output;
+}
+
+// 2. cheda
+async function doSegment(){
+  const text = document.getElementById('cheda_text').value.trim();
+  const status = document.getElementById('cheda_status');
+  const out = document.getElementById('cheda_out');
+  status.textContent = '{{ t("vidyut_running") }}'; out.innerHTML = '';
+  const data = await getJSON(`/api/vidyut/segment?text=${encodeURIComponent(text)}`);
+  if(data.error){ status.textContent = '{{ t("vidyut_err") }}: ' + data.error; return; }
+  if(!data.tokens.length){ status.textContent = '{{ t("vidyut_none") }}'; return; }
+  status.textContent = data.tokens.length + ' tokens';
   for(const tok of data.tokens){
-    const li = document.createElement('li');
-    li.style.cssText = 'display:inline-block;margin:.25em .5em .25em 0;padding:.4em .7em;'
-      + 'border:1px solid currentColor;border-radius:6px;vertical-align:top';
+    const div = document.createElement('div'); div.className = 'vy-token';
     let inner = `<div lang="sa" style="font-size:1.15em;font-weight:600">${esc(tok.text_iast)}</div>`;
-    if(tok.lemma){
-      inner += `<div style="font-size:.85em;opacity:.75" lang="sa">→ ${esc(tok.lemma)}</div>`;
-    }
+    if(tok.lemma) inner += `<div style="font-size:.85em;opacity:.75" lang="sa">→ ${esc(tok.lemma)}</div>`;
     if(tok.pos){
-      const g = tok.grammar || {};
-      const gparts = Object.entries(g).map(([k,v])=>`${esc(k)}=${esc(v)}`).join(' · ');
-      inner += `<div style="font-size:.78em;opacity:.65">${esc(tok.pos)}${gparts ? ' · ' + gparts : ''}</div>`;
+      const gparts = Object.entries(tok.grammar||{}).map(([k,v])=>`${esc(k)}=${esc(v)}`).join(' · ');
+      inner += `<div style="font-size:.78em;opacity:.65">${esc(tok.pos)}${gparts?' · '+gparts:''}</div>`;
     }
-    li.innerHTML = inner;
-    ol.appendChild(li);
+    div.innerHTML = inner; out.appendChild(div);
   }
 }
 
-async function doSegment(ev){
-  ev.preventDefault();
-  const q = document.getElementById('q').value.trim();
-  const btn = document.getElementById('sbtn');
-  btn.disabled = true;
-  document.getElementById('status').textContent = '{{ t("vidyut_running") }}';
-  document.getElementById('meter').textContent = '';
-  document.getElementById('results').innerHTML = '';
-  try{
-    const r = await fetch(`/api/vidyut/segment?text=${encodeURIComponent(q)}`);
-    const data = await r.json();
-    if(data.error){ document.getElementById('status').textContent = '{{ t("vidyut_err") }}: ' + data.error; }
-    else renderTokens(data);
-  }catch(e){
-    document.getElementById('status').textContent = '{{ t("vidyut_err") }}';
-  }finally{ btn.disabled = false; }
-  return false;
-}
-
+// 3. chandas
 async function doMeter(){
-  const q = document.getElementById('q').value.trim();
-  if(!q) return false;
-  const mdiv = document.getElementById('meter');
-  mdiv.textContent = '{{ t("vidyut_running") }}';
-  try{
-    const r = await fetch(`/api/vidyut/meter?text=${encodeURIComponent(q)}`);
-    const data = await r.json();
-    if(data.error){ mdiv.textContent = '{{ t("vidyut_err") }}: ' + data.error; }
-    else if(data.meter_name){ mdiv.textContent = 'Chandas: ' + data.meter_name; }
-    else {
-      let txt = '{{ t("vidyut_meter_none") }}';
-      if(data.aksharas && data.aksharas.length){
-        const pattern = data.aksharas.map(pada => pada.map(a=>a.weight).join('')).join(' / ');
-        txt += '  [' + pattern + ']  (L=laghu, G=guru)';
-      }
-      mdiv.textContent = txt;
-    }
-  }catch(e){
-    mdiv.textContent = '{{ t("vidyut_err") }}';
+  const text = document.getElementById('meter_text').value.trim();
+  const out = document.getElementById('meter_out');
+  out.textContent = '{{ t("vidyut_running") }}';
+  const data = await getJSON(`/api/vidyut/meter?text=${encodeURIComponent(text)}`);
+  if(data.error){ out.textContent = '{{ t("vidyut_err") }}: ' + data.error; return; }
+  if(data.meter_name){ out.textContent = 'Chandas: ' + data.meter_name; return; }
+  let txt = '{{ t("vidyut_meter_none") }}';
+  if(data.aksharas && data.aksharas.length){
+    const pattern = data.aksharas.map(pada => pada.map(a=>a.weight).join('')).join(' / ');
+    txt += '  [' + pattern + ']  (L=laghu, G=guru)';
   }
-  return false;
+  out.textContent = txt;
+}
+
+// 4. sandhi
+async function doSandhi(){
+  const text = document.getElementById('sandhi_text').value.trim();
+  const out = document.getElementById('sandhi_out');
+  out.textContent = '{{ t("vidyut_running") }}';
+  const data = await getJSON(`/api/vidyut/sandhi?text=${encodeURIComponent(text)}`);
+  if(data.error){ out.textContent = '{{ t("vidyut_err") }}: ' + data.error; return; }
+  if(!data.splits.length){ out.textContent = '{{ t("vidyut_none") }}'; return; }
+  out.innerHTML = data.splits.map(s =>
+    `<div lang="sa">${esc(s.first)} <span style="opacity:.5">+</span> ${esc(s.second)}</div>`
+  ).join('');
+}
+
+// 5. kosha
+async function doLookup(){
+  const word = document.getElementById('lookup_word').value.trim();
+  const out = document.getElementById('lookup_out');
+  out.textContent = '{{ t("vidyut_running") }}';
+  const data = await getJSON(`/api/vidyut/lookup?word=${encodeURIComponent(word)}`);
+  if(data.error){ out.textContent = '{{ t("vidyut_err") }}: ' + data.error; return; }
+  if(!data.found){ out.textContent = '{{ t("vidyut_none") }}'; return; }
+  out.innerHTML = data.entries.map(e => {
+    const gparts = Object.entries(e.grammar||{}).map(([k,v])=>`${esc(k)}=${esc(v)}`).join(' · ');
+    return `<div class="vy-token">${esc(e.pos)}${gparts?'<br><span style="font-size:.85em;opacity:.75">'+gparts+'</span>':''}</div>`;
+  }).join('');
+}
+
+// 6. prakriya
+async function doGenerate(){
+  const root = document.getElementById('gen_root').value.trim();
+  const lakara = document.getElementById('gen_lakara').value;
+  const purusha = document.getElementById('gen_purusha').value;
+  const vacana = document.getElementById('gen_vacana').value;
+  const out = document.getElementById('gen_out');
+  out.textContent = '{{ t("vidyut_running") }}';
+  const data = await getJSON(`/api/vidyut/generate?root=${encodeURIComponent(root)}&lakara=${lakara}&purusha=${purusha}&vacana=${vacana}`);
+  if(data.error){ out.textContent = '{{ t("vidyut_err") }}: ' + data.error; return; }
+  out.innerHTML = data.forms.map(f => `<span lang="sa" class="vy-token">${esc(f)}</span>`).join(' ');
 }
 </script>
 {% endblock %}

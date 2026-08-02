@@ -104,6 +104,17 @@ STRINGS = {
     "vidyut_none":      {"zh": "沒有解析出結果", "en": "No tokens found", "th": "ไม่พบผลลัพธ์"},
     "vidyut_err":       {"zh": "Vidyut 服務暫不可用", "en": "Vidyut service unavailable", "th": "บริการ Vidyut ไม่พร้อมใช้งาน"},
     "vidyut_meter_none": {"zh": "未辨識出格律(chandas 模塊本身也是實驗性質,常見於非標準格律或斷句不準)", "en": "No meter identified (chandas is itself experimental — common with non-standard metres or imperfect line breaks)", "th": "ไม่พบฉันทลักษณ์ (โมดูล chandas เองก็เป็น experimental)"},
+    "vidyut_run_btn":   {"zh": "執行", "en": "Run", "th": "รัน"},
+    "vidyut_lipi_h":    {"zh": "1. 轉寫 (vidyut.lipi)", "en": "1. Transliteration (vidyut.lipi)", "th": "1. การถอดอักษร (vidyut.lipi)"},
+    "vidyut_lipi_note": {"zh": "支援 IAST/SLP1/天城體/HK 等多種轉寫方案互轉,不需語言資料,永遠可用。", "en": "Converts between IAST/SLP1/Devanāgarī/HK and other schemes; no linguistic data needed, always available.", "th": "แปลงระหว่าง IAST/SLP1/เทวนาครี/HK ฯลฯ ไม่ต้องใช้ข้อมูลภาษา ใช้ได้เสมอ"},
+    "vidyut_cheda_h":   {"zh": "2. 連寫斷詞 (vidyut.cheda)", "en": "2. Sandhi Segmentation (vidyut.cheda)", "th": "2. การตัดคำสนธิ (vidyut.cheda)"},
+    "vidyut_chandas_h": {"zh": "3. 格律辨識 (vidyut.chandas)", "en": "3. Meter Identification (vidyut.chandas)", "th": "3. การระบุฉันทลักษณ์ (vidyut.chandas)"},
+    "vidyut_sandhi_h":  {"zh": "4. 連音拆分 (vidyut.sandhi)", "en": "4. Sandhi Splitting (vidyut.sandhi)", "th": "4. การแยกสนธิ (vidyut.sandhi)"},
+    "vidyut_sandhi_note": {"zh": "低階連音規則引擎:列出單詞內每個位置在語音上合法的所有拆法(不驗證是否為真實詞,示範原理用)。", "en": "Low-level sandhi rule engine: lists every phonetically valid split at each position in a word (not lexicon-checked — demonstrates the mechanism).", "th": "เครื่องมือกฎสนธิระดับล่าง: แสดงการแยกที่ถูกต้องทางเสียงในทุกตำแหน่ง (ไม่ตรวจสอบว่าเป็นคำจริง)"},
+    "vidyut_kosha_h":   {"zh": "5. 詞典查詢 (vidyut.kosha)", "en": "5. Dictionary Lookup (vidyut.kosha)", "th": "5. การค้นหาพจนานุกรม (vidyut.kosha)"},
+    "vidyut_kosha_note": {"zh": "輸入一個已變位/變格的表面形(如 gacchati),反查詞幹與完整語法分析——近億詞的壓縮詞典。", "en": "Enter an already-inflected surface form (e.g. gacchati) to look up its stem and full grammatical analysis — a compact dictionary of nearly 100M words.", "th": "ป้อนรูปคำที่ผันแล้ว (เช่น gacchati) เพื่อค้นหารากศัพท์และการวิเคราะห์ไวยากรณ์"},
+    "vidyut_prakriya_h": {"zh": "6. 詞形生成 (vidyut.prakriya)", "en": "6. Word Generation (vidyut.prakriya)", "th": "6. การสร้างรูปคำ (vidyut.prakriya)"},
+    "vidyut_prakriya_note": {"zh": "輸入詞根(簡體,如 gam/BU/kf)+ 想要的時態人稱數,按《八章書》規則衍生動詞形式。⚠ 只支援站上詞典已收錄的詞根,冷門詞根可能查無。", "en": "Enter a root (plain spelling, e.g. gam/bhū/kṛ) plus desired tense/person/number to derive the verb form per Pāṇinian rules. ⚠ Only roots present in the bundled dictionary are supported — obscure roots may not be found.", "th": "ป้อนรากศัพท์ (เช่น gam/BU/kf) พร้อมกาล/บุรุษ/พจน์ที่ต้องการ เพื่อสร้างรูปกริยาตามกฎไวยากรณ์ปาณินี"},
 
     # ---- 參考書語義檢索 ----
     "refs_pagetitle":  {"zh": "參考書檢索", "en": "Reference Search", "th": "ค้นหาหนังสืออ้างอิง"},
