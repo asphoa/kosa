@@ -29,6 +29,7 @@ SECTIONS = [
     ("dictionaries", "nav_dictionaries"),
     ("reader",       "nav_reader"),
     ("search",       "nav_search"),
+    ("vidyut",       "nav_vidyut"),
     ("vedic",        "nav_vedic"),
     ("buddhist",     "nav_buddhist"),
     ("grammar",      "nav_grammar"),
@@ -60,7 +61,7 @@ _ENDPOINT_SECTION = {
 }
 # 整個藍圖歸一個板塊（按 endpoint 前綴）
 _BP_SECTION = {"search": "search", "refs": "refs", "loanwords": "loanwords",
-               "spoken": "spoken", "drill": "drill"}
+               "spoken": "spoken", "drill": "drill", "vidyut": "vidyut"}
 # 靜態內容路徑 → 板塊（srs/drill/閱讀庫頁面是 /static 靜態文件，endpoint 為 'static'）。
 # 只門控**入口頁**與**內容目錄**（data/audio）；不門控 /static/reader/ 下的共享 JS/CSS，
 # 否則生詞本/drill 等自包含頁引用的共享資源會被連帶 403、頁面破掉。

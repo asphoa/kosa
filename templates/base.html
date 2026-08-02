@@ -37,6 +37,7 @@
         {% if can_see('dictionaries') %}<a href="{{ url_for('main.dictionaries') }}" class="{{ 'active' if request.endpoint in ['main.dictionaries','main.dict_download'] }}">{{ t('nav_dictionaries') }}</a>{% endif %}
         {% if can_see('reader') %}<a href="{{ url_for('main.reader_tool') }}" class="{{ 'active' if request.endpoint=='main.reader_tool' }}">{{ t('nav_reader') }}</a>{% endif %}
         {% if can_see('search') %}<a href="{{ url_for('search.page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('search.') }}">{{ t('nav_search') }}</a>{% endif %}
+        {% if can_see('vidyut') %}<a href="{{ url_for('vidyut.page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('vidyut.') }}">{{ t('nav_vidyut') }}</a>{% endif %}
         {# 主題欄目：外部開放語料的預留入口（吠陀 / 佛典 / 文法）#}
         {% if can_see('vedic') %}<a href="{{ url_for('hub.vedic') }}" class="{{ 'active' if request.endpoint=='hub.vedic' }}">{{ t('nav_vedic') }}</a>{% endif %}
         {% if can_see('buddhist') %}<a href="{{ url_for('hub.buddhist') }}" class="{{ 'active' if request.endpoint=='hub.buddhist' }}">{{ t('nav_buddhist') }}</a>{% endif %}

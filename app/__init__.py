@@ -126,6 +126,7 @@ def create_app():
     from .views_spoken import bp as spoken_bp
     from .views_contact import bp as contact_bp
     from .views_reports import bp as reports_bp
+    from .views_vidyut import bp as vidyut_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
     app.register_blueprint(admin_bp)
@@ -141,6 +142,7 @@ def create_app():
     app.register_blueprint(spoken_bp)
     app.register_blueprint(contact_bp)
     app.register_blueprint(reports_bp)
+    app.register_blueprint(vidyut_bp)
 
     @app.template_filter("filesize")
     def _filesize_filter(size):

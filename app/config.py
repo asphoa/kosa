@@ -52,6 +52,13 @@ DICT_SQLITE = Path(
     os.environ.get("CORPUS_DICT_SQLITE",
         str(Path.home() / "Claude/Dictionaries/data/dict.sqlite"))
 )
+# Vidyut（ambuda-org，Rust 梵語 NLP 工具）語言資料目錄，`vidyut.download_data()` 產出。
+# 260802 引入，跟 Heritage.py 並存（不是替代）——cheda/chandas 官方標「experimental」，
+# 見 [[reference_vidyut_vs_heritage]]。
+VIDYUT_DATA_DIR = Path(
+    os.environ.get("CORPUS_VIDYUT_DATA",
+        str(Path.home() / "Claude/.cache/vidyut-data"))
+)
 # 詞根引用統一擴鍵表（零級→guṇa 單向）：{零級 IAST: [guṇa 詞頭 IAST,…]}，
 # 使查零級根 kṛ 時亦命中德系詞典的 guṇa 詞頭 kar。缺失則不擴（graceful）。
 # 隨代碼同步:放 app/ 下(BASE_DIR/app);源在 Dictionaries/concordance/,由 gen 腳本複製過來。

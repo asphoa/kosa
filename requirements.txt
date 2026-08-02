@@ -1,4 +1,5 @@
 Flask>=3.1
+vidyut>=0.4
 markdown-it-py>=4.0
 mdit-py-plugins>=0.6
 waitress>=3.0

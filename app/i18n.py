@@ -74,6 +74,7 @@ STRINGS = {
     "nav_dictionaries": {"zh": "詞典庫", "en": "Dictionaries", "th": "พจนานุกรม"},
     "nav_reader":       {"zh": "解析閱讀", "en": "Reader", "th": "อ่านวิเคราะห์"},
     "nav_search":       {"zh": "語義檢索", "en": "Search", "th": "ค้นหา"},
+    "nav_vidyut":       {"zh": "Vidyut 斷詞", "en": "Vidyut", "th": "Vidyut"},
     "nav_refs":         {"zh": "參考書", "en": "Reference", "th": "หนังสืออ้างอิง"},
 
     # ---- 語義檢索 ----
@@ -91,6 +92,18 @@ STRINGS = {
     "search_path_sent":  {"zh": "句", "en": "sent", "th": "ประโยค"},
     "search_path_pass":  {"zh": "段", "en": "pass", "th": "ย่อหน้า"},
     "search_path_lemma": {"zh": "詞", "en": "lemma", "th": "ศัพท์"},
+
+    "vidyut_pagetitle": {"zh": "Vidyut 斷詞", "en": "Vidyut Segmentation", "th": "ตัดคำ Vidyut"},
+    "vidyut_kicker":    {"zh": "ambuda-org · Rust 梵語 NLP", "en": "ambuda-org · Rust Sanskrit NLP", "th": "ambuda-org · Rust Sanskrit NLP"},
+    "vidyut_h":         {"zh": "Vidyut 連寫斷詞", "en": "Vidyut Sandhi Segmentation", "th": "การตัดคำสนธิ Vidyut"},
+    "vidyut_lede":      {"zh": "貼一句連寫梵語文本(IAST),自動拆分詞界並標註詞法(格位/時態等)。⚠ 這是 ambuda-org 官方標註的 experimental 功能,準確率不保證,複雜句/長句尤其容易切錯——僅供輔助參考,不能取代逐詞查詢或 Heritage 分析。", "en": "Paste a line of sandhi-joined Sanskrit (IAST) to auto-split word boundaries with morphological tags (case/tense/etc). ⚠ This is marked experimental by ambuda-org itself — accuracy is not guaranteed, especially on longer/complex sentences. Use as a rough aid, not a replacement for word-by-word lookup or Heritage analysis.", "th": "วางประโยคสันสกฤตแบบสนธิ (IAST) เพื่อตัดคำอัตโนมัติพร้อมป้ายไวยากรณ์ ⚠ ฟีเจอร์นี้ ambuda-org ระบุว่าเป็น experimental ความแม่นยำไม่รับประกัน โดยเฉพาะประโยคยาว/ซับซ้อน ใช้เป็นตัวช่วยคร่าวๆ เท่านั้น"},
+    "vidyut_placeholder": {"zh": "例:dharmakṣetre kurukṣetre samavetā yuyutsavaḥ", "en": "e.g. dharmakṣetre kurukṣetre samavetā yuyutsavaḥ", "th": "เช่น dharmakṣetre kurukṣetre samavetā yuyutsavaḥ"},
+    "vidyut_btn":       {"zh": "斷詞", "en": "Segment", "th": "ตัดคำ"},
+    "vidyut_meter_btn": {"zh": "順便試格律辨識", "en": "Also try meter ID", "th": "ลองระบุฉันทลักษณ์ด้วย"},
+    "vidyut_running":   {"zh": "分析中…", "en": "Analysing…", "th": "กำลังวิเคราะห์…"},
+    "vidyut_none":      {"zh": "沒有解析出結果", "en": "No tokens found", "th": "ไม่พบผลลัพธ์"},
+    "vidyut_err":       {"zh": "Vidyut 服務暫不可用", "en": "Vidyut service unavailable", "th": "บริการ Vidyut ไม่พร้อมใช้งาน"},
+    "vidyut_meter_none": {"zh": "未辨識出格律(chandas 模塊本身也是實驗性質,常見於非標準格律或斷句不準)", "en": "No meter identified (chandas is itself experimental — common with non-standard metres or imperfect line breaks)", "th": "ไม่พบฉันทลักษณ์ (โมดูล chandas เองก็เป็น experimental)"},
 
     # ---- 參考書語義檢索 ----
     "refs_pagetitle":  {"zh": "參考書檢索", "en": "Reference Search", "th": "ค้นหาหนังสืออ้างอิง"},

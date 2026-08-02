@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}{{ t('vidyut_pagetitle') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <div class="page-head">
+    <p class="kicker">{{ t('vidyut_kicker') }}</p>
+    <h1>{{ t('vidyut_h') }}</h1>
+    <p class="lede">{{ t('vidyut_lede') }}</p>
+  </div>
+
+  <section class="block">
+    <form id="vform" onsubmit="return doSegment(event)">
+      <div style="display:flex;gap:.6em;flex-wrap:wrap">
+        <input id="q" type="text" required minlength="2" maxlength="2000" lang="sa"
+               placeholder="{{ t('vidyut_placeholder') }}"
+               style="flex:1;min-width:20em;font-size:1.05em;padding:.55em .8em">
+        <button type="submit" class="dl-btn" id="sbtn">{{ t('vidyut_btn') }}</button>
+        <button type="button" class="dl-btn" id="mbtn" onclick="return doMeter()">{{ t('vidyut_meter_btn') }}</button>
+      </div>
+    </form>
+
+    <div id="status" style="margin-top:1em;opacity:.8"></div>
+    <div id="meter" style="margin-top:.5em;font-size:.92em;opacity:.85"></div>
+    <ol id="results" style="margin-top:1em;padding-left:1.4em;list-style:none"></ol>
+  </section>
+</div>
+
+<script>
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+function renderTokens(data){
+  const ol = document.getElementById('results'); ol.innerHTML = '';
+  if(!data.tokens || !data.tokens.length){
+    document.getElementById('status').textContent = '{{ t("vidyut_none") }}';
+    return;
+  }
+  document.getElementById('status').textContent = data.tokens.length + ' tokens';
+  for(const tok of data.tokens){
+    const li = document.createElement('li');
+    li.style.cssText = 'display:inline-block;margin:.25em .5em .25em 0;padding:.4em .7em;'
+      + 'border:1px solid currentColor;border-radius:6px;vertical-align:top';
+    let inner = `<div lang="sa" style="font-size:1.15em;font-weight:600">${esc(tok.text_iast)}</div>`;
+    if(tok.lemma){
+      inner += `<div style="font-size:.85em;opacity:.75" lang="sa">→ ${esc(tok.lemma)}</div>`;
+    }
+    if(tok.pos){
+      const g = tok.grammar || {};
+      const gparts = Object.entries(g).map(([k,v])=>`${esc(k)}=${esc(v)}`).join(' · ');
+      inner += `<div style="font-size:.78em;opacity:.65">${esc(tok.pos)}${gparts ? ' · ' + gparts : ''}</div>`;
+    }
+    li.innerHTML = inner;
+    ol.appendChild(li);
+  }
+}
+
+async function doSegment(ev){
+  ev.preventDefault();
+  const q = document.getElementById('q').value.trim();
+  const btn = document.getElementById('sbtn');
+  btn.disabled = true;
+  document.getElementById('status').textContent = '{{ t("vidyut_running") }}';
+  document.getElementById('meter').textContent = '';
+  document.getElementById('results').innerHTML = '';
+  try{
+    const r = await fetch(`/api/vidyut/segment?text=${encodeURIComponent(q)}`);
+    const data = await r.json();
+    if(data.error){ document.getElementById('status').textContent = '{{ t("vidyut_err") }}: ' + data.error; }
+    else renderTokens(data);
+  }catch(e){
+    document.getElementById('status').textContent = '{{ t("vidyut_err") }}';
+  }finally{ btn.disabled = false; }
+  return false;
+}
+
+async function doMeter(){
+  const q = document.getElementById('q').value.trim();
+  if(!q) return false;
+  const mdiv = document.getElementById('meter');
+  mdiv.textContent = '{{ t("vidyut_running") }}';
+  try{
+    const r = await fetch(`/api/vidyut/meter?text=${encodeURIComponent(q)}`);
+    const data = await r.json();
+    if(data.error){ mdiv.textContent = '{{ t("vidyut_err") }}: ' + data.error; }
+    else if(data.meter_name){ mdiv.textContent = 'Chandas: ' + data.meter_name; }
+    else {
+      let txt = '{{ t("vidyut_meter_none") }}';
+      if(data.aksharas && data.aksharas.length){
+        const pattern = data.aksharas.map(pada => pada.map(a=>a.weight).join('')).join(' / ');
+        txt += '  [' + pattern + ']  (L=laghu, G=guru)';
+      }
+      mdiv.textContent = txt;
+    }
+  }catch(e){
+    mdiv.textContent = '{{ t("vidyut_err") }}';
+  }
+  return false;
+}
+</script>
+{% endblock %}
