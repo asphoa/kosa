@@ -1,18 +1,14 @@
 """參考書語義檢索：語法書/詞源詞典（bge-m3 後端，見 ~/refbooks/refs_search_service.py）。
 API 是對本機檢索服務（127.0.0.1:8801）的薄轉發。
 
-⚠ 2026-08-01 第二輪：本板塊由「登錄即可用」收緊為 **creator/admin 專屬**。
+⚠ 260803：由「creator/admin 專屬」重新開放為「登錄即可用」，供 MoU 簽約演示展示。
 
-原因＝260709a 版権審計 R4：這裏檢索的 10 部參考書多為 all-rights-reserved 的
-現代語法/詞源書（Mayrhofer EWAia、Salomon、Renou…），暴露程度取決於返回給用戶
-多少片段。審計原本的處置意見是「片段短、每書設上限、保持登錄牆」，但登錄牆
-擋不住自助註冊者，且片段長度上限沒有實現在代碼裏。用戶拍板：整個板塊鎖到
-admin/creator，寧可謹慎。
+背景：260709a 版権審計 R4 曾因 10 部參考書多為 all-rights-reserved 的現代語法/
+詞源書（Mayrhofer EWAia、Salomon、Renou…）而建議鎖到 admin/creator（見 git
+history 舊版本）。260803 用戶明確拍板重新開放給一般登入用戶，接受片段曝光風險，
+換取演示可見度。若未來要收緊，片段長度上限仍未實現在代碼裏，需要另外補上。
 
-用 `roles.admin_only` 而非 `admin_required`——匿名訪客也吃 404，不跳登錄頁，
-與在版權詞典/整書的 404 待遇一致（連存在性都不泄露）。
-三個路由**全部**要掛，漏掉任何一個 API 都等於後門：頁面鎖了但 /api/refs-search
-還在，照樣能把片段撈出來。
+三個路由用同一個 `login_required`，維持與 `/search`（DCS 原典檢索）相同的門檻。
 """
 import json
 import os
@@ -20,7 +16,7 @@ import urllib.parse
 import urllib.request
 
 from flask import Blueprint, render_template, request, jsonify
-from .roles import admin_only
+from .auth import login_required
 
 bp = Blueprint("refs", __name__)
 
@@ -28,13 +24,13 @@ BACKEND = os.environ.get("REFS_BACKEND", "http://127.0.0.1:8801")
 
 
 @bp.route("/refs")
-@admin_only
+@login_required
 def page():
     return render_template("refs.html")
 
 
 @bp.route("/api/refs-search")
-@admin_only
+@login_required
 def api():
     q = (request.args.get("q") or "").strip()
     if len(q) < 2:
@@ -56,7 +52,7 @@ def api():
 
 
 @bp.route("/api/refs-books")
-@admin_only
+@login_required
 def books():
     try:
         with urllib.request.urlopen(f"{BACKEND}/api/refs/books", timeout=10) as r:

@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% block title %}{{ t('ai_demo_pagetitle') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <div class="page-head">
+    <p class="kicker">Live Demo</p>
+    <h1>{{ t('ai_demo_h') }}</h1>
+    <p class="lede">{{ t('ai_demo_lede')|safe }}</p>
+  </div>
+
+  <section class="block ai-card" id="vagdhenu">
+    <h2>{{ t('ai_demo_vagdhenu_h') }}</h2>
+    <p class="ai-hint">{{ t('ai_demo_vagdhenu_hint') }}</p>
+    <textarea id="vagdhenu-text" rows="3" placeholder="वागर्थाविव संपृक्तौ वागर्थप्रतिपत्तये । जगतः पितरौ वन्दे पार्वतीपरमेश्वरौ ॥">tatsaviturvareṇyaṃ bhargo devasya dhīmahi dhiyo yo naḥ pracodayāt</textarea>
+    <div class="ai-row">
+      <button class="dl-btn" onclick="callVagdhenu()">{{ t('ai_demo_btn_chant') }}</button>
+      <span id="vagdhenu-status" class="ai-status"></span>
+    </div>
+    <div id="vagdhenu-result" class="ai-result"></div>
+  </section>
+
+  <section class="block ai-card" id="mitra">
+    <h2>{{ t('ai_demo_mitra_h') }}</h2>
+    <p class="ai-hint">{{ t('ai_demo_mitra_hint') }}</p>
+    <textarea id="mitra-text" rows="2" placeholder="dharmakṣetre kurukṣetre samavetā yuyutsavaḥ">dharmakṣetre kurukṣetre samavetā yuyutsavaḥ</textarea>
+    <div class="ai-row">
+      <button class="dl-btn" onclick="callMitra()">{{ t('ai_demo_btn_translate') }}</button>
+      <span id="mitra-status" class="ai-status"></span>
+    </div>
+    <div id="mitra-result" class="ai-result"></div>
+  </section>
+
+  <section class="block ai-card" id="byt5">
+    <h2>{{ t('ai_demo_byt5_h') }}</h2>
+    <p class="ai-hint">{{ t('ai_demo_byt5_hint') }}</p>
+    <textarea id="byt5-text" rows="2" placeholder="dharmakṣetre kurukṣetre samavetā yuyutsavaḥ">dharmakṣetre kurukṣetre samavetā yuyutsavaḥ</textarea>
+    <div class="ai-row">
+      <button class="dl-btn" onclick="callByt5()">{{ t('ai_demo_btn_analyze') }}</button>
+      <span id="byt5-status" class="ai-status"></span>
+    </div>
+    <div id="byt5-result" class="ai-result"></div>
+  </section>
+
+  <section class="block ai-card" id="ocr">
+    <h2>{{ t('ai_demo_ocr_h') }}</h2>
+    <p class="ai-hint">{{ t('ai_demo_ocr_hint') }}</p>
+    <input type="file" id="ocr-file" accept="image/*">
+    <div class="ai-row">
+      <button class="dl-btn" onclick="callOcr()">{{ t('ai_demo_btn_recognize') }}</button>
+      <span id="ocr-status" class="ai-status"></span>
+    </div>
+    <div id="ocr-result" class="ai-result"></div>
+  </section>
+
+  <section class="block ai-card" id="matcha">
+    <h2>{{ t('ai_demo_matcha_h') }}</h2>
+    <p class="ai-hint">{{ t('ai_demo_matcha_hint')|safe }}</p>
+    <textarea id="matcha-iast" rows="2" placeholder="dhīmahi">dhīmahi</textarea>
+    <div class="ai-row">
+      <button class="dl-btn secondary" onclick="convertIpa()">{{ t('ai_demo_btn_convert') }}</button>
+      <span id="matcha-convert-status" class="ai-status"></span>
+    </div>
+    <label class="ai-label">{{ t('ai_demo_matcha_iparow') }}</label>
+    <textarea id="matcha-ipa" rows="2" placeholder="dʰiːmaɦi"></textarea>
+    <div class="ai-row">
+      <button class="dl-btn" onclick="callMatcha()">{{ t('ai_demo_btn_chant') }}</button>
+      <span id="matcha-status" class="ai-status"></span>
+    </div>
+    <div id="matcha-result" class="ai-result"></div>
+  </section>
+</div>
+
+<style>
+.ai-card textarea, .ai-card input[type=file] {
+  width: 100%; max-width: 60em; font-family: var(--sans); font-size: .95rem;
+  padding: .55em .7em; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--surface-2); color: var(--ink); margin-top: .4em;
+}
+.ai-hint { color: var(--muted); font-size: .88rem; max-width: 60em; }
+.ai-label { display: block; margin-top: .8em; font-size: .85rem; color: var(--muted); }
+.ai-row { display: flex; align-items: center; gap: .8em; margin-top: .7em; }
+.ai-status { font-size: .88rem; color: var(--accent-2); }
+.ai-status.err { color: var(--accent); font-weight: 600; }
+.ai-result { margin-top: .9em; }
+.ai-result pre {
+  white-space: pre-wrap; word-break: break-word; background: var(--surface-2);
+  border: 1px solid var(--line-soft); border-radius: 6px; padding: .8em 1em;
+  font-family: var(--sans); font-size: .92rem; max-width: 60em;
+}
+.ai-result audio { width: 100%; max-width: 32em; margin-top: .3em; }
+</style>
+
+<script>
+const STR = {
+  waking: {{ t('ai_demo_status_waking') | tojson }},
+  done: {{ t('ai_demo_status_done') | tojson }},
+  requestFailed: {{ t('ai_demo_status_request_failed') | tojson }},
+  needSanskrit: {{ t('ai_demo_err_need_sanskrit') | tojson }},
+  needSentence: {{ t('ai_demo_err_need_sentence') | tojson }},
+  needImage: {{ t('ai_demo_err_need_image') | tojson }},
+  needIast: {{ t('ai_demo_err_need_iast') | tojson }},
+  needIpa: {{ t('ai_demo_err_need_ipa') | tojson }},
+  metaVagdhenu: {{ t('ai_demo_meta_vagdhenu') | tojson }},
+  metaMatcha: {{ t('ai_demo_meta_matcha') | tojson }}
+};
+function setStatus(id, text, isErr){
+  const el = document.getElementById(id);
+  el.textContent = text || '';
+  el.className = 'ai-status' + (isErr ? ' err' : '');
+}
+function showText(id, text){
+  document.getElementById(id).innerHTML = '<pre></pre>';
+  document.getElementById(id).querySelector('pre').textContent = text;
+}
+function showAudio(id, b64, meta){
+  const div = document.getElementById(id);
+  div.innerHTML = '';
+  const audio = document.createElement('audio');
+  audio.controls = true;
+  audio.src = 'data:audio/wav;base64,' + b64;
+  div.appendChild(audio);
+  if (meta) {
+    const p = document.createElement('p');
+    p.style.cssText = 'font-size:.82rem;color:var(--muted);margin-top:.4em';
+    p.textContent = meta;
+    div.appendChild(p);
+  }
+}
+async function postJSON(url, body, statusId){
+  setStatus(statusId, STR.waking);
+  const t0 = performance.now();
+  try {
+    const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+    const data = await r.json();
+    if (!r.ok || data.error) {
+      setStatus(statusId, data.error || ('HTTP ' + r.status), true);
+      return null;
+    }
+    setStatus(statusId, STR.done + ' · ' + ((performance.now()-t0)/1000).toFixed(1) + 's');
+    return data;
+  } catch(e) {
+    setStatus(statusId, STR.requestFailed + e.message, true);
+    return null;
+  }
+}
+
+async function callVagdhenu(){
+  const text = document.getElementById('vagdhenu-text').value.trim();
+  if(!text){ setStatus('vagdhenu-status', STR.needSanskrit, true); return; }
+  document.getElementById('vagdhenu-result').innerHTML = '';
+  const data = await postJSON('{{ url_for("ai_demo.api_vagdhenu") }}', {text}, 'vagdhenu-status');
+  if(data) showAudio('vagdhenu-result', data.audio_wav_base64,
+    STR.metaVagdhenu.replace('{meter}', data.meter_used||'?').replace('{dur}', (data.duration_sec||0).toFixed(1)).replace('{sr}', data.sample_rate));
+}
+
+async function callMitra(){
+  const text = document.getElementById('mitra-text').value.trim();
+  if(!text){ setStatus('mitra-status', STR.needSentence, true); return; }
+  document.getElementById('mitra-result').innerHTML = '';
+  const data = await postJSON('{{ url_for("ai_demo.api_translate") }}', {text}, 'mitra-status');
+  if(data) showText('mitra-result', data.translation);
+}
+
+async function callByt5(){
+  const text = document.getElementById('byt5-text').value.trim();
+  if(!text){ setStatus('byt5-status', STR.needSentence, true); return; }
+  document.getElementById('byt5-result').innerHTML = '';
+  const data = await postJSON('{{ url_for("ai_demo.api_analyze") }}', {text}, 'byt5-status');
+  if(data) showText('byt5-result', data.result);
+}
+
+async function callOcr(){
+  const f = document.getElementById('ocr-file').files[0];
+  if(!f){ setStatus('ocr-status', STR.needImage, true); return; }
+  document.getElementById('ocr-result').innerHTML = '';
+  setStatus('ocr-status', STR.waking);
+  const t0 = performance.now();
+  const fd = new FormData();
+  fd.append('image', f);
+  try {
+    const r = await fetch('{{ url_for("ai_demo.api_ocr") }}', {method:'POST', body: fd});
+    const data = await r.json();
+    if (!r.ok || data.error) { setStatus('ocr-status', data.error || ('HTTP '+r.status), true); return; }
+    setStatus('ocr-status', STR.done + ' · ' + ((performance.now()-t0)/1000).toFixed(1) + 's');
+    showText('ocr-result', data.text);
+  } catch(e) {
+    setStatus('ocr-status', STR.requestFailed + e.message, true);
+  }
+}
+
+async function convertIpa(){
+  const text = document.getElementById('matcha-iast').value.trim();
+  if(!text){ setStatus('matcha-convert-status', STR.needIast, true); return; }
+  const data = await postJSON('{{ url_for("ai_demo.api_iast2ipa") }}', {text}, 'matcha-convert-status');
+  if(data) document.getElementById('matcha-ipa').value = data.ipa;
+}
+
+async function callMatcha(){
+  const ipa = document.getElementById('matcha-ipa').value.trim();
+  if(!ipa){ setStatus('matcha-status', STR.needIpa, true); return; }
+  document.getElementById('matcha-result').innerHTML = '';
+  const data = await postJSON('{{ url_for("ai_demo.api_matcha") }}', {ipa}, 'matcha-status');
+  if(data) showAudio('matcha-result', data.audio_wav_base64,
+    STR.metaMatcha.replace('{dur}', (data.duration_s||0).toFixed(1)).replace('{sr}', data.sample_rate));
+}
+</script>
+{% endblock %}
