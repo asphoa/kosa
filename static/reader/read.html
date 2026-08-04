@@ -441,7 +441,25 @@ function loadPref(){try{return JSON.parse(localStorage.getItem(PREF_KEY))||{};}c
 function savePref(){localStorage.setItem(PREF_KEY,JSON.stringify(pref));}
 pref=loadPref();
 let DATA=[], GLOSSES={}, BYT5={}, CAT=[], script=pref.script||'d', TID='', AUDIO_MAP={}, CHAUDIO={}, CREDIT='';
-let GRAMMAR_INDEX = {}, GRAMMAR_POINTS = {};
+let GRAMMAR_INDEX = {}, GRAMMAR_POINTS = {}, GRAMMAR_LEGEND = null, GRAMMAR_SETS = null;
+/* 語法索引有兩種格式，兩種都要吃：
+   舊（薄伽梵歌獨有時期）：index[vi][wi] = ["point.id", ...]，逐詞重複整串 id。
+   新 compact-v2：legend = id 表，sets = 去重後的點集合（值為 legend 下標），
+                  index[vi] = 逐詞陣列，值為 sets 下標，-1 表示該詞無注釋。
+   改格式的唯一理由是體積：舊格式全書庫 673 萬詞要 ~950MB，新格式 ~30MB。
+   兩者共存是爲了讓前端與 static/reader/data/ 能分開部署——data 目錄不在
+   sync.sh code 的 rsync 範圍內，前端先上線時舊資料檔還在伺服器上。*/
+function grammarIdsAt(vi, wi){
+  if(GRAMMAR_LEGEND && GRAMMAR_SETS){
+    const row = GRAMMAR_INDEX[vi];
+    if(!row) return [];
+    const s = row[wi];
+    if(s === undefined || s === null || s < 0) return [];
+    const set = GRAMMAR_SETS[s];
+    return set ? set.map(i=>GRAMMAR_LEGEND[i]).filter(Boolean) : [];
+  }
+  return (GRAMMAR_INDEX[vi] && GRAMMAR_INDEX[vi][wi]) || [];
+}
 let convCache={}, akshaLoadingFor=new Set();
 // 章節導航狀態：CHAPTERS=null 或 {l,s,n}[]（長度≥2 才生效）；CH=-1 表示整部連讀；VIEW 僅在 CHAPTERS 存在時有意義
 let CHAPTERS=null, CH=-1, VIEW='read';
@@ -1437,7 +1455,7 @@ function gramPickEx(ex, field){
 function renderGrammarHint(vi, wi){
   const box = document.getElementById('pGrammar');
   if(!box) return;
-  const ids = (GRAMMAR_INDEX[vi] && GRAMMAR_INDEX[vi][wi]) || [];
+  const ids = grammarIdsAt(vi, wi);
   if(!ids.length){ box.style.display='none'; box.innerHTML=''; return; }
   box.innerHTML = '';
   box.style.display = '';
@@ -1821,6 +1839,8 @@ function loadText(id){
   ]).then(([d,g,b,a,ch,gi,gp])=>{if(TID!==id)return;
     DATA=d;GLOSSES=g;BYT5=b;AUDIO_MAP=a.verses||{};CHAUDIO=a.chapters||{};CREDIT=a.credit||'';
     GRAMMAR_INDEX=(gi&&gi.index)||{};GRAMMAR_POINTS=gp||{};
+    GRAMMAR_LEGEND=(gi&&Array.isArray(gi.legend))?gi.legend:null;
+    GRAMMAR_SETS=(gi&&Array.isArray(gi.sets))?gi.sets:null;
     // 已保存的延伸文字偏好：載入文本後補拉 Aksharamukha 轉換（否則只顯示 IAST 回退）
     if(AKSHA_MAP[script]&&DATA.length&&!convCache[script+':'+(DATA[0].t||'')])fetchAkshaScript(script);
     CHAPTERS=(Array.isArray(ch)&&ch.length>=2)?ch:null;
