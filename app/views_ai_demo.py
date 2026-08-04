@@ -24,6 +24,7 @@ from flask import Blueprint, render_template, request, jsonify
 from .auth import login_required
 from .iast2ipa import iast2ipa
 from . import ai_cache
+from . import typhoon_client
 
 bp = Blueprint("ai_demo", __name__)
 
@@ -165,6 +166,43 @@ def api_translate():
 
     if cacheable:
         ai_cache.put_translation(book, sent_i, text, translation)
+    return jsonify({"translation": translation, "cached": False})
+
+
+@bp.route("/ai-demo/api/translate_th", methods=["POST"])
+@login_required
+def api_translate_th():
+    """英→泰第二段翻譯（Typhoon）。260804 為 Reading Library 泰語功能新增。
+    text 可以是書本身既有的英譯（v.tr），也可以是 MITRA 剛翻出來的英文——
+    呼叫端自己決定丟哪段英文進來，這裡不管來源，只管英→泰。
+    快取鍵沿用 (book, i)，但用獨立的 engine='typhoon_th'，跟 MITRA 的
+    engine='mitra_en' 互不覆蓋（見 ai_cache.py）；text_hash 是對「傳進來的這段
+    英文」算的，所以書本身英譯跟 MITRA 英譯即使用同一個 (book,i) 也不會混用
+    到彼此的快取——上游英文換了，hash 對不上，自動當未命中重新生成。"""
+    data = request.get_json(silent=True) or {}
+    text = (data.get("text") or "").strip()[:2000]
+    if not text:
+        return jsonify({"error": "請提供要翻譯的英文文字"}), 400
+    book = (data.get("book") or "").strip()[:200]
+    try:
+        sent_i = int(data.get("i"))
+    except (TypeError, ValueError):
+        sent_i = None
+    force = bool(data.get("force"))
+    cacheable = bool(book and sent_i is not None)
+
+    if cacheable and not force:
+        cached = ai_cache.get_translation(book, sent_i, text, engine="typhoon_th")
+        if cached is not None:
+            return jsonify({"translation": cached, "cached": True})
+
+    try:
+        translation = typhoon_client.translate_to_thai(text)
+    except Exception as e:
+        return jsonify({"error": f"Typhoon 呼叫失敗：{e.__class__.__name__}: {e}"}), 502
+
+    if cacheable:
+        ai_cache.put_translation(book, sent_i, text, translation, engine="typhoon_th")
     return jsonify({"translation": translation, "cached": False})
 
 

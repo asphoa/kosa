@@ -17,9 +17,14 @@
     之後一律回一個 /static/... URL 給前端用 <audio src>，不再用 base64 塞回 JSON
     （瀏覽器原生可快取，也不會把回應體積灌大）。
 
-鍵 = (book_id, sentence_i, tool)；另外存一份 text_hash——如果哪天書的內容修訂過，
-同一個 (book, i) 但正文變了，查表時 hash 對不上會被當成未命中，自動重新生成，
+鍵 = (book_id, sentence_i, engine)；另外存一份 text_hash——如果哪天書的內容修訂過，
+同一個 (book, i, engine) 但輸入正文變了，查表時 hash 對不上會被當成未命中，自動重新生成，
 不需要额外一套「手動失效」的機制。
+
+260804 補：新增 engine 欄位（原本只有 MITRA 一種翻譯，PRIMARY KEY 是 (book_id, sent_i)）。
+起因是要加 Typhoon 英→泰第二段翻譯——同一句要能同時存 MITRA 的英譯跟 Typhoon 的泰譯，
+不能共用同一個 key 互相覆蓋。engine 預設值 'mitra_en' 用來相容舊資料；get_conn() 裡
+的 _migrate() 會把舊表（沒有 engine 欄位）就地搬遷成新結構，不需要手動介入。
 """
 import hashlib
 import sqlite3
@@ -36,11 +41,12 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS translate_cache (
     book_id      TEXT NOT NULL,
     sent_i       INTEGER NOT NULL,
+    engine       TEXT NOT NULL DEFAULT 'mitra_en',
     text_hash    TEXT NOT NULL,
     translation  TEXT NOT NULL,
     created_at   REAL NOT NULL,
     updated_at   REAL NOT NULL,
-    PRIMARY KEY (book_id, sent_i)
+    PRIMARY KEY (book_id, sent_i, engine)
 );
 CREATE TABLE IF NOT EXISTS audio_cache (
     book_id      TEXT NOT NULL,
@@ -65,25 +71,57 @@ def _safe_book_id(book_id: str) -> str:
     return "".join(c if (c.isalnum() or c in "-_") else "_" for c in book_id)[:80] or "book"
 
 
+def _migrate(conn: sqlite3.Connection) -> None:
+    """舊版 translate_cache 沒有 engine 欄位（PK 只有 book_id+sent_i）——就地搬遷成
+    新結構，全部標成 engine='mitra_en'（舊資料本來就全是 MITRA 翻的）。全新資料庫
+    （表還不存在）或已是新結構的資料庫，這裡直接跳過，交給下面的 SCHEMA 建表。"""
+    tables = {r["name"] for r in conn.execute(
+        "SELECT name FROM sqlite_master WHERE type='table'")}
+    if "translate_cache" not in tables:
+        return
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(translate_cache)")}
+    if "engine" in cols:
+        return
+    conn.executescript("""
+        ALTER TABLE translate_cache RENAME TO translate_cache_v1;
+        CREATE TABLE translate_cache (
+            book_id      TEXT NOT NULL,
+            sent_i       INTEGER NOT NULL,
+            engine       TEXT NOT NULL DEFAULT 'mitra_en',
+            text_hash    TEXT NOT NULL,
+            translation  TEXT NOT NULL,
+            created_at   REAL NOT NULL,
+            updated_at   REAL NOT NULL,
+            PRIMARY KEY (book_id, sent_i, engine)
+        );
+        INSERT INTO translate_cache (book_id, sent_i, engine, text_hash, translation, created_at, updated_at)
+            SELECT book_id, sent_i, 'mitra_en', text_hash, translation, created_at, updated_at
+            FROM translate_cache_v1;
+        DROP TABLE translate_cache_v1;
+    """)
+    conn.commit()
+
+
 def get_conn() -> sqlite3.Connection:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
+    _migrate(conn)
     conn.executescript(SCHEMA)
     return conn
 
 
-# ---- 翻譯（MITRA）----
+# ---- 翻譯（MITRA 英譯 engine='mitra_en' ／ Typhoon 泰譯 engine='typhoon_th'）----
 
-def get_translation(book_id: str, sent_i: int, text: str):
-    """命中回傳譯文字串；未命中或原文已變（hash 對不上）回傳 None。"""
+def get_translation(book_id: str, sent_i: int, text: str, engine: str = "mitra_en"):
+    """命中回傳譯文字串；未命中或輸入原文已變（hash 對不上）回傳 None。"""
     h = _hash(text)
     conn = get_conn()
     try:
         row = conn.execute(
-            "SELECT translation, text_hash FROM translate_cache WHERE book_id=? AND sent_i=?",
-            (book_id, sent_i),
+            "SELECT translation, text_hash FROM translate_cache WHERE book_id=? AND sent_i=? AND engine=?",
+            (book_id, sent_i, engine),
         ).fetchone()
     finally:
         conn.close()
@@ -92,19 +130,19 @@ def get_translation(book_id: str, sent_i: int, text: str):
     return None
 
 
-def put_translation(book_id: str, sent_i: int, text: str, translation: str) -> None:
+def put_translation(book_id: str, sent_i: int, text: str, translation: str, engine: str = "mitra_en") -> None:
     h = _hash(text)
     now = time.time()
     conn = get_conn()
     try:
         conn.execute(
-            """INSERT INTO translate_cache (book_id, sent_i, text_hash, translation, created_at, updated_at)
-               VALUES (?,?,?,?,?,?)
-               ON CONFLICT(book_id, sent_i) DO UPDATE SET
+            """INSERT INTO translate_cache (book_id, sent_i, engine, text_hash, translation, created_at, updated_at)
+               VALUES (?,?,?,?,?,?,?)
+               ON CONFLICT(book_id, sent_i, engine) DO UPDATE SET
                  text_hash=excluded.text_hash,
                  translation=excluded.translation,
                  updated_at=excluded.updated_at""",
-            (book_id, sent_i, h, translation, now, now),
+            (book_id, sent_i, engine, h, translation, now, now),
         )
         conn.commit()
     finally:

@@ -6,7 +6,7 @@
 <title>Sanskrit Reader</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Serif+Thai:wght@400;600&family=Noto+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Serif+Thai:wght@400;600&family=Noto+Sans:wght@400;600&family=Noto+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#faf7f0;--panel:#fff;--ink:#2b2722;--muted:#8a8175;--line:#e3dccd;
@@ -14,6 +14,7 @@
     --deva:"Noto Serif Devanagari","Kohinoor Devanagari","Devanagari Sangam MN",serif;
     --thai:"Noto Serif Thai","Sarabun","Thonburi",serif;
     --iast:"Gentium Plus","Charis SIL","Brill","Times New Roman",serif;
+    --iast-txt:"Noto Sans","Noto Sans KR","Helvetica Neue",system-ui,sans-serif;
     --read:"Seravek","Gentium Plus","Charis SIL","Brill",sans-serif;
     --sans:"Noto Sans KR","Noto Sans CJK KR","PingFang TC","Helvetica Neue",system-ui,sans-serif;
   }
@@ -71,19 +72,50 @@
   .vhead .play:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
   .vhead .play.playing{background:var(--hi);color:#fff;border-color:var(--hi)}
   .vhead .play.playing::before{content:"\25A0";margin-left:0}
+  /* AI 按需翻譯／朗讀（MITRA／Vāgdhenu，Modal 冷啟動可能要等） */
+  .vhead .aibtn{flex:0 0 auto;background:var(--panel);border:1px solid var(--line);border-radius:99px;
+       width:1.55em;height:1.55em;display:flex;align-items:center;justify-content:center;
+       cursor:pointer;color:var(--accent);font-size:.68rem;padding:0;margin-top:.25em;line-height:1;
+       transition:background .12s ease,color .12s ease,border-color .12s ease}
+  .vhead .aibtn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .vhead .aibtn.on{background:var(--hi);color:#fff;border-color:var(--hi)}
+  .vhead .aibtn.loading{opacity:.55;cursor:wait;animation:aispin 1.1s linear infinite}
+  @keyframes aispin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+  .airesult{margin:.4rem 0 .3rem 3.6em;padding:.45rem .7rem;background:var(--panel);border:1px solid var(--line);
+       border-radius:8px;font-size:.92rem;font-family:var(--read);font-style:italic;color:#3a3530;line-height:1.5}
+  .airesult.err{color:var(--hi);font-family:var(--sans);font-size:.8rem;font-style:normal}
+  .airesult .ailab{display:inline-block;font-size:.62rem;font-family:var(--sans);font-style:normal;
+       color:#3C3489;background:#EEEDFE;border-radius:99px;padding:.08rem .55rem;margin-right:.5em;vertical-align:.12em}
+  .airesult .aicache{font-size:.72rem;opacity:.5;margin-left:.35em;vertical-align:.05em}
+  .airesult .ai-regen{float:right;background:none;border:none;cursor:pointer;font-size:.72rem;
+       font-family:var(--sans);opacity:.3;padding:0 .15em;line-height:1.5;transition:opacity .12s ease}
+  .airesult .ai-regen:hover{opacity:1}
+  .airesult .ai-regen.loading{opacity:.7;cursor:wait;animation:aispin 1.1s linear infinite;display:inline-block}
+  /* Typhoon 英→泰第二段翻譯按鈕（MITRA 結果框內）——沿用 ai-regen 的小按鈕樣式 */
+  .airesult .ai-tr-th{float:right;background:none;border:none;cursor:pointer;font-size:.85rem;
+       font-family:var(--sans);opacity:.45;padding:0 .3em;line-height:1.5;transition:opacity .12s ease}
+  .airesult .ai-tr-th:hover{opacity:1}
+  .airesult .ai-tr-th.loading{opacity:.7;cursor:wait;animation:aispin 1.1s linear infinite;display:inline-block}
+  .ai-tr-th-res{display:block;clear:both;margin-top:.3rem;padding-top:.3rem;border-top:1px dashed var(--line);
+       font-family:var(--thai);font-size:1rem;font-style:normal;color:#555;line-height:1.6;white-space:pre-wrap}
   .txt.d{font-family:var(--deva);font-size:1.45rem;line-height:2.05}
-  .txt.t{font-family:var(--iast);font-size:1.12rem;line-height:1.85}
+  .txt.t{font-family:var(--iast-txt);font-size:1.12rem;line-height:1.85}
   .txt.h{font-family:var(--thai);font-size:1.35rem;line-height:2}
   mark{background:#ffe08a;border-radius:3px;padding:0 1px}
   .ana{margin:.5rem 0 .3rem 3em;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.55rem .7rem;font-size:.86rem}
-  .tr{font-family:var(--read);font-size:1.02rem;font-style:italic;color:#3a3530;margin-bottom:.45rem;padding-bottom:.45rem;border-bottom:1px solid var(--line)}
+  /* 書本自帶英譯（預先譯好，非 AI 即時生成）——用金/綠色徽章與 AI 紫色徽章區隔 */
+  .tr{font-family:var(--read);font-size:1.03rem;font-style:italic;color:#2b2722;margin-bottom:.45rem;padding-bottom:.45rem;
+      border-bottom:1px solid var(--line);border-left:3px solid var(--gold);padding-left:.55em}
   .tr b{font-style:normal;color:var(--accent);font-size:.72rem;font-family:var(--sans);margin-right:.4em}
+  .tr .trlab{display:inline-block;font-style:normal;font-weight:600;color:var(--gold);background:var(--goldbg);
+       font-size:.66rem;font-family:var(--sans);border-radius:99px;padding:.1rem .6rem;margin-right:.5em;vertical-align:.12em}
   .tr-ctrl{display:inline-flex;align-items:center;gap:.25em;margin-left:.5em;vertical-align:.05em}
   .tr-lang{font-size:.68rem;font-family:var(--sans);font-style:normal;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:.05rem .2rem;cursor:pointer;max-width:8em}
-  .tr-btn{font-size:.68rem;font-family:var(--sans);font-style:normal;color:var(--accent);background:transparent;border:1px solid var(--accent);border-radius:99px;padding:.05rem .45rem;cursor:pointer;line-height:1.5;user-select:none;white-space:nowrap}
-  .tr-btn:hover{background:var(--accent);color:#fff}
-  .tr-btn.loading{opacity:.5;cursor:default}
-  .tr-res{display:block;margin-top:.3rem;font-size:.93rem;font-style:normal;color:#555;font-family:var(--sans);line-height:1.5;white-space:pre-wrap}
+  .tr-btn,.tr-btn-th{font-size:.68rem;font-family:var(--sans);font-style:normal;color:var(--accent);background:transparent;border:1px solid var(--accent);border-radius:99px;padding:.05rem .45rem;cursor:pointer;line-height:1.5;user-select:none;white-space:nowrap}
+  .tr-btn:hover,.tr-btn-th:hover{background:var(--accent);color:#fff}
+  .tr-btn.loading,.tr-btn-th.loading{opacity:.5;cursor:default}
+  .tr-res,.tr-res-th{display:block;margin-top:.3rem;font-size:.93rem;font-style:normal;color:#555;font-family:var(--sans);line-height:1.5;white-space:pre-wrap}
+  .tr-res-th{font-family:var(--thai);font-size:1rem}
   .chips{display:flex;flex-wrap:wrap;gap:.4rem}
   .chip{font-family:var(--iast);font-size:.95rem;background:var(--bg);border:1px solid var(--line);
         border-radius:7px;padding:.18rem .6rem;cursor:pointer;user-select:none}
@@ -121,6 +153,16 @@
   #pop .pform{font-family:var(--iast);font-size:1.05rem;font-weight:600}
   #pop .plem{font-family:var(--iast);font-size:1rem;color:var(--accent)}
   #pop .pmorph{background:var(--soft);color:#5c3e24;font-size:.7rem;padding:.1rem .55rem;border-radius:99px}
+  #pGrammar{margin:.4rem 0;padding:.4rem .6rem;background:var(--soft);border-radius:8px;border-left:3px solid var(--accent)}
+  .pgram-item+.pgram-item{margin-top:.5rem;padding-top:.5rem;border-top:1px solid var(--line)}
+  .pgram-title{display:block;font-weight:600;color:var(--accent);text-decoration:none;font-size:.85rem}
+  .pgram-title:hover{text-decoration:underline}
+  .pgram-rule{font-size:.8rem;color:var(--ink);margin-top:.2rem;line-height:1.4}
+  .pgram-ex{margin-top:.3rem;display:flex;flex-direction:column;gap:.15rem}
+  .pgram-ex-row{font-size:.76rem;color:var(--ink);line-height:1.4}
+  .pgram-ex-row .pgx-sa{font-style:italic}
+  .pgram-ex-row .pgx-arrow{color:var(--accent);margin:0 .3rem}
+  .pgram-ex-row .pgx-gloss{color:#6f675b}
   #pop .ptabs{display:flex;gap:.25rem;margin:.5rem 0 .4rem;flex-wrap:wrap}
   #pop .ptab{font-size:.68rem;padding:.12rem .55rem;border-radius:99px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:#6f675b}
   #pop .ptab.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -248,6 +290,38 @@
   .chh .chplay:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
   .chh .chplay.playing{background:var(--hi);color:#fff;border-color:var(--hi)}
   .chh .chplay.playing::before{content:"\25A0";margin-left:0}
+  /* ── 章節／整部批量朗讀＆翻譯（260803 新增，疊加在逐句 🔊/🌐 之上）── */
+  .chh{position:relative}
+  .chbatch{display:inline-flex;gap:.4rem;margin-left:auto}
+  .chbtn{border:1px solid var(--accent);background:var(--panel);color:var(--accent);border-radius:99px;
+       padding:.28rem .8rem;font-size:.78rem;cursor:pointer;font-family:var(--sans);
+       display:inline-flex;align-items:center;gap:.35em;white-space:nowrap}
+  .chbtn:hover{background:var(--accent);color:#fff}
+  .v.cp-current{background:color-mix(in srgb,var(--gold) 15%,transparent);border-left:3px solid var(--gold);
+       padding-left:.6rem;border-radius:4px}
+  /* 章節批量播放／翻譯的固定控制列 */
+  .cpbar{position:fixed;left:0;right:0;bottom:0;z-index:220;background:var(--panel);border-top:1px solid var(--line);
+       box-shadow:0 -4px 18px rgba(60,45,20,.14);padding:.5rem 1rem;display:none;align-items:center;gap:.55rem;flex-wrap:wrap}
+  .cpbar.open{display:flex}
+  .cpbar .cpkind{font-size:.66rem;color:#fff;background:var(--gold);border-radius:99px;padding:.2rem .65rem;white-space:nowrap}
+  .cpbar .cpbtn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;
+       width:2.15em;height:2.15em;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+       cursor:pointer;font-size:.92rem;padding:0;line-height:1}
+  .cpbar .cpbtn:hover{border-color:var(--accent);color:var(--accent)}
+  .cpbar .cpbtn:disabled{opacity:.35;cursor:default}
+  .cpbar .cpbtn:disabled:hover{border-color:var(--line);color:var(--ink)}
+  .cpbar .cpbtn.cpstop{color:var(--hi);border-color:var(--hi)}
+  .cpbar .cpbtn.cpstop:hover{background:var(--hi);color:#fff}
+  .cpbar .cplabel{font-size:.78rem;color:var(--muted);white-space:nowrap;min-width:6.5em;font-variant-numeric:tabular-nums}
+  .cpbar .cpprevnext{display:inline-flex;gap:.3rem}
+  .cpbar .cpscrub-wrap{flex:1;min-width:110px;display:flex;align-items:center}
+  .cpbar .cpscrub-wrap input[type=range]{width:100%;accent-color:var(--gold)}
+  .cpbar.mode-translate .cpscrub-wrap,.cpbar.mode-translate .cpprevnext{display:none}
+  @media (max-width:640px){
+    .cpbar{padding:.45rem .6rem}
+    .cpbar .cplabel{min-width:4.2em;font-size:.72rem}
+    .chbtn{padding:.24rem .6rem;font-size:.72rem}
+  }
   .srccredit{margin-top:1.4rem;padding-top:.7rem;border-top:1px solid var(--line);color:var(--muted);font-size:.72rem;font-family:var(--sans);line-height:1.5}
   .chfoot{display:flex;align-items:center;gap:.6rem;padding:1.2rem 0 .5rem;flex-wrap:wrap}
   .chfoot button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;
@@ -306,6 +380,7 @@
   <button class="pclose" id="pClose" type="button" aria-label="close">✕</button>
   <div class="phead"><span class="pform" id="pForm"></span><span style="color:var(--muted);font-size:.8rem">→</span>
     <span class="plem" id="pLem"></span><span class="pmorph" id="pMorph"></span><span class="psrc" id="pSrc"></span></div>
+  <div id="pGrammar" style="display:none"></div>
   <div class="ptabs" id="pTabs"></div>
   <div class="pgloss" id="pGloss"></div>
   <div class="pfoot">
@@ -316,6 +391,20 @@
   </div>
 </div>
 <footer id="foot"></footer>
+<div class="cpbar" id="cpBar" role="region" aria-label="chapter batch player">
+  <span class="cpkind" id="cpKindTag"></span>
+  <span class="cpprevnext">
+    <button class="cpbtn" id="cpPrev" type="button" aria-label="previous sentence">⏮</button>
+  </span>
+  <button class="cpbtn" id="cpPlayPause" type="button" aria-label="play/pause">▶</button>
+  <span class="cpprevnext">
+    <button class="cpbtn" id="cpNext" type="button" aria-label="next sentence">⏭</button>
+  </span>
+  <span class="cpscrub-wrap"><input type="range" id="cpScrub" min="0" max="0" value="0" aria-label="seek"></span>
+  <span class="cplabel" id="cpLabel"></span>
+  <button class="cpbtn cpstop" id="cpStop" type="button" aria-label="stop">■</button>
+  <button class="cpbtn cpclose" id="cpClose" type="button" aria-label="close">✕</button>
+</div>
 <div class="smod" id="settingsModal" role="dialog" aria-modal="true">
   <div class="smod-box">
     <div class="smod-head">
@@ -330,6 +419,11 @@
     <div class="smod-sec">
       <div class="smod-seclabel" id="smodLangLabel">預設翻譯語言</div>
       <select id="smodLangSel"></select>
+    </div>
+    <div class="smod-sec">
+      <div class="smod-seclabel" id="smodGramLabel">語法注釋語言</div>
+      <div class="smod-opts" id="smodGramLangs"></div>
+      <p class="smod-note" id="smodGramNote"></p>
     </div>
     <div class="smod-sec">
       <div class="smod-seclabel" id="smodDictLabel">詞典（可多選 · 全部詞庫）</div>
@@ -347,7 +441,8 @@ function loadPref(){try{return JSON.parse(localStorage.getItem(PREF_KEY))||{};}c
 function savePref(){localStorage.setItem(PREF_KEY,JSON.stringify(pref));}
 pref=loadPref();
 let DATA=[], GLOSSES={}, BYT5={}, CAT=[], script=pref.script||'d', TID='', AUDIO_MAP={}, CHAUDIO={}, CREDIT='';
-let convCache={}, akshaLoading=false;
+let GRAMMAR_INDEX = {}, GRAMMAR_POINTS = {};
+let convCache={}, akshaLoadingFor=new Set();
 // 章節導航狀態：CHAPTERS=null 或 {l,s,n}[]（長度≥2 才生效）；CH=-1 表示整部連讀；VIEW 僅在 CHAPTERS 存在時有意義
 let CHAPTERS=null, CH=-1, VIEW='read';
 let CH_STRIP=0;      // 各 label 共同前綴（到「, 」邊界）截去的字符數，供 stripLabel() 用
@@ -442,7 +537,16 @@ const T={
   dicthint:{zh:'詞典（可多選）',en:'Dictionaries (multi-select)',th:'พจนานุกรม (เลือกได้หลายเล่ม)'},
   esc:{zh:'Esc 關閉',en:'Esc to close',th:'Esc ปิด'},
   drill:{zh:'操練詞形 →',en:'Drill forms →',th:'ฝึกผันรูป →'},
+  aiTrTitle:{zh:'AI 即時翻譯（MITRA）',en:'AI translate (MITRA)',th:'AI แปล (MITRA)'},
+  aiTrLoading:{zh:'AI 翻譯中（冷啟動可能要等 1–2 分鐘）…',en:'AI translating (cold start can take 1–2 min)…',th:'AI กำลังแปล (อาจใช้เวลา 1–2 นาที)…'},
+  aiTrErr:{zh:'AI 翻譯失敗',en:'AI translation failed',th:'AI แปลไม่สำเร็จ'},
+  aiTtsTitle:{zh:'AI 誦讀（Vāgdhenu）',en:'AI recite (Vāgdhenu)',th:'AI อ่านออกเสียง (Vāgdhenu)'},
+  aiTtsLoading:{zh:'AI 合成語音中（冷啟動可能要等 1–2 分鐘）…',en:'AI synthesising audio (cold start can take 1–2 min)…',th:'AI กำลังสังเคราะห์เสียง (อาจใช้เวลา 1–2 นาที)…'},
+  aiTtsErr:{zh:'AI 朗讀失敗',en:'AI recitation failed',th:'AI อ่านไม่สำเร็จ'},
+  aiCachedTitle:{zh:'快取結果（先前已生成過，未重新呼叫 AI）',en:'Cached result (already generated before, no fresh AI call)',th:'ผลลัพธ์จากแคช (เคยสร้างไว้แล้ว ไม่ได้เรียก AI ใหม่)'},
+  aiRegenTitle:{zh:'重新生成（會呼叫 AI 並覆蓋快取）',en:'Regenerate (calls AI again and overwrites the cache)',th:'สร้างใหม่ (เรียก AI ใหม่และเขียนทับแคช)'},
   trlabel:{zh:'英譯',en:'EN',th:'แปล'},
+  trlabTitle:{zh:'本書既有翻譯（非 AI 即時生成）',en:"The book's own translation (pre-existing, not AI-generated)",th:'คำแปลดั้งเดิมของหนังสือ (ไม่ใช่ AI สร้างสด)'},
   trLoading:{zh:'翻譯中…',en:'translating…',th:'กำลังแปล…'},
   trErr:{zh:'翻譯失敗',en:'translation failed',th:'แปลไม่สำเร็จ'},
   loading:{zh:'載入中…',en:'Loading…',th:'กำลังโหลด…'},
@@ -460,7 +564,28 @@ const T={
   versesCh:{zh:a=>`${a} 句`,en:a=>`${a} sent.`,th:a=>`${a} ปย.`},
   pickChapter:{zh:'搜索章節…',en:'Search chapters…',th:'ค้นหาบท…'},
   expand:{zh:'展開',en:'expand',th:'ขยาย'},
-  collapse:{zh:'收起',en:'collapse',th:'ย่อ'}};
+  collapse:{zh:'收起',en:'collapse',th:'ย่อ'},
+  chBatchListen:{zh:'讀整章',en:'Read chapter',th:'อ่านทั้งบท'},
+  chBatchTranslate:{zh:'譯整章',en:'Translate chapter',th:'แปลทั้งบท'},
+  chBatchListenAll:{zh:'讀整部',en:'Read whole text',th:'อ่านทั้งเรื่อง'},
+  chBatchTranslateAll:{zh:'譯整部',en:'Translate whole text',th:'แปลทั้งเรื่อง'},
+  chReadBtnTitle:{zh:'依序朗讀每一句（已快取的立即播放，未快取的即時生成，句間會停頓）',
+                  en:'Play every sentence in order (cached ones play instantly, others are generated live; natural gaps between sentences)',
+                  th:'อ่านทุกประโยคตามลำดับ (ที่แคชไว้เล่นทันที ที่ยังไม่มีจะสร้างสด มีจังหวะเว้นระหว่างประโยค)'},
+  chTrBtnTitle:{zh:'依序翻譯每一句，結果就地顯示在原文下方',
+                en:'Translate every sentence in order, results shown inline below each sentence',
+                th:'แปลทุกประโยคตามลำดับ แสดงผลไว้ใต้ประโยคนั้น ๆ'},
+  chBatchWholeLabel:{zh:n=>`整部（共 ${n} 句 · 本書無章節分段）`,
+                     en:n=>`Whole text (${n} sentences — no chapter divisions in this book)`,
+                     th:n=>`ทั้งเรื่อง (${n} ประโยค — หนังสือนี้ไม่มีการแบ่งบท)`},
+  cpPlay:{zh:'播放',en:'Play',th:'เล่น'},
+  cpPause:{zh:'暫停',en:'Pause',th:'หยุดชั่วคราว'},
+  cpStop:{zh:'停止',en:'Stop',th:'หยุด'},
+  cpPrev:{zh:'上一句',en:'Previous sentence',th:'ประโยคก่อนหน้า'},
+  cpNext:{zh:'下一句',en:'Next sentence',th:'ประโยคถัดไป'},
+  cpClose:{zh:'關閉播放器',en:'Close player',th:'ปิดตัวเล่น'},
+  cpSentOf:{zh:(a,b)=>`第 ${a} / ${b} 句`,en:(a,b)=>`Sentence ${a} of ${b}`,th:(a,b)=>`ประโยค ${a} / ${b}`},
+  cpTrProgress:{zh:(a,b)=>`已譯 ${a} / ${b} 句`,en:(a,b)=>`Translated ${a} / ${b}`,th:(a,b)=>`แปลแล้ว ${a} / ${b}`}};
 function fold(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[ṛṝ]/g,'r').replace(/[ḷḹ]/g,'l').replace(/[ṭḍ]/g,m=>({'ṭ':'t','ḍ':'d'}[m])).replace(/ṇ/g,'n').replace(/[śṣ]/g,'s').replace(/[ṅñ]/g,'n').replace(/ṃ/g,'m').replace(/ḥ/g,'h').toLowerCase();}
 function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function stripTags(h){const t=document.createElement('div');t.innerHTML=h||'';return (t.textContent||'').replace(/\s+/g,' ').trim();}
@@ -560,7 +685,7 @@ function extraTokens(v){
 }
 const TR_LANGS=[['zh-CN','中文（简）'],['zh-TW','中文（繁）'],['th','ภาษาไทย'],['ja','日本語'],['ko','한국어'],['fr','Français'],['de','Deutsch'],['es','Español'],['ar','العربية'],['fa','فارسی'],['ru','Русский'],['mn','Монгол'],['bo','བོད་སྐད།'],['tr','Türkçe'],['vi','Tiếng Việt'],['hi','हिन्दी'],['pt','Português'],['it','Italiano'],['id','Indonesia']];
 function trDefLang(){return pref.trLang||(ui==='th'?'th':ui==='en'?'fr':'zh-CN');}
-function analyHTML(v,vi){let h='<div class="ana">';if(v.tr){const def=trDefLang();const sel='<select class="tr-lang">'+TR_LANGS.map(([c,n])=>`<option value="${c}"${c===def?' selected':''}>${n}</option>`).join('')+'</select>';h+=`<div class="tr"><b>${esc(T.trlabel[ui])}</b>${esc(v.tr)}<span class="tr-ctrl">${sel}<button class="tr-btn" data-en="${esc(v.tr)}">🌐</button></span><span class="tr-res"></span></div>`;}h+='<div class="chips">';(v.w||[]).forEach((s,wi)=>{const noL=!s.l||s.l==='_';h+=noL?`<span class="chip dim" data-form="${esc(s.f)}" data-vi="${vi}" data-wi="${wi}" title="${esc(T.nolem[ui])}"><span class="cf">${esc(s.f)}</span><span class="ctag">${esc(T.cpd[ui])}?</span></span>`:`<span class="chip" data-vi="${vi}" data-wi="${wi}"><span class="cf">${esc(s.f&&s.f!=='_'?s.f:s.l)}</span></span>`;});
+function analyHTML(v,vi){let h='<div class="ana">';if(v.tr){const def=trDefLang();const sel='<select class="tr-lang">'+TR_LANGS.map(([c,n])=>`<option value="${c}"${c===def?' selected':''}>${n}</option>`).join('')+'</select>';h+=`<div class="tr"><span class="trlab" title="${esc(T.trlabTitle[ui])}">\u{1F4D6} ${esc(T.trlabel[ui])}</span>${esc(v.tr)}<span class="tr-ctrl">${sel}<button class="tr-btn" data-en="${esc(v.tr)}">🌐</button><button class="tr-btn-th" data-en="${esc(v.tr)}" data-i="${vi}" title="Typhoon → ภาษาไทย">🇹🇭</button></span><span class="tr-res"></span><span class="tr-res-th"></span></div>`;}h+='<div class="chips">';(v.w||[]).forEach((s,wi)=>{const noL=!s.l||s.l==='_';h+=noL?`<span class="chip dim" data-form="${esc(s.f)}" data-vi="${vi}" data-wi="${wi}" title="${esc(T.nolem[ui])}"><span class="cf">${esc(s.f)}</span><span class="ctag">${esc(T.cpd[ui])}?</span></span>`:`<span class="chip" data-vi="${vi}" data-wi="${wi}"><span class="cf">${esc(s.f&&s.f!=='_'?s.f:s.l)}</span></span>`;});
   extraTokens(v).forEach(tk=>{h+=`<span class="chip dim" data-form="${esc(tk)}" data-vi="${vi}" title="${esc(T.noannTitle[ui])}"><span class="cf">${esc(tk)}</span><span class="ctag">${esc(T.noann[ui])}</span></span>`;});
   h+='</div>';
   const mb=BYT5[String(vi)];
@@ -587,21 +712,36 @@ function disp(v){
   return iast;
 }
 async function fetchAkshaScript(sc){
-  if(!AKSHA_MAP[sc]||akshaLoading)return;
-  akshaLoading=true;
+  // 260803 改用自架的本機轉寫端點(/api/aksha-transliterate,POST + JSON body)，
+  // 不再打第三方 aksharamukha.appspot.com——原本每句話都要繞公網一趟，現在是
+  // 同一台伺服器內的函式呼叫，單句約 0.01-0.03 秒，跟印度語系那組本機 JS
+  // (Sanscript.js)幾乎一樣快。POST body 沒有網址長度限制，不再需要照編碼長度
+  // 分批；但一次幾千句還是切成幾批送，讓長文本也能一段一段陸續顯示出來，
+  // 不用整批等完才刷新一次。
+  //
+  // ⚠ 原本是單一全域 akshaLoading 布林值：切到 A 文字還在轉寫中,這時候手快再切到 B,
+  // 全域鎖會直接把 B 這次請求悄悄丟掉、永遠不會重試——切換時機不巧就會卡在拉丁字母
+  // 回退顯示，怎麼點都「叫不動」。改成逐一字目標鎖(Set),不同文字系統各轉各的、
+  // 互不阻擋；同一個文字系統快速連點才會被擋下重覆送出。
+  if(!AKSHA_MAP[sc]||akshaLoadingFor.has(sc))return;
+  akshaLoadingFor.add(sc);
   const texts=DATA.map(v=>v.t||'');
-  const CHUNK=80;
+  const BATCH=300;
   try{
-    for(let i=0;i<texts.length;i+=CHUNK){
-      const chunk=texts.slice(i,i+CHUNK);
-      const r=await fetch(`https://aksharamukha.appspot.com/api/public?source=IAST&target=${AKSHA_MAP[sc]}&text=${encodeURIComponent(chunk.join('\n'))}`);
+    for(let i=0;i<texts.length;i+=BATCH){
+      const chunk=texts.slice(i,i+BATCH);
+      const r=await fetch('/api/aksha-transliterate',{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({target:AKSHA_MAP[sc],texts:chunk})
+      });
       if(!r.ok)break;
-      const lines=(await r.text()).split('\n');
-      chunk.forEach((iast,j)=>{convCache[sc+':'+iast]=lines[j]||iast;});
+      const data=await r.json();
+      const results=data.results||[];
+      chunk.forEach((iast,j)=>{convCache[sc+':'+iast]=results[j]||iast;});
+      if(script===sc)render();
     }
-  }catch(e){console.warn('Aksharamukha API error',e);}
-  akshaLoading=false;
-  if(script===sc)render();
+  }catch(e){console.warn('本機轉寫服務呼叫失敗',e);}
+  akshaLoadingFor.delete(sc);
 }
 function setScript(s){
   script=s;pref.script=s;savePref();
@@ -611,10 +751,12 @@ function setScript(s){
 }
 function sentenceRowHTML(i,v){
   const pb=AUDIO_MAP[i]?`<button class="play" type="button" data-i="${i}" aria-label="play"></button>`:'';
-  return `<div class="v" data-i="${i}"><div class="vhead"><div class="ref">${i+1}</div>${pb}<div class="txt ${script}">${esc(disp(v))}</div></div></div>`;
+  const aitts=`<button class="aibtn ai-tts" type="button" data-i="${i}" aria-label="AI listen" title="${esc(T.aiTtsTitle[ui])}">\u{1F50A}</button>`;
+  const aitr=`<button class="aibtn ai-tr" type="button" data-i="${i}" aria-label="AI translate" title="${esc(T.aiTrTitle[ui])}">\u{1F310}</button>`;
+  return `<div class="v" data-i="${i}"><div class="vhead"><div class="ref">${i+1}</div>${pb}${aitts}${aitr}<div class="txt ${script}">${esc(disp(v))}</div></div></div>`;
 }
 function render(){
-  closePop();stopAudio();
+  closePop();stopAudio();stopAiAudio();cpStop();
   const term=q.value.trim(),ft=fold(term);
   if(term){renderSearchFlat(term,ft);return;}
   if(CHAPTERS&&VIEW==='picker'){renderPicker();return;}
@@ -630,18 +772,29 @@ function renderSearchFlat(term,ft){
   out.innerHTML=html||`<p style="color:var(--muted)">${esc(T.none[ui])}</p>`;
   count.textContent=T.verses[ui](n,DATA.length);
 }
+function batchButtonsHTML(listenLab,trLab){
+  return `<span class="chbatch">
+    <button class="chbtn chbtn-listen" type="button" title="${esc(T.chReadBtnTitle[ui])}">🔊 ${esc(listenLab)}</button>
+    <button class="chbtn chbtn-translate" type="button" title="${esc(T.chTrBtnTitle[ui])}">🌐 ${esc(trLab)}</button>
+  </span>`;
+}
 function renderReadRange(){
   let s=0,n=DATA.length,chHtml='',footHtml='';
   if(CHAPTERS&&CH>=0){
     const ch=CHAPTERS[CH];s=ch.s;n=ch.n;
     const chAud=CHAUDIO[ch.l]?`<button class="chplay" type="button" data-chl="${esc(ch.l)}" aria-label="recite chapter" title="${ui==='zh'?'整章誦讀':ui==='th'?'สวดทั้งบท':'Recite chapter'}"></button>`:'';
     chHtml=`<div class="chh"><span class="chh-l" title="${esc(ch.l)}">${esc(stripLabel(ch.l))}</span>${chAud}
-      <span class="chh-pos">${esc(T.chapterPos[ui](CH+1,CHAPTERS.length))}</span></div>`;
+      <span class="chh-pos">${esc(T.chapterPos[ui](CH+1,CHAPTERS.length))}</span>
+      ${batchButtonsHTML(T.chBatchListen[ui],T.chBatchTranslate[ui])}</div>`;
     footHtml=`<div class="chfoot">
       <button id="chFootPrev" type="button"${CH<=0?' disabled':''}>‹ ${esc(T.prevChapter[ui])}</button>
       <button id="chFootNext" type="button"${CH>=CHAPTERS.length-1?' disabled':''}>${esc(T.nextChapter[ui])} ›</button>
       <button id="chFootIdx" type="button" class="chfoot-idx">${esc(T.chapterIndex[ui])}</button>
     </div>`;
+  }else if(DATA.length){
+    // 無章節資料（或使用者選了「整部連讀」）：整部當作單一批次範圍，見 getBatchRange()
+    chHtml=`<div class="chh"><span class="chh-l">${esc(T.chBatchWholeLabel[ui](DATA.length))}</span>
+      ${batchButtonsHTML(T.chBatchListenAll[ui],T.chBatchTranslateAll[ui])}</div>`;
   }
   let html=chHtml;
   for(let i=s;i<s+n;i++)html+=sentenceRowHTML(i,DATA[i]);
@@ -727,6 +880,140 @@ function playVerse(i,btn){
   _audio.onended=cleanup;_audio.onerror=cleanup;
   _audio.play().catch(cleanup);
 }
+/* ---- 按需 AI 翻譯／朗讀（MITRA／Vāgdhenu，經 /ai-demo/api/* 轉發，冷啟動已由後端輪詢吃掉）---- */
+let _aiAudio=null,_aiPlayBtn=null;
+function stopAiAudio(){
+  if(_aiAudio){try{_aiAudio.pause();}catch(e){}}
+  if(_aiPlayBtn)_aiPlayBtn.classList.remove('on');
+  _aiAudio=null;_aiPlayBtn=null;
+}
+function aiResultBox(row,kind){
+  row.querySelectorAll('.airesult.'+kind).forEach(x=>x.remove());
+  const box=document.createElement('div');
+  box.className='airesult '+kind;
+  row.querySelector('.vhead').insertAdjacentElement('afterend',box);
+  return box;
+}
+/* ---- 共用請求函式：單句按鈕與整章批次一律走這兩個函式，快取行為（先查快取／force 略過）
+   完全由後端 /ai-demo/api/* 決定，前端不另建一套快取——見 app/ai_cache.py、views_ai_demo.py ---- */
+async function fetchAiTranslation(i,force){
+  const v=DATA[i];
+  const r=await fetch('/ai-demo/api/translate',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({text:v.t||'',book:TID,i:i,force:!!force})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||d.error)throw new Error(d.error||('HTTP '+r.status));
+  // 260803 補：session 過期／未登錄時 fetch 會被 302 導去 /login，瀏覽器預設會跟隨導向，
+  // 最後拿到的是登錄頁 HTML（status 200），r.json() 解析失敗被吞成 {}——不補這條檢查，
+  // 上面 !r.ok||d.error 兩個條件都測不出來，會靜默回傳一個看似成功、實則空的物件。
+  if(typeof d.translation!=='string')throw new Error('empty response (not signed in?)');
+  return d;
+}
+async function fetchAiAudio(i,force){
+  const v=DATA[i];
+  const text=v.d||v.t||'';
+  const r=await fetch('/ai-demo/api/vagdhenu',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({text,book:TID,i:i,force:!!force})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||d.error)throw new Error(d.error||('HTTP '+r.status));
+  if(!d.audio_url&&!d.audio_wav_base64)throw new Error('empty response (not signed in?)');
+  return d;
+}
+function renderTrBox(row,d){
+  const box=aiResultBox(row,'tr');
+  const cacheTag=d.cached?`<span class="aicache" title="${esc(T.aiCachedTitle[ui])}">⚡</span>`:'';
+  box.innerHTML=`<span class="ailab">AI · MITRA</span>${esc(d.translation||'')}${cacheTag}<button type="button" class="ai-regen" data-kind="tr" data-i="${esc(row.dataset.i)}" title="${esc(T.aiRegenTitle[ui])}">🔄</button><button type="button" class="ai-tr-th" data-i="${esc(row.dataset.i)}" data-en="${esc(d.translation||'')}" title="Typhoon → ภาษาไทย">🇹🇭</button>`;
+  return box;
+}
+/* ---- Typhoon 英→泰第二段翻譯：既有 tr-btn-th（書本自帶英譯）跟 ai-tr-th（MITRA
+   輸出）共用同一個後端 /ai-demo/api/translate_th，差別只在丟進去的英文來源不同。---- */
+async function translateVerseTyphoon(btn){
+  if(btn.classList.contains('loading'))return;
+  const res=btn.closest('.tr').querySelector('.tr-res-th');
+  if(res.textContent){res.textContent='';return;}
+  btn.classList.add('loading');
+  try{
+    const r=await fetch('/ai-demo/api/translate_th',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({text:btn.dataset.en,book:TID,i:+btn.dataset.i})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok||d.error||typeof d.translation!=='string')throw new Error((d&&d.error)||'HTTP '+r.status);
+    res.textContent=d.translation;
+  }catch(e){res.textContent=T.trErr[ui];}
+  btn.classList.remove('loading');
+}
+async function aiTranslateTh(i,btn){
+  if(btn.classList.contains('loading'))return;
+  const box=btn.closest('.airesult');
+  let res=box.querySelector('.ai-tr-th-res');
+  if(res){res.remove();return;}
+  btn.classList.add('loading');
+  res=document.createElement('span');res.className='ai-tr-th-res';res.textContent=T.aiTrLoading[ui];
+  box.appendChild(res);
+  try{
+    const r=await fetch('/ai-demo/api/translate_th',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({text:btn.dataset.en,book:TID,i:i})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok||d.error||typeof d.translation!=='string')throw new Error((d&&d.error)||'HTTP '+r.status);
+    res.textContent=d.translation;
+  }catch(e){res.textContent=T.aiTrErr[ui]+'：'+e.message;}
+  btn.classList.remove('loading');
+}
+function renderTrErrorBox(row,msg){
+  const box=aiResultBox(row,'tr');
+  box.className='airesult tr err';
+  box.textContent=T.aiTrErr[ui]+'：'+msg;
+  return box;
+}
+async function aiTranslate(i,btn,force){
+  const row=btn.closest('.v');
+  const already=row.querySelector('.airesult.tr');
+  if(already&&!force){already.remove();return;}
+  if(btn.classList.contains('loading'))return;
+  btn.classList.add('loading');
+  const box=aiResultBox(row,'tr');
+  box.innerHTML=`<span class="ailab">AI · MITRA</span>${esc(T.aiTrLoading[ui])}`;
+  try{
+    const d=await fetchAiTranslation(i,force);
+    renderTrBox(row,d);
+  }catch(e){
+    renderTrErrorBox(row,e.message);
+  }
+  btn.classList.remove('loading');
+}
+function b64ToBlobUrl(b64,mime){
+  const bin=atob(b64);const bytes=new Uint8Array(bin.length);
+  for(let k=0;k<bin.length;k++)bytes[k]=bin.charCodeAt(k);
+  return URL.createObjectURL(new Blob([bytes],{type:mime}));
+}
+async function aiListen(i,btn,force){
+  if(btn.classList.contains('on')&&!force){stopAiAudio();return;}
+  if(btn.classList.contains('loading'))return;
+  stopAudio();stopAiAudio();
+  const row=btn.closest('.v');
+  btn.classList.add('loading');
+  const box=aiResultBox(row,'tts');
+  box.innerHTML=`<span class="ailab">AI · Vāgdhenu</span>${esc(T.aiTtsLoading[ui])}`;
+  try{
+    const d=await fetchAiAudio(i,force);
+    // 快取命中／首次生成落盤成功 → 一般靜態檔 URL（瀏覽器可原生快取）；
+    // 落盤失敗的極端情況才退回舊的 base64→blob URL 播放方式。
+    const isBlobFallback=!d.audio_url;
+    const url=d.audio_url||b64ToBlobUrl(d.audio_wav_base64,'audio/wav');
+    _aiAudio=new Audio(url);_aiPlayBtn=btn;
+    const cleanup=()=>{btn.classList.remove('on');if(_aiPlayBtn===btn){_aiAudio=null;_aiPlayBtn=null;}if(isBlobFallback)URL.revokeObjectURL(url);};
+    _aiAudio.onended=cleanup;_aiAudio.onerror=cleanup;
+    btn.classList.add('on');
+    const dur=d.duration_sec?d.duration_sec.toFixed(1)+'s':'';
+    const meter=d.meter_used?(' · '+esc(d.meter_used)):'';
+    const cacheTag=d.cached?`<span class="aicache" title="${esc(T.aiCachedTitle[ui])}">⚡</span>`:'';
+    box.innerHTML=`<span class="ailab">AI · Vāgdhenu</span>${dur}${meter}${cacheTag}<button type="button" class="ai-regen" data-kind="tts" data-i="${i}" title="${esc(T.aiRegenTitle[ui])}">🔄</button>`;
+    _aiAudio.play().catch(cleanup);
+  }catch(e){
+    box.className='airesult tts err';
+    box.textContent=T.aiTtsErr[ui]+'：'+e.message;
+    btn.classList.remove('on');
+  }
+  btn.classList.remove('loading');
+}
 function playChapter(label,btn){
   const key='ch:'+label;
   if(_playI===key){stopAudio();return;}
@@ -738,6 +1025,194 @@ function playChapter(label,btn){
   _audio.onended=cleanup;_audio.onerror=cleanup;
   _audio.play().catch(cleanup);
 }
+/* ================= 章節／整部批量朗讀＆翻譯（260803 新增）=================
+   在既有逐句 🔊/🌐 之上疊加一層「整章／整部」批次功能：
+     - 播放＝嚴格依序、非並行：每句先查快取（fetchAiAudio 內部行為，跟單句點擊完全一樣）
+       →命中即播，未命中→打真後端→等結果→播完才進下一句。
+     - CPGEN 是世代計數器：任何一次停止/跳轉都會 +1，讓所有「還在途中」的
+       fetch/setTimeout 回呼比對世代號失敗後自動失效——這是「停止鍵必須真正停下來」
+       這個硬性需求的核心機制（不是靠一堆零散的 if 補丁）。
+     - 播放器狀態集中在單例全域 CP；跟逐句按鈕共用 fetchAiAudio/fetchAiTranslation/
+       aiResultBox/renderTrBox 等既有函式，不是另建一套邏輯。
+   ---- 句間停頓：資料實測（見部署前抽樣）────────────────────────────
+   本語料庫每個 DATA[i] 本來就是一整句／一整頌，但原始 v.t/v.d 欄位絕大多數
+   並不帶書面句讀（danda 是 disp() 顯示天城體/泰文時才依 " / " 規則現場合成的）；
+   只有少數頌體文本（薄伽梵歌、Nala 等 anuṣṭubh）欄位裡帶 " / "（半頌分隔記號）。
+   因此停頓判斷分三檔，而非直接假設西文句讀： */
+function pauseAfterMs(v){
+  const raw=((v&&v.t)||'')+' '+((v&&v.d)||'');
+  const tt=((v&&v.t)||'').trim();
+  if(/॥|\/\//.test(raw)) return 850;                                   // 雙danda／雙斜線＝頌末強停頓
+  if(/।/.test(raw)||/(^|\s)\/(\s|$)/.test(raw)||/[.]$/.test(tt)) return 650; // 單danda／單斜線／句號＝一般句末
+  if(/[,;:]$/.test(tt)) return 320;                                     // 逗號類＝輕停頓
+  return 550;                                                           // 預設：本庫最常見情形——無顯式句讀，但每句本身即是完整頌/句
+}
+let CP=null,CPGEN=0;
+function getBatchRange(){
+  if(CHAPTERS&&CH>=0){const ch=CHAPTERS[CH];return {s:ch.s,n:ch.n};}
+  return {s:0,n:DATA.length};
+}
+const cpBar=document.getElementById('cpBar'),cpScrub=document.getElementById('cpScrub'),
+      cpLabel=document.getElementById('cpLabel'),cpPlayBtn=document.getElementById('cpPlayPause'),
+      cpKindTag=document.getElementById('cpKindTag'),cpPrevBtn2=document.getElementById('cpPrev'),
+      cpNextBtn2=document.getElementById('cpNext');
+function cpRowEl(vi){return out.querySelector('.v[data-i="'+vi+'"]');}
+function cpSetCurrentHighlight(vi){
+  document.querySelectorAll('.v.cp-current').forEach(x=>x.classList.remove('cp-current'));
+  document.querySelectorAll('.aibtn.on[data-cp-on]').forEach(x=>{x.classList.remove('on');x.removeAttribute('data-cp-on');});
+  const row=cpRowEl(vi);if(!row)return;
+  row.classList.add('cp-current');
+  if(CP&&CP.kind==='listen'){const b=row.querySelector('.ai-tts');if(b){b.classList.add('on');b.setAttribute('data-cp-on','1');}}
+}
+function cpUpdateBar(){
+  if(!CP){cpBar.classList.remove('open');return;}
+  cpBar.classList.add('open');
+  cpBar.classList.toggle('mode-translate',CP.kind==='translate');
+  cpKindTag.textContent=CP.kind==='listen'?T.aiTtsTitle[ui]:T.aiTrTitle[ui];
+  cpPlayBtn.title=CP.state==='playing'?T.cpPause[ui]:T.cpPlay[ui];
+  document.getElementById('cpStop').title=T.cpStop[ui];
+  document.getElementById('cpClose').title=T.cpClose[ui];
+  cpPrevBtn2.title=T.cpPrev[ui];cpNextBtn2.title=T.cpNext[ui];
+  if(CP.kind==='listen'){
+    cpScrub.min=0;cpScrub.max=Math.max(0,CP.queue.length-1);cpScrub.value=CP.idx;
+    cpLabel.textContent=T.cpSentOf[ui](CP.idx+1,CP.queue.length);
+    cpPrevBtn2.disabled=CP.idx<=0;cpNextBtn2.disabled=CP.idx>=CP.queue.length-1;
+  }else{
+    cpLabel.textContent=T.cpTrProgress[ui](CP.done,CP.queue.length);
+  }
+  cpPlayBtn.textContent=CP.state==='playing'?'⏸':'▶';
+}
+function cpTeardownAudio(){
+  if(CP&&CP.curAudio){
+    try{CP.curAudio.pause();}catch(e){}
+    if(CP.curBlobUrl){try{URL.revokeObjectURL(CP.curBlobUrl);}catch(e){}}
+    CP.curAudio=null;CP.curBlobUrl=null;
+  }
+  if(CP&&CP.pauseTimer){clearTimeout(CP.pauseTimer);CP.pauseTimer=null;}
+}
+function cpClearHighlight(){
+  document.querySelectorAll('.v.cp-current').forEach(x=>x.classList.remove('cp-current'));
+  document.querySelectorAll('.aibtn.on[data-cp-on]').forEach(x=>{x.classList.remove('on');x.removeAttribute('data-cp-on');});
+}
+function cpStop(){
+  if(!CP)return;
+  CPGEN++;cpTeardownAudio();cpClearHighlight();
+  CP=null;cpBar.classList.remove('open');
+}
+function cpFinish(){cpStop();}
+function startChapterListen(){
+  cpStop();stopAudio();stopAiAudio();
+  const r=getBatchRange();const q=[];for(let i=r.s;i<r.s+r.n;i++)q.push(i);
+  if(!q.length)return;
+  CP={kind:'listen',queue:q,idx:0,state:'playing',curAudio:null,curBlobUrl:null,pauseTimer:null};
+  cpUpdateBar();cpPlayCurrent();
+}
+async function cpPlayCurrent(){
+  if(!CP||CP.kind!=='listen'||CP.state!=='playing')return;
+  const myGen=CPGEN,vi=CP.queue[CP.idx];
+  cpSetCurrentHighlight(vi);cpUpdateBar();
+  // 260803 補：這裡刻意把「拿結果」跟「用結果建 Audio」都包進同一個 try——任何一步炸掉
+  // （fetch 失敗、回應不是預期形狀、base64 解不動……）都要落到同一個「略過此句、繼續下一句」
+  // 的出口，絕不能讓整批播放卡死在原地叫不動（停止鍵是硬性需求，但正常播放流程本身
+  // 也不該無聲卡住）。
+  let d,url,isBlob;
+  try{
+    d=await fetchAiAudio(vi,false);
+    if(myGen!==CPGEN||!CP||CP.state!=='playing')return;
+    isBlob=!d.audio_url;url=d.audio_url||b64ToBlobUrl(d.audio_wav_base64,'audio/wav');
+  }catch(e){
+    if(myGen!==CPGEN||!CP)return;
+    console.warn('章節朗讀：句 '+vi+' 失敗，略過此句：',e.message);
+    CP.pauseTimer=setTimeout(()=>{if(myGen===CPGEN&&CP&&CP.state==='playing')cpAdvance();},400);
+    return;
+  }
+  const v=DATA[vi];
+  CP.curAudio=new Audio(url);CP.curBlobUrl=isBlob?url:null;
+  CP.curAudio.onended=()=>{
+    if(myGen!==CPGEN||!CP)return;
+    const gap=pauseAfterMs(v);
+    CP.pauseTimer=setTimeout(()=>{if(myGen===CPGEN&&CP&&CP.state==='playing')cpAdvance();},gap);
+  };
+  CP.curAudio.onerror=()=>{if(myGen===CPGEN&&CP&&CP.state==='playing')cpAdvance();};
+  CP.curAudio.play().catch(()=>{if(myGen===CPGEN&&CP&&CP.state==='playing')cpAdvance();});
+}
+function cpAdvance(){
+  if(!CP)return;
+  if(CP.idx>=CP.queue.length-1){cpFinish();return;}
+  CP.idx++;cpPlayCurrent();
+}
+function cpSeek(idx){
+  if(!CP||CP.kind!=='listen')return;
+  idx=Math.max(0,Math.min(CP.queue.length-1,idx));
+  CPGEN++;cpTeardownAudio();
+  CP.idx=idx;cpUpdateBar();
+  if(CP.state==='playing')cpPlayCurrent();
+  else cpSetCurrentHighlight(CP.queue[idx]);
+}
+function cpTogglePlayPause(){
+  if(!CP)return;
+  if(CP.kind==='translate'){
+    // 翻譯批次：暫停＝不再送出下一句請求；已在途的請求會照常跑完並顯示結果，
+    // 不硬中斷（那是唯一無法瞬間停下的部分，停止鍵仍可隨時整批砍掉）。
+    CP.state=CP.state==='playing'?'paused':'playing';
+    cpUpdateBar();
+    if(CP.state==='playing')cpRunTranslateLoop();
+    return;
+  }
+  if(CP.state==='playing'){
+    CP.state='paused';
+    if(CP.curAudio)try{CP.curAudio.pause();}catch(e){}
+    if(CP.pauseTimer){clearTimeout(CP.pauseTimer);CP.pauseTimer=null;}
+    cpUpdateBar();
+  }else{
+    CP.state='playing';cpUpdateBar();
+    if(CP.curAudio&&CP.curAudio.src)CP.curAudio.play().catch(()=>cpAdvance());
+    else cpPlayCurrent();
+  }
+}
+function startChapterTranslate(){
+  cpStop();
+  const r=getBatchRange();const q=[];for(let i=r.s;i<r.s+r.n;i++)q.push(i);
+  if(!q.length)return;
+  CP={kind:'translate',queue:q,idx:0,done:0,state:'playing',looping:false};
+  cpUpdateBar();cpRunTranslateLoop();
+}
+async function cpRunTranslateLoop(){
+  if(!CP||CP.kind!=='translate'||CP.looping)return;
+  CP.looping=true;
+  const myGen=CPGEN;
+  try{
+    while(CP&&CP.kind==='translate'&&CP.state==='playing'&&CP.idx<CP.queue.length){
+      const vi=CP.queue[CP.idx];
+      cpSetCurrentHighlight(vi);
+      const row=cpRowEl(vi);
+      if(row){
+        const box=aiResultBox(row,'tr');
+        box.innerHTML=`<span class="ailab">AI · MITRA</span>${esc(T.aiTrLoading[ui])}`;
+        try{
+          const d=await fetchAiTranslation(vi,false);
+          if(myGen!==CPGEN||!CP)return;
+          renderTrBox(row,d);
+        }catch(e){
+          if(myGen!==CPGEN||!CP)return;
+          renderTrErrorBox(row,e.message);
+        }
+      }
+      if(myGen!==CPGEN||!CP)return;
+      CP.idx++;CP.done++;cpUpdateBar();
+    }
+  }finally{
+    if(CP)CP.looping=false;
+  }
+  if(CP&&CP.idx>=CP.queue.length)cpFinish();
+}
+document.getElementById('cpPlayPause').onclick=cpTogglePlayPause;
+document.getElementById('cpStop').onclick=cpStop;
+document.getElementById('cpClose').onclick=cpStop;
+cpPrevBtn2.onclick=()=>cpSeek(CP?CP.idx-1:0);
+cpNextBtn2.onclick=()=>cpSeek(CP?CP.idx+1:0);
+cpScrub.addEventListener('input',()=>{if(CP&&CP.kind==='listen')cpLabel.textContent=T.cpSentOf[ui](+cpScrub.value+1,CP.queue.length);});
+cpScrub.addEventListener('change',()=>{if(CP&&CP.kind==='listen')cpSeek(+cpScrub.value);});
 async function translateVerse(btn){
   if(btn.classList.contains('loading'))return;
   const ctrl=btn.closest('.tr-ctrl');
@@ -758,10 +1233,30 @@ async function translateVerse(btn){
 out.addEventListener('click',e=>{
   const trBtn=e.target.closest('.tr-btn');
   if(trBtn){translateVerse(trBtn);e.stopPropagation();return;}
+  const trBtnTh=e.target.closest('.tr-btn-th');
+  if(trBtnTh){translateVerseTyphoon(trBtnTh);e.stopPropagation();return;}
   const chBtn=e.target.closest('.chplay');
   if(chBtn){playChapter(chBtn.dataset.chl,chBtn);e.stopPropagation();return;}
+  const chBatchListenBtn=e.target.closest('.chbtn-listen');
+  if(chBatchListenBtn){startChapterListen();e.stopPropagation();return;}
+  const chBatchTrBtn=e.target.closest('.chbtn-translate');
+  if(chBatchTrBtn){startChapterTranslate();e.stopPropagation();return;}
   const playBtn=e.target.closest('.play');
   if(playBtn){playVerse(+playBtn.dataset.i,playBtn);e.stopPropagation();return;}
+  const aiTrBtn=e.target.closest('.ai-tr');
+  if(aiTrBtn){aiTranslate(+aiTrBtn.dataset.i,aiTrBtn);e.stopPropagation();return;}
+  const aiTrThBtn=e.target.closest('.ai-tr-th');
+  if(aiTrThBtn){aiTranslateTh(+aiTrThBtn.dataset.i,aiTrThBtn);e.stopPropagation();return;}
+  const aiTtsBtn=e.target.closest('.ai-tts');
+  if(aiTtsBtn){aiListen(+aiTtsBtn.dataset.i,aiTtsBtn);e.stopPropagation();return;}
+  const regenBtn=e.target.closest('.ai-regen');
+  if(regenBtn){
+    if(regenBtn.classList.contains('loading')){e.stopPropagation();return;}
+    regenBtn.classList.add('loading');
+    const vi=+regenBtn.dataset.i,row=regenBtn.closest('.v');
+    if(regenBtn.dataset.kind==='tr'){aiTranslate(vi,row.querySelector('.ai-tr'),true);}
+    else{aiListen(vi,row.querySelector('.ai-tts'),true);}
+    e.stopPropagation();return;}
   const dim=e.target.closest('.chip.dim');
   if(dim){const vi=+dim.dataset.vi,wi=+dim.dataset.wi,v=DATA[vi]||{w:[]};
     // DCS 整形（複合或連聲連寫）的成分：'_' 行之後的若干行，
@@ -905,7 +1400,7 @@ function openPop(chip){
   document.getElementById('pLem').textContent=w.l;
   const pm=document.getElementById('pMorph');pm.textContent=popWord.morph;pm.className='pmorph';
   document.getElementById('pSrc').style.display='none';
-  renderTabs();renderGloss();renderAdd();
+  renderTabs();renderGloss();renderAdd();renderGrammarHint(vi,wi);
   const hb=document.getElementById('pHbtn');hb.style.display='inline';hb.textContent=T.hbtn[ui];
   hb.onclick=e=>{e.stopPropagation();openLive(chip,popWord.form,{vi:vi,ctx:v.t});};
   document.getElementById('pEsc').textContent=T.esc[ui];
@@ -920,6 +1415,100 @@ function openPop(chip){
     document.getElementById('pGloss').innerHTML=`<div class="pblkb">${esc(T.hload[ui])}</div>`;
     liveFill(popWord.lemma||popWord.form);
   }
+}
+/* Kale 語法注釋的語言：與介面語言相互獨立——泰語學習者常把介面切成中/英，
+   但語法書仍要讀泰文本；反之亦然。故單獨存 pref.gramLang，默認 'th'（原有行為）。
+   內容只有泰/英兩種，中文介面下默認仍給泰文，缺英文時逐欄回退泰文。*/
+function gramLang(){return pref.gramLang==='en'?'en':'th';}
+function gramPick(p, field){
+  const L=gramLang();
+  return (L==='en' ? (p[field+'_en']||p[field+'_th']) : (p[field+'_th']||p[field+'_en'])) || '';
+}
+/* 例句欄位的命名慣例與語法點欄位**不同**，不能共用 gramPick：
+   input/output 沒有 _th 後綴，泰文本身就存在無後綴的本體欄位裏——因爲另一個
+   消費端 templates/kale_grammar_chapter.html（純泰文章節頁）直接原樣讀它們。
+   故英文版一律是 input_en/output_en，缺了就回退本體（泰文），不是回退空字串。
+   釋義那一欄則是 th/en 對稱，照常雙向回退。*/
+function gramPickEx(ex, field){
+  const L=gramLang();
+  if(field==='gloss') return (L==='en' ? (ex.en||ex.th) : (ex.th||ex.en)) || '';
+  return (L==='en' ? (ex[field+'_en']||ex[field]) : ex[field]) || '';
+}
+function renderGrammarHint(vi, wi){
+  const box = document.getElementById('pGrammar');
+  if(!box) return;
+  const ids = (GRAMMAR_INDEX[vi] && GRAMMAR_INDEX[vi][wi]) || [];
+  if(!ids.length){ box.style.display='none'; box.innerHTML=''; return; }
+  box.innerHTML = '';
+  box.style.display = '';
+  ids.forEach(id=>{
+    const p = GRAMMAR_POINTS[id];
+    if(!p) return;
+    const item = document.createElement('div');
+    item.className = 'pgram-item';
+    const title = document.createElement('a');
+    title.className = 'pgram-title';
+    title.href = '/grammar/kale/' + encodeURIComponent(p.chapter || '') + '#' + encodeURIComponent(id);
+    title.target = '_blank';
+    title.rel = 'noopener';
+    title.textContent = (gramPick(p,'title') || id) + (p.kale_ref ? '  ' + p.kale_ref : '');
+    item.appendChild(title);
+    const ruleTxt = gramPick(p,'rule');
+    if(ruleTxt){
+      const rule = document.createElement('div');
+      rule.className = 'pgram-rule';
+      rule.textContent = ruleTxt;
+      item.appendChild(rule);
+    }
+    const exs = Array.isArray(p.examples) ? p.examples : [];
+    if(exs.length){
+      const wrap = document.createElement('div');
+      wrap.className = 'pgram-ex';
+      exs.forEach(ex=>{
+        if(!ex || typeof ex !== 'object') return;
+        // 複合詞型的例子存在 compound 欄（沒有 input/output），一併顯示
+        let sa  = gramPickEx(ex,'input') || ex.compound || '';
+        let out = gramPickEx(ex,'output');
+        let gloss = gramPickEx(ex,'gloss');
+        /* ⚠ 英文欄的體例與泰文欄不一致，不能照搬泰文版式：
+           `th` 一律只寫詞義，`en` 卻有兩種寫法——一種同樣只寫詞義，另一種是
+           整行自足的英文（連 "input → output" 都復述一遍，後面才接註解）。
+           後者若再配上 input_en → output_en，同一行會把詞形對復述兩次。
+           判準取 `en` 裏有沒有箭頭：有就表示它已自足，整行交給它，別再拼詞形對；
+           沒有才照泰文版式組 [input_en] → [output_en] — [gloss]。 */
+        if(gramLang()==='en' && gloss && gloss.indexOf('→')>=0){ sa=''; out=''; }
+        if(!sa && !out && !gloss) return;
+        const row = document.createElement('div');
+        row.className = 'pgram-ex-row';
+        if(sa){
+          const s=document.createElement('span'); s.className='pgx-sa';
+          s.textContent=sa; row.appendChild(s);
+        }
+        if(out){
+          if(sa){
+            const a=document.createElement('span'); a.className='pgx-arrow';
+            a.textContent='→'; row.appendChild(a);
+          }
+          const s=document.createElement('span'); s.className='pgx-sa';
+          s.textContent=out; row.appendChild(s);
+        }
+        if(gloss){
+          const g=document.createElement('span'); g.className='pgx-gloss';
+          g.textContent=((sa||out)?' — ':'')+gloss; row.appendChild(g);
+        }
+        wrap.appendChild(row);
+      });
+      if(wrap.children.length) item.appendChild(wrap);
+    }
+    box.appendChild(item);
+  });
+}
+/* 語法注釋語言變更後，若詞卡正開着就地重繪，免得要關掉再點一次才見效 */
+function refreshOpenGrammar(){
+  const on=document.querySelector('.chip.on');
+  // 只有 DCS 金標詞（帶 data-wi）走語法索引；ByT5 機標詞（data-bi）本就不顯示語法塊
+  if(on && on.dataset.wi!==undefined && pop && pop.style.display==='block')
+    renderGrammarHint(+on.dataset.vi, +on.dataset.wi);
 }
 function openPopM(chip){
   // ByT5 機器標註層的詞卡：同 DCS 模式，但掛「機器標註」徽章以示非金標
@@ -1138,7 +1727,7 @@ function buildSettingsModal(){
   document.getElementById('smodTitle').textContent=L==='en'?'Preferences':L==='th'?'ตั้งค่า':'偏好設置';
   document.getElementById('smodScriptLabel').textContent=L==='en'?'Display Script':L==='th'?'รูปแบบตัวอักษร':'文字顯示方式';
   document.getElementById('smodLangLabel').textContent=L==='en'?'Default Translation Language':L==='th'?'ภาษาแปลเริ่มต้น':'預設翻譯語言';
-  document.getElementById('smodNote').textContent=L==='en'?'Scripts marked * require network access (Aksharamukha API).':L==='th'?'ตัวอักษรที่มี * ต้องใช้เครือข่าย (Aksharamukha API)':'帶 * 的選項需聯網（Aksharamukha API），首次切換稍慢。';
+  document.getElementById('smodNote').textContent=L==='en'?'Scripts marked * are converted by our own server (near-instant).':L==='th'?'ตัวอักษรที่มี * แปลงโดยเซิร์ฟเวอร์ของเราเอง (รวดเร็วเกือบทันที)':'帶 * 的選項由本站伺服器即時轉寫，速度接近本機切換。';
   document.getElementById('smodScripts').innerHTML=SCRIPT_GROUPS.map(g=>`
     <div class="smod-grp">
       <div class="smod-grplabel">${g.label[L]||g.label.zh}</div>
@@ -1152,14 +1741,32 @@ function buildSettingsModal(){
     </div>`).join('');
   const langSel=document.getElementById('smodLangSel');
   langSel.innerHTML=TR_LANGS.map(([c,n])=>`<option value="${c}"${c===trDefLang()?' selected':''}>${n}</option>`).join('');
+  // Kale 語法注釋語言（泰/英二選一，與介面語言獨立）
+  document.getElementById('smodGramLabel').textContent=
+    L==='en'?'Grammar Notes Language':L==='th'?'ภาษาของหมายเหตุไวยากรณ์':'語法注釋語言';
+  document.getElementById('smodGramNote').textContent=
+    L==='en'?'Language of the Kale grammar notes shown when you click a word. Independent of the interface language.'
+    :L==='th'?'ภาษาของหมายเหตุไวยากรณ์ Kale ที่แสดงเมื่อคลิกคำ แยกจากภาษาของส่วนติดต่อผู้ใช้'
+    :'點詞時展開的 Kale 語法注釋所用語言，與介面語言各自獨立。';
+  const GRAM_LANGS=[['th',{zh:'泰文',en:'Thai',th:'ไทย'}],['en',{zh:'英文',en:'English',th:'อังกฤษ'}]];
+  const gl=gramLang();
+  document.getElementById('smodGramLangs').innerHTML=GRAM_LANGS.map(([c,n])=>
+    `<label class="smod-opt${c===gl?' sel':''}">`+
+    `<input type="radio" name="rdgram" value="${c}"${c===gl?' checked':''}>`+
+    `<span class="sc-n">${esc(n[L]||n.zh)}</span></label>`).join('');
   // 詞典多選（全庫任選）
   document.getElementById('smodDictLabel').textContent=L==='en'?'Dictionaries (select any)':L==='th'?'พจนานุกรม (เลือกได้)':'詞典（可多選 · 全部詞庫）';
   document.getElementById('smodDictNote').textContent=L==='en'?'Pick any dictionaries — selections load live on word click.':L==='th'?'เลือกพจนานุกรมใดก็ได้ — โหลดสดเมื่อคลิกคำ':'勾選任意詞典；點詞時實時載入所選釋義。';
   const curD=new Set(adicts());
+  // /api/dicts 送的是整包 {zh,en,th}，在此按介面語言挑（缺譯回退中文）；
+  // 舊格式是純字串，一併容下，免得前後端版本錯開時面板空白
+  const dgrpLabel=gk=>{const v=DICT_GROUPS[gk];
+    if(!v)return gk;
+    return (typeof v==='string')?v:(v[ui]||v.zh||gk);};
   const byG={};DICT_ALL.forEach(x=>{(byG[x.group]=byG[x.group]||[]).push(x);});
   const gOrder=Object.keys(DICT_GROUPS).filter(k=>byG[k]).concat(Object.keys(byG).filter(k=>!DICT_GROUPS[k]));
   document.getElementById('smodDicts').innerHTML=gOrder.map(gk=>
-    '<div class="smod-grp"><div class="smod-grplabel">'+esc(DICT_GROUPS[gk]||gk)+'</div><div class="smod-opts">'+
+    '<div class="smod-grp"><div class="smod-grplabel">'+esc(dgrpLabel(gk))+'</div><div class="smod-opts">'+
     byG[gk].map(x=>'<label class="smod-opt'+(curD.has(x.id)?' sel':'')+'"><input type="checkbox" value="'+esc(x.id)+'"'+(curD.has(x.id)?' checked':'')+'><span class="sc-n">'+esc(x.title)+'</span></label>').join('')+
     '</div></div>').join('');
 }
@@ -1172,6 +1779,13 @@ document.getElementById('smodScripts').addEventListener('change',e=>{
   document.querySelectorAll('.smod-opt').forEach(o=>o.classList.toggle('sel',o.querySelector('input').value===val));
 });
 document.getElementById('smodLangSel').addEventListener('change',e=>{pref.trLang=e.target.value;savePref();});
+document.getElementById('smodGramLangs').addEventListener('change',e=>{
+  const val=e.target.value;if(!val)return;
+  pref.gramLang=val;savePref();
+  document.querySelectorAll('#smodGramLangs .smod-opt').forEach(o=>
+    o.classList.toggle('sel',o.querySelector('input').value===val));
+  refreshOpenGrammar();
+});
 document.getElementById('smodDicts').addEventListener('change',e=>{
   const cb=e.target;if(!cb||cb.type!=='checkbox')return;
   let sel=adicts().slice();
@@ -1201,9 +1815,12 @@ function loadText(id){
     fetch('data/'+encodeURIComponent(id)+'.gloss.json').then(r=>r.json()).catch(()=>({})),
     fetch('data/'+encodeURIComponent(id)+'.byt5.json').then(r=>r.ok?r.json():{}).catch(()=>({})),
     fetch('audio/'+encodeURIComponent(id)+'/manifest.json').then(r=>r.ok?r.json():{verses:{}}).catch(()=>({verses:{}})),
-    fetch('data/'+encodeURIComponent(id)+'.chapters.json').then(r=>r.ok?r.json():null).catch(()=>null)
-  ]).then(([d,g,b,a,ch])=>{if(TID!==id)return;
+    fetch('data/'+encodeURIComponent(id)+'.chapters.json').then(r=>r.ok?r.json():null).catch(()=>null),
+    fetch('data/'+encodeURIComponent(id)+'.grammar.json').then(r=>r.ok?r.json():{}).catch(()=>({})),
+    fetch('data/kale_grammar_points.json').then(r=>r.ok?r.json():{}).catch(()=>({}))
+  ]).then(([d,g,b,a,ch,gi,gp])=>{if(TID!==id)return;
     DATA=d;GLOSSES=g;BYT5=b;AUDIO_MAP=a.verses||{};CHAUDIO=a.chapters||{};CREDIT=a.credit||'';
+    GRAMMAR_INDEX=(gi&&gi.index)||{};GRAMMAR_POINTS=gp||{};
     // 已保存的延伸文字偏好：載入文本後補拉 Aksharamukha 轉換（否則只顯示 IAST 回退）
     if(AKSHA_MAP[script]&&DATA.length&&!convCache[script+':'+(DATA[0].t||'')])fetchAkshaScript(script);
     CHAPTERS=(Array.isArray(ch)&&ch.length>=2)?ch:null;
