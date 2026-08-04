@@ -1,0 +1,101 @@
+[
+  {
+    "id": "pronouns.bhavat_honorific",
+    "kale_ref": "§883",
+    "title_th": "ภวตฺ (bhavat) ใช้เป็นสรรพนามยกย่องแทน 'ท่าน'",
+    "title_en": "bhavat as a Courteous Second-Person Pronoun",
+    "rule_th": "คำว่า ภวตฺ (bhavat) ใช้ในความหมายบุรุษที่สอง คล้ายคำว่า 'ท่าน' ในภาษาไทยที่แสดงความสุภาพ แต่ในทางไวยากรณ์ต้องถือว่าเป็นสรรพนามบุรุษที่สาม กล่าวคือกริยาที่ตามมาต้องผันเป็นรูปบุรุษที่สาม ไม่ใช่บุรุษที่สอง",
+    "rule_en": "The word bhavat is used in the second-person sense, much like the polite 'you', but grammatically it must be treated as a third-person pronoun — so the verb that follows it takes third-person, not second-person, inflection.",
+    "examples": [
+      {
+        "iast": "bhavān atra praṣṭavyaḥ",
+        "th": "ท่านควรถูกถามในเรื่องนี้ (bhavān เป็นประธาน แต่กริยา/ภาคแสดงผันเป็นบุรุษที่สาม ไม่ใช่บุรุษที่สองอย่าง 'ท่าน... เจ้า...')",
+        "en": "You ought to be asked about this. (bhavān is the subject, but the predicate takes third-person, not second-person, inflection)"
+      },
+      {
+        "iast": "bhavān api tatra gacchatu",
+        "th": "ขอเชิญท่านไปที่นั่นด้วยเถิด (gacchatu เป็นรูปบุรุษที่สาม)",
+        "en": "Please go there too. (gacchatu is a third-person form)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "pronouns",
+      "bhavat",
+      "honorific"
+    ]
+  },
+  {
+    "id": "pronouns.tad_well_known",
+    "kale_ref": "§884",
+    "title_th": "ตทฺ (tad) ในความหมาย 'ที่รู้จักกันดี, มีชื่อเสียง'",
+    "title_en": "tad in the Sense of 'Well-known, Renowned'",
+    "rule_th": "สรรพนามชี้เฉพาะ ตทฺ (tad) เมื่อวางอยู่หน้าคำนาม บ่อยครั้งไม่ได้ทำหน้าที่ชี้ (นี้/นั้น) ตรงตัว แต่มีความหมายว่า 'ที่รู้จักกันดี, มีชื่อเสียง, ที่กล่าวถึงกันอยู่แล้ว' คล้ายการใช้ 'the' ในภาษาอังกฤษเพื่อบ่งชี้สิ่งที่ผู้อ่าน/ผู้ฟังรู้จักอยู่ก่อนแล้ว",
+    "rule_en": "The demonstrative pronoun tad, when placed before a noun, often does not point deictically ('this/that') but instead means 'well-known, renowned, already mentioned' — comparable to the English use of 'the' to indicate something the reader or hearer already knows about.",
+    "examples": [
+      {
+        "iast": "tau pārvatīparameśvarau",
+        "th": "พระปารวตีและพระปรเมศวร (พระศิวะ) ผู้เลื่องลือทั้งสองพระองค์นั้น (tau ไม่ได้แปลว่า 'ทั้งสองนั้น' อย่างเดียว แต่บ่งบอกว่าเป็นที่รู้จักกันดีอยู่แล้ว)",
+        "en": "Those celebrated two, Pārvatī and Parameśvara (Śiva). (tau does not simply mean 'those two', but marks them as already well known)"
+      },
+      {
+        "iast": "tānyeva vanasthalāni",
+        "th": "สถานที่ในป่าที่ขึ้นชื่อเหล่านั้นนั่นเอง",
+        "en": "Those very well-known forest sites."
+      }
+    ],
+    "tags": [
+      "syntax",
+      "pronouns",
+      "tad"
+    ]
+  },
+  {
+    "id": "pronouns.yad_tad_clause",
+    "kale_ref": "§793",
+    "title_th": "ยตฺ (yat) นปุงสกลิงค์เอกพจน์ ใช้นำหน้าอนุประโยคแบบ 'ที่ว่า...'",
+    "title_en": "Neuter yat Introducing a Clause like English 'that'",
+    "rule_th": "สรรพนามเชื่อมความ ยตฺ (yat) รูปนปุงสกลิงค์เอกพจน์ อาจใช้นำหน้าอนุประโยคทั้งประโยค คล้ายคำว่า 'that' ในภาษาอังกฤษ (หรือ 'ที่ว่า...' ในภาษาไทย) โดยไม่อ้างถึงคำนามตัวใดตัวหนึ่งโดยเฉพาะ แต่อ้างถึงเนื้อความทั้งประโยคนั้น ส่วนสรรพนามชี้เฉพาะ (ตทฺ) ในอนุประโยคหลักจะมีลิงค์ตรงกับคำนามที่เป็นภาคแสดงของอนุประโยคหลักนั้น",
+    "rule_en": "The neuter singular relative pronoun yat may introduce an entire clause, much like English 'that', without referring to any single noun — instead standing for the whole content of the clause. The demonstrative pronoun (tad) in the main clause then takes the gender of the noun that serves as the predicate of that main clause.",
+    "examples": [
+      {
+        "iast": "yad vidvān api naraḥ anyān vigaṇayati sa dhanamada eva",
+        "th": "การที่แม้แต่คนมีความรู้ก็ยังดูหมิ่นผู้อื่นได้นั้น ก็เพราะความเมาทรัพย์นั่นเอง (yat นำหน้าอนุประโยคทั้งประโยค 'คนมีความรู้ดูหมิ่นผู้อื่น' แล้วสรุปด้วย sa...eva)",
+        "en": "That even a learned man slights others is due to nothing but the pride of wealth. (yat introduces the whole clause 'a learned man slights others', summed up afterward by sa...eva)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "pronouns",
+      "yad-tad",
+      "correlative"
+    ]
+  },
+  {
+    "id": "pronouns.atman_svayam_reflexive",
+    "kale_ref": "§140 (บทที่ 4 การผันสรรพนาม; อ้างอิงจาก §881 ในบทวากยสัมพันธ์)",
+    "title_en": "ātman and svayam as Reflexive Pronoun/Adverb",
+    "title_th": "อาตฺมนฺ (ātman) และ สฺวยมฺ (svayam) แสดงความหมายสะท้อนกลับ ('ตนเอง')",
+    "rule_th": "ภาษาสันสกฤตแสดงความหมายสรรพนามสะท้อนกลับ ('ตนเอง') ด้วยคำนาม อาตฺมนฺ (ātman) ซึ่งใช้เป็นปุงลิงค์เอกพจน์เสมอ ไม่ว่าประธานของประโยคจะมีเพศหรือพจน์ใดก็ตาม และด้วยกริยาวิเศษณ์สะท้อนกลับ สฺวยมฺ (svayam แปลว่า 'ด้วยตนเอง, เอง') ซึ่งไม่ผันรูปตามลิงค์/พจน์ของประธานเลย ข้อสังเกต: หัวข้อนี้ Kale กล่าวไว้ในบทที่ว่าด้วยการผันสรรพนาม (บทที่ 4) แต่ในบทวากยสัมพันธ์ (§881) ผู้เขียนอ้างอิงกลับไปยังที่นี่โดยตรง จึงนำมารวมไว้ในหมวดการใช้สรรพนามด้วย",
+    "rule_en": "Sanskrit expresses the reflexive sense ('oneself') with the noun ātman, which is invariably used in the masculine gender and singular number regardless of the gender or number of the sentence's subject, and with the reflexive adverb svayam ('by oneself, in person'), which does not inflect for the subject's gender or number at all. Kale treats this topic in the chapter on pronoun declension, but explicitly refers back to it from the syntax chapter, which is why it is included here among the uses of pronouns.",
+    "examples": [
+      {
+        "iast": "sā ātmānam avagacchati",
+        "th": "นาง (ตัวประธานเป็นสตรีลิงค์) เข้าใจตนเอง (ātmānam ยังคงเป็นปุงลิงค์เอกพจน์ ไม่เปลี่ยนตามประธานที่เป็นสตรีลิงค์)",
+        "en": "She (a feminine subject) understands herself. (ātmānam remains masculine singular, unaffected by the feminine subject)"
+      },
+      {
+        "iast": "rājā svayaṃ samaraśirasi jagāma",
+        "th": "พระราชาเสด็จไปแนวหน้าสมรภูมิด้วยพระองค์เอง (svayam ไม่ผันรูป)",
+        "en": "The king went to the front of the battle in person. (svayam does not inflect)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "pronouns",
+      "atman",
+      "svayam",
+      "reflexive"
+    ]
+  }
+]

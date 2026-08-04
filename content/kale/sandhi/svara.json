@@ -1,0 +1,690 @@
+[
+  {
+    "id": "sandhi.definition",
+    "kale_ref": "§18",
+    "title_th": "สนธิ คืออะไร",
+    "title_en": "Definition of Sandhi",
+    "rule_th": "สนธิ (สํ + ธา = รวมเข้าด้วยกัน) คือการเปลี่ยนแปลงเสียงที่เกิดขึ้นเมื่อเสียงสองเสียงมาอยู่ติดกัน สนธิภายในคำ (ระหว่างธาตุกับอุปสรรค หรือภายในสมาส) ต้องทำเสมอ แต่สนธิระหว่างคำในประโยค (ระหว่างเสียงท้ายกับเสียงต้นของคำถัดไป) ขึ้นอยู่กับผู้เขียน",
+    "rule_en": "Sandhi (from sam 'together' + dhā 'to join') is the coalescence of two sounds that come into immediate contact. Combination (saṃhitā) is obligatory within the internal structure of a word — between a root and a prefix, or within a compound (samāsa) — but between the final and initial sounds of separate words in a sentence, it is left to the writer's discretion.",
+    "sutra": "paraḥ sannikarṣaḥ saṃhitā (A. 1.4.109)",
+    "note_th": "สนธิแบ่งเป็น 3 ประเภท: สระสนธิ (สระกับสระ), พยัญชนะสนธิ (พยัญชนะกับพยัญชนะ/สระ), วิสรรคสนธิ (วิสรรคกับเสียงอื่น)",
+    "note_en": "Sandhi falls into three types: svara-sandhi (vowel with vowel), hal-sandhi (consonant with consonant or vowel), and visarga-sandhi (visarga with another sound).",
+    "examples": [],
+    "tags": [
+      "overview",
+      "definition"
+    ]
+  },
+  {
+    "id": "sandhi.svara.similar",
+    "kale_ref": "§19",
+    "title_th": "สระเดียวกันรวมกัน (สวรรณทีรฆ)",
+    "title_en": "Combination of Similar Vowels",
+    "sutra": "akaḥ savarṇe dīrghaḥ (A. 6.1.101)",
+    "rule_th": "เมื่อสระเดี่ยว (a, i, u, ṛ) ไม่ว่าสั้นหรือยาว ตามด้วยสระที่เหมือนกัน (สวรรณ) ไม่ว่าสั้นหรือยาว ให้แทนที่ทั้งคู่ด้วยสระเสียงยาวที่เหมือนกัน",
+    "rule_en": "When a simple vowel (a, i, u, or ṛ), short or long, is followed by a similar (savarṇa) vowel, short or long, both are replaced by the corresponding long vowel.",
+    "formula_iast": "a/ā + a/ā → ā; i/ī + i/ī → ī; u/ū + u/ū → ū; ṛ/ṝ + ṛ/ṝ → ṝ",
+    "examples": [
+      {
+        "input": "daitya + āriḥ",
+        "output": "daityāriḥ",
+        "th": "ศัตรูของทีตยะ",
+        "en": "the enemy of the daitya (demon)"
+      },
+      {
+        "input": "atra + āsīt",
+        "output": "atrāsīt",
+        "th": "เขาอยู่ที่นี่",
+        "en": "he/it was here"
+      },
+      {
+        "input": "vidyā + āturaḥ",
+        "output": "vidyāturaḥ",
+        "th": "ผู้กระหายความรู้",
+        "en": "one thirsting for knowledge"
+      },
+      {
+        "input": "iti + iva",
+        "output": "itīva",
+        "th": "ประหนึ่งว่า",
+        "en": "as if, so to speak"
+      },
+      {
+        "input": "śrī + īśaḥ",
+        "output": "śrīśaḥ",
+        "th": "พระเจ้าแห่งศรี",
+        "en": "the god (lord) of Śrī (fortune)"
+      },
+      {
+        "input": "sādhu + ūcuḥ",
+        "output": "sādhūcuḥ",
+        "th": "สาธุทั้งหลายกล่าว",
+        "en": "the holy men/ascetics said"
+      },
+      {
+        "input": "camū + ūrjaḥ",
+        "output": "camūrjaḥ",
+        "th": "กำลังของกองทัพ",
+        "en": "the strength of an army"
+      },
+      {
+        "input": "kartṛ + ṛkāraḥ",
+        "output": "kartṝkāraḥ",
+        "th": "อักษร ṛ ที่ออกเสียงโดยกรรตา",
+        "en": "the ṛ sound as uttered by the agent (kartṛ)"
+      }
+    ],
+    "exceptions": [
+      {
+        "rule_th": "เมื่อ ṛ หรือ ṝ ตามด้วย ṛ สั้น จะใช้ ṛ สั้นแทนทั้งคู่ได้ (ไม่บังคับ)",
+        "rule_en": "When ṛ or ṝ is followed by short ṛ, short ṛ may optionally be substituted for both.",
+        "example": {
+          "input": "hotṛ + ṛkāraḥ",
+          "output": "hotṛkāraḥ / hotṝkāraḥ",
+          "th": "อักษร ṛ ที่ออกเสียงโดยโหตา",
+          "en": "the ṛ sound as uttered by the hotṛ (invoking priest)"
+        }
+      }
+    ],
+    "tags": [
+      "svara-sandhi",
+      "vowel-lengthening",
+      "savarna"
+    ]
+  },
+  {
+    "id": "sandhi.svara.guna",
+    "kale_ref": "§20",
+    "title_th": "อ/อา + อิ/อุ/ฤ → คุณ",
+    "title_en": "Guṇa Substitution",
+    "sutra": "ādguṇaḥ (A. 6.1.86)",
+    "rule_th": "เมื่อ a หรือ ā ตามด้วย i/ī, u/ū หรือ ṛ/ṝ สั้นหรือยาว ให้แทนที่ทั้งคู่ด้วยสระคุณ (guṇa) ที่ตรงกัน คือ e, o หรือ ar ตามลำดับ",
+    "rule_en": "When a or ā is followed by i/ī, u/ū, or ṛ/ṝ, short or long, the corresponding guṇa vowel — e, o, or ar respectively — replaces both.",
+    "formula_iast": "a/ā + i/ī → e; a/ā + u/ū → o; a/ā + ṛ/ṝ → ar",
+    "examples": [
+      {
+        "input": "upa + indraḥ",
+        "output": "upendraḥ",
+        "th": "พระวิษณุ (ผู้รองพระอินทร์)",
+        "en": "Viṣṇu (lit. 'the one next after Indra')"
+      },
+      {
+        "input": "parama + īśvaraḥ",
+        "output": "parameśvaraḥ",
+        "th": "พระผู้เป็นเจ้าสูงสุด",
+        "en": "the supreme lord"
+      },
+      {
+        "input": "hita + upadeśaḥ",
+        "output": "hitopadeśaḥ",
+        "th": "คำสอนที่เป็นประโยชน์",
+        "en": "beneficial/friendly instruction"
+      },
+      {
+        "input": "kṛṣṇa + ūruḥ",
+        "output": "kṛṣṇoruḥ",
+        "th": "ต้นขาของพระกฤษณะ",
+        "en": "Kṛṣṇa's thigh"
+      },
+      {
+        "input": "gaṅgā + udakam",
+        "output": "gaṅgodakam",
+        "th": "น้ำจากแม่น้ำคงคา",
+        "en": "water from the Ganges"
+      },
+      {
+        "input": "mahā + ṛṣiḥ",
+        "output": "maharṣiḥ",
+        "th": "มหาฤษี",
+        "en": "a great sage"
+      }
+    ],
+    "exceptions": [
+      {
+        "id": "sandhi.svara.guna.vrddhi_exceptions",
+        "rule_th": "ใช้วฤทธิ (ai, au, ār) แทนคุณในกรณีต่อไปนี้:",
+        "rule_en": "Vṛddhi (ai, au, ār) is substituted for guṇa in the following cases:",
+        "cases": [
+          {
+            "rule_th": "คำที่ลงท้ายด้วย a เมื่อตามด้วย ūha ให้ใช้วฤทธิ (au); และอุปสรรค pra ตามด้วย ūha, ūḍha หรือ ūḍhi ก็ใช้วฤทธิเช่นกัน",
+            "rule_en": "A word ending in a takes vṛddhi (au) when followed by ūha; the prefix pra likewise takes vṛddhi when followed by ūha, ūḍha, or ūḍhi.",
+            "example": {
+              "input": "praṣṭha + ūhaḥ",
+              "output": "praṣṭhauhaḥ",
+              "th": "การคาดเดาหลัก",
+              "en": "principal guess/conjecture"
+            }
+          },
+          {
+            "rule_th": "akṣa + ūhinī → akṣauhiṇī",
+            "rule_en": "akṣa + ūhinī → akṣauhiṇī.",
+            "example": {
+              "input": "akṣa + ūhinī",
+              "output": "akṣauhiṇī",
+              "th": "กองทัพสมบูรณ์ (จตุรงคเสนา)",
+              "en": "a complete army (with all four divisions)"
+            }
+          },
+          {
+            "rule_th": "sva + īra → svaira (จาก √īr ไป)",
+            "rule_en": "sva + īra → svaira (from the root √īr 'to go').",
+            "example": {
+              "input": "sva + īraḥ",
+              "output": "svairaḥ",
+              "th": "ผู้กระทำตามใจตน",
+              "en": "one who acts wilfully; self-willed"
+            }
+          },
+          {
+            "rule_th": "อุปสรรคที่ลงท้ายด้วย a ตามด้วยธาตุที่ขึ้นต้นด้วย ṛ",
+            "rule_en": "A prefix ending in a, when followed by a root beginning with ṛ.",
+            "example": {
+              "input": "upa + ṛcchati",
+              "output": "upārcchati",
+              "th": "เขาเข้าไปใกล้",
+              "en": "he approaches, draws near"
+            }
+          }
+        ]
+      }
+    ],
+    "tags": [
+      "svara-sandhi",
+      "guna",
+      "a-stem"
+    ]
+  },
+  {
+    "id": "sandhi.svara.vrddhi",
+    "kale_ref": "§21",
+    "title_th": "อ/อา + เอ/โอ/ไอ/เอา → วฤทธิ",
+    "title_en": "Vṛddhi Substitution",
+    "sutra": "vṛddhir eci (A. 6.1.88)",
+    "rule_th": "เมื่อ a หรือ ā ตามด้วย e หรือ ai ให้แทนด้วย ai; เมื่อตามด้วย o หรือ au ให้แทนด้วย au",
+    "rule_en": "When a or ā is followed by e or ai, both are replaced by ai; when followed by o or au, both are replaced by au.",
+    "formula_iast": "a/ā + e/ai → ai; a/ā + o/au → au",
+    "examples": [
+      {
+        "input": "kṛṣṇa + ekatvam",
+        "output": "kṛṣṇaikatvam",
+        "th": "ความเป็นหนึ่งเดียวของพระกฤษณะ",
+        "en": "the oneness/unity of Kṛṣṇa"
+      },
+      {
+        "input": "deva + aiśvaryam",
+        "output": "devaiśvaryam",
+        "th": "ความยิ่งใหญ่แห่งเทพ",
+        "en": "divine majesty, the greatness of a god"
+      },
+      {
+        "input": "sā + eva",
+        "output": "saiva",
+        "th": "นางนั่นเอง",
+        "en": "she alone, she herself"
+      },
+      {
+        "input": "bhava + oṣadham",
+        "output": "bhavauṣadham",
+        "th": "โอสถแก้การเกิด",
+        "en": "medicine against (re)birth"
+      },
+      {
+        "input": "vidyā + autsukyam",
+        "output": "vidyautsukyam",
+        "th": "ความกระตือรือร้นในความรู้",
+        "en": "eagerness, longing for knowledge"
+      }
+    ],
+    "exceptions": [
+      {
+        "rule_th": "เมื่ออุปสรรคที่ลงท้ายด้วย a ตามด้วยธาตุที่ขึ้นต้นด้วย e หรือ o ให้ใช้คุณ (e, o) ไม่ใช่วฤทธิ",
+        "rule_en": "When a prefix ending in a is followed by a root beginning with e or ai, guṇa (e) — not vṛddhi — is substituted.",
+        "example": {
+          "input": "pra + ejate",
+          "output": "prejate",
+          "th": "สั่นสะเทือนมาก",
+          "en": "quakes/trembles violently"
+        }
+      },
+      {
+        "rule_th": "เช่นเดียวกัน เมื่อตามด้วยธาตุที่ขึ้นต้นด้วย o ให้ใช้คุณ (o) ไม่ใช่วฤทธิ",
+        "rule_en": "Likewise, when followed by a root beginning with o, guṇa (o) — not vṛddhi — is substituted.",
+        "example": {
+          "input": "upa + oṣati",
+          "output": "upoṣati",
+          "th": "เผาสิ่งที่อยู่ใกล้",
+          "en": "burns something nearby"
+        }
+      }
+    ],
+    "tags": [
+      "svara-sandhi",
+      "vrddhi",
+      "a-stem"
+    ]
+  },
+  {
+    "id": "sandhi.svara.semivowel",
+    "kale_ref": "§22",
+    "title_th": "อิ/อุ/ฤ/ฦ + สระต่าง → กึ่งสระ (ยัน)",
+    "title_en": "Semivowel Substitution (Yaṇ)",
+    "sutra": "iko yaṇ aci (A. 6.1.77)",
+    "rule_th": "เมื่อ i/ī, u/ū, ṛ/ṝ หรือ ḷ สั้นหรือยาว ตามด้วยสระที่ต่างจากตน ให้แทนด้วยกึ่งสระ (กึ่งสระ) ที่ตรงกัน คือ y, v, r และ l ตามลำดับ",
+    "rule_en": "When i/ī, u/ū, ṛ/ṝ, or ḷ, short or long, is followed by a dissimilar vowel, the corresponding semivowel — y, v, r, or l — is substituted for it.",
+    "formula_iast": "i/ī + V → yV; u/ū + V → vV; ṛ/ṝ + V → rV; ḷ + V → lV",
+    "examples": [
+      {
+        "input": "iti + āha",
+        "output": "ityāha",
+        "th": "กล่าวว่า",
+        "en": "said (thus)"
+      },
+      {
+        "input": "sudhī + upāsyaḥ",
+        "output": "sudhyupāsyaḥ",
+        "th": "พึงบูชาโดยปราชญ์",
+        "en": "to be worshipped/adored by the wise"
+      },
+      {
+        "input": "madhu + ariḥ",
+        "output": "madhvariḥ",
+        "th": "ศัตรูของมธุ คือ พระวิษณุ",
+        "en": "the enemy of Madhu, i.e. Viṣṇu"
+      },
+      {
+        "input": "dhātṛ + aṃśaḥ",
+        "output": "dhātryaṃśaḥ",
+        "th": "ส่วนของพระธาตา (ผู้สร้าง)",
+        "en": "a portion of the creator (dhātṛ)"
+      },
+      {
+        "input": "ḷ + ākṛtiḥ",
+        "output": "lākṛtiḥ",
+        "th": "รูปร่างคล้ายอักษร ḷ",
+        "en": "a shape resembling the letter ḷ"
+      }
+    ],
+    "note_th": "พยัญชนะที่ได้จากการแทนนี้อาจซ้อน (double) ได้ตามเงื่อนไข (ดู §22 ข้อย่อย)",
+    "note_en": "The consonant produced by this substitution may optionally be doubled under certain conditions (see the sub-rules of §22).",
+    "tags": [
+      "svara-sandhi",
+      "yan",
+      "semivowel"
+    ]
+  },
+  {
+    "id": "sandhi.svara.optional_hiatus",
+    "kale_ref": "§23",
+    "title_th": "เลือกไม่ทำสนธิ (วิกัลป์)",
+    "title_en": "Optional Non-combination",
+    "sutra": "(a) iko 'savarṇe śākalyasya hrasvaśca; (b) [Pāṇ. VII.1.127 ตามเชิงอรรถต้นฉบับ]",
+    "rule_th": "(a) เมื่อ i, u, ṛ หรือ ḷ สั้นหรือยาว อยู่ท้ายคำ (ไม่ใช่ในสมาส) ตามด้วยสระที่ต่างจากตน จะเลือกไม่รวมสนธิก็ได้ ถ้าไม่รวม สระเสียงยาวจะถูกย่อลงเป็นสั้น",
+    "rule_en": "(a) When i/ī, u/ū, ṛ/ṝ, or ḷ, short or long, stands at the end of a word — not within a compound — and is followed by a dissimilar vowel, combination is optional; if not combined, a long vowel is shortened.",
+    "examples": [
+      {
+        "input": "cakrī + atra",
+        "output": "cakryatra / cakri atra",
+        "th": "พระวิษณุ อยู่ที่นี่ (สระเสียงยาว ī ย่อเป็น i เมื่อไม่รวม)",
+        "en": "Viṣṇu is here (the long ī is shortened to i when not combined)"
+      }
+    ],
+    "cases": [
+      {
+        "label": "(b) a/i/u/ḷ + ṛ สั้น",
+        "rule_th": "a, i, u หรือ ḷ สั้นหรือยาว ท้ายคำ ตามด้วย ṛ สั้น ก็เลือกไม่รวมสนธิได้เช่นกัน (ย่อสระเสียงยาวเป็นสั้นถ้าไม่รวม)",
+        "rule_en": "(b) a, i, u, or ḷ, short or long, at the end of a word, when followed by short ṛ, may likewise optionally remain uncombined (a long vowel being shortened if not combined).",
+        "examples": [
+          {
+            "input": "brahmā + ṛṣiḥ",
+            "output": "brahmarṣiḥ / brahma ṛṣiḥ",
+            "th": "ฤษีผู้เป็นพราหมณ์",
+            "en": "a brahmin sage"
+          },
+          {
+            "input": "sapta + ṛṣīṇām",
+            "output": "saptarṣīṇām / saptaṛṣīṇām",
+            "th": "ของฤษีทั้งเจ็ด (คำประสม)",
+            "en": "of the seven sages (a compound expression)"
+          }
+        ]
+      }
+    ],
+    "exceptions": [
+      {
+        "rule_th": "ในสมาส (คำประสม) ต้องรวมเสมอ ไม่ใช่ทางเลือก",
+        "rule_en": "Within a compound (samāsa), combination is always obligatory, not optional.",
+        "example": {
+          "input": "vāpī + aśvaḥ",
+          "output": "vāpyaśvaḥ",
+          "th": "ม้าในบ่อน้ำ (คำประสม จึงต้องรวม)",
+          "en": "a horse in a well (a compound, so combination is obligatory)"
+        }
+      },
+      {
+        "rule_th": "เมื่อสระที่ตามมาเป็นวิภักติ (termination) ที่ประกอบเข้ากับคำเดิมจนเป็นคำเดียวกัน ก็ต้องรวมเสมอเช่นกัน ไม่ใช่ทางเลือก — ต่างจาก cakrī+atra ที่ atra เป็นคำแยกต่างหาก",
+        "rule_en": "When the following vowel is a grammatical termination that forms part of the same word, combination is likewise always obligatory, not optional — unlike cakrī + atra, where atra is a separate word.",
+        "example": {
+          "input": "gaurī + au",
+          "output": "gauryau",
+          "th": "นางเการีทั้งสอง (au เป็นวิภักติทวิพจน์ที่ประกอบเข้ากับ gaurī จึงต้องรวม ไม่มีรูป 'gauri au')",
+          "en": "the two Gaurīs (au is the dual termination attached to gaurī, so combination is obligatory — there is no form 'gauri au')"
+        }
+      }
+    ],
+    "tags": [
+      "svara-sandhi",
+      "optional",
+      "hiatus"
+    ]
+  },
+  {
+    "id": "sandhi.svara.ayavayav",
+    "kale_ref": "§24",
+    "title_th": "เอ/โอ/ไอ/เอา + สระ → อย/อว/อาย/อาว",
+    "title_en": "Substitution of ay, av, āy, āv",
+    "sutra": "eco'yavāyāvaḥ (A. 6.1.78)",
+    "rule_th": "เมื่อ e, o, ai หรือ au ตามด้วยสระ ให้แทนด้วย ay, av, āy และ āv ตามลำดับ",
+    "rule_en": "When e, o, ai, or au is followed by a vowel, it is changed to ay, av, āy, or āv respectively.",
+    "formula_iast": "e + V → ayV; o + V → avV; ai + V → āyV; au + V → āvV",
+    "examples": [
+      {
+        "input": "hare + e",
+        "output": "haraye",
+        "th": "แก่พระหริ",
+        "en": "to/for Hari"
+      },
+      {
+        "input": "viṣṇo + e",
+        "output": "viṣṇave",
+        "th": "แก่พระวิษณุ",
+        "en": "to/for Viṣṇu"
+      },
+      {
+        "input": "nai + akaḥ",
+        "output": "nāyakaḥ",
+        "th": "ผู้นำ",
+        "en": "a leader"
+      },
+      {
+        "input": "pau + akaḥ",
+        "output": "pāvakaḥ",
+        "th": "ไฟ (ผู้ชำระ)",
+        "en": "fire (the purifier)"
+      }
+    ],
+    "cases": [
+      {
+        "label": "(b) o/au + termination ขึ้นต้นด้วย y",
+        "rule_th": "o หรือ au ท้ายคำ เมื่อตามด้วยวิภักติ (termination) ที่ขึ้นต้นด้วย y ให้เปลี่ยนเป็น av และ āv ตามลำดับ (คนละกรณีกับกฎหลักที่ตามด้วยสระ)",
+        "rule_en": "(b) o or au at the end of a word, when followed by a grammatical termination beginning with y, becomes av or āv respectively (distinct from the main rule above, which applies before a vowel).",
+        "examples": [
+          {
+            "input": "go + yam",
+            "output": "gavyam",
+            "th": "สิ่งที่ได้จากวัว (นม เนยใส ฯลฯ)",
+            "en": "produced from a cow (milk, ghee, etc.)"
+          },
+          {
+            "input": "nau + yam",
+            "output": "nāvyam",
+            "th": "ที่เรือเข้าถึงได้ (แม่น้ำที่เดินเรือได้)",
+            "en": "accessible by boat, navigable"
+          }
+        ]
+      }
+    ],
+    "exceptions": [
+      {
+        "rule_th": "y หรือ v ท้ายคำ (นำหน้าด้วย a หรือ ā) เมื่อตามด้วยสระหรือพยัญชนะโฆษ (soft/voiced) จะตัด y/v ทิ้งก็ได้ (ไม่บังคับ) เหลือ a/ā ไว้",
+        "rule_en": "y or v at the end of a word (preceded by a or ā), when followed by a vowel or a voiced consonant, may optionally be dropped (not obligatory), leaving a/ā in its place.",
+        "examples": [
+          {
+            "input": "hare + ehi",
+            "output": "harayehi / hara ehi",
+            "th": "มาเถิด พระหริ",
+            "en": "come, O Hari"
+          },
+          {
+            "input": "viṣṇo + iha",
+            "output": "viṣṇaviha / viṣṇa iha",
+            "th": "พระวิษณุอยู่ที่นี่",
+            "en": "Viṣṇu is here"
+          },
+          {
+            "input": "śriyai + udyataḥ",
+            "output": "śriyāyudyataḥ / śriyā udyataḥ",
+            "th": "มุ่งหมายจะได้ทรัพย์",
+            "en": "intent on obtaining wealth/fortune"
+          },
+          {
+            "input": "gurau + utkaḥ",
+            "output": "gurāvutkaḥ / gurā utkaḥ",
+            "th": "กระหายจะพบอาจารย์",
+            "en": "longing to see the teacher"
+          }
+        ]
+      }
+    ],
+    "note_th": "หมายเหตุต้นฉบับ: สระสองตัวที่มาประชิดกันเพราะพยัญชนะหรือวิสรรคที่คั่นอยู่หายไป จะไม่รวมกันเป็นสระเดียว",
+    "note_en": "Note in the original: two vowels that come together because an intervening consonant or visarga has disappeared do not coalesce into one.",
+    "tags": [
+      "svara-sandhi",
+      "diphthong",
+      "ayavayav"
+    ]
+  },
+  {
+    "id": "sandhi.svara.avagraha",
+    "kale_ref": "§25",
+    "title_th": "เอ/โอ + อ → อวครหะ (ʼ)",
+    "title_en": "Avagraha (Elision of a after e/o)",
+    "sutra": "eṅaḥ padāntād ati (A. 6.1.109)",
+    "rule_th": "เมื่อ e หรือ o ท้ายคำ ตามด้วย a สั้น ให้ a หายไป (กลืนเข้าไปใน e/o) และเขียนเครื่องหมาย avagraha (ʼ หรือ ऽ) แทนตำแหน่ง a ที่หายไป",
+    "rule_en": "When e or o at the end of a word is followed by short a, the a merges into the preceding e/o and disappears; the elision is sometimes marked with the avagraha sign (ʼ or ऽ) in its place.",
+    "formula_iast": "e + a → e'(a drops); o + a → o'(a drops)",
+    "examples": [
+      {
+        "input": "hare + ava",
+        "output": "hare'va",
+        "th": "จงรักษาเถิด พระหริ",
+        "en": "protect (me), O Hari"
+      },
+      {
+        "input": "viṣṇo + ava",
+        "output": "viṣṇo'va",
+        "th": "จงรักษาเถิด พระวิษณุ",
+        "en": "protect (me), O Viṣṇu"
+      }
+    ],
+    "note_th": "กฎนี้ใช้เฉพาะเมื่อ a สั้นตามหลัง ถ้าเป็น ā ยาว ให้ใช้กฎ §24 แทน อวครหะเป็นสัญลักษณ์เฉพาะในระบบเขียนสันสกฤต ไม่มีค่าเสียง",
+    "note_en": "This rule applies only when short a follows; when long ā follows, §24 applies instead. The avagraha is purely a written symbol in the Sanskrit script and has no sound value of its own.",
+    "cases": [
+      {
+        "label": "(a) คำว่า go เป็นกรณีพิเศษ",
+        "rule_th": "คำว่า go ('วัว') ที่ลงท้ายด้วย o เมื่อตามด้วย a จะเลือกคง a ไว้ก็ได้ (ไม่รวมแบบอวครหะ) และถ้าตามด้วยสระใดๆ จะเลือกเปลี่ยน o เป็น av ก็ได้ (ไม่บังคับ); แต่ถ้าตามด้วย indra หรือ akṣa ต้องเปลี่ยน o เป็น av เสมอ (บังคับ)",
+        "rule_en": "The word go ('cow'), ending in o, when followed by a, may optionally keep the a (i.e. not undergo avagraha elision); and when followed by any vowel, o may optionally change to av. But when followed by indra or akṣa, o must always change to av (obligatory).",
+        "examples": [
+          {
+            "input": "go + agram",
+            "output": "gogram / goagram / gavāgram",
+            "th": "ฝูงวัว หรือ วัวที่เป็นเจ้าฝูง",
+            "en": "a herd of cows, or the chief among cows"
+          },
+          {
+            "input": "go + indraḥ",
+            "output": "gavendraḥ",
+            "th": "โคเยี่ยม (บังคับเปลี่ยน o เป็น av)",
+            "en": "an excellent bull (o obligatorily changes to av)"
+          },
+          {
+            "input": "go + akṣaḥ",
+            "output": "gavākṣaḥ",
+            "th": "หน้าต่างบานเกล็ด (บังคับเปลี่ยน o เป็น av)",
+            "en": "a lattice-window (o obligatorily changes to av)"
+          }
+        ]
+      }
+    ],
+    "tags": [
+      "svara-sandhi",
+      "avagraha",
+      "elision"
+    ]
+  },
+  {
+    "id": "sandhi.svara.pragryhya",
+    "kale_ref": "§26",
+    "title_th": "ปรคฤหยะ — สระที่ไม่ทำสนธิ",
+    "title_en": "Pragṛhya: Vowels Exempt from Sandhi",
+    "sutra": "īdūd ed dvivacanam pragṛhyam (A. 1.1.11) etc.",
+    "rule_th": "สระต่อไปนี้ไม่ทำสนธิกับสระที่ตามมา เรียกว่า ปรคฤหยะ (pragṛhya):",
+    "rule_en": "The following vowels do not combine with a following vowel; they are technically called pragṛhya:",
+    "cases": [
+      {
+        "rule_th": "ī, ū หรือ e ที่เป็นวิภักติทวิพจน์ (รูปคู่) ของนาม สรรพนาม หรือกริยา",
+        "rule_en": "ī, ū, or e forming the dual termination of a noun, pronoun, or verb.",
+        "examples": [
+          {
+            "input": "harī + etau",
+            "output": "harī etau",
+            "th": "พระหริทั้งสองนี้ (ไม่รวม)",
+            "en": "these two Haris (do not combine)"
+          },
+          {
+            "input": "viṣṇū + imau",
+            "output": "viṣṇū imau",
+            "th": "พระวิษณุทั้งสองนี้",
+            "en": "these two Viṣṇus"
+          },
+          {
+            "input": "gṛhe + akṣi",
+            "output": "gṛhe akṣi",
+            "th": "เรือนสองหลัง (gṛhe เป็นทวิพจน์ลงท้าย e จึงไม่รวมกับ akṣi ที่ตามมา)",
+            "en": "two houses (gṛhe is a dual form ending in e, so it does not combine with the following akṣi)"
+          },
+          {
+            "input": "pacete + imau",
+            "output": "pacete imau",
+            "th": "ทั้งสองหุงอยู่",
+            "en": "the two (of them) are cooking"
+          }
+        ]
+      },
+      {
+        "rule_th": "ī หรือ ū ที่ตามหลัง s ของสรรพนาม adas",
+        "rule_en": "ī or ū following the s of the pronoun adas ('that').",
+        "examples": [
+          {
+            "input": "amī + īśāḥ",
+            "output": "amī īśāḥ",
+            "th": "เจ้านายเหล่านั้น",
+            "en": "those lords"
+          },
+          {
+            "input": "amū + āsāte",
+            "output": "amū āsāte",
+            "th": "ทั้งสองนั้นนั่งอยู่",
+            "en": "those two are sitting"
+          }
+        ]
+      },
+      {
+        "rule_th": "อนิบาต (particle) ที่เป็นสระตัวเดียว ยกเว้น ā ที่แปลว่า 'เล็กน้อย' หรือ 'ขอบเขต' (exclusive/inclusive) หรือใช้เป็นบุรพบท",
+        "rule_en": "An indeclinable particle consisting of a single vowel, except ā meaning 'a little' or 'a limit' (exclusive/inclusive) or used as a preposition.",
+        "examples": [
+          {
+            "input": "i + indra",
+            "output": "i indra",
+            "th": "โอ้ พระอินทร์ (ไม่รวม)",
+            "en": "oh, Indra! (does not combine)"
+          },
+          {
+            "input": "u + umeśa",
+            "output": "u umeśa",
+            "th": "แน่นอน พระอุเมศ (พระศิวะ) (ไม่รวม)",
+            "en": "certainly, Umeśa (Śiva)! (does not combine)"
+          },
+          {
+            "input": "ā + evaṃ tu manyase",
+            "output": "ā evaṃ tu manyase",
+            "th": "เออ ท่านคิดเช่นนั้นหรือ (ไม่รวม)",
+            "en": "oh, is that what you think? (does not combine)"
+          }
+        ]
+      },
+      {
+        "rule_th": "ข้อยกเว้น: ā ที่แปลว่า 'เล็กน้อย/ขอบเขต' ไม่ใช่ปรคฤหยะ จึงรวมสนธิตามปกติ",
+        "rule_en": "Exception: ā meaning 'a little/a limit' is not pragṛhya, and therefore combines normally.",
+        "examples": [
+          {
+            "input": "ā + uṣṇam",
+            "output": "oṣṇam",
+            "th": "อุ่นเล็กน้อย (ā นี้ไม่ใช่ปรคฤหยะ จึงรวม)",
+            "en": "a little warm (this ā is not pragṛhya, so it combines)"
+          }
+        ]
+      },
+      {
+        "label": "(d) อนิบาตลงท้าย o",
+        "rule_th": "อนิบาต (indeclinable) ที่ลงท้ายด้วย o เป็นปรคฤหยะ ไม่ทำสนธิ; แต่ o ท้ายรูปสัมโพธน (vocative) ของนาม เมื่อตามด้วย iti อาจรวมกันก็ได้ (ไม่บังคับ)",
+        "rule_en": "(d) An indeclinable ending in o is pragṛhya and does not combine; but the final o of a noun in the vocative, when followed by iti, may optionally combine.",
+        "examples": [
+          {
+            "input": "aho + īśāḥ",
+            "output": "aho īśāḥ",
+            "th": "โอ้ เจ้านายเหล่านั้น (aho เป็นอนิบาต ไม่รวม)",
+            "en": "oh, those lords! (aho is an indeclinable, so it does not combine)"
+          },
+          {
+            "input": "viṣṇo + iti",
+            "output": "viṣṇaviti / viṣṇo iti / viṣṇa iti",
+            "th": "'วิษณุ' ดังนี้ (สัมโพธน: รวมแบบ §24, ไม่รวม, หรือรวมแบบตัด o ทิ้งตาม §24(a) ก็ได้)",
+            "en": "'Viṣṇu,' thus (vocative: may combine per §24, remain uncombined, or combine with o dropped per §24(a))"
+          }
+        ]
+      },
+      {
+        "rule_th": "(II) สระ pluta (สระลาก 3 มาตรา) ก็ไม่ทำสนธิเช่นกัน — เป็นหมวดแยกต่างหากจากปรคฤหยะ (a)-(d) ข้างต้น",
+        "rule_en": "(II) Pluta vowels (protracted, three-mora vowels) likewise do not undergo sandhi — a category distinct from the pragṛhya vowels (a)–(d) above.",
+        "examples": [
+          {
+            "input": "ehi kṛṣṇa3 + atra gauścarati",
+            "output": "ehi kṛṣṇa3 atra gauścarati",
+            "th": "มาเถิด กฤษณะ! วัวกำลังกินหญ้าอยู่ที่นี่ (kṛṣṇa ยืดเสียงเป็น pluta เมื่อร้องเรียก จึงไม่รวมกับ atra)",
+            "en": "Come, Kṛṣṇa! The cow is grazing here (kṛṣṇa is protracted to a pluta vowel in calling out, so it does not combine with atra)"
+          }
+        ]
+      }
+    ],
+    "tags": [
+      "svara-sandhi",
+      "pragryhya",
+      "exception",
+      "dual"
+    ]
+  },
+  {
+    "id": "sandhi.svara.u_to_v",
+    "kale_ref": "§27",
+    "title_th": "อนิบาต u เปลี่ยนเป็น v",
+    "title_en": "The Particle u Changed to v",
+    "sutra": "Pāṇ. VIII.3.33",
+    "rule_th": "อนิบาต u ที่นำหน้าด้วยพยัญชนะวรรคทั้งห้า (ยกเว้น ṅ) และตามด้วยสระใดก็ตาม จะเปลี่ยนเป็น v ได้ (ไม่บังคับ)",
+    "rule_en": "The particle u, when preceded by a consonant of any of the first five classes (except ṅ) and followed by any vowel, may optionally change to v.",
+    "examples": [
+      {
+        "input": "kimu + uktam",
+        "output": "kimvuktam / kimu uktam",
+        "th": "ที่กล่าวไปนั้นหรือ (kimu uktam ไม่รวม เพราะ u เป็นอนิบาตตัวเดียวจึงเป็นปรคฤหยะตาม §26(c); kimvuktam คือรวมแบบ §27 นี้)",
+        "en": "is that what was said? (kimu uktam remains uncombined because u, a single-vowel particle, is pragṛhya under §26(c); kimvuktam shows the combination allowed by this rule, §27)"
+      }
+    ],
+    "note_th": "กฎนี้เป็นข้อยกเว้นเฉพาะของ §26(c) — โดยปกติ u ที่เป็นอนิบาตตัวเดียวเป็นปรคฤหยะ (ไม่ทำสนธิ) แต่ในกรณีนี้ให้เลือกรวมเป็น v ได้ด้วย",
+    "note_en": "This rule is a special exception to §26(c): ordinarily the single-vowel particle u is pragṛhya (undergoes no sandhi), but here it may optionally combine as v as well.",
+    "tags": [
+      "svara-sandhi",
+      "u-particle",
+      "rare"
+    ]
+  }
+]

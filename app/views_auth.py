@@ -5,9 +5,14 @@
 ⚠ 2026-08-01 安全修復：本文件曾對每個自助註冊者寫死 `full_access=1`
 （外加「首個註冊者自動成為管理員」）。站點開放註冊、無郵箱驗證，等於任何陌生人
 10 秒就能拿到與站長相同的完整存取權。**現在註冊一律不寫任何權限位**——新帳號
-就是 student。權限改由 app/roles.py 按 creator 帳號名＋CORPUS_ADMINS 白名單
-按需計算，資料庫裏的 is_admin / full_access 兩列已對授權無效，寫什麼都不提權。
+就是 student。站務權限（admin）改由 app/roles.py 按 creator 帳號名＋CORPUS_ADMINS
+白名單按需計算，users.is_admin 那一列對授權永久無效，寫什麼都不提權。
 開放註冊本身按用戶要求保留不變。
+
+⚠ 2026-08-03 起 `users.full_access` 重新有效了（管理員在後台逐一授予的**內容**
+權限，見 app/roles.py 頂部）。**本文件因此是紅線**：註冊路徑必須永遠顯式寫
+`full_access=0`。當年的漏洞就是這一行寫成了 1；那個洞的形狀不是「有這一列」，
+而是「一條匿名路徑能寫這一列」。誰要在註冊流程裏碰這個參數，先讀 roles.py。
 
 防濫用兩道：表單蜜罐隱藏欄（機器人會填、真人看不見）+ 每 IP 輕量限流
 （限額寬到一個班共用校園 NAT 同時註冊也不會被擋，只攔腳本洪水）。
@@ -22,6 +27,15 @@ from . import db, auth, config
 from .i18n import t
 
 bp = Blueprint("auth", __name__)
+
+# 新帳號註冊成功後自動寫入的第一封站內信。純站方自訂文案（非 i18n key），
+# 站長要改文字直接改這兩個常量即可，不用碰 i18n.py。
+_WELCOME_SUBJECT = "歡迎 · Welcome · ยินดีต้อนรับ"
+_WELCOME_BODY = (
+    "歡迎加入 kośa!有任何問題,可以在「聯絡/回報」留言板告訴我。\n\n"
+    "Welcome to kośa! If you run into any issues, feel free to leave a note on the Contact board.\n\n"
+    "ยินดีต้อนรับสู่ kośa! หากมีปัญหาใดๆ สามารถแจ้งได้ที่กระดานข้อความ Contact"
+)
 
 # ---- 註冊防濫用（進程內，夠用；waitress 單進程多線程，用鎖護 dict）----
 _REG_LOCK = threading.Lock()
@@ -110,9 +124,12 @@ def register():
             return render_template("register.html", first_user=first_user)
 
         # 新帳號一律 student：不寫 is_admin、不寫 full_access（顯式傳 0，別依賴默認）。
-        # 要提權只有一條路——改 corpus.env 的 CORPUS_ADMINS 並重啓，見 app/roles.py。
+        # ⚠ full_access=0 這個參數在 2026-08-03 之後是**承重**的，不是裝飾——
+        # 它現在真的決定看不看得到在版權內容。要提站務權限只有一條路：改 corpus.env
+        # 的 CORPUS_ADMINS 並重啓；要提內容權限只有一條路：後台由管理員逐一授予。
         uid = db.create_user(conn, username, auth.hash_password(password), email=email,
                              is_admin=0, full_access=0)
+        db.create_message(conn, uid, _WELCOME_SUBJECT, _WELCOME_BODY)
         conn.commit()
         conn.close()
         session.clear()

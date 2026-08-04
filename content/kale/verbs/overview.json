@@ -1,0 +1,290 @@
+[
+  {
+    "id": "verb.overview.dhatu_pada",
+    "kale_ref": "§378-§383",
+    "title_th": "ธาตุคืออะไร — ปรัสไมบทกับอาตมเนบท",
+    "title_en": "The Root (Dhātu) and the Two Voices: Parasmaipada / Ātmanepada",
+    "rule_th": "ธาตุ (dhātu) คือรากศัพท์ดั้งเดิมที่กริยาทุกรูปแบบผันออกมา ธาตุสันสกฤตแบ่งเป็นธาตุแท้ (primitive) กับธาตุที่แผลงมาจากนามหรือธาตุอื่น (derivative — ดู verbs/derived.json) ทุกธาตุมีชุดวิภักติส่วนบุคคลสองชุดคือ ปรัสไมบท (parasmaipada แปลตรงตัวว่า 'บทเพื่อผู้อื่น') กับอาตมเนบท (ātmanepada แปลตรงตัวว่า 'บทเพื่อตนเอง') ตามกฎดั้งเดิม ใช้ปรัสไมบทเมื่อผลของกริยาตกแก่ผู้อื่น และใช้อาตมเนบทเมื่อผลตกแก่ผู้กระทำเอง แต่ในทางปฏิบัติธาตุแต่ละตัวมักผูกติดกับปทหนึ่งตายตัวโดยไม่ขึ้นกับความหมายจริงแล้ว — บางธาตุใช้ปรัสไมบทล้วน บางธาตุใช้อาตมเนบทล้วน และบางธาตุ (เรียกว่าอุภยบท ubhayapada) ใช้ได้ทั้งสอง",
+    "rule_en": "The dhātu ('root') is the original base from which every verbal form is derived. Sanskrit roots are of two kinds: primitive roots and roots derived from a noun or another root (derivative roots — see verbs/derived.json). Every root takes one of two sets of personal endings: parasmaipada (literally 'word for another') and ātmanepada (literally 'word for oneself'). By the traditional rule, parasmaipada is used when the fruit or result of the verb's action accrues to someone other than the agent, and ātmanepada when it accrues to the agent himself. In practice, however, each root is generally fixed to one pada regardless of its literal sense: some roots take parasmaipada only, some take ātmanepada only, and a few take either.",
+    "examples": [
+      {
+        "input": "yaj (เซ่นสรวง — เพื่อผู้อื่น)",
+        "input_en": "yaj ('sacrifice' — for another)",
+        "output": "yajati",
+        "th": "เขาบูชายัญให้ผู้อื่น — ปรัสไมบท",
+        "en": "he sacrifices for another — parasmaipada"
+      },
+      {
+        "input": "yaj (เซ่นสรวง — เพื่อตนเอง)",
+        "input_en": "yaj ('sacrifice' — for oneself)",
+        "output": "yajate",
+        "th": "เขาบูชายัญเพื่อตนเอง — อาตมเนบท",
+        "en": "he sacrifices for himself — ātmanepada"
+      },
+      {
+        "input": "paṭh (อ่าน — ปรัสไมบทล้วน)",
+        "input_en": "paṭh ('read' — purely parasmaipada)",
+        "output": "paṭhati",
+        "th": "เขาอ่าน",
+        "en": "he reads (parasmaipada only)"
+      },
+      {
+        "input": "labh (ได้รับ — อาตมเนบทล้วน)",
+        "input_en": "labh ('obtain/receive' — purely ātmanepada)",
+        "output": "labhate",
+        "th": "เขาได้รับ",
+        "en": "he obtains (ātmanepada only)"
+      },
+      {
+        "input": "kṛ (ทำ — อุภยบท)",
+        "input_en": "kṛ ('do/make' — ubhayapada)",
+        "output": "karoti / kurute",
+        "th": "เขาทำ (ใช้ได้ทั้งสองแบบ)",
+        "en": "he does/makes (found in both padas)"
+      }
+    ],
+    "note_th": "อย่าคาดหวังว่ากฎ 'เพื่อผู้อื่น/เพื่อตนเอง' จะทำนายปทของธาตุทุกตัวได้แม่นยำ — ในทางปฏิบัติควรจำปทของแต่ละธาตุเป็นข้อมูลศัพท์ (ดูในพจนานุกรม) มากกว่าคาดเดาจากความหมาย",
+    "note_en": "Do not expect the 'for another / for oneself' rule to predict every root's pada correctly — in practice, a root's pada is best learned as a lexical fact (check the dictionary) rather than guessed from its meaning.",
+    "tags": [
+      "verb",
+      "overview",
+      "dhatu",
+      "parasmaipada",
+      "atmanepada"
+    ]
+  },
+  {
+    "id": "verb.overview.ten_ganas",
+    "kale_ref": "§384-§387",
+    "title_th": "คณะกริยา 10 คณะ และสองกลุ่มใหญ่",
+    "title_en": "The Ten Verb Classes (Gaṇa) in Two Groups",
+    "rule_th": "นักไวยากรณ์สันสกฤตแบ่งธาตุออกเป็น 10 คณะ (gaṇa) ตามวิธีสร้างก้านกริยาปัจจุบัน แต่ละคณะเรียกชื่อตามธาตุตัวแรกที่เป็นตัวแทน Kale จัดคณะทั้ง 10 เป็น 2 กลุ่มใหญ่: กลุ่มที่ 1 (คณะ 1, 4, 6, 10) มีก้านลงท้ายด้วย -a คงที่เสมอ ('unchangeable base') ง่ายต่อการเรียนเพราะรูปไม่เปลี่ยนไปตามบุรุษ/พจน์ ส่วนกลุ่มที่ 2 (คณะ 2, 3, 5, 7, 8, 9) ก้านไม่ลงท้ายด้วย -a และเปลี่ยนรูปได้ ('changeable base') สลับระหว่างรูปหนัก (strong) กับรูปเบา (weak) ตามตำแหน่งบุรุษ/พจน์ (ดู verb.overview.strong_weak_grade)",
+    "rule_en": "Sanskrit grammarians divide roots into ten conjugational classes (gaṇa) according to how the present stem is formed; each class is named after the root that represents it. Kale groups the ten classes into two larger sets: Group I (classes 1, 4, 6 and 10) always forms an 'unchangeable base' ending in -a — the easiest group to learn, since the stem does not vary with person or number — while Group II (classes 2, 3, 5, 7, 8 and 9) forms a base that does not end in -a and is 'changeable', alternating between a strong grade and a weak grade according to person and number (see verb.overview.strong_weak_grade).",
+    "classification": [
+      {
+        "th": "1. ภฺวาทิ (bhvādi)",
+        "en": "bhū-class",
+        "short_th": "ตัวแทน bhū 'เป็น/มี' — กลุ่ม 1 (thematic)"
+      },
+      {
+        "th": "2. อทาทิ (adādi)",
+        "en": "ad-class",
+        "short_th": "ตัวแทน ad 'กิน' — กลุ่ม 2 (athematic ต่อวิภักติตรง)"
+      },
+      {
+        "th": "3. ชุโหตฺยาทิ (juhotyādi)",
+        "en": "hu-class",
+        "short_th": "ตัวแทน hu 'เซ่นสรวง' — กลุ่ม 2 (ซ้อนพยางค์)"
+      },
+      {
+        "th": "4. ทิวาทิ (divādi)",
+        "en": "div-class",
+        "short_th": "ตัวแทน div 'เล่น' — กลุ่ม 1 (thematic + ya)"
+      },
+      {
+        "th": "5. สฺวาทิ (svādi)",
+        "en": "su-class",
+        "short_th": "ตัวแทน su 'คั้นน้ำโสม' — กลุ่ม 2 (แทรก -no-/-nu-)"
+      },
+      {
+        "th": "6. ตุทาทิ (tudādi)",
+        "en": "tud-class",
+        "short_th": "ตัวแทน tud 'แทง' — กลุ่ม 1 (thematic ไม่มีคุณ)"
+      },
+      {
+        "th": "7. รุธาทิ (rudhādi)",
+        "en": "rudh-class",
+        "short_th": "ตัวแทน rudh 'ขัดขวาง' — กลุ่ม 2 (แทรกในธาตุ)"
+      },
+      {
+        "th": "8. ตนาทิ (tanādi)",
+        "en": "tan-class",
+        "short_th": "ตัวแทนที่พบบ่อย kṛ 'ทำ' — กลุ่ม 2 (แทรก -o-/-u-)"
+      },
+      {
+        "th": "9. กฺรฺยาทิ (kryādi)",
+        "en": "krī-class",
+        "short_th": "ตัวแทน krī 'ซื้อ' — กลุ่ม 2 (แทรก -nā-/-nī-)"
+      },
+      {
+        "th": "10. จุราทิ (curādi)",
+        "en": "cur-class",
+        "short_th": "ตัวแทน cur 'ขโมย' — กลุ่ม 1 (thematic + aya)"
+      }
+    ],
+    "note_th": "ในทางปฏิบัตินักเรียนไม่จำเป็นต้องท่องธาตุทุกตัวในแต่ละคณะ — พจนานุกรมทุกเล่มระบุหมายเลขคณะกำกับไว้ข้างธาตุเสมอ สิ่งที่ต้องรู้คือ 'คณะเลขนี้สร้างก้านปัจจุบันแบบไหน' (ดู present_system.json)",
+    "note_en": "In practice students need not memorise every root belonging to each class — every dictionary marks the class number beside the root. What matters is knowing 'what kind of present stem this class number produces' (see present_system.json).",
+    "tags": [
+      "verb",
+      "overview",
+      "gana",
+      "classes",
+      "important"
+    ]
+  },
+  {
+    "id": "verb.overview.lakara_system",
+    "kale_ref": "§378-§382",
+    "title_th": "ลการ — ระบบกาล/มาลา 10 แบบของกริยาสันสกฤต",
+    "title_en": "The Lakāra System: Ten Tenses and Moods",
+    "rule_th": "ไวยากรณ์สันสกฤตจัดกริยาทุกรูปแบบให้อยู่ใน 10 หมวดเรียกว่า ลการ (lakāra) — แต่ละหมวดมีชื่อทางเทคนิคพยางค์เดียวขึ้นต้นด้วย ล (l) ลการทั้ง 10 แบ่งเป็น 2 กลุ่มตามลักษณะการสร้างรูป: (ก) กลุ่ม 'พิเศษ' — ลฏ ลง โลฏ ลิง — ทั้ง 4 นี้สร้างจากก้านปัจจุบันที่ขึ้นกับคณะของธาตุ ต้องรู้เลขคณะก่อนจึงจะผันได้ (ดู present_system.json); (ข) กลุ่ม 'ทั่วไป' — ลิฏ ลุฏ ลฤฏ ลฤง ลุง อาศีรลิงฺ — ทั้ง 6 นี้ต่อปัจจัยเข้ากับธาตุโดยตรง (บวก augment หรือซ้อนพยางค์ตามแต่ละแบบ) โดยไม่ขึ้นกับเลขคณะเลย (ดู past_and_future.json)",
+    "rule_en": "Sanskrit grammar assigns every verbal form to one of ten categories called lakāras — each named with a one-syllable technical term beginning with l. The ten lakāras fall into two groups by how their forms are built: (a) the 'special' group — laṭ, laṅ, loṭ, liṅ — all four built on the present stem, which depends on the root's conjugational class, so the class number must be known before these can be conjugated (see present_system.json); (b) the 'general' group — liṭ, luṭ, lṛṭ, lṛṅ, luṅ, āśīrliṅ — all six attach their affixes directly to the root (with an augment or reduplication as each requires), independently of the class number (see past_and_future.json).",
+    "classification": [
+      {
+        "th": "ลฏ (laṭ)",
+        "en": "present indicative",
+        "short_th": "ปัจจุบันกาล — กลุ่มพิเศษ"
+      },
+      {
+        "th": "ลง (laṅ)",
+        "en": "imperfect",
+        "short_th": "อดีตกาลไม่ไกล — กลุ่มพิเศษ"
+      },
+      {
+        "th": "โลฏ (loṭ)",
+        "en": "imperative",
+        "short_th": "คำสั่ง — กลุ่มพิเศษ"
+      },
+      {
+        "th": "ลิง (liṅ / vidhi-liṅ)",
+        "en": "potential / optative",
+        "short_th": "ควร/พึง/อาจ — กลุ่มพิเศษ"
+      },
+      {
+        "th": "ลิฏ (liṭ)",
+        "en": "perfect",
+        "short_th": "อดีตกาลที่ไม่ประสบเอง — กลุ่มทั่วไป"
+      },
+      {
+        "th": "ลุฏ (luṭ)",
+        "en": "periphrastic future (1st future)",
+        "short_th": "อนาคตไกล/แน่นอน — กลุ่มทั่วไป"
+      },
+      {
+        "th": "ลฤฏ (lṛṭ)",
+        "en": "simple future (2nd future)",
+        "short_th": "อนาคตทั่วไป — กลุ่มทั่วไป"
+      },
+      {
+        "th": "ลฤง (lṛṅ)",
+        "en": "conditional",
+        "short_th": "เงื่อนไขที่เป็นไปไม่ได้แล้ว — กลุ่มทั่วไป"
+      },
+      {
+        "th": "ลุง (luṅ)",
+        "en": "aorist",
+        "short_th": "อดีตกาลทั่วไป — กลุ่มทั่วไป"
+      },
+      {
+        "th": "อาศีรลิงฺ (āśīrliṅ)",
+        "en": "benedictive",
+        "short_th": "คำอวยพร — กลุ่มทั่วไป"
+      }
+    ],
+    "note_th": "ยังมีเลฏ (leṭ) เป็นลการที่ 11 ตามแบบพระเวท แต่พบเฉพาะในฤคเวทเท่านั้น ไม่ใช้ในสันสกฤตคลาสสิก จึงไม่รวมไว้ในตารางนี้ — และในร้อยแก้วคลาสสิกจริง เส้นแบ่งความหมายระหว่างลง/ลิฏ/ลุง (อดีตกาลทั้ง 3 แบบ) มักเลือนไปจนแทบใช้แทนกันได้เป็น 'อดีตกาลธรรมดา'",
+    "note_en": "There is also leṭ, an eleventh lakāra found in Vedic usage, restricted to the Ṛgveda and not used in Classical Sanskrit, so it is omitted from the table here — and in actual classical prose the semantic boundary between laṅ, liṭ and luṅ (the three past tenses) often blurs to the point where they are nearly interchangeable as a plain 'past tense'.",
+    "tags": [
+      "verb",
+      "overview",
+      "lakara",
+      "tense-mood-system",
+      "important"
+    ]
+  },
+  {
+    "id": "verb.overview.strong_weak_grade",
+    "kale_ref": "§404-§405, §494",
+    "title_th": "รูปหนัก-รูปเบา (strong/weak) — คุณ/วฤทธิในการผันกริยา",
+    "title_en": "Strong and Weak Grades: Guṇa/Vṛddhi Ablaut in Conjugation",
+    "rule_th": "ธาตุกลุ่ม 2 (คณะ 2, 3, 5, 7, 8, 9) และลิฏ (Perfect) ไม่คงรูปเดียวตลอด — สลับระหว่างรูปหนัก (มีคุณหรือวฤทธิเสริมสระ) กับรูปเบา (สระธาตุเดิม หรือลดรูปลงไปอีก) ตามตำแหน่งบุรุษ/พจน์ กฎทั่วไป (Kale §404): รูปหนักปรากฏใน (1) เอกพจน์ทุกบุรุษของปัจจุบัน/อดีตไม่ไกล ฝ่ายปรัสไมบท (2) บุรุษที่ 3 เอกพจน์ของคำสั่ง ฝ่ายปรัสไมบท และ (3) บุรุษที่ 1 ทุกพจน์ของคำสั่ง ทั้งฝ่ายปรัสไมบทและอาตมเนบท — ข้อ (3) นี้เป็นข้อยกเว้นสำคัญที่มักถูกมองข้าม เพราะอาตมเนบทส่วนอื่นนอกจากนี้เป็นรูปเบาทั้งหมด ส่วนที่เหลือ (พหูพจน์/ทวิพจน์ฝ่ายปรัสไมบท และบุรุษที่ 2-3 ฝ่ายอาตมเนบททุกลการ) เป็นรูปเบา",
+    "rule_en": "Group II roots (classes 2, 3, 5, 7, 8, 9) and liṭ (the Perfect) do not keep a single form throughout — they alternate between a strong grade (with guṇa or vṛddhi added to the vowel) and a weak grade (the root's own vowel, or reduced further), depending on person and number. The general rule (Kale §404) is: the strong grade appears in (1) every singular person of the present/imperfect, parasmaipada, (2) the third person singular imperative, parasmaipada, and (3) all numbers of the first person imperative, both parasmaipada and ātmanepada — point (3) is an important exception that is often overlooked, since every other ātmanepada form is weak. Everywhere else (parasmaipada dual/plural, and ātmanepada 2nd/3rd person in every lakāra) is weak.",
+    "examples": [
+      {
+        "input": "i (ไป) — รูปหนัก 3 เอกพจน์",
+        "input_en": "i ('go') — strong grade, 3rd person singular",
+        "output": "eti",
+        "th": "เขาไป (คุณ: i→e)",
+        "en": "he goes (guṇa: i→e)"
+      },
+      {
+        "input": "i (ไป) — รูปเบา 3 พหูพจน์",
+        "input_en": "i ('go') — weak grade, 3rd person plural",
+        "output": "yanti",
+        "th": "พวกเขาไป (ลดเป็นกึ่งสระ y)",
+        "en": "they go (reduced to the semivowel y)"
+      },
+      {
+        "input": "kṛ (ทำ) — รูปหนัก 3 เอกพจน์",
+        "input_en": "kṛ ('do/make') — strong grade, 3rd person singular",
+        "output": "karoti",
+        "th": "เขาทำ (คุณ: kṛ→kar)",
+        "en": "he does/makes (guṇa: kṛ→kar)"
+      },
+      {
+        "input": "kṛ (ทำ) — รูปเบา 3 พหูพจน์",
+        "input_en": "kṛ ('do/make') — weak grade, 3rd person plural",
+        "output": "kurvanti",
+        "th": "พวกเขาทำ (kṛ→kur)",
+        "en": "they do/make (kṛ→kur)"
+      },
+      {
+        "input": "hu (เซ่นสรวง) — รูปหนัก 3 เอกพจน์",
+        "input_en": "hu ('offer') — strong grade, 3rd person singular",
+        "output": "juhoti",
+        "th": "เขาเซ่นสรวง (คุณ: hu→ho)",
+        "en": "he offers (guṇa: hu→ho)"
+      },
+      {
+        "input": "hu (เซ่นสรวง) — รูปเบา 3 พหูพจน์",
+        "input_en": "hu ('offer') — weak grade, 3rd person plural",
+        "output": "juhvati",
+        "th": "พวกเขาเซ่นสรวง (hu→hv)",
+        "en": "they offer (hu→hv)"
+      }
+    ],
+    "note_th": "หลักรูปหนัก-เบานี้ปรากฏซ้ำในลิฏ (Perfect — มักเป็นวฤทธิ ไม่ใช่แค่คุณ ดู past_and_future.json) และแม้แต่ในการผันคำนามพยัญชนะการันต์บางกลุ่ม — จำรูปแบบ 'หนัก/เบา' ไว้จะช่วยได้กว้างกว่าแค่บทนี้",
+    "note_en": "This strong/weak pattern recurs in liṭ (the Perfect — often vṛddhi rather than mere guṇa there, see verbs/past_and_future.json) and even in the declension of some consonant-stem nouns — learning the 'strong/weak' pattern here pays off well beyond this one point.",
+    "tags": [
+      "verb",
+      "overview",
+      "strong-weak",
+      "guna",
+      "ablaut",
+      "important"
+    ]
+  },
+  {
+    "id": "verb.overview.voice_construction",
+    "kale_ref": "§380, §589-§592",
+    "title_th": "3 ปรโยค (การสร้างประโยค): กรรตุ กรรม ภาว",
+    "title_en": "Three Constructions: Active, Passive, Impersonal",
+    "rule_th": "แยกจากปรัสไมบท/อาตมเนบท (ซึ่งเป็นคุณสมบัติของธาตุเอง) สันสกฤตยังเลือก 'วิธีสร้างประโยค' ได้ 3 แบบ: กรรตุวาจก (ประธาน = ผู้กระทำ, กริยาปกติ), กรรมวาจก (ประธาน = สิ่งที่ถูกกระทำ, กริยาเปลี่ยนเป็นรูป -ya- + อาตมเนบทเสมอไม่ว่าธาตุจะเป็นปทไหนเดิม — ดูรายละเอียดที่ verb.derived.passive), และภาววาจก (ใช้กับธาตุอกรรม/ไม่มีกรรม เพราะไม่มีสิ่งใดจะมาเป็นประธานแทนได้ กริยาจึงอยู่ในรูปบุรุษที่ 3 เอกพจน์เดี่ยวๆ โดยไม่มีประธานที่แท้จริง ผู้กระทำ ถ้าระบุ อยู่ในการันต์ตติยา)",
+    "rule_en": "Separate from parasmaipada/ātmanepada (a property of the root itself), Sanskrit also chooses among three sentence constructions: the active construction (kartari prayoga — subject = agent, ordinary verb), the passive construction (karmaṇi prayoga — subject = the thing acted upon; the verb takes the -ya- form and is always ātmanepada regardless of the root's own pada — see verb.derived.passive for details), and the impersonal construction (bhāve prayoga — used with intransitive roots, since there is nothing to serve as subject in their place; the verb stands in the third person singular alone, with no true subject, and the agent, if stated, is in the instrumental).",
+    "examples": [
+      {
+        "sanskrit": "rāmaḥ satyaṃ vadati",
+        "th": "พระรามพูดความจริง — กรรตุวาจก (ประธาน = ผู้พูด)",
+        "en": "Rāma speaks the truth — active construction (subject = the speaker)"
+      },
+      {
+        "sanskrit": "hariṇā phalaṃ bhujyate",
+        "th": "ผลไม้ถูกกินโดยพระหริ — กรรมวาจก (ประธาน = สิ่งที่ถูกกิน)",
+        "en": "the fruit is eaten by Hari — passive construction (subject = the thing eaten)"
+      },
+      {
+        "sanskrit": "rāmeṇa gamyate",
+        "th": "พระรามไป (ตามตัวอักษร 'มีการไปโดยพระราม') — ภาววาจก (gam เป็นอกรรม ไม่มีกรรมมาเป็นประธานได้)",
+        "en": "Rāma goes (literally 'there is a going by Rāma') — impersonal construction (gam is intransitive, so there is no object to become subject)"
+      }
+    ],
+    "note_th": "ธาตุกรรม (transitive) ผันได้ทั้งกรรตุวาจกและกรรมวาจก ส่วนธาตุอกรรม (intransitive) ผันได้แค่กรรตุวาจกกับภาววาจกเท่านั้น (ไม่มีกรรมวาจกแท้เพราะไม่มีกรรม)",
+    "note_en": "Transitive roots can be conjugated in both the active and the passive; intransitive roots can be conjugated only in the active and the impersonal, since without an object there is no true passive.",
+    "tags": [
+      "verb",
+      "overview",
+      "voice",
+      "prayoga",
+      "passive-preview"
+    ]
+  }
+]

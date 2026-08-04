@@ -11,7 +11,7 @@
 
   <div class="tv-grid">
     {% for v in tools %}
-    <div class="tv-card">
+    <div class="tv-card content-card">
       <div class="tv-embed">
         <iframe src="https://www.youtube-nocookie.com/embed/{{ v.youtube_id }}"
                 title="{{ v.title }}" loading="lazy"
@@ -21,12 +21,12 @@
       <div class="tv-body">
         <h2 class="tv-title">{{ v.title }}</h2>
         <div class="tv-badges">
-          {% if v.duration %}<span class="tv-badge tv-dur">⏱ {{ v.duration }}</span>{% endif %}
-          {% if v.lang_badge %}<span class="tv-badge tv-lang">{{ v.lang_badge }}</span>{% endif %}
+          {% if v.duration %}<span class="tv-badge tag-badge tv-dur">⏱ {{ v.duration }}</span>{% endif %}
+          {% if v.lang_badge %}<span class="tv-badge tag-badge tv-lang">{{ v.lang_badge }}</span>{% endif %}
         </div>
         {% if v.blurb %}<p class="tv-blurb">{{ v.blurb }}</p>{% endif %}
         <div class="tv-meta">
-          {% if v.guide %}<a class="tv-guide" href="{{ url_for('tools.guide', slug=v.slug) }}">{{ t('tools_guide') }} →</a>{% endif %}
+          {% if v.guide %}<a class="tv-guide cta-button" href="{{ url_for('tools.guide', slug=v.slug) }}">{{ t('tools_guide') }} →</a>{% endif %}
           {% if v.rel_url and v.rel_label %}<a class="tv-rel" href="{{ v.rel_url }}">{{ t('tools_related') }}：{{ v.rel_label }}</a>{% endif %}
           <a class="tv-yt" href="https://www.youtube.com/watch?v={{ v.youtube_id }}" target="_blank" rel="noopener">{{ t('tools_watch') }} ↗</a>
         </div>
@@ -37,24 +37,23 @@
 </div>
 
 <style>
-.tv-note{margin:0 0 1.4rem;color:#7A715F;font-size:.9rem;line-height:1.6;border-left:3px solid #E2D7C0;padding:.15rem 0 .15rem .8rem}
+.tv-note{margin:0 0 1.4rem;color:var(--muted);font-size:.9rem;line-height:1.6;border-left:3px solid var(--line);padding:.15rem 0 .15rem .8rem}
 .tv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1.4rem}
-.tv-card{border:1px solid #E2D7C0;border-radius:.7rem;overflow:hidden;background:linear-gradient(180deg,#FFFDF7,#FBF6EB);display:flex;flex-direction:column}
+.tv-card{padding:0;overflow:hidden;display:flex;flex-direction:column}
 .tv-embed{position:relative;width:100%;padding-top:56.25%;background:#000}
 .tv-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .tv-body{padding:1rem 1.2rem 1.15rem;display:flex;flex-direction:column;flex:1}
-.tv-title{font-size:1.08rem;line-height:1.4;font-weight:700;color:#2E2A23;font-family:"Gentium Plus",Georgia,serif;margin:0 0 .5rem}
+.tv-title{font-size:1.08rem;line-height:1.4;font-weight:700;color:var(--ink);font-family:"Gentium Plus",Georgia,serif;margin:0 0 .5rem}
 .tv-badges{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.55rem}
-.tv-badge{font-size:.74rem;padding:.12rem .58rem;border-radius:.4rem;white-space:nowrap}
-.tv-dur{background:#EFE6D0;color:#8A6D3B}
+.tv-badge{padding:.12rem .58rem}
+.tv-dur{background:#EFE6D0;color:var(--accent-2)}
 .tv-lang{background:#E6E9D8;color:#5A6B2B}
-.tv-blurb{margin:.2rem 0 .7rem;color:#4A4337;line-height:1.65;font-size:.95rem}
+.tv-blurb{margin:.2rem 0 .7rem;color:var(--ink-soft);line-height:1.65;font-size:.95rem}
 .tv-meta{display:flex;gap:.5rem 1.1rem;flex-wrap:wrap;align-items:center;margin-top:auto;padding-top:.4rem;font-size:.85rem}
-.tv-guide{color:#fff;background:#6E2B2B;text-decoration:none;font-weight:600;padding:.34rem .9rem;border-radius:.45rem}
-.tv-guide:hover{background:#833636}
-.tv-rel{color:#6E2B2B;text-decoration:none;font-weight:600}
+.tv-guide{padding:.34rem .9rem}
+.tv-rel{color:var(--accent);text-decoration:none;font-weight:600}
 .tv-rel:hover{text-decoration:underline}
-.tv-yt{color:#7A715F;text-decoration:none}
-.tv-yt:hover{text-decoration:underline;color:#6E2B2B}
+.tv-yt{color:var(--muted);text-decoration:none}
+.tv-yt:hover{text-decoration:underline;color:var(--accent)}
 </style>
 {% endblock %}

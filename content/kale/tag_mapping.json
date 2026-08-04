@@ -1,0 +1,282 @@
+{
+  "_meta": {
+    "version": 2,
+    "updated": "2026-07-25",
+    "description": "把 kosa reader 的 token 標註對應到 Kale 泰譯語法點，供側欄顯示。",
+    "why_v2": [
+      "v1 的 108 個鍵是憑想像寫的（guna、ppp、class_1、nom…），與 reader 實際輸出幾乎不交集。",
+      "reader 每個 token 只有 {f, l, m}；對 675 偈 9,974 個 token 全量統計，",
+      "m 的取値只有 36 個 UD 特徵（Case=Nom 這種格式，不是 nom）。",
+      "v2 的每個 matcher 都標明「靠什麼匹配」，並只使用實際存在的値。"
+    ],
+    "matcher_kinds": {
+      "feat": "比對 token.m 的 UD 特徵串（如 Case=Loc|Gender=Neut|Number=Sing）。match 內全部鍵須同時滿足。",
+      "lemma": "比對 token.l（詞元）。lemmas 陣列取其一即可。",
+      "sandhi": "比對 sandhi_junctions.json 產出的連音判定。該檔已直接帶語法點 ID，此處僅記錄接線方式。",
+      "derived": "須由 lemma／特徵現場推導，reader 未直接標註。consumer 需自行實現 rule 欄描述的推導。"
+    },
+    "consumer_note": "同一 token 可命中多個 matcher；建議按 priority 升序取前 N 個顯示。"
+  },
+
+  "matchers": [
+    {
+      "id": "case-any",
+      "on": "feat",
+      "match": {"Case": ["Nom", "Acc", "Ins", "Dat", "Abl", "Gen", "Loc", "Voc"]},
+      "points": ["declension.pratipadika_subanta", "declension.gender_number_case"],
+      "priority": 50,
+      "note": "格位總覽；任何有格位標註的名詞性詞都適用，故優先度最低"
+    },
+    {
+      "id": "case-voc",
+      "on": "feat",
+      "match": {"Case": ["Voc"]},
+      "points": ["declension.neuter_and_vocative_shortcuts"],
+      "priority": 20
+    },
+    {
+      "id": "compound-member",
+      "on": "feat",
+      "match": {"Case": ["Cpd"]},
+      "points": ["samasa.definition", "samasa.dissolution"],
+      "priority": 30,
+      "note": "⚠ reader 只標『這是複合詞成分』(Case=Cpd)，不分類型。故只能顯示總論與 vigraha 概念，無法指向 dvandva/tatpuruṣa/bahuvrīhi 等具體類型——那需要 compound-type-* 這組 derived matcher。"
+    },
+
+    {
+      "id": "verb-present-indicative",
+      "on": "feat",
+      "match": {"Tense": ["Pres"], "Mood": ["Ind"]},
+      "points": ["verb.present.lat_formation"],
+      "priority": 10
+    },
+    {
+      "id": "verb-imperfect",
+      "on": "feat",
+      "match": {"Tense": ["Impf"]},
+      "points": ["verb.present.lan_imperfect"],
+      "priority": 10
+    },
+    {
+      "id": "verb-imperative",
+      "on": "feat",
+      "match": {"Mood": ["Imp"]},
+      "points": ["verb.present.lot_imperative"],
+      "priority": 10
+    },
+    {
+      "id": "verb-optative",
+      "on": "feat",
+      "match": {"Mood": ["Opt"]},
+      "points": ["verb.present.lin_potential"],
+      "priority": 10
+    },
+    {
+      "id": "verb-injunctive",
+      "on": "feat",
+      "match": {"Mood": ["Jus"]},
+      "points": ["verb.past.lun_aorist"],
+      "priority": 10,
+      "note": "Mood=Jus 為 injunctive（無 augment 的 aorist），歸入 aorist 條目"
+    },
+    {
+      "id": "verb-conditional",
+      "on": "feat",
+      "match": {"Mood": ["Cond"]},
+      "points": ["verb.past.lrn_conditional"],
+      "priority": 10
+    },
+    {
+      "id": "verb-future",
+      "on": "feat",
+      "match": {"Tense": ["Fut"]},
+      "points": ["verb.past.lrt_simple_future"],
+      "priority": 10
+    },
+    {
+      "id": "verb-past-ambiguous",
+      "on": "feat",
+      "match": {"Tense": ["Past"]},
+      "points": ["verb.past.lit_perfect", "verb.past.lun_aorist"],
+      "priority": 15,
+      "note": "⚠ reader 把完成時與 aorist 都併成 Tense=Past，無法區分。故同時給出兩點，由使用者判斷；若要細分須看重疊音節（完成時）或 augment+s 詞綴（aorist）。"
+    },
+    {
+      "id": "verb-periphrastic-future",
+      "on": "feat",
+      "match": {"Formation": ["peri"]},
+      "points": ["verb.past.lut_periphrastic_future"],
+      "priority": 10
+    },
+    {
+      "id": "verb-passive",
+      "on": "feat",
+      "match": {"Voice": ["Pass"]},
+      "points": ["verb.derived.passive"],
+      "priority": 10,
+      "note": "reader 的 Voice 只有 Pass 一個値；主動/中動不標，使動/願望/強意/名動詞也完全不標"
+    },
+
+    {
+      "id": "participle-ambiguous",
+      "on": "feat",
+      "match": {"VerbForm": ["Part"]},
+      "points": ["verb.participle.present_active", "verb.participle.past_passive"],
+      "priority": 15,
+      "note": "⚠ VerbForm=Part 不分現在分詞與過去被動分詞。過去被動分詞在散文中遠多於現在分詞，consumer 可據此排序。"
+    },
+    {
+      "id": "participle-absolutive",
+      "on": "feat",
+      "match": {"VerbForm": ["Conv"]},
+      "points": ["verb.participle.absolutive"],
+      "priority": 10
+    },
+    {
+      "id": "participle-gerundive",
+      "on": "feat",
+      "match": {"VerbForm": ["Gdv"]},
+      "points": ["verb.participle.gerundive"],
+      "priority": 10
+    },
+    {
+      "id": "participle-infinitive",
+      "on": "feat",
+      "match": {"VerbForm": ["Inf"]},
+      "points": ["verb.participle.infinitive"],
+      "priority": 10
+    },
+
+    {
+      "id": "pronoun-personal",
+      "on": "lemma",
+      "lemmas": ["mad", "tvad", "asmad", "yuṣmad"],
+      "points": ["declension.pronouns.personal_asmad_yusmad"],
+      "priority": 5,
+      "note": "DCS 實際用 mad(369次)/tvad(112次) 作第一/二人稱詞元；asmad/yuṣmad 在薄伽梵歌數據中為 0，僅為兼容其他語料保留"
+    },
+    {
+      "id": "pronoun-demonstrative",
+      "on": "lemma",
+      "lemmas": ["tad", "etad", "idam", "adas"],
+      "points": ["declension.pronouns.demonstrative_tad_etad_idam_adas"],
+      "priority": 5
+    },
+    {
+      "id": "pronoun-relative-interrogative",
+      "on": "lemma",
+      "lemmas": ["yad", "kim"],
+      "points": ["declension.pronouns.relative_yad_interrogative_kim"],
+      "priority": 5
+    },
+    {
+      "id": "pronoun-sarvanama",
+      "on": "lemma",
+      "lemmas": ["sarva", "sva", "anya", "para", "ubha", "eka"],
+      "points": ["declension.pronouns.sarvanama_class"],
+      "priority": 8
+    },
+    {
+      "id": "pronoun-atman-reflexive",
+      "on": "lemma",
+      "lemmas": ["ātman"],
+      "points": ["declension.pronouns.atman_reflexive"],
+      "priority": 5
+    },
+
+    {
+      "id": "numeral-low",
+      "on": "lemma",
+      "lemmas": ["eka", "dvi", "tri", "catur"],
+      "points": ["declension.numerals.eka_to_catur"],
+      "priority": 5
+    },
+    {
+      "id": "numeral-high",
+      "on": "lemma",
+      "lemmas": ["pañcan", "ṣaṣ", "saptan", "aṣṭan", "navan", "daśan",
+                 "śata", "sahasra"],
+      "points": ["declension.numerals.panca_and_higher"],
+      "priority": 5,
+      "note": "DCS 用 n 幹形 pañcan/saptan/aṣṭan/navan/daśan，不是 pañca/sapta"
+    },
+    {
+      "id": "numeral-ordinal",
+      "on": "lemma",
+      "lemmas": ["prathama", "dvitīya", "tṛtīya", "caturtha", "pañcama",
+                 "ṣaṣṭha", "saptama", "aṣṭama", "navama", "daśama"],
+      "points": ["declension.numerals.ordinals_and_formation"],
+      "priority": 5
+    },
+
+    {
+      "id": "sandhi-all",
+      "on": "sandhi",
+      "source": "sandhi_junctions.json",
+      "points": "（該檔每個詞界已直接帶 points 陣列，無需再映射）",
+      "priority": 1,
+      "note": "由 sandhi_detect.py 離線算出。reader 本身不標連音，故必須先跑該腳本並把結果供給前端；34 個連音點中 25 個已被薄伽梵歌眞實文本觸發。"
+    },
+
+    {
+      "id": "stem-type",
+      "on": "derived",
+      "rule": "取 token.l 的末音 + token.m 的 Gender，判定詞幹類型：a/ā/i/ī/u/ū/ṛ/輔音幹。reader 不標詞幹類型，須現場推導。",
+      "mapping": {
+        "a + Masc|Neut": ["declension.stems.a_masc_neut"],
+        "ā + Fem": ["declension.stems.a_fem_and_masc_a"],
+        "i + any": ["declension.stems.i_u_general"],
+        "u + any": ["declension.stems.i_u_general"],
+        "ī + Fem": ["declension.stems.fem_i_u_nadi_vadhu"],
+        "ū + Fem": ["declension.stems.fem_i_u_nadi_vadhu"],
+        "ṛ + any": ["declension.stems.r_agent_nouns", "declension.stems.r_kinship"],
+        "an-ending": ["declension.stems.an_stem_rajan_naman_atman"],
+        "consonant": ["declension.stems.consonant_overview"]
+      },
+      "priority": 40
+    },
+    {
+      "id": "compound-type",
+      "on": "derived",
+      "rule": "reader 只有 Case=Cpd，不含類型。DCS 原始 conllu 的依存關係欄有 compound:coord（= dvandva）、compound、compound:name，但 build_corpus.py 建 reader JSON 時把 deprel 整欄丟棄了。要接通須重跑並保留 deprel；其餘類型（tatpuruṣa/bahuvrīhi/avyayībhāva…）DCS 本身也不標，須另寫啓發式。",
+      "mapping": {
+        "deprel=compound:coord": ["samasa.dvandva"],
+        "first member is negative a-/an-": ["samasa.nan"],
+        "first member is a numeral lemma": ["samasa.dvigu"],
+        "first member is an avyaya (yathā/upa/prati…)": ["samasa.avyayibhava"]
+      },
+      "priority": 35,
+      "status": "未接通"
+    }
+  ],
+
+  "_reachability": {
+    "measured": "2026-07-25，由 verify_mapping.py 對 gita_reader.json 全量 9,974 個 token 實跑得出（非估算）",
+    "grammar_points_total": 96,
+    "reachable_measured": 61,
+    "reachable_pct": 64,
+    "vs_v1": "v1 實測 21/96 (22%)。v1 的 108 個鍵從未拿數據跑過，錯得最典型的是把第一人稱詞元寫成 asmad（實際 DCS 用 mad，出現 369 次；asmad 出現 0 次）。",
+    "breakdown": {
+      "連音（sandhi_detect.py 離線算出）": 25,
+      "詞幹類型（由 lemma 末音＋Gender 推導）": 8,
+      "動詞時態語氣 + 被動": 9,
+      "分詞/絕對分詞/應然分詞/不定詞": 4,
+      "代名詞（lemma）": 5,
+      "數詞（lemma）": 3,
+      "變格格位 + 呼格": 3,
+      "複合詞總論（僅總論，不分類型）": 2,
+      "其餘與上列重疊者不重複計入": null
+    },
+    "not_reachable": {
+      "count": 35,
+      "reasons": {
+        "複合詞具體類型（8 點）": "reader 只有 Case=Cpd。dvandva 可由 DCS 的 deprel compound:coord 救回（須重跑 build_corpus.py 保留該欄），其餘類型 DCS 本身也不標",
+        "動詞 gaṇa 分類（4 點）": "reader 完全不標 gaṇa",
+        "派生動詞 使動/願望/強意/名動詞（4 點）": "reader 的 Voice 只有 Pass 一個値",
+        "詞內音變 ṇatva/ṣatva/anusvāra→同類鼻音（3 點）": "非詞界現象，須形態切分才能偵測",
+        "概論節與罕見環境": "定義節本無例可觸發；§27 cvi、§32 stha/stambh、§43 sam+s 等在薄伽梵歌全書不出現"
+      }
+    },
+    "how_to_reverify": "python3 verify_mapping.py —— 會檢査每個 matcher 指向的語法點是否存在、並在眞實 token 上數命中；零命中即報錯。"
+  }
+}

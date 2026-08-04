@@ -30,38 +30,73 @@
       <nav class="nav">
       {% if current_user %}
         <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if request.endpoint=='main.dashboard' }}">{{ t('nav_progress') }}</a>
-        {% if can_see('library') %}<a href="{{ url_for('main.library') }}" class="{{ 'active' if request.endpoint in ['main.library','main.reader','main.book_download'] }}">{{ t('nav_library') }}</a>{% endif %}
-        <a href="/learn/{% if lang != 'zh' %}{{ lang }}/{% endif %}">{{ t('nav_learn') }}</a>
-        <a href="{{ url_for('tools.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('tools.') }}">{{ t('nav_tools') }}</a>
-        {% if can_see('readinglib') %}<a href="/static/reader/">{{ t('nav_readinglib') }}</a>{% endif %}
-        {% if can_see('dictionaries') %}<a href="{{ url_for('main.dictionaries') }}" class="{{ 'active' if request.endpoint in ['main.dictionaries','main.dict_download'] }}">{{ t('nav_dictionaries') }}</a>{% endif %}
-        {% if can_see('reader') %}<a href="{{ url_for('main.reader_tool') }}" class="{{ 'active' if request.endpoint=='main.reader_tool' }}">{{ t('nav_reader') }}</a>{% endif %}
-        {% if can_see('search') %}<a href="{{ url_for('search.page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('search.') }}">{{ t('nav_search') }}</a>{% endif %}
-        {% if can_see('vidyut') %}<a href="{{ url_for('vidyut.page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('vidyut.') }}">{{ t('nav_vidyut') }}</a>{% endif %}
-        {# 主題欄目：外部開放語料的預留入口（吠陀 / 佛典 / 文法）#}
-        {% if can_see('vedic') %}<a href="{{ url_for('hub.vedic') }}" class="{{ 'active' if request.endpoint=='hub.vedic' }}">{{ t('nav_vedic') }}</a>{% endif %}
-        {% if can_see('buddhist') %}<a href="{{ url_for('hub.buddhist') }}" class="{{ 'active' if request.endpoint=='hub.buddhist' }}">{{ t('nav_buddhist') }}</a>{% endif %}
-        {% if can_see('grammar') %}<a href="{{ url_for('hub.grammar') }}" class="{{ 'active' if request.endpoint=='hub.grammar' }}">{{ t('nav_grammar') }}</a>{% endif %}
-        {% if can_see('spoken') %}<a href="{{ url_for('spoken.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('spoken.') }}">{{ t('nav_spoken') }}</a>{% endif %}
-        {# /refs：審計 R4，整個板塊已鎖到 admin/creator（views_refs.py 用 roles.admin_only）。
-           導航也必須同步隱藏——否則 student 看得見入口、點進去吃 404，既難看又泄露板塊存在。#}
-        {% if is_admin and can_see('refs') %}<a href="{{ url_for('refs.page') }}" class="nav-restricted {{ 'active' if request.endpoint and request.endpoint.startswith('refs.') }}">{{ t('nav_refs') }} <span class="lock-dot" title="{{ t('restricted_tip') }}">⚠</span></a>{% endif %}
-        {% if can_see('srs') %}<a href="/static/reader/srs.html">{{ t('nav_srs') }}</a>{% endif %}
-        {% if can_see('drill') %}<a href="/static/reader/drill.html">{{ t('nav_drill') }}</a>{% endif %}
-        {% if can_see('loanwords') %}<a href="{{ url_for('loanwords.browse') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('loanwords.') }}">{{ t('nav_loanwords') }}</a>{% endif %}
-        {% if can_see('capsule') %}<a href="{{ url_for('main.capsule') }}" class="{{ 'active' if request.endpoint in ['main.capsule','main.capsule_doc'] }}">{{ t('nav_capsule') }}</a>{% endif %}
-        <a href="{{ url_for('main.achievements') }}" class="{{ 'active' if request.endpoint=='main.achievements' }}">{{ t('nav_achievements') }}</a>
-        <a href="{{ url_for('main.cost') }}" class="{{ 'active' if request.endpoint=='main.cost' }}">{{ t('nav_cost') }}</a>
-        <a href="{{ url_for('main.roadmap') }}" class="{{ 'active' if request.endpoint=='main.roadmap' }}">{{ t('nav_roadmap') }}</a>
-        <a href="{{ url_for('main.about') }}" class="{{ 'active' if request.endpoint in ['main.about','main.about_doc'] }}">{{ t('nav_about') }}</a>
-        <a href="{{ url_for('contact.board') }}" class="{{ 'active' if request.endpoint=='contact.board' }}">{{ t('nav_contact') }}</a>
+
+        {% set _research_active = request.endpoint in ['main.library','main.reader','main.book_download','main.dictionaries','main.dict_download','main.reader_tool','main.hindi'] or (request.endpoint and (request.endpoint.startswith('search.') or request.endpoint.startswith('refs.') or request.endpoint.startswith('vidyut.') or request.endpoint.startswith('loanwords.') or request.endpoint.startswith('tools.'))) or request.endpoint in ['hub.vedic','hub.buddhist','hub.grammar','hub.grammar_kale','hub.grammar_kale_chapter','hub.pali_index','hub.pali_reader'] %}
+        <div class="nav-group">
+          <button type="button" class="nav-group-toggle{{ ' active' if _research_active }}">{{ t('nav_grp_research') }}</button>
+          <div class="nav-dropdown"><div class="nav-dropdown-inner">
+            {% if can_see('library') %}<a href="{{ url_for('main.library') }}" class="{{ 'active' if request.endpoint in ['main.library','main.reader','main.book_download'] }}">{{ t('nav_library') }}</a>{% endif %}
+            {% if can_see('dictionaries') %}<a href="{{ url_for('main.dictionaries') }}" class="{{ 'active' if request.endpoint in ['main.dictionaries','main.dict_download'] }}">{{ t('nav_dictionaries') }}</a>{% endif %}
+            {% if can_see('reader') %}<a href="{{ url_for('main.reader_tool') }}" class="{{ 'active' if request.endpoint=='main.reader_tool' }}">{{ t('nav_reader') }}</a>{% endif %}
+            {% if can_see('search') %}<a href="{{ url_for('search.page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('search.') }}">{{ t('nav_search') }}</a>{% endif %}
+            {# 260803 晚：refs 版位留在這裏（Search 之後），但**不**開放給一般登入用戶——
+               can_see('refs') 已由 access.RESTRICTED_SECTIONS 接管，只對 admin 與被逐一
+               授予內容權限的帳號渲染。這個 if 是必須的：路由本身已 404，若這裏照舊渲染，
+               student 就會看到一條指向 404 的連結，等於洩露該功能存在。見 views_refs.py 頂部。 #}
+            {% if can_see('refs') %}<a href="{{ url_for('refs.page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('refs.') }}">{{ t('nav_refs') }}</a>{% endif %}
+            {% if can_see('vidyut') %}<a href="{{ url_for('vidyut.page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('vidyut.') }}">{{ t('nav_vidyut') }}</a>{% endif %}
+            {% if can_see('loanwords') %}<a href="{{ url_for('loanwords.browse') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('loanwords.') }}">{{ t('nav_loanwords') }}</a>{% endif %}
+            {# 主題欄目：外部開放語料的預留入口（吠陀 / 佛典 / 文法）#}
+            {% if can_see('vedic') %}<a href="{{ url_for('hub.vedic') }}" class="{{ 'active' if request.endpoint=='hub.vedic' }}">{{ t('nav_vedic') }}</a>{% endif %}
+            <a href="{{ url_for('main.hindi') }}" class="{{ 'active' if request.endpoint=='main.hindi' }}">{{ t('nav_hindi') }}</a>
+            {% if can_see('buddhist') %}<a href="{{ url_for('hub.buddhist') }}" class="{{ 'active' if request.endpoint=='hub.buddhist' }}">{{ t('nav_buddhist') }}</a>{% endif %}
+            {% if can_see('grammar') %}<a href="{{ url_for('hub.grammar') }}" class="{{ 'active' if request.endpoint=='hub.grammar' }}">{{ t('nav_grammar') }}</a>{% endif %}
+            <a href="{{ url_for('tools.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('tools.') }}">{{ t('nav_tools') }}</a>
+          </div></div>
+        </div>
+
+        {% set _learn_active = (request.endpoint and request.endpoint.startswith('spoken.')) or request.endpoint in ['main.capsule','main.capsule_doc'] %}
+        <div class="nav-group">
+          <button type="button" class="nav-group-toggle{{ ' active' if _learn_active }}">{{ t('nav_grp_learn') }}</button>
+          <div class="nav-dropdown"><div class="nav-dropdown-inner">
+            <a href="/learn/{% if lang != 'zh' %}{{ lang }}/{% endif %}">{{ t('nav_learn') }}</a>
+            {% if can_see('spoken') %}<a href="{{ url_for('spoken.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('spoken.') }}">{{ t('nav_spoken') }}</a>{% endif %}
+            {% if can_see('capsule') %}<a href="{{ url_for('main.capsule') }}" class="{{ 'active' if request.endpoint in ['main.capsule','main.capsule_doc'] }}">{{ t('nav_capsule') }}</a>{% endif %}
+            {% if can_see('readinglib') %}<a href="/static/reader/">{{ t('nav_readinglib') }}</a>{% endif %}
+            {% if can_see('srs') %}<a href="/static/reader/srs.html">{{ t('nav_srs') }}</a>{% endif %}
+            {% if can_see('drill') %}<a href="/static/reader/drill.html">{{ t('nav_drill') }}</a>{% endif %}
+          </div></div>
+        </div>
+
+        {% set _about_active = request.endpoint in ['main.achievements','main.cost','main.roadmap','main.about','main.about_doc','contact.board','ai_demo.page'] %}
+        <div class="nav-group">
+          <button type="button" class="nav-group-toggle{{ ' active' if _about_active }}">{{ t('nav_grp_about') }}</button>
+          <div class="nav-dropdown"><div class="nav-dropdown-inner">
+            <a href="{{ url_for('main.achievements') }}" class="{{ 'active' if request.endpoint=='main.achievements' }}">{{ t('nav_achievements') }}</a>
+            <a href="{{ url_for('main.cost') }}" class="{{ 'active' if request.endpoint=='main.cost' }}">{{ t('nav_cost') }}</a>
+            <a href="{{ url_for('main.roadmap') }}" class="{{ 'active' if request.endpoint=='main.roadmap' }}">{{ t('nav_roadmap') }}</a>
+            <a href="{{ url_for('main.about') }}" class="{{ 'active' if request.endpoint in ['main.about','main.about_doc'] }}">{{ t('nav_about') }}</a>
+            <a href="{{ url_for('contact.board') }}" class="{{ 'active' if request.endpoint=='contact.board' }}">{{ t('nav_contact') }}</a>
+            <a href="{{ url_for('ai_demo.page') }}" class="{{ 'active' if request.endpoint=='ai_demo.page' }}">{{ t('nav_ai') }}</a>
+          </div></div>
+        </div>
+
         {# ⚠ 這裏原本讀 current_user['is_admin'] —— 資料庫旗標，正是 2026-08-01 漏洞的形狀。
            路由本身有 admin_required 擋着所以沒被提權，但導航會對 DB 裏 is_admin=1 的人
            亮出後台入口，與 roles.py 的判斷不一致。改用 context 注入的 is_admin。#}
         {% if is_admin %}
-        <a href="{{ url_for('admin.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin.') }}">{{ t('nav_admin') }}</a>
-        <a href="{{ url_for('reports.content_status') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('reports.') }}">{{ t('nav_reports') }}</a>
+        {% set _admin_active = request.endpoint and (request.endpoint.startswith('admin.') or request.endpoint.startswith('reports.')) %}
+        <div class="nav-group">
+          <button type="button" class="nav-group-toggle{{ ' active' if _admin_active }}">{{ t('nav_admin') }}</button>
+          <div class="nav-dropdown"><div class="nav-dropdown-inner">
+            <a href="{{ url_for('admin.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin.') }}">{{ t('nav_admin') }}</a>
+            <a href="{{ url_for('reports.content_status') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('reports.') }}">{{ t('nav_reports') }}</a>
+          </div></div>
+        </div>
         {% endif %}
+
+        <a href="{{ url_for('main.my_content') }}" class="{{ 'active' if request.endpoint=='main.my_content' }}">{{ t('nav_mycontent') }}</a>
+        <a href="{{ url_for('messages.inbox') }}" class="{{ 'active' if request.endpoint=='messages.inbox' }}">{{ t('nav_messages') }}{% if unread_msg_count %}<span class="badge review nav-badge">{{ unread_msg_count }}</span>{% endif %}</a>
         <a href="{{ url_for('main.preferences') }}" class="nav-prefs{{ ' active' if request.endpoint=='main.preferences' }}" title="{{ t('nav_prefs') }}">⚙</a>
         <span class="who">{{ current_user['username'] }}</span>
         <form action="{{ url_for('auth.logout') }}" method="post" style="display:inline">
@@ -70,6 +105,7 @@
       {% else %}
         <a href="/learn/{% if lang != 'zh' %}{{ lang }}/{% endif %}">{{ t('nav_learn') }}</a>
         <a href="{{ url_for('tools.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('tools.') }}">{{ t('nav_tools') }}</a>
+        <a href="{{ url_for('main.hindi') }}" class="{{ 'active' if request.endpoint=='main.hindi' }}">{{ t('nav_hindi') }}</a>
         <a href="/static/reader/">{{ t('nav_readinglib') }}</a>
         <a href="/static/reader/srs.html">{{ t('nav_srs') }}</a>
         <a href="{{ url_for('main.credits') }}" class="{{ 'active' if request.endpoint=='main.credits' }}">{{ t('foot_credits') }}</a>
@@ -84,7 +120,7 @@
 
 <footer class="site-footer">
   <div class="foot-inner">
-    <span class="foot-byline">{{ t('foot_by') }} <strong>{{ SITE_AUTHOR }}</strong></span>
+    <span class="foot-byline">{{ t('foot_by') }} <a href="mailto:kang_j@su.co.th"><strong>{{ SITE_AUTHOR }}</strong></a></span>
     <span class="foot-sep">·</span>
     <span class="foot-copy">© {{ SITE_YEAR }} {{ SITE_AUTHOR }}</span>
     <span class="foot-sep">·</span>
@@ -96,5 +132,20 @@
   <div class="foot-upstream">{{ t('foot_upstream') }}</div>
 </footer>
 
+<script>
+/* 導航下拉群組：桌面靠 CSS :hover/:focus-within 就夠；這裡只補觸控裝置的點擊開合，
+   免得手機上永遠打不開（沒有 hover 事件）。 */
+document.querySelectorAll('.nav-group-toggle').forEach(function (btn) {
+  btn.addEventListener('click', function (e) {
+    var grp = btn.closest('.nav-group');
+    var wasOpen = grp.classList.contains('open');
+    document.querySelectorAll('.nav-group.open').forEach(function (g) { g.classList.remove('open'); });
+    if (!wasOpen) { grp.classList.add('open'); e.stopPropagation(); }
+  });
+});
+document.addEventListener('click', function () {
+  document.querySelectorAll('.nav-group.open').forEach(function (g) { g.classList.remove('open'); });
+});
+</script>
 </body>
 </html>

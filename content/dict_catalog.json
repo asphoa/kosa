@@ -114,6 +114,20 @@
    "group": "SA-DE",
    "note": "大彼得堡梵德詞典"
   },
+  "boehtlingk_roth_grosses_1855_en": {
+   "title": "Sanskrit-Wörterbuch (Petersburger Wörterbuch) — English",
+   "author": "Böhtlingk, Otto; Roth, Rudolf (英譯)",
+   "year": "2026",
+   "group": "SA-EN",
+   "note": "大彼得堡梵德詞典全本英譯 · 純英文版：Gemini 初譯 + DeepSeek QA 掃描 + Sonnet/Opus 裁定；梵語引文與文獻出處原樣保留"
+  },
+  "boehtlingk_roth_grosses_1855_bi": {
+   "title": "Sanskrit-Wörterbuch (Petersburger Wörterbuch) — Deutsch/English",
+   "author": "Böhtlingk, Otto; Roth, Rudolf (英譯)",
+   "year": "2026",
+   "group": "SA-multi",
+   "note": "大彼得堡梵德詞典全本英譯 · 德英對照版：德語原文與英譯並排，便於覆核譯文"
+  },
   "boehtlingk_kuerzere_fassung_1879": {
    "title": "Sanskrit-Wörterbuch in kürzerer Fassung",
    "author": "Böhtlingk, Otto",

@@ -1,0 +1,609 @@
+[
+  {
+    "id": "sandhi.hal.dental_to_class",
+    "kale_ref": "§28",
+    "title_th": "ทันตยะเปลี่ยนตามวรรคที่ตามมา",
+    "title_en": "Dental Assimilation to Following Class",
+    "rule_th": "เมื่อ t หรือพยัญชนะวรรคทันตยะอยู่ท้าย ตามด้วยพยัญชนะวรรคอื่น ให้เปลี่ยนเป็นพยัญชนะตำแหน่งเดียวกันในวรรคที่ตามมา; s ท้ายคำเปลี่ยนเป็นเสียงเสียดแทรก (sibilant) ของวรรคนั้น",
+    "rule_en": "When t, or a dental-class consonant, stands at the end of a word and is followed by a consonant of another class, it changes to the consonant occupying the corresponding position in the following class; final s changes to the corresponding sibilant of that class.",
+    "cases": [
+      {
+        "label": "(a) ก่อนตาลัพยะ",
+        "rule_th": "ทันตยะ → ตาลัพยะ; s → ś",
+        "rule_en": "Dental → palatal; s → ś.",
+        "examples": [
+          {
+            "input": "haris + śete",
+            "output": "hariś śete",
+            "th": "พระหริบรรทม (s → ś หน้า ś)",
+            "en": "Hari sleeps (s → ś before ś)"
+          },
+          {
+            "input": "rāmaḥ + cinoti",
+            "output": "rāmaścinoti",
+            "th": "พระรามเก็บ (s → ś หน้า c)",
+            "en": "Rāma gathers/collects (s → ś before c)"
+          },
+          {
+            "input": "sat + cit",
+            "output": "saccit",
+            "th": "ความจริงและความรู้ (t → c)",
+            "en": "reality/being and consciousness (t → c)"
+          },
+          {
+            "input": "śārṅgin + jaya",
+            "output": "śārṅgiñjaya",
+            "th": "จงมีชัยเถิด ข้าแต่พระกฤษณะ (n → ñ)",
+            "en": "be victorious, O Kṛṣṇa! (n → ñ)"
+          }
+        ]
+      },
+      {
+        "label": "(b) ก่อนมูรธัญญะ",
+        "rule_th": "ทันตยะ → มูรธัญญะ; s → ṣ",
+        "rule_en": "Dental → cerebral (retroflex); s → ṣ.",
+        "examples": [
+          {
+            "input": "rāmas + ṣaṣṭhaḥ",
+            "output": "rāmaṣṣaṣṭhaḥ",
+            "th": "พระรามผู้ที่หก (s → ṣ หน้า ṣ)",
+            "en": "Rāma, who is the sixth (s → ṣ before ṣ)"
+          },
+          {
+            "input": "rāmas + ṭīkate",
+            "output": "rāmaṣṭīkate",
+            "th": "พระรามไป (s → ṣ หน้า ṭ)",
+            "en": "Rāma goes (s → ṣ before ṭ)"
+          },
+          {
+            "input": "tat + ṭīkā",
+            "output": "taṭṭīkā",
+            "th": "อรรถกถาว่าด้วยเรื่องนั้น (t → ṭ)",
+            "en": "a commentary on that (t → ṭ)"
+          },
+          {
+            "input": "cakrin + ḍhaukase",
+            "output": "cakriṇḍhaukase",
+            "th": "ข้าแต่พระกฤษณะ พระองค์เสด็จไป (n → ṇ)",
+            "en": "O Kṛṣṇa, you go/approach (n → ṇ)"
+          },
+          {
+            "input": "peṣ + tā",
+            "output": "peṣṭā",
+            "th": "ผู้บด (t → ṭ หลัง ṣ)",
+            "en": "one who pounds/grinds (t → ṭ after ṣ)"
+          }
+        ]
+      }
+    ],
+    "note_th": "ข้อยกเว้น (§28 ยกเว้น 1): ทันตยะที่ตามหลัง ś ไม่เปลี่ยนเป็นตาลัพยะ เช่น viśnaḥ 'แสงสว่าง, ความรุ่งโรจน์' และ praśnaḥ 'คำถาม' — ś+n ยังคงเป็น ś+n ไม่กลายเป็น ś+ñ",
+    "note_en": "Exception (§28, exception 1): a dental coming after ś does not change to the corresponding palatal — e.g. viśnaḥ 'that which spreads lustre' and praśnaḥ 'a question': ś+n remains ś+n and does not become ś+ñ.",
+    "tags": [
+      "hal-sandhi",
+      "dental-assimilation",
+      "class-harmony"
+    ]
+  },
+  {
+    "id": "sandhi.hal.t_group_before_cerebral",
+    "kale_ref": "§29",
+    "title_th": "กลุ่ม t ก่อนมูรธัญญะ (ข้อยกเว้น)",
+    "title_en": "t-group Before Cerebrals (Exception)",
+    "rule_th": "เมื่อพยัญชนะกลุ่ม t (ตัว t ที่อยู่ต่อจากพยัญชนะวรรคอื่น) ตามด้วย ṣ จะไม่เปลี่ยนเป็นมูรธัญญะ",
+    "rule_en": "When a consonant of the t (dental) group is followed by ṣ, it does not change into the corresponding cerebral consonant.",
+    "examples": [
+      {
+        "input": "san + ṣaṣṭhaḥ",
+        "output": "sanṣaṣṭhaḥ",
+        "th": "คนดีผู้ที่หก (n ไม่เปลี่ยนเป็น ṇ)",
+        "en": "the sixth good man (n does not change to ṇ)"
+      }
+    ],
+    "tags": [
+      "hal-sandhi",
+      "exception",
+      "cerebral"
+    ]
+  },
+  {
+    "id": "sandhi.hal.final_stop_to_nasal",
+    "kale_ref": "§30",
+    "title_th": "พยัญชนะหยุดท้ายคำ + นาสิก → นาสิกของวรรคนั้น",
+    "title_en": "Final Stop Before Nasal",
+    "sutra": "yaro'nunāsike'nunāsiko vā (A. 8.4.45)",
+    "rule_th": "เมื่อพยัญชนะท้ายคำ (ยกเว้น r หรือ h) ตามด้วยนาสิก ให้แทนด้วยนาสิกของวรรคเดียวกัน (ไม่บังคับ)",
+    "rule_en": "When a final consonant of a word (except r or h) is followed by a nasal, it may optionally be replaced by the nasal of its own class.",
+    "examples": [
+      {
+        "input": "etat + murāriḥ",
+        "output": "etanmurāriḥ / etadmurāriḥ",
+        "th": "มุราริ (พระวิษณุ) นี้",
+        "en": "this Murāri (Viṣṇu)"
+      },
+      {
+        "input": "ṣaṭ + māsāḥ",
+        "output": "ṣaṇmāsāḥ / ṣaḍmāsāḥ",
+        "th": "หกเดือน (รูปที่ไม่เปลี่ยนเป็นนาสิกยังต้องเป็นโฆษ ḍ หน้านาสิก)",
+        "en": "six months (the form that does not change to the nasal must still voice to ḍ before the nasal)"
+      }
+    ],
+    "note_th": "ถ้านาสิกเป็นส่วนหนึ่งของวิภักติ (case ending) การเปลี่ยนบังคับ: tanmātram (เท่านั้น), cinmātram (ความรู้ล้วนๆ), vāṅmaya (ประกอบด้วยวาจา, จาก vāk+maya)",
+    "note_en": "If the nasal is part of a grammatical termination, the change is obligatory: tanmātram ('that alone'), cinmātram ('mere knowledge'). The word vāṅmaya ('consisting of speech,' from vāk+maya) shows the same k→ṅ change, though the source notes this particular formation is irregular rather than a straightforward instance of the termination rule.",
+    "tags": [
+      "hal-sandhi",
+      "nasal-assimilation",
+      "optional"
+    ]
+  },
+  {
+    "id": "sandhi.hal.dental_before_l",
+    "kale_ref": "§31",
+    "title_th": "ทันตยะ + ล → ล",
+    "title_en": "Dental Before l",
+    "rule_th": "เมื่อพยัญชนะวรรคทันตยะตามด้วย l ให้เปลี่ยนเป็น l (และ n เปลี่ยนเป็น nasalized l)",
+    "rule_en": "When a dental-class consonant is followed by l, it changes to l (and n changes to a nasalized l).",
+    "examples": [
+      {
+        "input": "tat + layaḥ",
+        "output": "tallayaḥ",
+        "th": "ความพินาศของสิ่งนั้น",
+        "en": "the destruction of that"
+      },
+      {
+        "input": "vidvān + likhati",
+        "output": "vidvāṃllikhati",
+        "th": "บัณฑิตเขียน",
+        "en": "a learned man writes"
+      }
+    ],
+    "tags": [
+      "hal-sandhi",
+      "dental",
+      "lateral"
+    ]
+  },
+  {
+    "id": "sandhi.hal.stha_stambh",
+    "kale_ref": "§32",
+    "title_th": "อุด + สฺถา/สฺตมฺภฺ → อุตฺถา/อุตฺถมฺภฺ",
+    "title_en": "s of sthā/stambh after ud",
+    "rule_th": "s ของธาตุ sthā (ยืน) และ stambh (ค้ำ) เปลี่ยนเป็น th เมื่ออยู่หลังอุปสรรค ud",
+    "rule_en": "The s of the roots sthā ('to stand') and stambh ('to prop up') changes to th when preceded by the prefix ud.",
+    "examples": [
+      {
+        "input": "ud + sthānam",
+        "output": "utthānam",
+        "th": "การลุกขึ้น",
+        "en": "rising up"
+      },
+      {
+        "input": "ud + stambhanam",
+        "output": "uttambhanam / utthambhanam",
+        "th": "การค้ำจุน (ต้นฉบับให้ทั้งสองรูป)",
+        "en": "upholding, propping up (the original gives both forms)"
+      }
+    ],
+    "tags": [
+      "hal-sandhi",
+      "special",
+      "ud-prefix"
+    ]
+  },
+  {
+    "id": "sandhi.hal.h_after_stop",
+    "kale_ref": "§33",
+    "title_th": "พยัญชนะหยุด 1-4 + ห → ธนิต (ธนิตโฆษ)",
+    "title_en": "h After First Four Letters of a Class",
+    "rule_th": "h ที่ตามหลังพยัญชนะตัวที่ 1-4 ของวรรคใดก็ตาม จะเปลี่ยนเป็นธนิตโฆษ (ตัวที่ 4) ของวรรคนั้น (ไม่บังคับ)",
+    "rule_en": "h, when following any of the first four consonants of a class, may optionally change to the voiced aspirate (4th letter) of that class.",
+    "examples": [
+      {
+        "input": "vāk + hariḥ",
+        "output": "vāgghariḥ / vāghariḥ",
+        "th": "พระหริผู้เป็นเจ้าแห่งวาจา คือ พฤหัสปติ (vāk → vāg ตาม §22ข แล้ว h → gh)",
+        "en": "Hari, lord of speech, i.e. Bṛhaspati (vāk → vāg per §22b, then h → gh)"
+      }
+    ],
+    "note_th": "สองขั้นตอน: ก่อนอื่น k ท้ายคำกลายเป็น g (โฆษ) หน้าเสียงโฆษ h ตาม §22ข → vāg + hariḥ; แล้ว h จึงเปลี่ยนเป็น gh ของวรรคกัณฐยะได้ → vāgghariḥ ถ้าไม่ใช้ตัวเลือกนี้ก็คงเป็น vāghariḥ",
+    "note_en": "Two steps: first, final k becomes voiced g before the voiced h (per §22b) → vāg+hariḥ; then h may optionally change to the guttural aspirate gh → vāgghariḥ. If this option is not taken, the form remains vāghariḥ.",
+    "tags": [
+      "hal-sandhi",
+      "aspiration",
+      "optional"
+    ]
+  },
+  {
+    "id": "sandhi.hal.final_stop_simplification",
+    "kale_ref": "§34",
+    "title_th": "พยัญชนะหยุดท้ายคำ → ตัวที่ 1 ของวรรค",
+    "title_en": "Final Stop Simplification",
+    "rule_th": "พยัญชนะหยุดท้ายคำ (ยกเว้นนาสิกและกึ่งสระ) ก่อนพยัญชนะอโฆษ (hard) ให้เปลี่ยนเป็นตัวที่ 1 ของวรรค; ก่อนเงียบ (ท้ายประโยค) ให้เปลี่ยนเป็นตัวที่ 1 หรือ 3 ของวรรค",
+    "rule_en": "A final stop consonant of a word (other than a nasal or semivowel), before a voiceless (hard) consonant, changes to the first letter of its class; before silence (end of sentence), it changes to the first or third letter of its class.",
+    "examples": [
+      {
+        "input": "vāc",
+        "output": "vāk / vāg",
+        "th": "วาจา (ท้ายประโยค: c → k หรือ g)",
+        "en": "speech (at the end of a sentence: c → k or g)"
+      }
+    ],
+    "note_th": "หมายเหตุ: samrāṭ 'พระจักรพรรดิ' เป็นคำที่ถูกตัดออกจากตัวอย่างของกฎนี้ — แม้จะเป็นคำจริงที่ใช้กันทั่วไป แต่ตามกฎ §34 ตัวอักษรวรรคเดียวกับ j (ตาลัพยะ) ตัวที่ 1/3 คือ c/j เท่านั้น ไม่มีทางกลายเป็น ṭ (มูรธัญญะ) ได้ — การเปลี่ยน j→ṭ ใน samrāṭ มาจากกฎ Pāṇinian อีกข้อหนึ่งที่เจาะจงกับรากศัพท์ rāj โดยเฉพาะ ไม่ใช่กฎทั่วไปข้อนี้ ต้นฉบับ §34 (PDF p.42) ก็ให้แค่ตัวอย่าง vāk/vāg เท่านั้น",
+    "note_en": "Note: samrāṭ ('emperor') has been left out of this rule's examples — although it is a genuine, commonly used word, by §34's logic the palatal class's first/third letters are only c/j, never ṭ (cerebral), so j could never become ṭ under this general rule. The j→ṭ change in samrāṭ comes from a separate Pāṇinian rule specific to the root rāj, not from this general rule. The original §34 (PDF p.42) itself gives only the example vāk/vāg.",
+    "tags": [
+      "hal-sandhi",
+      "final-stop",
+      "neutralization"
+    ]
+  },
+  {
+    "id": "sandhi.hal.ś_assimilation",
+    "kale_ref": "§35",
+    "title_th": "ศ ตามหลังพยัญชนะหยุด 1-4",
+    "title_en": "ś After Stops",
+    "rule_th": "ś ที่ตามหลังพยัญชนะตัวที่ 1-4 ของวรรค เมื่อ ś เองตามด้วยสระ กึ่งสระ นาสิก หรือ h จะเปลี่ยนเป็น ch ได้ (ไม่บังคับ)",
+    "rule_en": "ś, following any of the first four consonants of a class, when itself followed by a vowel, semivowel, nasal, or h, may optionally change to ch.",
+    "examples": [
+      {
+        "input": "tat + śivaḥ",
+        "output": "tacchivaḥ / tacśivaḥ",
+        "th": "พระศิวะนั้น",
+        "en": "that Śiva"
+      },
+      {
+        "input": "tat + ślokena",
+        "output": "tacchlokena / tacślokena",
+        "th": "ด้วยโศลกนั้น",
+        "en": "with that verse (śloka)"
+      }
+    ],
+    "note_th": "ระวังลำดับกฎ: การเปลี่ยน t → c เป็นการบังคับตาม §28(ก) อยู่แล้ว ส่วนที่ 'ไม่บังคับ' คือขั้น ś → ch เท่านั้น จึงเป็น tacchivaḥ หรือ tacśivaḥ ไม่ใช่ tatśivaḥ; ข้อยกเว้น: vākskhalati 'วาจาพลั้ง' ไม่เปลี่ยน เพราะ ś ตามด้วย kh ซึ่งไม่อยู่ในรายการที่กฎระบุ",
+    "note_en": "Note the order of operations: t → c is already obligatory under §28(a); only the further step ś → ch is optional here, giving tacchivaḥ or tacśivaḥ, never tatśivaḥ. Exception: vākskhalati 'speech falters' does not change, because there ś is followed by kh, which is not among the sounds listed in this rule.",
+    "tags": [
+      "hal-sandhi",
+      "sibilant",
+      "optional"
+    ]
+  },
+  {
+    "id": "sandhi.hal.final_m",
+    "kale_ref": "§36",
+    "title_th": "ม ท้ายคำ + พยัญชนะ → อนุสวาร",
+    "title_en": "Final m Before Consonant",
+    "sutra": "mo'nusvāraḥ (A. 8.3.23-24)",
+    "rule_th": "m ท้ายคำเมื่อตามด้วยพยัญชนะใดก็ตาม ให้เปลี่ยนเป็นอนุสวาร (ṃ)",
+    "rule_en": "Final m of a word, when followed by any consonant, changes to anusvāra (ṃ).",
+    "examples": [
+      {
+        "input": "harim + vande",
+        "output": "hariṃ vande",
+        "th": "ข้าพเจ้าไหว้พระหริ",
+        "en": "I salute Hari"
+      },
+      {
+        "input": "rāmam + paśya",
+        "output": "rāmaṃ paśya",
+        "th": "จงดูพระราม",
+        "en": "look at Rāma!"
+      }
+    ],
+    "note_th": "m ที่ไม่ได้อยู่ท้ายคำไม่เปลี่ยน: gamyate (ไม่ใช่ gaṃyate) เพราะ m อยู่กลางคำ; คำว่า samrāṭ (จักรพรรดิ, จาก sam+rāj) เป็นข้อยกเว้น — m ของ sam ไม่เปลี่ยนเป็นอนุสวารทั้งที่ตามด้วยพยัญชนะ",
+    "note_en": "m that is not word-final does not change: gamyate (not gaṃyate), because the m is in the middle of the word. The word samrāṭ ('emperor,' from sam+rāj) is an exception — the m of sam does not change to anusvāra even though it is followed by a consonant.",
+    "tags": [
+      "hal-sandhi",
+      "anusvara",
+      "final-m"
+    ]
+  },
+  {
+    "id": "sandhi.hal.anusvara_to_class_nasal",
+    "kale_ref": "§37",
+    "title_th": "อนุสวาร → นาสิกของวรรค",
+    "title_en": "Anusvāra to Class Nasal",
+    "sutra": "anusvārasya yayi parasavarṇaḥ (A. 8.4.48-52)",
+    "rule_th": "อนุสวาร (ṃ) ก่อนพยัญชนะ (ยกเว้น ś, ṣ, s, h) ให้เปลี่ยนเป็นนาสิกของวรรคที่พยัญชนะนั้นสังกัด: ṅ ก่อนวรรค k, ñ ก่อนวรรค c, ṇ ก่อนวรรค ṭ, n ก่อนวรรค t, m ก่อนวรรค p — กลางคำบังคับ ท้ายคำไม่บังคับ",
+    "rule_en": "Anusvāra followed by any consonant except ś, ṣ, s, or h changes to the nasal of the class to which the following letter belongs — obligatorily in the middle of a word, optionally at the end of a word: ṅ before the k-class, ñ before the c-class, ṇ before the ṭ-class, n before the t-class, m before the p-class.",
+    "examples": [
+      {
+        "input": "aṃ + kitaḥ",
+        "output": "aṅkitaḥ",
+        "th": "มีเครื่องหมาย",
+        "en": "marked"
+      },
+      {
+        "input": "aṃ + citaḥ",
+        "output": "añcitaḥ",
+        "th": "ได้รับเกียรติ",
+        "en": "honoured"
+      },
+      {
+        "input": "kaṃ + ṭhitaḥ",
+        "output": "kaṇṭhitaḥ",
+        "th": "ถูกกีดขวาง",
+        "en": "obstructed"
+      },
+      {
+        "input": "śāṃ + taḥ",
+        "output": "śāntaḥ",
+        "th": "สงบ",
+        "en": "calmed, pacified"
+      },
+      {
+        "input": "graṃ + thitaḥ",
+        "output": "granthitaḥ",
+        "th": "ถักทอ ผูกติดกัน",
+        "en": "woven, knotted together"
+      },
+      {
+        "input": "tvaṃ + karoṣi",
+        "output": "tvaṃ karoṣi / tvaṅkaroṣi",
+        "th": "ท่านกระทำ (ท้ายคำ: ไม่บังคับ)",
+        "en": "you do/act (word-final: optional)"
+      },
+      {
+        "input": "saṃ + yantā",
+        "output": "saṃyantā / sayyantā",
+        "th": "ผู้ยับยั้ง (ท้ายคำ: ไม่บังคับ)",
+        "en": "a restrainer (word-final: optional)"
+      },
+      {
+        "input": "saṃ + vatsaraḥ",
+        "output": "saṃvatsaraḥ / savvatsaraḥ",
+        "th": "ปี (ท้ายคำ: ไม่บังคับ)",
+        "en": "a year (word-final: optional)"
+      },
+      {
+        "input": "yaṃ + lokam",
+        "output": "yaṃ lokam / yallokam",
+        "th": "แก่โลกใด (ท้ายคำ: ไม่บังคับ)",
+        "en": "to which world/people (word-final: optional)"
+      }
+    ],
+    "tags": [
+      "hal-sandhi",
+      "anusvara",
+      "nasal-assimilation"
+    ]
+  },
+  {
+    "id": "sandhi.hal.nasal_sibilant_insertion",
+    "kale_ref": "§38",
+    "title_th": "นาสิก + เสียดแทรก → แทรกพยัญชนะหยุด",
+    "title_en": "Stop Insertion Between Nasal and Sibilant",
+    "rule_th": "เมื่อ ṅ หรือ ṇ ตามด้วยเสียงเสียดแทรก (sibilant) ให้แทรก k หรือ ṭ ตามลำดับ (ไม่บังคับ); และพยัญชนะอโฆษสิถิล ก่อนเสียงเสียดแทรก จะเปลี่ยนเป็นธนิตก็ได้",
+    "rule_en": "When ṅ or ṇ is followed by a sibilant, k or ṭ respectively may optionally be inserted; and a voiceless unaspirated consonant before a sibilant may optionally change to the corresponding aspirate.",
+    "examples": [
+      {
+        "input": "prāṅ + ṣaṣṭhaḥ",
+        "output": "prāṅṣaṣṭhaḥ / prāṅkṣaṣṭhaḥ / prāṅkhṣaṣṭhaḥ",
+        "th": "คนที่หกข้างหน้า",
+        "en": "the sixth man in front, who has gone ahead"
+      },
+      {
+        "input": "sugaṇ + ṣaṣṭhaḥ",
+        "output": "sugaṇṣaṣṭhaḥ / sugaṇṭṣaṣṭhaḥ / sugaṇṭhṣaṣṭhaḥ",
+        "th": "ผู้นับดีคนที่หก",
+        "en": "the sixth good counter/reckoner"
+      }
+    ],
+    "tags": [
+      "hal-sandhi",
+      "stop-insertion",
+      "sibilant"
+    ]
+  },
+  {
+    "id": "sandhi.hal.t_insertion_before_s",
+    "kale_ref": "§39",
+    "title_th": "ฑ/น + ส → แทรก ต (ไม่บังคับ)",
+    "title_en": "t-insertion Between ḍ/n and s",
+    "sutra": "ḍaḥ si dhuṭ (A. 8.3.22, 32)",
+    "rule_th": "เมื่อ ḍ หรือ n ท้ายคำ ตามด้วย s สามารถแทรก dh ระหว่างกลางได้ (ไม่บังคับ) เมื่อแทรกแล้ว dh กลายเป็น t และ ḍ กลายเป็น ṭ ตามกฎอโฆษหน้าเสียงอโฆษ จึงได้ผลลัพธ์เป็น ṭt",
+    "rule_en": "When ḍ or n stands at the end of a word and is followed by s, dh may optionally be inserted between them; once inserted, dh becomes t, and ḍ becomes ṭ under the rule that a voiced stop devoices before a voiceless sound, giving the combination ṭt.",
+    "examples": [
+      {
+        "input": "ṣaḍ + santaḥ (ไม่แทรก)",
+        "input_en": "ṣaḍ + santaḥ (without insertion)",
+        "output": "ṣaṭsantaḥ",
+        "th": "คนดีหกคน (ḍ → ṭ หน้า s)",
+        "en": "six good men (ḍ → ṭ before s)"
+      },
+      {
+        "input": "ṣaḍ + dh + santaḥ (แทรก)",
+        "input_en": "ṣaḍ + dh + santaḥ (with insertion)",
+        "output": "ṣaṭtsantaḥ",
+        "th": "คนดีหกคน (รูปที่แทรก dh → t)",
+        "en": "six good men (the form with dh inserted, becoming t)"
+      },
+      {
+        "input": "san + saḥ",
+        "output": "sansaḥ / santsaḥ",
+        "th": "คนดีคนนั้น",
+        "en": "that good man"
+      }
+    ],
+    "note_th": "อย่าสับสนกับกรณีหลัง ṇ หรือ ṅ: หลัง ṇ/ṅ ตัวที่แทรกเป็นมูรธัญญะ ṭ (สูตร ṅṇoḥ kuk-ṭuk śari, A. 8.3.28) ไม่ใช่ทันตยะ t — เป็นกฎแยกกัน ดู §28 ที่อ้างอิงข้ามมาที่ §39 ด้วย (ṣaṭ + santaḥ = ṣaṭsantaḥ)",
+    "note_en": "Not to be confused with the case after ṇ or ṅ: there, the inserted letter is the cerebral ṭ (sūtra ṅṇoḥ kuk-ṭuk śari, A. 8.3.28), not the dental t — a separate rule. See also §28, which cross-refers to §39 (ṣaṭ + santaḥ = ṣaṭsantaḥ).",
+    "tags": [
+      "hal-sandhi",
+      "t-insertion",
+      "optional"
+    ]
+  },
+  {
+    "id": "sandhi.hal.short_vowel_doubling",
+    "kale_ref": "§39(2)",
+    "title_th": "พยัญชนะหลังสระเสียงสั้น + สระ → ซ้อน",
+    "title_en": "Doubling After Short Vowel Before Vowel",
+    "rule_th": "ṅ, ṇ และ n ท้ายคำ เมื่อนำหน้าด้วยสระเสียงสั้น และตามด้วยสระ ให้ซ้อนตัวเอง",
+    "rule_en": "ṅ, ṇ, and n at the end of a word, when preceded by a short vowel and followed by a vowel, are doubled.",
+    "examples": [
+      {
+        "input": "pratyaṅ + ātmā",
+        "output": "pratyaṅṅātmā",
+        "th": "อาตมันภายใน",
+        "en": "the individual soul"
+      },
+      {
+        "input": "sugaṇ + īśaḥ",
+        "output": "sugaṇṇīśaḥ",
+        "th": "ผู้เป็นเลิศในการนับ",
+        "en": "the best reckoner/counter"
+      },
+      {
+        "input": "san + acyutaḥ",
+        "output": "sannacyutaḥ",
+        "th": "อจยุตะผู้ดี",
+        "en": "the good Acyuta"
+      }
+    ],
+    "tags": [
+      "hal-sandhi",
+      "doubling",
+      "short-vowel"
+    ]
+  },
+  {
+    "id": "sandhi.hal.nattva",
+    "kale_ref": "§41",
+    "title_th": "ณตฺว — น เปลี่ยนเป็น ณ",
+    "title_en": "ṇatva: Retroflexion of n",
+    "sutra": "raṣābhyāṃ no ṇaḥ samānapade (A. 8.4.1-2)",
+    "rule_th": "n ในคำเดียวกัน เมื่ออยู่หลัง r, ṣ หรือ ṛ (สั้นหรือยาว) จะเปลี่ยนเป็น ṇ แม้จะมีสระ กึ่งสระ (ยกเว้น l) นาสิก หรือพยัญชนะวรรคกัณฐยะ/โอษฐยะ หรือ h คั่นอยู่ก็ตาม",
+    "rule_en": "n, within the same word, changes to ṇ when it stands after r, ṣ, or ṛ (short or long) — even if a vowel, a semivowel (except l), a nasal, a guttural- or labial-class consonant, or h intervenes.",
+    "examples": [
+      {
+        "input": "rāma + ena",
+        "output": "rāmeṇa",
+        "th": "โดยพระราม (r...n → r...ṇ)",
+        "en": "by Rāma (r…n → r…ṇ)"
+      },
+      {
+        "input": "pūṣ + nā",
+        "output": "pūṣṇā",
+        "th": "โดยพระสูรยะ (ṣ...n → ṣ...ṇ)",
+        "en": "by the sun (Pūṣan) (ṣ…n → ṣ…ṇ)"
+      },
+      {
+        "input": "pitṛ + nām",
+        "output": "pitṝṇām",
+        "th": "ของบิดาทั้งหลาย (ṛ...n → ṛ...ṇ)",
+        "en": "of the fathers (ṛ…n → ṛ…ṇ)"
+      }
+    ],
+    "note_th": "ไม่ใช้ข้ามขอบเขตคำ: rāma + nāma ยังคงเป็น rāmanāma; และไม่ใช้เมื่อ n อยู่ท้ายคำ: rāmān ยังคงเป็น rāmān",
+    "note_en": "The rule does not apply across word boundaries: rāma + nāma remains rāma nāma; nor does it apply when n stands at the end of a word: rāmān remains rāmān.",
+    "tags": [
+      "hal-sandhi",
+      "nattva",
+      "retroflexion",
+      "internal"
+    ]
+  },
+  {
+    "id": "sandhi.hal.ṣatva",
+    "kale_ref": "§42",
+    "title_th": "ษตฺว — ส เปลี่ยนเป็น ษ",
+    "title_en": "ṣatva: Retroflexion of s",
+    "sutra": "apadāntasya mūrdhanyaḥ; iṇkoḥ; ādeśapratyayoḥ (A. 8.3.55, 57, 59)",
+    "rule_th": "s ที่เป็นส่วนของอาเทศ (substitute) หรือปัจจัย (suffix) และไม่ได้อยู่ท้ายรูปไวยากรณ์ จะเปลี่ยนเป็น ṣ เมื่อนำหน้าด้วยสระใดก็ตาม (ยกเว้น a หรือ ā) กึ่งสระ พยัญชนะวรรคกัณฐยะ หรือ r",
+    "rule_en": "s that forms part of a substitute (ādeśa) or a suffix (pratyaya), and does not stand at the end of the grammatical form, changes to ṣ when preceded by any vowel except a or ā, a semivowel, a guttural-class consonant, or r.",
+    "examples": [
+      {
+        "input": "rāme + su",
+        "output": "rāmeṣu",
+        "th": "ในพระรามทั้งหลาย (e...s → e...ṣ)",
+        "en": "among the Rāmas, in Rāma (locative plural)"
+      },
+      {
+        "input": "dhanūn + si",
+        "output": "dhanūṃṣi",
+        "th": "ธนูทั้งหลาย",
+        "en": "bows (nom./acc. pl. of dhanus)"
+      }
+    ],
+    "note_th": "s ที่นำหน้าด้วย a/ā ไม่เปลี่ยน: rāmasya ยังคงเป็น rāmasya",
+    "note_en": "s preceded by a or ā does not change: rāmasya remains rāmasya.",
+    "tags": [
+      "hal-sandhi",
+      "satva",
+      "retroflexion",
+      "internal"
+    ]
+  },
+  {
+    "id": "sandhi.hal.sam_s_change",
+    "kale_ref": "§43",
+    "title_th": "สมฺ + กฺฤ → สํสฺกฺฤ",
+    "title_en": "Special Changes of sam Before kṛ",
+    "sutra": "related to A. 8.3",
+    "rule_th": "s ของ sam เมื่อตามด้วยรูปจากธาตุ kṛ ให้เปลี่ยน m เป็นอนุสวารและวิสรรค แล้วเติม s; อนุสวารจะเปลี่ยนเป็น anunāsika ก็ได้ (ไม่บังคับ)",
+    "rule_en": "The s of sam changes to an anusvāra plus visarga when followed by a form of the root kṛ (the resulting visarga, before k, in turn becomes s — see the visarga rules); the anusvāra may optionally further be replaced by an anunāsika (nasal vowel).",
+    "examples": [
+      {
+        "input": "sam + kartā",
+        "output": "saṃskartā / sãskartā",
+        "th": "ผู้กระทำพิธี (สังสการ)",
+        "en": "one who performs the (purificatory) rite, saṃskāra"
+      }
+    ],
+    "note_th": "คำว่า saṃskartā มีรูปที่เป็นไปได้ถึง 108 รูปตามสูตรต่างๆ แต่ไม่จำเป็นต้องจำ",
+    "note_en": "The word saṃskartā is said to admit as many as 108 possible forms under the various sūtras that bear on it, but these need not be memorized.",
+    "tags": [
+      "hal-sandhi",
+      "special",
+      "sam-prefix"
+    ]
+  },
+  {
+    "id": "sandhi.hal.cch_insertion",
+    "kale_ref": "§44",
+    "title_th": "แทรก จฺ ก่อน ฉ",
+    "title_en": "Insertion of c Before ch",
+    "sutra": "che ca (A. 6.1.73); āṅmāḍośca, dīrghāt, padāntādvā (A. 6.1.74-76)",
+    "rule_th": "c จะถูกแทรกไว้ก่อน ch เสมอเมื่อหลังสระ (สั้นหรือยาว); และเมื่อสระเสียงยาวท้ายคำ (ยกเว้น mā และอุปสรรค ā) นำหน้า ch จะแทรก c ก็ได้ (ไม่บังคับ)",
+    "rule_en": "c is always inserted before ch when a (short or long) vowel precedes it directly; when a long vowel stands at the end of a word — except mā and the prefix ā — before ch, insertion of c is optional.",
+    "examples": [
+      {
+        "input": "śiva + chāyā",
+        "output": "śivacchāyā",
+        "th": "เงาของพระศิวะ (สระเสียงสั้นหน้า ch: บังคับ)",
+        "en": "Śiva's shadow (short vowel before ch: obligatory)"
+      },
+      {
+        "input": "sva + chāyā",
+        "output": "svacchāyā",
+        "th": "เงาของตนเอง (สระเสียงสั้นหน้า ch: บังคับ)",
+        "en": "one's own shadow (short vowel before ch: obligatory)"
+      },
+      {
+        "input": "ce + chidyate",
+        "output": "cecchidyate",
+        "th": "ถูกตัดครั้งแล้วครั้งเล่า (สระเสียงสั้นหน้า ch จากพยางค์ซ้ำ: บังคับ)",
+        "en": "is cut again and again (short vowel before ch, from reduplication: obligatory)"
+      },
+      {
+        "input": "lakṣmī + chāyā",
+        "output": "lakṣmīcchāyā / lakṣmīchāyā",
+        "th": "เงาของพระลักษมี (สระเสียงยาวหน้า ch: ไม่บังคับ)",
+        "en": "Lakṣmī's shadow (long vowel before ch: optional)"
+      },
+      {
+        "input": "mā + chidat",
+        "output": "mācchidat",
+        "th": "อย่าตัด (mā แม้เป็นสระเสียงยาวก็บังคับ: ข้อยกเว้น)",
+        "en": "may he not cut (mā, though a long vowel, is obligatory here: an exception)"
+      },
+      {
+        "input": "ā + chādayati",
+        "output": "ācchādayati",
+        "th": "เขาปกคลุม (อุปสรรค ā แม้เป็นสระเสียงยาวก็บังคับ: ข้อยกเว้น)",
+        "en": "he covers (the prefix ā, though a long vowel, is obligatory here: an exception)"
+      }
+    ],
+    "tags": [
+      "hal-sandhi",
+      "cch-insertion",
+      "ch"
+    ]
+  }
+]

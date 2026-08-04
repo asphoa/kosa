@@ -2,7 +2,11 @@
   "_note": "主題欄目（吠陀/佛典/文法）數據。為擬引入的外部開放語料預留欄目與『籌備中』卡位。三語文本，缺譯回退 zh。status: planned|partial|live。與代碼分離，改文本不必動 views_hub.py。",
   "sections": {
     "vedic": {
-      "title": {"zh": "吠陀", "en": "Vedic", "th": "พระเวท"},
+      "title": {
+        "zh": "吠陀",
+        "en": "Vedic",
+        "th": "พระเวท"
+      },
       "lede": {
         "zh": "帶重音（pitch accent）的吠陀本集——站上現有 DCS 語料偏古典梵語，缺重音吠陀文本；此欄目引入開放授權的梨俱／阿闥婆／夜柔吠陀，作站上第一批帶調値的文本。",
         "en": "Pitch-accented Vedic saṃhitās — the site's DCS corpus is largely Classical Sanskrit and lacks accented Vedic text. This section brings in openly-licensed Ṛg-, Atharva-, and Yajur-Veda as the site's first accented texts.",
@@ -46,7 +50,11 @@
       ]
     },
     "buddhist": {
-      "title": {"zh": "佛典", "en": "Buddhist", "th": "คัมภีร์พุทธ"},
+      "title": {
+        "zh": "佛典",
+        "en": "Buddhist",
+        "th": "คัมภีร์พุทธ"
+      },
       "lede": {
         "zh": "巴利藏、漢文大藏與跨傳統平行語料——站上目前無巴利、無漢文佛典；此欄目引入開放授權的佛教文本，並打通梵—巴—藏—漢的對讀。",
         "en": "The Pali canon, the Chinese Buddhist canon, and cross-tradition parallels — the site currently has no Pali and no Chinese Buddhist texts. This section brings in openly-licensed Buddhist corpora and wires up Sanskrit–Pali–Tibetan–Chinese parallel reading.",
@@ -125,13 +133,34 @@
       ]
     },
     "grammar": {
-      "title": {"zh": "文法", "en": "Grammar", "th": "ไวยากรณ์"},
+      "title": {
+        "zh": "文法",
+        "en": "Grammar",
+        "th": "ไวยากรณ์"
+      },
       "lede": {
         "zh": "波你尼語法體系——不同於「詞形操練」的表層變格變位，此欄目引入 sūtra 層的規則推導，作進階語法參考。",
         "en": "The Pāṇinian grammatical system — distinct from the surface inflection of the Drill, this section brings in sūtra-level rule derivation as an advanced grammar reference.",
         "th": "ระบบไวยากรณ์ปาณินิ — ต่างจากการผันรูปพื้นผิวใน \"ฝึกผันรูป\" ส่วนนี้จะนำการอนุมานตามกฎระดับสูตรเข้ามาเป็นแหล่งอ้างอิงไวยากรณ์ขั้นสูง"
       },
       "resources": [
+        {
+          "name": "M. R. Kale, A Higher Sanskrit Grammar（泰譯）",
+          "provider": "1931 公有領域原文 · 本站原創泰語闡述",
+          "blurb": {
+            "zh": "取 Kale 1931 年第 7 版《高等梵語文法》（作者身故後出版，公有領域）為引用骨架，184 條語法點以泰語重新撰寫、逐字核對印本原文，涵蓋連音、變格、複合詞、動詞變位、句法、構詞法六大範疇。",
+            "en": "184 grammar points using M. R. Kale's 1931 A Higher Sanskrit Grammar (7th ed., published posthumously, public domain) as a citation scaffold — original Thai exposition, verified word-for-word against the print, covering sandhi, declension, compounds, verb conjugation, syntax, and word formation.",
+            "th": "ไวยากรณ์ 184 ข้อ อ้างอิงโครงเลขมาตราจาก M. R. Kale, A Higher Sanskrit Grammar พิมพ์ครั้งที่ 7 ปี ค.ศ. 1931 (ตีพิมพ์หลังผู้แต่งถึงแก่กรรม เป็นสาธารณสมบัติ) — เรียบเรียงเป็นภาษาไทยต้นฉบับ ตรวจสอบกับต้นฉบับพิมพ์ทีละคำ ครอบคลุมสนธิ การผันนาม สมาส การผันกริยา วากยสัมพันธ์ และการสร้างคำ"
+          },
+          "brings": {
+            "zh": "完整梵語文法參考頁，並在逐詞閱讀器裏對觸發到的詞即時顯示相關語法提示。",
+            "en": "A full grammar reference page, plus live grammar hints in the word-by-word reader wherever a matching rule fires.",
+            "th": "หน้าไวยากรณ์อ้างอิงฉบับเต็ม พร้อมคำแนะนำไวยากรณ์ที่ขึ้นทันทีในตัวอ่านแบบคำต่อคำเมื่อคำนั้นตรงกับกฎ"
+          },
+          "license": "CC BY-NC-SA 4.0（泰語闡述部分；1931 原文公有領域）",
+          "internal_url": "/grammar/kale",
+          "status": "live"
+        },
         {
           "name": "Vidyut-Prakriya",
           "provider": "Ambuda（Arun Prasad）",

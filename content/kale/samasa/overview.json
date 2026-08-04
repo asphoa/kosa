@@ -1,0 +1,80 @@
+[
+  {
+    "id": "samasa.definition",
+    "kale_ref": "§180-§185",
+    "title_th": "สมาส คืออะไร",
+    "title_en": "Definition and Classification of Compounds",
+    "rule_th": "สมาส (samāsa) คือการรวมคำสองคำขึ้นไปเข้าเป็นคำเดียว โดยตัดวิภักติ (case ending) ของบทต้นออก ในสันสกฤต สมาสเป็นกลไกสำคัญที่สุดในการสร้างคำ — ประโยคทั้งประโยคอาจย่อลงเป็นสมาสคำเดียวได้",
+    "rule_en": "A compound (samāsa) is formed by joining two or more simple words into a single word. As a general rule the members are simply joined together without expressing any relation between the parts; the compound as a whole conveys whatever relation actually holds among them. Only the final member takes the case-ending required by the compound's position in the sentence; the other members generally drop their own case-endings and appear before it in their crude (uninflected) stem forms, combining with the next member by the ordinary rules of sandhi. In a few compounds an earlier member keeps its case-ending instead of dropping it; such compounds are called aluk-samāsa. Restating the relation between the members of a compound by the appropriate cases or subordinate clauses is called giving its vigraha (dissolution); a compound for which no vigraha can be given is called a nitya-samāsa. Compounds are divided into four principal classes — dvandva (copulative), tatpuruṣa (determinative), bahuvrīhi (attributive), and avyayībhāva (adverbial) — names which are simply labels and do not themselves describe what distinguishes one class from another.",
+    "classification": [
+      {
+        "id": "dvandva",
+        "th": "ทวันทวะ",
+        "en": "Copulative",
+        "short_th": "สมาสเชื่อม — รวมสิ่งที่เท่าเทียมกัน เช่น รามและกฤษณะ"
+      },
+      {
+        "id": "tatpurusa",
+        "th": "ตัตปุรุษะ",
+        "en": "Determinative",
+        "short_th": "สมาสกำหนด — บทต้นจำกัดความหมายของบทหลัง (หัวอยู่ขวา)"
+      },
+      {
+        "id": "bahuvrihi",
+        "th": "พหุวรีหิ",
+        "en": "Attributive/Possessive",
+        "short_th": "สมาสคุณศัพท์ — ทั้งสมาสใช้ขยายสิ่งอื่นที่อยู่นอกสมาส"
+      },
+      {
+        "id": "avyayibhava",
+        "th": "อัพยยีภาวะ",
+        "en": "Adverbial",
+        "short_th": "สมาสกริยาวิเศษณ์ — ทั้งสมาสทำหน้าที่เป็นคำไม่ผันแปร (indeclinable)"
+      }
+    ],
+    "note_th": "ตัตปุรุษะแบ่งย่อยออกเป็น: ตัตปุรุษะแท้ (inflectional), นัญ (negative), กรรมธารย (appositional, รวม ทฺวิคุ), ปราทิ/คติ (prepositional) และอุปปท (upapada) — Kale จัดทุกย่อยนี้ไว้ภายใต้ตัตปุรุษะ",
+    "note_en": "Tatpuruṣa is further divided into six varieties: tatpuruṣa proper (inflectional), nañ-tatpuruṣa (negative), karmadhāraya (appositional, including dvigu), prādi-tatpuruṣa and gati (prepositional), and upapada-tatpuruṣa — Kale places all of these subtypes under tatpuruṣa.",
+    "examples": [],
+    "tags": [
+      "samasa",
+      "overview",
+      "definition"
+    ]
+  },
+  {
+    "id": "samasa.dissolution",
+    "kale_ref": "§181-§184",
+    "title_th": "วิเคราะห์สมาส (วิครห)",
+    "title_en": "Compound Dissolution (Vigraha)",
+    "rule_th": "ทุกสมาสสามารถ 'แยก' (วิครห, vigraha) กลับเป็นวลีที่มีวิภักติครบ คำ vigraha คือกุญแจสำคัญในการเข้าใจสมาส — เมื่อเจอสมาสที่ไม่เข้าใจ ให้ลองแยกกลับเป็นวลี",
+    "rule_en": "Every compound can be 'dissolved' (vigraha) back into a phrase in which the members carry their full case-endings, restating the relation between them by means of the appropriate cases or subordinate clauses. Giving a compound's vigraha is the key to understanding it — when you meet a compound you don't understand, try resolving it back into a phrase to see what relation actually holds between its parts.",
+    "examples": [
+      {
+        "compound": "rājaputraḥ",
+        "vigraha": "rājñaḥ putraḥ",
+        "th": "บุตรของพระราชา",
+        "en": "the king's son",
+        "type": "ตัตปุรุษะ (ฉัฏฐี)"
+      },
+      {
+        "compound": "nīlotpalam",
+        "vigraha": "nīlam utpalam",
+        "th": "บัวสีน้ำเงิน",
+        "en": "a blue lotus",
+        "type": "กรรมธารย"
+      },
+      {
+        "compound": "mahābāhuḥ",
+        "vigraha": "mahān bāhuḥ yasya saḥ",
+        "th": "ผู้ที่มีแขนใหญ่",
+        "en": "one who has mighty arms",
+        "type": "พหุวรีหิ"
+      }
+    ],
+    "tags": [
+      "samasa",
+      "vigraha",
+      "analysis"
+    ]
+  }
+]

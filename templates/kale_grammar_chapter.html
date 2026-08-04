@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block title %}{{ chapter.title_th }} · {{ t('kale_pagetitle') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+{% macro examples_table(examples) %}
+  {% if examples %}
+  <div class="kale-ex-wrap">
+    <table class="kale-ex">
+      <tbody>
+      {% for ex in examples %}
+        <tr>
+          {% if ex.input is defined %}
+          <td class="kale-ex-sa">
+            <span class="iast">{{ ex.input }}</span>
+            <span class="kale-arrow">→</span>
+            <span class="iast">{{ ex.output }}</span>
+          </td>
+          {% elif ex.compound is defined %}
+          <td class="kale-ex-sa">
+            <span class="iast">{{ ex.compound }}</span>
+            {% if ex.vigraha %}<span class="kale-vigraha">({{ ex.vigraha }})</span>{% endif %}
+          </td>
+          {% else %}
+          <td class="kale-ex-sa">{% for k, v in ex.items() if k in ('sanskrit', 'iast') %}<span class="iast">{{ v }}</span> {% endfor %}</td>
+          {% endif %}
+          <td class="kale-ex-th">{{ ex.th if ex.th is defined else '' }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+{% endmacro %}
+
+{% macro sub_block(label, rule_th, examples) %}
+  <div class="kale-sub">
+    {% if label %}<p class="kale-sub-label">{{ label }}</p>{% endif %}
+    {% if rule_th %}<p class="kale-sub-rule">{{ rule_th }}</p>{% endif %}
+    {{ examples_table(examples) }}
+  </div>
+{% endmacro %}
+
+{% macro grammar_card(p) %}
+<article class="kale-card" id="{{ p.id }}">
+  <div class="kale-card-hd">
+    <div>
+      <h3 class="kale-title-th">{{ p.title_th or p.id }}</h3>
+      {% if p.title_en %}<p class="kale-title-en">{{ p.title_en }}</p>{% endif %}
+    </div>
+    {% if p.kale_ref %}<span class="kale-ref">{{ p.kale_ref }}</span>{% endif %}
+  </div>
+  {% if p.sutra %}<p class="kale-sutra"><span class="iast">{{ p.sutra }}</span></p>{% endif %}
+  {% if p.rule_th %}<p class="kale-rule">{{ p.rule_th }}</p>{% endif %}
+  {% if p.formula_iast %}<div class="kale-formula"><span class="iast">{{ p.formula_iast }}</span></div>{% endif %}
+
+  {{ examples_table(p.examples) }}
+
+  {% for c in (p.cases or []) %}
+    {{ sub_block(c.label, c.rule_th, c.examples) }}
+  {% endfor %}
+  {% for s in (p.subtypes or []) %}
+    {{ sub_block((s.th ~ ' (' ~ s.en ~ ')') if s.en else s.th, s.rule_th or s.short_th, s.examples) }}
+  {% endfor %}
+  {% for r in (p.rules or []) %}
+    {{ sub_block(r.label or r.id, r.rule_th, r.examples) }}
+  {% endfor %}
+  {% if p.classification %}
+  <div class="kale-classification">
+    {% for c in p.classification %}
+    <div class="kale-cls-item">
+      <span class="kale-cls-th">{{ c.th }}</span>
+      {% if c.en %}<span class="kale-cls-en">{{ c.en }}</span>{% endif %}
+      {% if c.short_th %}<p class="kale-cls-desc">{{ c.short_th }}</p>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if p.how_to_identify_th %}
+  <div class="kale-howto">
+    <p class="kale-block-label">วิธีจำ</p>
+    <p>{{ p.how_to_identify_th }}</p>
+  </div>
+  {% endif %}
+  {% if p.exceptions %}
+  <div class="kale-exceptions">
+    <p class="kale-block-label">ข้อยกเว้น</p>
+    {% for e in p.exceptions %}
+      <p class="kale-exception-item">
+        {% if e.rule_th %}{{ e.rule_th }}{% endif %}
+      </p>
+      {{ examples_table(e.examples) }}
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if p.note_th %}<p class="kale-note">{{ p.note_th }}</p>{% endif %}
+  {% if p.tags %}
+  <div class="kale-tags">
+    {% for tag in p.tags %}<span class="kale-tag">{{ tag }}</span>{% endfor %}
+  </div>
+  {% endif %}
+</article>
+{% endmacro %}
+
+<div class="wrap kale-page">
+  <p class="kale-crumb"><a href="{{ url_for('hub.grammar_kale') }}">{{ t('kale_pagetitle') }}</a> / {{ chapter.title_th }}</p>
+  <div class="page-head">
+    <h1>{{ chapter.title_th }} <span class="kale-chapter-en">{{ chapter.title_en }}</span></h1>
+    {% if chapter.source %}<p class="lede kale-source">{{ chapter.source }}</p>{% endif %}
+  </div>
+
+  <div class="kale-layout">
+    <nav class="kale-toc">
+      <input type="search" id="kaleSearch" class="kale-search" placeholder="{{ t('kale_search_ph') }}">
+      {% for ch in chapters %}
+        <a href="{{ url_for('hub.grammar_kale_chapter', chapter_key=ch.key) }}"
+           class="kale-toc-ch{{ ' kale-toc-current' if ch.key == chapter.key else '' }}">{{ ch.title_th }}</a>
+      {% endfor %}
+    </nav>
+
+    <div class="kale-content">
+      {% for p in chapter.points %}
+        {{ grammar_card(p) }}
+      {% endfor %}
+
+      <div class="kale-pager">
+        {% if prev_ch %}<a class="kale-pager-prev" href="{{ url_for('hub.grammar_kale_chapter', chapter_key=prev_ch.key) }}">← {{ prev_ch.title_th }}</a>{% else %}<span></span>{% endif %}
+        {% if next_ch %}<a class="kale-pager-next" href="{{ url_for('hub.grammar_kale_chapter', chapter_key=next_ch.key) }}">{{ next_ch.title_th }} →</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.kale-crumb { font-size: .84rem; color: var(--muted); margin: 0 0 .5rem; }
+.kale-crumb a { color: var(--accent); text-decoration: none; }
+.kale-crumb a:hover { text-decoration: underline; }
+.kale-chapter-en { font-size: .8rem; font-weight: 400; font-style: italic; color: var(--muted); margin-left: .6rem; }
+.kale-source { font-size: .82rem; }
+
+.kale-layout { display: grid; grid-template-columns: 220px 1fr; gap: 1.6rem; align-items: start; margin-top: 1.2rem; }
+@media (max-width: 860px) { .kale-layout { grid-template-columns: 1fr; } }
+
+.kale-toc { position: sticky; top: 1rem; display: flex; flex-direction: column; gap: .15rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
+@media (max-width: 860px) { .kale-toc { position: static; max-height: none; flex-direction: row; flex-wrap: wrap; } }
+.kale-search {
+  font-family: var(--sans); font-size: .85rem; padding: .45rem .7rem; margin-bottom: .5rem;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); color: var(--ink);
+  width: 100%;
+}
+.kale-toc-ch { color: var(--ink-soft); text-decoration: none; font-size: .86rem; padding: .3rem .4rem; border-radius: 6px; }
+.kale-toc-ch:hover { color: var(--accent); background: var(--surface); }
+.kale-toc-current { color: var(--accent); font-weight: 700; background: var(--surface); }
+
+.kale-card {
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 1rem 1.2rem 1.2rem; box-shadow: var(--shadow); margin-bottom: 1rem; scroll-margin-top: 5rem;
+}
+.kale-card-hd { display: flex; justify-content: space-between; align-items: flex-start; gap: .7rem; flex-wrap: wrap; }
+.kale-title-th { margin: 0; font-size: 1.1rem; color: var(--ink); font-family: var(--serif-thai); }
+.kale-title-en { margin: .15rem 0 0; font-family: var(--serif-latin); font-style: italic; color: var(--muted); font-size: .88rem; }
+.kale-ref {
+  flex-shrink: 0; background: var(--accent); color: #fff; font-family: var(--serif-latin);
+  font-size: .74rem; padding: .18rem .55rem; border-radius: 999px; white-space: nowrap;
+}
+.kale-sutra {
+  margin: .6rem 0 0; padding: .45rem .7rem; background: var(--surface);
+  border-left: 3px solid var(--accent-2); border-radius: 6px; font-size: .95rem;
+}
+.kale-rule { margin: .7rem 0 0; color: var(--ink-soft); line-height: 1.7; }
+.kale-formula { margin: .7rem 0 0; padding: .5rem .8rem; background: var(--surface); border-radius: 6px; }
+.kale-sub { margin-top: .8rem; padding: .6rem .8rem; background: var(--surface); border-radius: 6px; }
+.kale-sub-label { margin: 0 0 .3rem; font-weight: 700; color: var(--accent-2); font-size: .88rem; }
+.kale-sub-rule { margin: 0 0 .3rem; color: var(--ink-soft); font-size: .92rem; }
+.kale-ex-wrap { overflow-x: auto; }
+table.kale-ex { width: 100%; border-collapse: collapse; margin-top: .55rem; font-size: .92rem; }
+table.kale-ex td { padding: .4rem .6rem; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+table.kale-ex tr:last-child td { border-bottom: none; }
+table.kale-ex tr:nth-child(even) td { background: var(--surface); }
+.kale-ex-sa { white-space: nowrap; }
+.kale-ex-th { color: var(--ink-soft); font-family: var(--serif-thai); }
+.kale-arrow { color: var(--accent); font-weight: 700; padding: 0 .3em; }
+.kale-vigraha { font-size: .9em; color: var(--muted); margin-left: .4em; }
+.kale-classification { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: .6rem; margin-top: .8rem; }
+.kale-cls-item { padding: .5rem .7rem; background: var(--surface); border-radius: 6px; }
+.kale-cls-th { font-weight: 700; color: var(--ink); }
+.kale-cls-en { font-size: .8rem; color: var(--muted); margin-left: .4em; font-style: italic; }
+.kale-cls-desc { margin: .25rem 0 0; font-size: .85rem; color: var(--ink-soft); }
+.kale-howto, .kale-exceptions { margin-top: .8rem; padding: .6rem .8rem; background: var(--surface); border-radius: 6px; border-left: 3px solid var(--st-review); }
+.kale-block-label { margin: 0 0 .3rem; font-size: .74rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; }
+.kale-note { margin-top: .8rem; font-size: .88rem; color: var(--muted); font-style: italic; }
+.kale-tags { margin-top: .7rem; display: flex; flex-wrap: wrap; gap: .35rem; }
+.kale-tag { font-size: .72rem; background: var(--surface); color: var(--accent-2); padding: .1rem .55rem; border-radius: 999px; }
+
+.iast { font-family: var(--serif-latin); }
+.kale-card.kale-hidden { display: none; }
+.kale-pager { display: flex; justify-content: space-between; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px dashed var(--line); }
+.kale-pager a { color: var(--accent); text-decoration: none; font-size: .9rem; }
+.kale-pager a:hover { text-decoration: underline; }
+</style>
+
+<script>
+(function(){
+  var input = document.getElementById('kaleSearch');
+  if (!input) return;
+  input.addEventListener('input', function(){
+    var q = input.value.trim().toLowerCase();
+    document.querySelectorAll('.kale-card').forEach(function(card){
+      var hit = !q || card.textContent.toLowerCase().indexOf(q) !== -1;
+      card.classList.toggle('kale-hidden', !hit);
+    });
+  });
+})();
+</script>
+{% endblock %}

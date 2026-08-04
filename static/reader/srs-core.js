@@ -228,30 +228,59 @@
     });
   }
 
-  /* ---- 全站導航條（靜態頁共用；菜單與 base.html 按登錄態完全一致）---- */
-  var NAV = {   // 登錄後菜單（與 base.html nav 完全同序同標籤，2026-06-22 補齊 搜索/參考/教材/成果/成本/進行中；07-03 補 ⚙偏好設置）
-    zh: [['進度','/dashboard'],['文獻庫','/library'],['閱讀庫','/static/reader/'],['詞典庫','/dictionaries'],
-         ['解析閱讀','/reader'],['語義檢索','/search'],['吠陀','/vedic'],['佛典','/buddhist'],['文法','/grammar'],['參考書','/refs'],['生詞本','/static/reader/srs.html'],
-         ['詞形操練','/static/reader/drill.html'],['泰梵借詞','/loanwords'],['教材','/capsule'],['成果','/achievements'],
-         ['成本','/cost'],['進行中','/roadmap'],['理念','/about']],
-    en: [['Progress','/dashboard'],['Library','/library'],['Reading Library','/static/reader/'],['Dictionaries','/dictionaries'],
-         ['Reader','/reader'],['Search','/search'],['Vedic','/vedic'],['Buddhist','/buddhist'],['Grammar','/grammar'],['Reference','/refs'],['Word bank','/static/reader/srs.html'],
-         ['Drill','/static/reader/drill.html'],['Thai–Skt','/loanwords'],['Lessons','/capsule'],['Achievements','/achievements'],
-         ['Cost','/cost'],['Roadmap','/roadmap'],['About','/about']],
-    th: [['ความคืบหน้า','/dashboard'],['คลังเอกสาร','/library'],['ห้องอ่าน','/static/reader/'],['พจนานุกรม','/dictionaries'],
-         ['อ่านวิเคราะห์','/reader'],['ค้นหา','/search'],['พระเวท','/vedic'],['คัมภีร์พุทธ','/buddhist'],['ไวยากรณ์','/grammar'],['หนังสืออ้างอิง','/refs'],['คลังคำ','/static/reader/srs.html'],
-         ['ฝึกผันรูป','/static/reader/drill.html'],['คำยืมสันสกฤต','/loanwords'],['บทเรียน','/capsule'],['ผลงาน','/achievements'],
-         ['ต้นทุน','/cost'],['แผนงาน','/roadmap'],['แนวคิด','/about']]
+  /* ---- 全站導航條（靜態頁共用；菜單結構與 base.html 的分組下拉完全對齊，260803 隨 base.html
+     的導航重構同步改版——之前是各自維護一份跟 base.html 同步但沒有分組的平鋪清單，
+     260803 那次重構只改了 base.html，這裡忘了跟著改，被抓出來了。）---- */
+  var NAV_TOP = {   // 登錄後：不分組、常駐可見的項目（進度已經是品牌連結，這裡不重複）
+    zh: [], en: [], th: []
   };
-  var NAV_ANON = {  // 未登錄菜單（同 base.html else 分支）
-    zh: [['閱讀庫','/static/reader/'],['生詞本','/static/reader/srs.html'],['引用與致謝','/credits'],['登錄','/login'],['註冊','/register']],
-    en: [['Reading Library','/static/reader/'],['Word bank','/static/reader/srs.html'],['Cite & Credits','/credits'],['Sign in','/login'],['Register','/register']],
-    th: [['ห้องอ่าน','/static/reader/'],['คลังคำ','/static/reader/srs.html'],['การอ้างอิงและกิตติกรรม','/credits'],['เข้าสู่ระบบ','/login'],['ลงทะเบียน','/register']]
+  var NAV_GROUPS = [   // 分組下拉，順序/內容對齊 base.html 的 文獻與研究工具/學習練習/關於本站
+    { key: 'research',
+      label: { zh: '文獻與研究工具', en: 'Library & Research', th: 'คลังเอกสารและเครื่องมือวิจัย' },
+      items: {
+        zh: [['文獻庫','/library'],['詞典庫','/dictionaries'],['解析閱讀','/reader'],['語義檢索','/search'],
+             ['Vidyut 斷詞','/vidyut'],['泰梵借詞','/loanwords'],['吠陀','/vedic'],['佛典','/buddhist'],['文法','/grammar'],['工具介紹','/tools']],
+        en: [['Library','/library'],['Dictionaries','/dictionaries'],['Reader','/reader'],['Search','/search'],
+             ['Vidyut','/vidyut'],['Thai–Skt','/loanwords'],['Vedic','/vedic'],['Buddhist','/buddhist'],['Grammar','/grammar'],['Study Tools','/tools']],
+        th: [['คลังเอกสาร','/library'],['พจนานุกรม','/dictionaries'],['อ่านวิเคราะห์','/reader'],['ค้นหา','/search'],
+             ['Vidyut','/vidyut'],['คำยืมสันสกฤต','/loanwords'],['พระเวท','/vedic'],['คัมภีร์พุทธ','/buddhist'],['ไวยากรณ์','/grammar'],['เครื่องมือศึกษา','/tools']]
+      } },
+    { key: 'learn',
+      label: { zh: '學習練習', en: 'Learn & Practice', th: 'เรียนและฝึกฝน' },
+      items: {
+        zh: [['梵語學堂','/learn/'],['口語梵語課','/spoken'],['膠囊庫','/capsule'],['閱讀庫','/static/reader/'],
+             ['生詞本','/static/reader/srs.html'],['詞形操練','/static/reader/drill.html']],
+        en: [['Learn','/learn/en/'],['Spoken Sanskrit','/spoken'],['Capsules','/capsule'],['Reading Library','/static/reader/'],
+             ['Word bank','/static/reader/srs.html'],['Drill','/static/reader/drill.html']],
+        th: [['เรียนสันสกฤต','/learn/th/'],['สันสกฤตภาษาพูด','/spoken'],['บทเรียน','/capsule'],['ห้องอ่าน','/static/reader/'],
+             ['คลังคำ','/static/reader/srs.html'],['ฝึกผันรูป','/static/reader/drill.html']]
+      } },
+    { key: 'about',
+      label: { zh: '關於本站', en: 'About This Site', th: 'เกี่ยวกับเว็บนี้' },
+      items: {
+        zh: [['成果','/achievements'],['成本','/cost'],['進行中','/roadmap'],['理念','/about'],['留言板','/contact'],['AI','/ai-demo']],
+        en: [['Achievements','/achievements'],['Cost','/cost'],['Roadmap','/roadmap'],['About','/about'],['Contact','/contact'],['AI','/ai-demo']],
+        th: [['ผลงาน','/achievements'],['ต้นทุน','/cost'],['แผนงาน','/roadmap'],['แนวคิด','/about'],['กระดานข้อความ','/contact'],['AI','/ai-demo']]
+      } }
+  ];
+  var NAV_ANON = {  // 未登錄菜單（同 base.html else 分支；AI 展示頁 260803 起需要登入，不放在這裡）
+    zh: [['梵語學堂','/learn/'],['工具介紹','/tools'],['閱讀庫','/static/reader/'],['生詞本','/static/reader/srs.html'],['引用與致謝','/credits'],['登錄','/login'],['註冊','/register']],
+    en: [['Learn','/learn/en/'],['Study Tools','/tools'],['Reading Library','/static/reader/'],['Word bank','/static/reader/srs.html'],['Cite & Credits','/credits'],['Sign in','/login'],['Register','/register']],
+    th: [['เรียนสันสกฤต','/learn/th/'],['เครื่องมือศึกษา','/tools'],['ห้องอ่าน','/static/reader/'],['คลังคำ','/static/reader/srs.html'],['การอ้างอิงและกิตติกรรม','/credits'],['เข้าสู่ระบบ','/login'],['ลงทะเบียน','/register']]
   };
-  var NAV_ADMIN = { zh: '管理', en: 'Admin', th: 'จัดการ' };
+  var NAV_ADMIN_GROUP = {
+    label: { zh: '管理', en: 'Admin', th: 'จัดการ' },
+    items: {
+      zh: [['管理','/admin/'],['內容狀態','/reports/content'],['參考書','/refs']],
+      en: [['Admin','/admin/'],['Content status','/reports/content'],['Reference','/refs']],
+      th: [['จัดการ','/admin/'],['สถานะเนื้อหา','/reports/content'],['หนังสืออ้างอิง','/refs']]
+    }
+  };
+  var NAV_MYCONTENT = { zh: '我的內容', en: 'My Content', th: 'เนื้อหาของฉัน' };
+  var NAV_MESSAGES = { zh: '訊息', en: 'Messages', th: 'ข้อความ' };
   var NAV_PREFS = { zh: '偏好設置', en: 'Preferences', th: 'ตั้งค่า' };
   var NAV_LOGOUT = { zh: '登出', en: 'Log out', th: 'ออกจากระบบ' };
-  function whoCached() { return load('srsv1.who', { auth: false, admin: false, name: null }); }
+  function whoCached() { return load('srsv1.who', { auth: false, admin: false, name: null, unread: 0 }); }
   function whoRefresh(cb) {
     fetch('/api/whoami', { headers: { Accept: 'application/json' } })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })
@@ -290,7 +319,20 @@
         '#srsnav .snv-who{font-size:.9rem;color:#7A715F;white-space:nowrap}' +
         '#srsnav .snv-out{font-size:.85rem;color:#7A715F}' +
         '@media (max-width:1279px){#srsnav .snv-who{display:none}}' +
-        '@media (max-width:1080px){#srsnav .snv-sub{display:none}}';
+        '@media (max-width:1080px){#srsnav .snv-sub{display:none}}' +
+        /* 分組下拉：跟 site.css 的 .nav-group 同一套寫法(padding-top 撐留白，不用
+           margin-top，避免滑鼠從按鈕移到選單途中掉進死區、選單提前收起的 bug）。*/
+        '#srsnav .snv-group{position:relative}' +
+        '#srsnav .snv-toggle{background:none;border:0;padding:0;margin:0;cursor:pointer;font:inherit;font-size:.9rem;color:#4A4337}' +
+        '#srsnav .snv-toggle::after{content:" ▾";font-size:.75em;opacity:.7}' +
+        '#srsnav .snv-toggle.on{color:#6E2B2B;font-weight:600}' +
+        '#srsnav .snv-dd{display:none;position:absolute;top:100%;left:0;padding-top:.5rem;min-width:180px;z-index:20}' +
+        '#srsnav .snv-dd-inner{background:#FFFDF7;border:1px solid #E2D7C0;border-radius:10px;' +
+          'box-shadow:0 1px 2px rgba(60,46,24,.06),0 6px 18px rgba(60,46,24,.06);padding:.5rem 0}' +
+        '#srsnav .snv-dd a{display:block;padding:.38rem 1rem;font-size:.88rem}' +
+        '#srsnav .snv-dd a:hover{background:#FBF6EB}' +
+        '#srsnav .snv-group:hover .snv-dd,#srsnav .snv-group:focus-within .snv-dd,#srsnav .snv-group.open .snv-dd{display:block}' +
+        '#srsnav .snv-badge{margin-left:.3rem;padding:.05rem .4rem;font-size:.68rem;border-radius:99px;background:#f6ecd5;color:#8a6d1a;border:1px solid #ecd9ad}';
       document.head.appendChild(st);
     }
     var old = document.getElementById('srsnav');
@@ -318,19 +360,50 @@
     bar.appendChild(lb);
     var nav = document.createElement('nav');
     var who = whoCached();
-    var items = (who.auth ? NAV : NAV_ANON)[ui] || (who.auth ? NAV : NAV_ANON).zh;
-    items.forEach(function (it) {
+
+    function mkLink(label, href) {
       var a = document.createElement('a');
-      a.href = it[1]; a.textContent = it[0];
-      if (it[1] === activeHref) a.className = 'on';
-      nav.appendChild(a);
-    });
+      a.href = href; a.textContent = label;
+      if (href === activeHref) a.className = 'on';
+      return a;
+    }
+    function mkGroup(groupDef, itemsByLang) {
+      var anyOn = itemsByLang.some(function (it) { return it[1] === activeHref; });
+      var g = document.createElement('div');
+      g.className = 'snv-group';
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'snv-toggle' + (anyOn ? ' on' : '');
+      btn.textContent = groupDef.label[ui] || groupDef.label.zh;
+      var dd = document.createElement('div');
+      dd.className = 'snv-dd';
+      var inner = document.createElement('div');
+      inner.className = 'snv-dd-inner';
+      itemsByLang.forEach(function (it) { inner.appendChild(mkLink(it[0], it[1])); });
+      dd.appendChild(inner);
+      g.appendChild(btn); g.appendChild(dd);
+      btn.addEventListener('click', function (e) {
+        var wasOpen = g.classList.contains('open');
+        document.querySelectorAll('#srsnav .snv-group.open').forEach(function (o) { o.classList.remove('open'); });
+        if (!wasOpen) { g.classList.add('open'); e.stopPropagation(); }
+      });
+      return g;
+    }
+
     if (who.auth) {
+      NAV_GROUPS.forEach(function (grp) {
+        nav.appendChild(mkGroup(grp, grp.items[ui] || grp.items.zh));
+      });
       if (who.admin) {
-        var ad = document.createElement('a');
-        ad.href = '/admin/'; ad.textContent = NAV_ADMIN[ui] || NAV_ADMIN.zh;
-        nav.appendChild(ad);
+        nav.appendChild(mkGroup(NAV_ADMIN_GROUP, NAV_ADMIN_GROUP.items[ui] || NAV_ADMIN_GROUP.items.zh));
       }
+      nav.appendChild(mkLink(NAV_MYCONTENT[ui] || NAV_MYCONTENT.zh, '/me'));
+      var msgLink = mkLink(NAV_MESSAGES[ui] || NAV_MESSAGES.zh, '/messages');
+      if (who.unread) {
+        var b = document.createElement('span');
+        b.className = 'snv-badge'; b.textContent = who.unread;
+        msgLink.appendChild(b);
+      }
+      nav.appendChild(msgLink);
       var pf = document.createElement('a');
       pf.href = '/preferences'; pf.textContent = '⚙';
       pf.title = NAV_PREFS[ui] || NAV_PREFS.zh;
@@ -349,7 +422,13 @@
         document.body.appendChild(f); f.submit();
       };
       nav.appendChild(lo);
+    } else {
+      var items = NAV_ANON[ui] || NAV_ANON.zh;
+      items.forEach(function (it) { nav.appendChild(mkLink(it[0], it[1])); });
     }
+    document.addEventListener('click', function () {
+      document.querySelectorAll('#srsnav .snv-group.open').forEach(function (o) { o.classList.remove('open'); });
+    });
     bar.appendChild(nav);
     hd.appendChild(bar);
     root.appendChild(hd);

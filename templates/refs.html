@@ -75,7 +75,7 @@ async function doRefs(ev){
     const book = document.getElementById('rbook').value;
     const r = await fetch(`/api/refs-search?q=${encodeURIComponent(q)}&book=${encodeURIComponent(book)}`);
     const data = await r.json();
-    if(data.error){ document.getElementById('rstatus').textContent = data.error; }
+    if(data.error){ document.getElementById('rstatus').textContent = '{{ t("refs_err") }}'; }
     else render(data);
   }catch(e){
     document.getElementById('rstatus').textContent = '{{ t("refs_err") }}';

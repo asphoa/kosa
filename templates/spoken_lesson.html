@@ -48,20 +48,20 @@
 <style>
 .sp-wrap{max-width:900px}
 .sp-nav{display:flex;justify-content:space-between;margin-top:.5rem;font-size:.9rem}
-.sp-nav a{color:#6E2B2B;text-decoration:none}
+.sp-nav a{color:var(--accent);text-decoration:none}
 .sp-player-wrap{position:relative;width:100%;padding-top:56.25%;margin-top:1rem;background:#000;border-radius:6px;overflow:hidden}
 .sp-player-wrap iframe,#yt-player{position:absolute;top:0;left:0;width:100%;height:100%}
 .sp-toggles{display:flex;gap:1.2rem;margin-top:.9rem;font-size:.9rem;color:#6A6152}
 .sp-toggles label{cursor:pointer;user-select:none}
 .sp-toggles input{margin-right:.3rem;vertical-align:middle}
-.sp-cues{margin-top:1.2rem;max-height:60vh;overflow-y:auto;border:1px solid #E2D7C0;border-radius:6px;padding:.4rem 0}
+.sp-cues{margin-top:1.2rem;max-height:60vh;overflow-y:auto;border:1px solid var(--line);border-radius:6px;padding:.4rem 0}
 .sp-cue{padding:.55rem 1rem;border-left:3px solid transparent;cursor:pointer}
 .sp-cue:hover{background:#FBF8F2}
-.sp-cue.active{border-left-color:#6E2B2B;background:#FBF4E8}
-.sp-cue .sp-sa{font-family:"Gentium Plus",Georgia,serif;font-size:1.1rem;line-height:1.5;color:#2E2A23}
-.sp-cue .sp-hi{font-family:"Gentium Plus",Georgia,serif;font-size:1.05rem;line-height:1.5;color:#2E2A23}
+.sp-cue.active{border-left-color:var(--accent);background:#FBF4E8}
+.sp-cue .sp-sa{font-family:"Gentium Plus",Georgia,serif;font-size:1.1rem;line-height:1.5;color:var(--ink)}
+.sp-cue .sp-hi{font-family:"Gentium Plus",Georgia,serif;font-size:1.05rem;line-height:1.5;color:var(--ink)}
 .sp-cue .sp-th{font-family:"Noto Serif Thai","Noto Sans Thai","Sarabun",serif;font-size:.98rem;line-height:1.6;color:#41506E;margin-top:.1rem}
-.sp-cue .sp-en{font-size:.92rem;line-height:1.55;color:#7A715F;margin-top:.08rem}
+.sp-cue .sp-en{font-size:.92rem;line-height:1.55;color:var(--muted);margin-top:.08rem}
 .sp-cues.hide-th .sp-th{display:none}
 .sp-cues.hide-en .sp-en{display:none}
 .sp-tag{font-size:.7rem;color:#B0A488;margin-right:.4rem}

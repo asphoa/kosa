@@ -1,0 +1,262 @@
+[
+  {
+    "id": "verb.past.lit_perfect",
+    "kale_ref": "§487-§527",
+    "title_th": "ลิฏ (Perfect) — การซ้อนพยางค์และรูปหนัก-เบา",
+    "title_en": "Liṭ (Perfect): Reduplication and Strong/Weak Patterns",
+    "rule_th": "ตามหลักดั้งเดิม ลิฏ ใช้เล่าเหตุการณ์ในอดีตที่ผู้พูดไม่ได้ประสบเอง (ต่างจากลง/ลุงที่เล่าเหตุการณ์ที่ประสบเอง) แต่ในร้อยแก้วคลาสสิกมักใช้เป็นเพียงอดีตกาลธรรมดาอีกแบบหนึ่ง มี 2 ชนิด: (1) ลิฏซ้อนพยางค์ (Reduplicative Perfect) — ใช้กับธาตุพยางค์เดียวส่วนใหญ่ ซ้อนพยางค์ต้นแล้วต่อวิภักติลิฏเฉพาะ (คนละชุดกับปัจจุบัน/อดีตไม่ไกล) รูปหนัก (มักเป็นวฤทธิ ไม่ใช่แค่คุณ) ในปรัสไมบทเอกพจน์ รูปเบาที่อื่น; (2) ลิฏอ้อม (Periphrastic Perfect) — ใช้กับธาตุหลายพยางค์ (คณะ 10, เหตุกรรตุ, สันนันตะ, นามธาตุ ฯลฯ) และธาตุอื่นอีกไม่กี่ตัว โดยเติม -ām ต่อธาตุ แล้วต่อด้วยรูปลิฏของ kṛ/as/bhū เป็นกริยาช่วย",
+    "rule_en": "According to the traditional rule, liṭ narrates a past event the speaker did not personally witness (unlike laṅ/luṅ, which narrate events witnessed at first hand), but in classical prose it is usually just another ordinary past tense. There are two kinds: (1) the Reduplicative Perfect — used with most monosyllabic roots, reduplicating the first syllable and taking a special set of endings distinct from those of the present/imperfect, with the strong grade (usually vṛddhi, not merely guṇa) in the parasmaipada singular and the weak grade elsewhere; (2) the Periphrastic Perfect — used with polysyllabic roots (class 10, causatives, desideratives, denominatives, etc.) and a few other roots, formed by adding -ām to the root and then the perfect forms of kṛ/as/bhū as an auxiliary verb.",
+    "examples": [
+      {
+        "input": "kṛ (ทำ, ซ้อน ca-kṛ)",
+        "input_en": "kṛ ('to do', reduplicated ca-kṛ)",
+        "output": "cakāra",
+        "th": "เขาทำแล้ว (วฤทธิใน 3 เอกพจน์)",
+        "en": "he did/made (vṛddhi in the 3rd singular)"
+      },
+      {
+        "input": "bhū (เป็น/มี, ซ้อน ba-bhū)",
+        "input_en": "bhū ('to be/have', reduplicated ba-bhū)",
+        "output": "babhūva",
+        "th": "เขาเป็น/มีแล้ว (รูปที่มีชื่อเสียงที่สุดในวรรณคดีสันสกฤต)",
+        "en": "he was/became (the most famous form in Sanskrit literature)"
+      },
+      {
+        "input": "paṭh (อ่าน/ท่อง, ซ้อน pa-paṭh)",
+        "input_en": "paṭh ('to read/recite', reduplicated pa-paṭh)",
+        "output": "papāṭha",
+        "th": "เขาอ่าน/ท่องแล้ว",
+        "en": "he read/recited"
+      },
+      {
+        "input": "cint (คิด, คณะ 10 — หลายพยางค์)",
+        "input_en": "cint ('to think', class 10 — polysyllabic)",
+        "output": "cintayām āsa",
+        "th": "เขาคิดแล้ว (ลิฏอ้อม เพราะธาตุหลายพยางค์)",
+        "en": "he thought (periphrastic perfect, because the root is polysyllabic)"
+      }
+    ],
+    "note_th": "การซ้อนพยางค์ในลิฏใช้กลไกเดียวกับที่สร้างก้านคณะ 3 (ดู present_system.json): เอาพยัญชนะต้น+สระแรกของธาตุมาซ้อน มักลดทอนกลุ่มพยัญชนะและเปลี่ยนเสียงธนิต/เพดานในพยางค์ที่ซ้อน (เช่น kṛ→ca-kāra, k เปลี่ยนเป็น c ในพยางค์ซ้อน)",
+    "note_en": "The reduplication used in liṭ employs the same mechanism that forms the class-3 present stem (see present_system.json): the root's initial consonant plus its first vowel is doubled, generally with the consonant cluster simplified and aspirates/palatals altered in the reduplicated syllable (e.g. kṛ→ca-kāra, where k becomes c in the reduplicated syllable).",
+    "tags": [
+      "verb",
+      "past-future",
+      "lit",
+      "perfect",
+      "reduplication"
+    ]
+  },
+  {
+    "id": "verb.past.lun_aorist",
+    "kale_ref": "§529-§534",
+    "title_th": "ลุง (Aorist) — 7 รูปแบบ, รูปแบบที่พบบ่อยที่สุด",
+    "title_en": "Luṅ (Aorist): The 7 Varieties, Most Common Patterns",
+    "rule_th": "ลุง คืออดีตกาลทั่วไปที่ใกล้เคียง 'อดีตกาลธรรมดา' ของภาษาตะวันตกที่สุด สร้างแบบเดียวกับลงคือมี augment 'อ' นำหน้า บวกเครื่องหมายเฉพาะของลุงอีกชั้นหนึ่งระหว่างธาตุกับวิภักติ ธรรมเนียมไวยากรณ์ (รวมถึง Kale) แบ่งลุงออกเป็น 7 'รูปแบบ' (variety) แต่ในทางปฏิบัติมี 3-4 รูปแบบหลักที่ผู้อ่านจะพบบ่อยที่สุด ส่วนที่เหลือพบน้อยกว่ามาก",
+    "rule_en": "Luṅ is the general past tense, the closest Sanskrit equivalent to the simple past of Western languages. It is formed like laṅ, with the augment a- prefixed, plus a further marker particular to luṅ between root and ending. Grammatical tradition (including Kale) divides luṅ into seven 'varieties', but in practice there are three or four principal varieties that a reader will meet most often — the rest are considerably rarer.",
+    "subtypes": [
+      {
+        "title_th": "รูปแบบราก (root aorist) — ไม่มีเครื่องหมายเพิ่มเลย ต่อวิภักติตรงกับธาตุ",
+        "title_en": "root aorist — no added marker at all; endings attached directly to the root",
+        "rule_th": "พบมากกับธาตุลงท้าย ā (dā, sthā, dhā) และ bhū",
+        "rule_en": "Common with roots ending in ā (dā, sthā, dhā) and with bhū",
+        "examples": [
+          {
+            "input": "dā (ให้)",
+            "output": "adāt",
+            "th": "เขาให้แล้ว",
+            "en": "he gave"
+          },
+          {
+            "input": "bhū (เป็น/มี)",
+            "output": "abhūt",
+            "th": "เขาเป็น/มีแล้ว (พบบ่อยมากในการเล่าเรื่อง)",
+            "en": "he was/became (very common in narrative)"
+          }
+        ]
+      },
+      {
+        "title_th": "รูปแบบเติม -อ- (thematic a-aorist) — หน้าตาเหมือนอดีตไม่ไกลของคณะ 6",
+        "title_en": "thematic a-aorist — resembles the imperfect of class 6",
+        "rule_th": "พบมากกับธาตุเช่น gam, pat, sic",
+        "rule_en": "Common with roots such as gam, pat, sic",
+        "examples": [
+          {
+            "input": "gam (ไป)",
+            "output": "agamat",
+            "th": "เขาไปแล้ว",
+            "en": "he went"
+          },
+          {
+            "input": "pat (ตก)",
+            "output": "apatat",
+            "th": "เขาตกแล้ว",
+            "en": "he fell"
+          }
+        ]
+      },
+      {
+        "title_th": "รูปแบบซิบิแลนท์ -อิษ- (iṣ-aorist) — พบบ่อยที่สุดในบรรดารูปแบบซิบิแลนท์ทั้งหมด",
+        "title_en": "sibilant iṣ-aorist — the most common of the sibilant varieties",
+        "rule_th": "ธาตุ (มักเป็นวฤทธิ) + iṣ + วิภักติ",
+        "rule_en": "root (usually vṛddhi grade) + iṣ + ending",
+        "examples": [
+          {
+            "input": "kṛ (ทำ)",
+            "output": "akārṣīt",
+            "th": "เขาทำแล้ว (ตัวอย่างคลาสสิกที่พบในตำราไวยากรณ์แทบทุกเล่ม)",
+            "en": "he did/made (the classic example found in nearly every grammar)"
+          }
+        ]
+      },
+      {
+        "title_th": "รูปแบบซ้อนพยางค์ (reduplicated aorist) — พบเกือบเฉพาะกับกริยาเหตุกรรตุ (causative)",
+        "title_en": "reduplicated aorist — found almost only with causative verbs",
+        "rule_th": "ซ้อนพยางค์ต้น + augment + วิภักติ บนก้านเหตุกรรตุ",
+        "rule_en": "reduplication of the first syllable + augment + ending, on the causative stem",
+        "examples": [
+          {
+            "input": "jan (เกิด) → เหตุกรรตุ janayati",
+            "output": "ajījanat",
+            "th": "เขาทำให้เกิดขึ้นแล้ว",
+            "en": "he caused to be born"
+          }
+        ]
+      }
+    ],
+    "note_th": "อีก 3 รูปแบบที่เหลือ (siṣ-aorist, sa-aorist และรูปแบบซิบิแลนท์ย่อยอื่น) พบน้อยมากในร้อยแก้วทั่วไป จำกัดอยู่กับธาตุบางกลุ่มเท่านั้น — ระดับผู้อ่านยังไม่จำเป็นต้องจำรูปแบบเหล่านี้ เจอเมื่อไรค่อยเปิดพจนานุกรม",
+    "note_en": "The remaining three varieties (the siṣ-aorist, the sa-aorist, and other minor sibilant types) are quite rare in ordinary prose and are confined to a limited set of roots — a reader does not yet need to memorise them; consult the dictionary when one is met.",
+    "tags": [
+      "verb",
+      "past-future",
+      "lun",
+      "aorist",
+      "seven-varieties",
+      "important"
+    ]
+  },
+  {
+    "id": "verb.past.lrt_simple_future",
+    "kale_ref": "§468-§484",
+    "title_th": "ลฤฏ (Simple/2nd Future) — -อิษฺย-/-สฺย- + วิภักติปัจจุบัน",
+    "title_en": "Lṛṭ (Simple Future): -iṣya-/-sya- Formation",
+    "rule_th": "ลฤฏ คืออนาคตกาลทั่วไป/ธรรมดา ('จะทำ X') สร้างโดยเติม -iṣya- (ธาตุเสฏ คือธาตุที่ต้องมี iṭ augment) หรือ -sya- เฉยๆ (ธาตุอนิฏ) เข้ากับธาตุ (มักเป็นรูปคุณ) แล้วต่อวิภักติชุดเดียวกับลฏ (ปัจจุบัน) — เมื่อเจอ -iṣya-/-sya- อยู่หน้าวิภักติที่หน้าตาเหมือนปัจจุบันกาล ให้รู้ทันทีว่าเป็นอนาคต",
+    "rule_en": "Lṛṭ is the general future tense ('will do X'), formed by adding -iṣya- (for seṭ roots, i.e. roots that require the iṭ augment) or plain -sya- (for aniṭ roots) to the root (usually in the guṇa grade), and then attaching the same set of endings used in laṭ (the present) — whenever -iṣya-/-sya- appears before endings that look like the present tense, it marks the future at a glance.",
+    "examples": [
+      {
+        "input": "kṛ (ทำ, เสฏ)",
+        "input_en": "kṛ ('to do', seṭ)",
+        "output": "kariṣyati",
+        "th": "เขาจะทำ",
+        "en": "he will do/make"
+      },
+      {
+        "input": "gam (ไป, เสฏ)",
+        "input_en": "gam ('to go', seṭ)",
+        "output": "gamiṣyati",
+        "th": "เขาจะไป",
+        "en": "he will go"
+      },
+      {
+        "input": "bhū (เป็น/มี, เสฏ)",
+        "input_en": "bhū ('to be/have', seṭ)",
+        "output": "bhaviṣyati",
+        "th": "เขาจะเป็น/มี",
+        "en": "he will be/become"
+      },
+      {
+        "input": "dā (ให้, อนิฏ)",
+        "input_en": "dā ('to give', aniṭ)",
+        "output": "dāsyati",
+        "th": "เขาจะให้ (ไม่มี iṣ เพราะรากลงท้ายสระเสียงยาว)",
+        "en": "he will give (no iṣ, since the root ends in a long vowel)"
+      },
+      {
+        "input": "dṛś (เห็น, อนิฏ)",
+        "input_en": "dṛś ('to see', aniṭ)",
+        "output": "drakṣyati",
+        "th": "เขาจะเห็น",
+        "en": "he will see"
+      }
+    ],
+    "note_th": "ว่าธาตุตัวไหนเป็นเสฏ (ต้อง iṭ) หรืออนิฏ (ไม่ต้อง) เป็นข้อมูลศัพท์ที่พจนานุกรมมักกำกับไว้ — กฎ iṭ augment ตัวเดียวกันนี้ใช้ทั้งกับลฤฏ ลุฏ (periphrastic future) และสันนันตะ (desiderative) ในรูปแบบคล้ายกัน",
+    "note_en": "Whether a given root is seṭ (needs iṭ) or aniṭ (does not) is a lexical fact usually marked in dictionaries — the same iṭ-augment rule applies, in a similar way, to both lṛṭ, luṭ (the periphrastic future) and the desiderative (see verbs/derived.json).",
+    "tags": [
+      "verb",
+      "past-future",
+      "lrt",
+      "simple-future",
+      "iss-sya"
+    ]
+  },
+  {
+    "id": "verb.past.lrn_conditional",
+    "kale_ref": "§482-§484",
+    "title_th": "ลฤง (Conditional) — หายาก, augment + ก้านอนาคต + วิภักติที่สอง",
+    "title_en": "Lṛṅ (Conditional): Rare, Augment + Future Stem + Secondary Endings",
+    "rule_th": "ลฤง แปลว่า 'คงจะได้ทำแล้ว (ถ้า...)' เป็นประโยคเงื่อนไขที่ไม่เป็นจริง (counterfactual) พบน้อยกว่าลการอื่นในร้อยแก้วคลาสสิกมาก สร้างโดยรวม augment 'อ' (แบบเดียวกับลง/ลุง) เข้ากับก้านอนาคตตัวเดียวกับลฤฏ (-iṣya-/-sya-) แล้วต่อวิภักติชุด secondary (แบบเดียวกับลง ไม่ใช่ primary) — พูดง่ายๆ คือ 'ลงของก้านอนาคต'",
+    "rule_en": "Lṛṅ means 'would have done (if...)' — a counterfactual conditional. It is much rarer than the other lakāras in classical prose. It is formed by adding the augment a- (as in laṅ/luṅ) to the same future stem used for lṛṭ (-iṣya-/-sya-), and then attaching the secondary set of endings (the same set used in laṅ, not the primary set) — in short, 'laṅ built on the future stem'.",
+    "examples": [
+      {
+        "input": "kṛ (ทำ) — ก้านอนาคต kariṣya- + augment",
+        "input_en": "kṛ ('to do') — future stem kariṣya- + augment",
+        "output": "akariṣyat",
+        "th": "เขาคงจะทำแล้ว (ถ้า...)",
+        "en": "he would have done (if...)"
+      },
+      {
+        "input": "gam (ไป) — ก้านอนาคต gamiṣya- + augment",
+        "input_en": "gam ('to go') — future stem gamiṣya- + augment",
+        "output": "agamiṣyat",
+        "th": "เขาคงจะไปแล้ว (ถ้า...)",
+        "en": "he would have gone (if...)"
+      }
+    ],
+    "note_th": "มักปรากฏคู่กันในประโยค 'ถ้า...ก็คงจะ...' โดยใช้ลฤงทั้งสองประโยค (yadi + ลฤง, ... + ลฤง) — เพราะพบน้อย เห็น augment+iṣya/sya+วิภักติที่สอง ให้จำรูปแบบรวมนี้ไว้เป็นชุดเดียวดีกว่าพยายามท่องแยก",
+    "note_en": "It usually appears in pairs within a sentence meaning 'if...then...', using lṛṅ in both clauses (yadi + lṛṅ, ... + lṛṅ) — because it is rare, it is more useful to memorise the whole combination augment+iṣya/sya+secondary-ending as a single pattern than to try to learn its parts separately.",
+    "tags": [
+      "verb",
+      "past-future",
+      "lrn",
+      "conditional",
+      "rare"
+    ]
+  },
+  {
+    "id": "verb.past.lut_periphrastic_future",
+    "kale_ref": "§468-§471",
+    "title_th": "ลุฏ (Periphrastic/1st Future) — คำนามผู้กระทำ + as",
+    "title_en": "Luṭ (Periphrastic Future): Agent-Noun + Forms of \"as\"",
+    "rule_th": "ลุฏ (ที่ Kale เรียกว่า 'อนาคตที่ 1' ต่างจากลฤฏที่เรียกว่า 'อนาคตที่ 2') สร้างต่างจากลฤฏโดยสิ้นเชิง: ใช้คำนามผู้กระทำลงท้าย -tṛ (ปัจจัยเดียวกับที่สร้างคำนามแบบ '-er/-or' ในภาษาอังกฤษ) เป็นตัวกริยาบุรุษที่ 3 ตรงๆ (ผันตามเพศประธาน) ส่วนบุรุษที่ 1/2 เติมรูปย่อของ as ('เป็น') ต่อท้ายคำนามนี้อีกที ตามประเพณีลุฏหมายถึงอนาคตที่แน่นอน/ไกลกว่า ส่วนลฤฏหมายถึงอนาคตทั่วไป แต่ในทางปฏิบัติลฤฏพบบ่อยกว่ามาก ลุฏค่อนข้างหายากในร้อยแก้วทั่วไป",
+    "rule_en": "Luṭ (which Kale calls the 'First Future', as distinct from lṛṭ, the 'Second Future') is formed quite differently from lṛṭ: it uses the agent noun in -tṛ (the same affix that forms English '-er/-or' nouns) directly as the third-person verb form (agreeing in gender with the subject), while the first and second persons attach a shortened form of as ('to be') after this noun. By tradition luṭ denotes a more definite or more distant future, and lṛṭ a general future, but in practice lṛṭ is far more common; luṭ is fairly rare in ordinary prose.",
+    "examples": [
+      {
+        "input": "kṛ (ทำ) — 3 เอกพจน์ (ปุงลิงค์)",
+        "input_en": "kṛ ('to do') — 3rd singular (masculine)",
+        "output": "kartā",
+        "th": "เขาจะทำ (ตามตัวอักษร 'เขาเป็นผู้ทำ')",
+        "en": "he will do (literally 'he is the doer')"
+      },
+      {
+        "input": "kṛ (ทำ) — 1 เอกพจน์",
+        "input_en": "kṛ ('to do') — 1st singular",
+        "output": "kartāsmi",
+        "th": "ข้าพเจ้าจะทำ (kartā + asmi 'ข้าพเจ้าเป็น')",
+        "en": "I will do (kartā + asmi 'I am')"
+      },
+      {
+        "input": "gam (ไป) — 2 เอกพจน์",
+        "input_en": "gam ('to go') — 2nd singular",
+        "output": "gantāsi",
+        "th": "ท่านจะไป",
+        "en": "you will go"
+      }
+    ],
+    "tags": [
+      "verb",
+      "past-future",
+      "lut",
+      "periphrastic-future",
+      "rare"
+    ]
+  }
+]

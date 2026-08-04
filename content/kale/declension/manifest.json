@@ -1,0 +1,40 @@
+{
+  "chapter": "III-V",
+  "title_en": "Declension: Nouns, Pronouns, and Numerals",
+  "title_th": "การผันนาม สรรพนาม และสังขยา",
+  "source": "M.R. Kale, A Higher Sanskrit Grammar, 7th ed. 1931, §51-§129 (Ch. III, Subanta/Declension), §130-§158 (Ch. IV, Pronouns), §159-§170 (Ch. V, Numerals)",
+  "sections": [
+    {
+      "id": "overview",
+      "title_th": "ภาพรวมระบบวิภักติ",
+      "title_en": "Overview of the Case System",
+      "file": "overview.json",
+      "kale_range": "§51-§60"
+    },
+    {
+      "id": "stems",
+      "title_th": "กฎการผันตามชนิดฐาน",
+      "title_en": "Stem-type Declension Rules",
+      "file": "stems.json",
+      "kale_range": "§61-§129"
+    },
+    {
+      "id": "pronouns",
+      "title_th": "สรรพนาม",
+      "title_en": "Pronouns",
+      "file": "pronouns.json",
+      "kale_range": "§132-§153"
+    },
+    {
+      "id": "numerals",
+      "title_th": "สังขยา",
+      "title_en": "Numerals",
+      "file": "numerals.json",
+      "kale_range": "§159-§170"
+    }
+  ],
+  "terminology": "../terminology.json",
+  "note_th": "บทนี้ครอบคลุมกฎสำคัญของการผันนาม สรรพนาม และสังขยา แต่ไม่รวมตารางผันคำแบบเต็ม (paradigm tables) เนื่องจากแพลตฟอร์ม kosa มีระบบตารางผันคำของตนเองอยู่แล้ว — เนื้อหาที่นี่เน้นกฎที่ผู้เรียนต้องรู้เพื่อเข้าใจรูปคำที่พบขณะอ่านตำรา",
+  "total_points": 23,
+  "generated": "2026-07-12"
+}

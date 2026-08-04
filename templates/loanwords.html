@@ -37,7 +37,7 @@
     <span class="conf reviewed">reviewed {{ stats.reviewed }}</span>
     <span class="conf uncertain">uncertain {{ stats.uncertain }}</span>
     <span class="conf approx">approx {{ stats.approx }}</span>
-    <a class="dl-btn" href="{{ url_for('loanwords.review') }}">→ {{ t('lw_review_cta') }}（{{ stats.queue }}）</a>
+    <a class="dl-btn" href="{{ url_for('loanwords.review') }}">→ {{ t('lw_review_cta') }}{{ t('lw_queue_count').replace('{n}', stats.queue|string) }}</a>
     <a class="dl-btn" href="{{ url_for('loanwords.download') }}">↓ {{ t('lw_download') }}</a>
   </div>
 

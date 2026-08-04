@@ -1,0 +1,190 @@
+[
+  {
+    "id": "declension.pratipadika_subanta",
+    "kale_ref": "§51-§52",
+    "title_th": "ปราติปทิกกับสุพันต์ — ก่อนและหลังผันวิภักติ",
+    "title_en": "Prātipadika and Subanta: Crude Base vs. Inflected Word",
+    "sutra": "arthavad adhātur apratyayaḥ prātipadikam (A. 1.2.45); kṛttaddhitasamāsāś ca (A. 1.2.46)",
+    "rule_th": "บทนี้ (Kale เรียกว่า Subanta หรือ สุพันต์) ว่าด้วยการผันนาม กริยาวิเศษณ์ และคุณศัพท์ ปราติปทิก (prātipadika) คือฐานศัพท์ดิบที่ยังไม่ผันวิภักติ เมื่อเติมวิภักติ (case ending) เข้าไป จะได้รูปที่เรียกว่า สุพันต์ (subanta แปลว่า 'ลงท้ายด้วย sup') คู่ขนานกับกริยาที่ผันแล้วเรียก ติงันต์ (tiṅanta)",
+    "rule_en": "This chapter — which Kale titles 'Subanta or Declension' — treats the declension of nouns, both substantives and adjectives. The crude, uninflected form of a noun (any declinable word) is technically called a prātipadika. Once case-endings are added to a prātipadika, the resulting inflected word is called a subanta, literally 'a word ending in a sup', sup being the technical term for a case-termination.",
+    "note_th": "ปราติปทิกไม่ได้จำกัดแค่รากศัพท์เดี่ยวๆ — สมาส (คำประสมที่เรียนไปแล้วในบทก่อน) และคำที่สร้างจากปัจจัย (กฤทันต์/ตัทธิต) ก็นับเป็นปราติปทิกเช่นกัน จึงรับวิภักติชุดเดียวกันทุกประการ เช่น rājaputra (สมาสตัตปุรุษะ 'บุตรพระราชา') ผันวิภักติได้เหมือนนามธรรมดาทุกตัว: rājaputraḥ, rājaputram, rājaputreṇa ฯลฯ",
+    "note_en": "A prātipadika is not limited to bare roots — a samāsa (compound, covered in the preceding chapter) and a word formed with a kṛt or taddhita suffix also count as a prātipadika, and so take exactly the same set of case-endings. rājaputra (a tatpuruṣa compound, 'the king's son'), for instance, declines exactly like an ordinary noun: rājaputraḥ, rājaputram, rājaputreṇa, etc.",
+    "examples": [
+      {
+        "input": "rāma (ปราติปทิก) + วิภักติปฐมาเอกพจน์",
+        "input_en": "rāma (the prātipadika) + the nominative singular ending",
+        "output": "rāmaḥ (สุพันต์)",
+        "output_en": "rāmaḥ (a subanta)",
+        "th": "พระราม (ในฐานะประธาน)",
+        "en": "rāma (the prātipadika) + the nominative singular ending → rāmaḥ (a subanta)"
+      },
+      {
+        "input": "rājaputra (ปราติปทิกที่เป็นสมาส) + วิภักติทุติยา",
+        "input_en": "rājaputra 'the king's son' (a compound acting as prātipadika) + the accusative ending",
+        "output": "rājaputram",
+        "th": "บุตรพระราชา (ในฐานะกรรม)",
+        "en": "rājaputra 'the king's son' (a compound acting as prātipadika) + the accusative ending → rājaputram, 'the king's son' as object"
+      }
+    ],
+    "tags": [
+      "declension",
+      "overview",
+      "pratipadika",
+      "subanta"
+    ]
+  },
+  {
+    "id": "declension.gender_number_case",
+    "kale_ref": "§53-§57",
+    "title_th": "เพศ พจน์ วิภักติ — สามมิติของการผันนาม",
+    "title_en": "Gender, Number, and the Eight Cases",
+    "sutra": "svaujasamauṭchaṣṭābhyāmbhis...sup (A. 4.1.2)",
+    "rule_th": "นามสันสกฤตทุกคำผันตามสามมิติพร้อมกัน: (1) เพศ 3 แบบ — ปุงลิงค์ สตรีลิงค์ นปุงสกลิงค์ (2) พจน์ 3 แบบ — เอกพจน์ (หนึ่ง) ทวิพจน์ (สอง) พหูพจน์ (ตั้งแต่สามขึ้นไป) (3) วิภักติ 8 การก ตัวลงท้ายที่ใช้ผันเรียกว่า สุป (sup) ซึ่งปาณินิระบุไว้ในสูตรเดียวยาวๆ ที่มีชื่อเสียง (svaujasamauṭ...) ครอบคลุมวิภักติทั้ง 21 รูปแบบ (8 การก × 3 พจน์ ลบด้วยสัมโพธนที่ซ้ำกับปฐมาในทวิพจน์/พหูพจน์)",
+    "rule_en": "Every Sanskrit noun is inflected simultaneously along three dimensions: (1) three genders — masculine, feminine, and neuter; (2) three numbers — singular (one), dual (two), and plural (three or more); (3) eight cases in each number — nominative, vocative, accusative, instrumental, dative, ablative, genitive, and locative — which together express nearly every relation words can have to one another in a sentence. The case-ending itself is called a sup; declension consists in adding a sup to the crude base (prātipadika). Pāṇini sets out the whole system of sup endings in a single sūtra (svaujasamauṭchaṣṭābhyāmbhis...sup, A. 4.1.2).",
+    "cases": [
+      {
+        "th": "ปฐมา (Nom.)",
+        "en": "Nominative (Nom.) — the subject of the sentence",
+        "function_th": "ประธานของประโยค"
+      },
+      {
+        "th": "สัมโพธน (Voc.)",
+        "en": "Vocative (Voc.) — the case of address; treated as merely another aspect of the nominative, with no ending of its own",
+        "function_th": "การเรียกขาน — ถือเป็นแค่อีกแง่หนึ่งของปฐมา ไม่มีวิภักติเฉพาะของตน"
+      },
+      {
+        "th": "ทุติยา (Acc.)",
+        "en": "Accusative (Acc.) — the direct object, or the goal of motion",
+        "function_th": "กรรมตรง / จุดหมายของการเคลื่อนที่"
+      },
+      {
+        "th": "ตติยา (Ins.)",
+        "en": "Instrumental (Ins.) — the instrument, the co-agent, or the means",
+        "function_th": "เครื่องมือ / ผู้ร่วมกระทำ / วิธีการ"
+      },
+      {
+        "th": "จตุตถี (Dat.)",
+        "en": "Dative (Dat.) — the recipient, or the purpose",
+        "function_th": "ผู้รับ / จุดประสงค์"
+      },
+      {
+        "th": "ปัญจมี (Abl.)",
+        "en": "Ablative (Abl.) — the starting point, the cause, or separation from",
+        "function_th": "จุดเริ่มต้น / เหตุ / การแยกออกจาก"
+      },
+      {
+        "th": "ฉัฏฐี (Gen.)",
+        "en": "Genitive (Gen.) — possession or relation",
+        "function_th": "ความเป็นเจ้าของ / ความสัมพันธ์"
+      },
+      {
+        "th": "สัตตมี (Loc.)",
+        "en": "Locative (Loc.) — place, time, or condition",
+        "function_th": "สถานที่ / เวลา / เงื่อนไข"
+      }
+    ],
+    "examples": [
+      {
+        "input": "rāmaḥ (ปฐมา เอกพจน์)",
+        "input_en": "rāmaḥ (nominative singular)",
+        "output": "rāmaḥ gacchati",
+        "th": "พระรามเสด็จไป (พระรามเป็นประธาน)",
+        "en": "rāmaḥ (nominative singular) — rāmaḥ gacchati, 'Rāma goes' (rāma is the subject)"
+      },
+      {
+        "input": "rāma (สัมโพธน เอกพจน์)",
+        "input_en": "rāma (vocative singular)",
+        "output": "he rāma!",
+        "th": "ข้าแต่พระราม! (การเรียกขาน)",
+        "en": "rāma (vocative singular) — he rāma!, 'O Rāma!' (a direct address)"
+      }
+    ],
+    "note_th": "ข้อสังเกตสำคัญสำหรับผู้อ่าน: วิภักติทั้งแปดนี้เป็นกุญแจหลักในการแยกประธาน-กรรม-ส่วนขยายของประโยคสันสกฤต เพราะสันสกฤตไม่ใช้ลำดับคำตายตัวแบบภาษาไทย/อังกฤษ",
+    "note_en": "For the reader: these eight cases are the primary key to parsing subject, object, and modifiers in a Sanskrit sentence, since Sanskrit — unlike Thai or English — does not rely on fixed word order.",
+    "tags": [
+      "declension",
+      "overview",
+      "case-system",
+      "vibhakti"
+    ]
+  },
+  {
+    "id": "declension.neuter_and_vocative_shortcuts",
+    "kale_ref": "§57-58",
+    "title_th": "ทางลัดจำง่าย: นปุงสกลิงค์ ปฐมา=สัมโพธน=ทุติยาเสมอ",
+    "title_en": "Two Universal Shortcuts: the Neuter Rule and the Vocative",
+    "rule_th": "มีกฎสองข้อที่ใช้ได้กับ ทุกฐาน ทุกเพศ ไม่มีข้อยกเว้น ช่วยลดภาระจำรูปแบบผันไปได้มาก: (1) ในนปุงสกลิงค์ (เพศกลาง) ปฐมา สัมโพธน และทุติยา จะมีรูปเดียวกันเสมอ ทั้งเอกพจน์ ทวิพจน์ พหูพจน์ — ต่างจากปุงลิงค์/สตรีลิงค์ที่ปฐมากับทุติยาแยกรูปกันชัดเจน (2) สัมโพธน (vocative) ไม่ใช่การกที่แยกอิสระ แต่เป็น 'อีกแง่หนึ่งของปฐมา' — ในทวิพจน์และพหูพจน์รูปจะเหมือนปฐมาทุกประการ มีแต่ในเอกพจน์เท่านั้นที่บางฐานจะมีรูปสัมโพธนของตัวเอง (มักเป็นฐานดิบไม่มีวิภักติ หรือสระเสียงสั้นลง)",
+    "rule_en": "Two shortcuts apply to every stem and every gender, without exception. (1) In the neuter, the nominative, vocative, and accusative always share the same form, in the singular, dual, and plural alike — unlike the masculine and feminine, where the nominative and accusative are always distinct from each other. (2) The vocative is not an independent case but 'a different aspect of the nominative': it is identical with the nominative throughout the dual and plural and so has no endings of its own there; in the singular it sometimes coincides with the bare stem, sometimes with the nominative, and at other times differs from both.",
+    "examples": [
+      {
+        "input": "jñāna (ฐาน a นปุงสกลิงค์ 'ความรู้')",
+        "input_en": "jñāna (the a-stem neuter 'knowledge')",
+        "output": "jñānam (ปฐมา=สัมโพธน=ทุติยา เอกพจน์)",
+        "output_en": "jñānam (nominative = vocative = accusative singular)",
+        "th": "ตรงข้ามกับ rāmaḥ (ปฐมา) vs rāmam (ทุติยา) ที่เป็นปุงลิงค์และแยกรูปกัน",
+        "en": "jñāna (the a-stem neuter 'knowledge') — jñānam is at once the nominative, vocative, and accusative singular, unlike the masculine rāmaḥ (nominative) vs. rāmam (accusative), which are distinct"
+      },
+      {
+        "input": "madhu (ฐาน u นปุงสกลิงค์ 'น้ำผึ้ง')",
+        "input_en": "madhu (the u-stem neuter 'honey')",
+        "output": "madhunī (ทวิพจน์), madhūni (พหูพจน์) — ทั้งปฐมา สัมโพธน ทุติยา",
+        "output_en": "madhunī (dual), madhūni (plural) — nominative, vocative, and accusative alike",
+        "th": "สามการกเป็นรูปเดียวกันหมดในทุกพจน์",
+        "en": "madhu (the u-stem neuter 'honey') — madhunī (dual), madhūni (plural): nominative, vocative, and accusative all share the same form in every number"
+      },
+      {
+        "input": "rāma (ฐาน a ปุงลิงค์) สัมโพธนทวิพจน์/พหูพจน์",
+        "input_en": "rāma (the a-stem masculine), vocative dual/plural",
+        "output": "rāmau, rāmāḥ (เหมือนปฐมาทุกตัวอักษร)",
+        "output_en": "rāmau, rāmāḥ (identical letter-for-letter with the nominative)",
+        "th": "ต่างจากสัมโพธนเอกพจน์ 'rāma' (ไม่มี ḥ) ซึ่งเป็นรูปเฉพาะ",
+        "en": "rāma (the a-stem masculine) — vocative dual/plural rāmau, rāmāḥ, identical letter-for-letter with the nominative, unlike the vocative singular 'rāma' (no ḥ), which is its own distinct form"
+      }
+    ],
+    "tags": [
+      "declension",
+      "overview",
+      "neuter-rule",
+      "vocative"
+    ]
+  },
+  {
+    "id": "declension.stem_division_adjectives",
+    "kale_ref": "§59-§60",
+    "title_th": "สองกลุ่มฐาน + คุณศัพท์ผันเหมือนนาม",
+    "title_en": "Two Stem Classes; Adjectives Decline Like Substantives",
+    "rule_th": "Kale แบ่งการผันนามออกเป็นสองกลุ่มใหญ่ตามตัวสุดท้ายของฐาน: (1) ฐานลงท้ายด้วยสระ (a, ā, i, ī, u, ū, ṛ ฯลฯ) (2) ฐานลงท้ายด้วยพยัญชนะ (s, n, t, in, at, ฯลฯ) กฎการผันของคุณศัพท์ (visesaṇa) ไม่ต่างจากคำนาม (substantive) เลย — คุณศัพท์แค่ผันตามเพศ พจน์ การก ของนามที่มันขยายอยู่เท่านั้น กล่าวคือ คุณศัพท์คำเดียวอาจมีสามชุดรูปแบบ (ปุงลิงค์/สตรีลิงค์/นปุงสกลิงค์) แล้วแต่ว่าไปขยายนามเพศไหน",
+    "rule_en": "Kale divides declension into two broad classes according to the final sound of the base: (I) bases ending in vowels, and (II) bases ending in consonants. The declension of adjectives does not, in general, differ from that of substantives — an adjective simply takes the gender, number, and case of the noun it qualifies, so the same adjective can show three distinct sets of forms (masculine, feminine, neuter) depending on which noun it modifies.",
+    "examples": [
+      {
+        "input": "priya (คุณศัพท์ 'ที่รัก') + putraḥ (ปุงลิงค์)",
+        "input_en": "priya (the adjective 'dear') + putraḥ (masculine)",
+        "output": "priyaḥ putraḥ",
+        "th": "บุตรที่รัก (priya ผันแบบ a-stem ปุงลิงค์)",
+        "en": "priya (the adjective 'dear') + putraḥ (masculine) → priyaḥ putraḥ, 'dear son' (priya declines as an a-stem masculine)"
+      },
+      {
+        "input": "priya + kanyā (สตรีลิงค์)",
+        "input_en": "priya + kanyā (feminine)",
+        "output": "priyā kanyā",
+        "th": "ธิดาที่รัก (priya ผันแบบ ā-stem สตรีลิงค์ กลายเป็น priyā)",
+        "en": "priya + kanyā (feminine) → priyā kanyā, 'dear daughter' (priya declines as an ā-stem feminine, becoming priyā)"
+      },
+      {
+        "input": "priya + vanam (นปุงสกลิงค์)",
+        "input_en": "priya + vanam (neuter)",
+        "output": "priyaṃ vanam",
+        "th": "ป่าที่รัก (priya ผันแบบ a-stem นปุงสกลิงค์)",
+        "en": "priya + vanam (neuter) → priyaṃ vanam, 'dear forest' (priya declines as an a-stem neuter)"
+      }
+    ],
+    "note_th": "ข้อคิดสำหรับการอ่าน: เมื่อเจอคำคุณศัพท์ในประโยค ให้ดูวิภักติ+เพศ+พจน์ของมันเทียบกับคำนามใกล้เคียง — ถ้าตรงกันสามมิติ แปลว่าคุณศัพท์นั้นขยายนามคำนั้น แม้จะไม่อยู่ติดกันในประโยคก็ตาม (สันสกฤตไม่บังคับลำดับคำ)",
+    "note_en": "For the reader: when a qualifying adjective is encountered in a sentence, compare its case, gender, and number with nearby nouns — if all three match, the adjective modifies that noun, even when the two words are not adjacent (Sanskrit does not fix word order).",
+    "tags": [
+      "declension",
+      "overview",
+      "stem-classes",
+      "adjectives"
+    ]
+  }
+]

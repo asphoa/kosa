@@ -13,7 +13,9 @@ CREATE TABLE IF NOT EXISTS users (
     is_admin      INTEGER NOT NULL DEFAULT 0,
     is_active     INTEGER NOT NULL DEFAULT 1,
     cohort        TEXT,                      -- 班級 / 屆別（由註冊所用邀請碼帶入；學者號為 NULL）
-    full_access   INTEGER NOT NULL DEFAULT 0, -- 1=能看全部內容（憑有效邀請碼註冊者/管理員）；0=受限（僅公開板塊）
+    full_access   INTEGER NOT NULL DEFAULT 0, -- 1=管理員逐一授予的「看全部受限（在版權）內容」；0=一般帳號。
+                                              -- 只管內容可見性，不含任何站務能力；唯一寫入路徑=後台 toggle_access。
+                                              -- 讀取方只有 roles.has_content_grant()，見 app/roles.py 頂部。
     created_at    TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS invites (
@@ -67,6 +69,15 @@ CREATE TABLE IF NOT EXISTS contact_messages (
     body       TEXT NOT NULL,
     created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS messages (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    subject    TEXT,
+    body       TEXT NOT NULL,
+    is_read    INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_messages_user ON messages(user_id, id DESC);
 """
 
 
@@ -92,12 +103,28 @@ def migrate(conn) -> None:
     if "cohort" not in usr:
         conn.execute("ALTER TABLE users ADD COLUMN cohort TEXT")
     if "full_access" not in usr:
-        # 新列默認 0；但**所有既有賬號一律 grandfather 成完整權限**——分級只作用於
-        # 本功能上線後、無邀請碼自助註冊的新用戶，不追溯剝奪已有學生 / 學者 / 預發賬號。
+        # ⚠ 2026-08-03：這裏原本跟着一句 `UPDATE users SET full_access = 1`
+        # （把既有帳號一律 grandfather 成完整權限）。該語句**已刪除**：當時
+        # full_access 只影響「板塊粗分級」那層無關版權的東西，全開無所謂；
+        # 現在它是在版權內容的授權旗標，一律開等於對舊庫全體開放版權材料。
+        # 新列一律 0，要給誰在後台逐一按。
         conn.execute("ALTER TABLE users ADD COLUMN full_access INTEGER NOT NULL DEFAULT 0")
-        conn.execute("UPDATE users SET full_access = 1")
     if "email" not in usr:
         conn.execute("ALTER TABLE users ADD COLUMN email TEXT")
+
+    # ---- 一次性遷移（PRAGMA user_version 作標記，每個庫只跑一次）----
+    # v1（2026-08-03）：作廢所有**歷史遺留**的 full_access=1。
+    #
+    # 為什麼非清不可：這一列曾由兩條路徑被寫成 1——① 2026-08-01 之前的自助註冊
+    # 對每個陌生人寫死 1；② 上面那條已刪除的 grandfather 語句。兩者都不是任何人
+    # 有意授的權。而 roles.has_restricted_access() 從 2026-08-03 起**會讀這一列**，
+    # 不清零就等於在重新啓用的當下，把全部在版權內容送給一批舊測試/學生帳號。
+    #
+    # 只跑一次是關鍵：跑完把 user_version 記成 1，之後管理員在後台授的權
+    # 才不會被下次重啓抹掉。要再清一次請新增 v2，別改這一段。
+    if conn.execute("PRAGMA user_version").fetchone()[0] < 1:
+        conn.execute("UPDATE users SET full_access = 0")
+        conn.execute("PRAGMA user_version = 1")
 
 
 def now() -> str:
@@ -230,12 +257,27 @@ def set_password(conn, uid, password_hash):
     conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (password_hash, uid))
 
 
+def update_profile(conn, uid, email, cohort):
+    """更新 email／cohort 這兩個純資料欄位。不涉及 is_admin/full_access 等權限列，
+    故沿用 views_admin 既有的 @admin_required 守衛即可，無需額外的角色檢查。"""
+    conn.execute("UPDATE users SET email = ?, cohort = ? WHERE id = ?", (email, cohort, uid))
+
+
 def toggle_active(conn, uid):
     conn.execute("UPDATE users SET is_active = 1 - is_active WHERE id = ?", (uid,))
 
 
 def toggle_full_access(conn, uid):
-    """切換用戶完整權限（完整 ⇄ 受限）。管理員本就恆為完整，此開關只對普通用戶有意義。"""
+    """切換該用戶的**內容**授權（完整 ⇄ 受限），即 roles.has_content_grant 讀的那一列。
+
+    ⚠ 全站唯一的 full_access 寫入路徑，唯一調用方是 views_admin.toggle_access
+    （掛 @admin_required）。這是 2026-08-03 重新啓用此旗標的全部安全依據——
+    要新增調用方，先確認那條路徑的調用者是經過 admin 驗證的，否則就是把
+    2026-08-01 的漏洞照原樣搬回來。
+
+    只影響「看不看得到在版權內容」；admin 本就恆為完整，故對 admin 無意義
+    （路由層另有守衛擋掉，見 views_admin）。**不會**授予任何站務能力。
+    """
     conn.execute("UPDATE users SET full_access = 1 - full_access WHERE id = ?", (uid,))
 
 
@@ -281,8 +323,9 @@ def list_loanword_reviews(conn):
     ).fetchall()
 
 
-# ---- 每用戶 JSON blob（顯示偏好 user_prefs / 學生站進度 learn_data）----
-_BLOB_TABLES = {"user_prefs", "learn_data"}
+# ---- 每用戶 JSON blob（顯示偏好 user_prefs / 學生站進度 learn_data /
+#      生詞本 srs_data / 詞形操練 drill_data——四表同形，共用存取邏輯）----
+_BLOB_TABLES = {"user_prefs", "learn_data", "srs_data", "drill_data"}
 
 
 def get_blob(conn, table, uid):
@@ -314,3 +357,71 @@ def list_contact_messages(conn, limit=300):
     return conn.execute(
         "SELECT * FROM contact_messages ORDER BY id DESC LIMIT ?", (limit,)
     ).fetchall()
+
+
+def delete_contact_message(conn, msg_id):
+    conn.execute("DELETE FROM contact_messages WHERE id = ?", (msg_id,))
+
+
+# ---- 站方 → 用戶私訊（歡迎信 + 後台手動發送，單發/按班/全體）----
+def create_message(conn, user_id, subject, body):
+    conn.execute(
+        "INSERT INTO messages (user_id, subject, body, created_at) VALUES (?,?,?,?)",
+        (user_id, subject, body, now()),
+    )
+
+
+def broadcast_message(conn, user_ids, subject, body):
+    """同一則內容分別各寫一行給每個收件人（各自私人信箱，不是共讀公告）。"""
+    ts = now()
+    conn.executemany(
+        "INSERT INTO messages (user_id, subject, body, created_at) VALUES (?,?,?,?)",
+        [(uid, subject, body, ts) for uid in user_ids],
+    )
+
+
+def list_messages(conn, user_id, limit=200):
+    return conn.execute(
+        "SELECT * FROM messages WHERE user_id = ? ORDER BY id DESC LIMIT ?",
+        (user_id, limit),
+    ).fetchall()
+
+
+def unread_message_ids(conn, user_id):
+    return [r["id"] for r in conn.execute(
+        "SELECT id FROM messages WHERE user_id = ? AND is_read = 0", (user_id,)
+    )]
+
+
+def unread_message_count(conn, user_id) -> int:
+    return conn.execute(
+        "SELECT COUNT(*) AS c FROM messages WHERE user_id = ? AND is_read = 0", (user_id,)
+    ).fetchone()["c"]
+
+
+def mark_messages_read(conn, user_id, ids):
+    if not ids:
+        return
+    qs = ",".join("?" * len(ids))
+    conn.execute(
+        f"UPDATE messages SET is_read = 1 WHERE user_id = ? AND id IN ({qs})",
+        (user_id, *ids),
+    )
+
+
+def list_cohorts(conn):
+    """去重、非空的班級碼清單，供後台發訊息的「按班級」下拉選單用。"""
+    rows = conn.execute(
+        "SELECT DISTINCT cohort FROM users WHERE cohort IS NOT NULL AND cohort != '' ORDER BY cohort"
+    ).fetchall()
+    return [r["cohort"] for r in rows]
+
+
+def user_ids_by_cohort(conn, cohort):
+    return [r["id"] for r in conn.execute(
+        "SELECT id FROM users WHERE cohort = ?", (cohort,)
+    )]
+
+
+def all_user_ids(conn):
+    return [r["id"] for r in conn.execute("SELECT id FROM users")]

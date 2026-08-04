@@ -1,0 +1,287 @@
+[
+  {
+    "id": "verb.participle.present_active",
+    "kale_ref": "§667",
+    "title_th": "กริยาวิเศษณ์ปัจจุบันกาล (Present Participle Active) — -อตฺ/-อาน",
+    "title_en": "Present Participle Active: -at/-āna",
+    "rule_th": "เติม -at (ศตฺฤ) เข้ากับก้านปัจจุบันปรัสไมบท หรือ -āna/-māna (ศานจ์) เข้ากับก้านปัจจุบันอาตมเนบท ทำหน้าที่เหมือนคุณศัพท์ผันตามเพศ/พจน์/การันต์ของนามที่ขยาย มักแปลด้วย '-กำลัง' หรืออนุประโยคแสดงลักษณะ/เหตุ/การกระทำพร้อมกัน สำนวนพิเศษที่ควรรู้: āste (นั่งอยู่) หรือ tiṣṭhati (ยืนอยู่) + กริยาวิเศษณ์ปัจจุบันกาล = 'ทำ X อยู่เรื่อยๆ เป็นนิสัย'",
+    "rule_en": "Add -at (śatṛ) to the parasmaipada present stem, or -āna/-māna (śānac) to the ātmanepada present stem. It functions as an adjective, agreeing in gender, number and case with the noun it modifies, and is usually translated with '-ing' or a clause of manner/cause/simultaneous action. One special idiom worth knowing: āste ('sits') or tiṣṭhati ('stands') plus a present participle means 'to keep doing X habitually'.",
+    "examples": [
+      {
+        "input": "gam (ไป) — ปรัสไมบท",
+        "input_en": "gam ('go') — parasmaipada",
+        "output": "gacchan",
+        "th": "(ผู้/สิ่งที่) กำลังไป",
+        "en": "(one/something) that is going"
+      },
+      {
+        "input": "as (เป็น) — ปรัสไมบท",
+        "input_en": "as ('be/exist') — parasmaipada",
+        "output": "san / satī",
+        "th": "(ผู้/สิ่งที่) มีอยู่/เป็นอยู่ (พบบ่อยมาก)",
+        "en": "(one/something) that exists/is (very common)"
+      },
+      {
+        "input": "paś (มองเห็น) — ปรัสไมบท",
+        "input_en": "paś ('see') — parasmaipada",
+        "output": "paśyan",
+        "th": "(ผู้ที่) กำลังมองเห็น",
+        "en": "(one) who is seeing"
+      },
+      {
+        "input": "kṛ (ทำ) — อาตมเนบท",
+        "input_en": "kṛ ('do/make') — ātmanepada",
+        "output": "kurvāṇaḥ",
+        "th": "(ผู้ที่) กำลังทำ",
+        "en": "(one) who is doing"
+      },
+      {
+        "input": "labh (ได้รับ) — อาตมเนบท",
+        "input_en": "labh ('obtain/receive') — ātmanepada",
+        "output": "labhamānaḥ",
+        "th": "(ผู้ที่) กำลังได้รับ",
+        "en": "(one) who is obtaining"
+      }
+    ],
+    "note_th": "สำนวน āste/tiṣṭhati + กริยาวิเศษณ์ปัจจุบัน เช่น 'vadhaṃ kurvann āste' = 'เขาคอยฆ่า(สัตว์)อยู่เรื่อยๆ เป็นนิสัย'",
+    "note_en": "The idiom āste/tiṣṭhati + present participle, e.g. 'vadhaṃ kurvann āste' = 'he goes on killing (an animal) habitually'.",
+    "tags": [
+      "verb",
+      "participle",
+      "present-active",
+      "sat-sana"
+    ]
+  },
+  {
+    "id": "verb.participle.past_passive",
+    "kale_ref": "§679-§683, §690-§692",
+    "title_th": "กริยาวิเศษณ์อดีตกรรมวาจก (-ต/-น) — รูปที่พบบ่อยที่สุดในร้อยแก้วสันสกฤต",
+    "title_en": "Past Passive Participle (-ta/-na): The Most Common Verb Form in Sanskrit Prose",
+    "rule_th": "เติม -ta (ต่อธาตุรูปเบา ปรับเสียงตามกฎสนธิ) เข้ากับธาตุส่วนใหญ่ ธาตุกลุ่มหนึ่ง (ส่วนใหญ่ลงท้ายด้วยพยัญชนะ/กึ่งสระบางตัว เช่น jyā, dī, lī) ใช้ -na แทน ทำหน้าที่ทั้งเป็นคุณศัพท์ธรรมดา ('...แล้ว') และ — สำคัญที่สุดสำหรับผู้อ่าน — เป็นวิธีหลักในการแสดงอดีตกาลสมบูรณ์ในประโยค โดยผันตามกรรมเชิงตรรกะ (ของธาตุกรรม) ในเพศ/พจน์/การันต์ ส่วนผู้กระทำเชิงตรรกะอยู่ในการันต์ตติยา เช่น 'mayā kṛtam idam' (ตามตัวอักษร 'สิ่งนี้ถูกทำแล้วโดยข้าพเจ้า' = 'ข้าพเจ้าทำสิ่งนี้แล้ว') — โครงสร้างนี้ (กริยาวิเศษณ์ + ตติยา) พบบ่อยกว่ากริยาจำกัดรูปอดีตกาลใดๆ ในร้อยแก้วสันสกฤตจริง",
+    "rule_en": "Add -ta (to the weak grade of the root, adjusted by sandhi) to most roots; a group of roots (mostly ending in certain consonants/semivowels, e.g. jyā, dī, lī) take -na instead. It functions both as an ordinary adjective ('...having been done') and — most importantly for the reader — as the principal way of expressing the past tense in a sentence, agreeing with the logical object (of a transitive root) in gender/number/case, with the logical agent, if stated, in the instrumental — e.g. 'mayā kṛtam idam' (literally 'this was done by me' = 'I did this'). This construction (participle + instrumental) is more common in real Sanskrit prose than any finite past-tense verb.",
+    "examples": [
+      {
+        "input": "kṛ (ทำ)",
+        "input_en": "kṛ ('do/make')",
+        "output": "kṛtam",
+        "th": "(สิ่งที่) ถูกทำแล้ว — mayā kṛtam = 'ข้าพเจ้าทำแล้ว'",
+        "en": "(that which) has been done — mayā kṛtam = 'I have done (it)'"
+      },
+      {
+        "input": "gam (ไป)",
+        "input_en": "gam ('go')",
+        "output": "gataḥ",
+        "th": "(ผู้ที่) ไปแล้ว",
+        "en": "(one) who has gone"
+      },
+      {
+        "input": "vac (พูด, รูปไม่ปกติ)",
+        "input_en": "vac ('speak', irregular form)",
+        "output": "uktam",
+        "th": "(สิ่งที่) ถูกพูดแล้ว",
+        "en": "(that which) has been said"
+      },
+      {
+        "input": "dṛś (เห็น)",
+        "input_en": "dṛś ('see')",
+        "output": "dṛṣṭaḥ",
+        "th": "(ผู้ที่) ถูกเห็นแล้ว",
+        "en": "(one) who has been seen"
+      },
+      {
+        "input": "lī (หลอมรวม, กลุ่ม -na)",
+        "input_en": "lī ('merge/fuse', -na group)",
+        "output": "līnaḥ",
+        "th": "(ผู้ที่) หลอมรวม/เกาะติดแล้ว",
+        "en": "(one) that has merged/clung"
+      },
+      {
+        "input": "bhid (แตก, กลุ่ม -na)",
+        "input_en": "bhid ('break', -na group)",
+        "output": "bhinnaḥ",
+        "th": "(สิ่งที่) แตกแล้ว",
+        "en": "(that which) has broken"
+      }
+    ],
+    "how_to_identify_th": "เจอประโยคที่ไม่มีกริยาจำกัดรูป (finite verb) แต่มีคำลงท้าย -ต/-น ผันตามนามตัวหนึ่ง บวกอีกคำ/สรรพนามในการันต์ตติยา — การันต์ตติยานั้นแทบทุกครั้งคือ 'ผู้กระทำ' และทั้งประโยคทำหน้าที่เป็นประโยคหลักแสดงอดีตกาล ไม่ใช่แค่วลีคุณศัพท์ประดับ",
+    "how_to_identify_en": "When you meet a sentence with no finite verb, but a word ending in -ta/-na agreeing with a noun, plus another word/pronoun in the instrumental — that instrumental is almost always the agent, and the whole sentence functions as a main clause expressing the past tense, not merely a decorative adjectival phrase.",
+    "tags": [
+      "verb",
+      "participle",
+      "past-passive",
+      "ta-na",
+      "most-common",
+      "important"
+    ]
+  },
+  {
+    "id": "verb.participle.gerundive",
+    "kale_ref": "§711-§726",
+    "title_th": "กริยาวิเศษณ์ควรกระทำ (Gerundive/FPP) — -ตวฺย/-อนีย/-ย",
+    "title_en": "Future Passive Participle / Gerundive: -tavya/-anīya/-ya",
+    "rule_th": "มี 3 ปัจจัยหลักที่ใช้สลับกันได้ตามความหมาย (แต่ธาตุแต่ละตัวมักผูกติดกับปัจจัยหนึ่งเป็นข้อมูลศัพท์มากกว่าจะเลือกได้อิสระ): -tavya, -anīya, และ -ya (ตัวสุดท้ายเก่าแก่และไม่ปกติที่สุด หลอมรวมแนบสนิทกับธาตุ เช่น kṛ→kārya ไม่ใช่ 'kṛya') ความหมาย = 'ต้อง/ควรถูกกระทำ' เป็นกรรมวาจกเชิงจำเป็น (necessitive) มักใช้เป็นภาคแสดงคู่กับผู้กระทำเชิงตรรกะในการันต์ตติยา (แบบเดียวกับกริยาวิเศษณ์อดีตกรรมวาจก): 'mayā etat kartavyam' ('สิ่งนี้ต้องถูกทำโดยข้าพเจ้า' = 'ข้าพเจ้าต้องทำสิ่งนี้')",
+    "rule_en": "There are three main affixes, used interchangeably in sense but generally fixed to a given root as a lexical fact rather than freely chosen: -tavya, -anīya, and -ya (the last the oldest and most irregular, fusing tightly with the root, e.g. kṛ→kārya, not 'kṛya'). The meaning is 'must/should be done' — a necessitive passive, usually used as the predicate together with the logical agent in the instrumental (exactly as with the past passive participle): 'mayā etat kartavyam' ('this must be done by me' = 'I must do this').",
+    "examples": [
+      {
+        "input": "kṛ (ทำ) + tavya",
+        "input_en": "kṛ ('do/make') + tavya",
+        "output": "kartavyam",
+        "th": "สิ่งที่ต้องทำ",
+        "en": "(that) which must be done"
+      },
+      {
+        "input": "gam (ไป) + tavya",
+        "input_en": "gam ('go') + tavya",
+        "output": "gantavyam",
+        "th": "สิ่งที่ต้องไป",
+        "en": "(that) which must be gone (to)"
+      },
+      {
+        "input": "kṛ (ทำ) + anīya",
+        "input_en": "kṛ ('do/make') + anīya",
+        "output": "karaṇīyam",
+        "th": "สิ่งที่ต้องทำ (อีกรูปหนึ่ง)",
+        "en": "(that) which must be done (an alternative form)"
+      },
+      {
+        "input": "vac (พูด) + ya",
+        "input_en": "vac ('speak') + ya",
+        "output": "vācyam",
+        "th": "สิ่งที่ต้องพูด/ถูกพูด",
+        "en": "(that) which must/is to be said"
+      },
+      {
+        "input": "kṛ (ทำ) + ya (ณฺยตฺ)",
+        "input_en": "kṛ ('do/make') + ya (ṇyat)",
+        "output": "kāryam",
+        "th": "สิ่งที่ต้องทำ, ภารกิจ (คำนี้ใช้บ่อยมากจนกลายเป็นคำนามทั่วไปแปลว่า 'ธุระ')",
+        "en": "(that) which must be done, a task (this word is used so often it has become an ordinary noun meaning 'business')"
+      }
+    ],
+    "note_th": "เช่นเดียวกับกริยาวิเศษณ์อดีตกรรมวาจก โครงสร้าง 'ควรกระทำ + ตติยาผู้กระทำ' เป็นวิธีแสดงหน้าที่/ข้อบังคับที่พบบ่อยมากโดยไม่ต้องมีกริยาจำกัดรูปเลย",
+    "note_en": "As with the past passive participle, the construction 'gerundive + instrumental agent' is a very common way to express duty/obligation without any finite verb at all.",
+    "tags": [
+      "verb",
+      "participle",
+      "gerundive",
+      "future-passive",
+      "tavya-aniya-ya",
+      "important"
+    ]
+  },
+  {
+    "id": "verb.participle.absolutive",
+    "kale_ref": "§744-§751",
+    "title_th": "กริยาวิเศษณ์เชื่อมประโยค (Absolutive/Gerund) — -ตฺวา / -ย",
+    "title_en": "Absolutive/Gerund: -tvā (Unprefixed Root) vs. -ya (Root + Prefix)",
+    "rule_th": "รูปไม่ผันแปร แปลว่า '(ครั้นทำ X แล้ว) จึง...' — วิธีมาตรฐานที่สุดในการร้อยเรียงเหตุการณ์ต่อเนื่องที่ประธานเดียวกันทำในสันสกฤตคลาสสิก (แทนที่จะพูด 'แล้วก็...แล้วก็...' ซ้ำๆ) กฎเลือกปัจจัย: ใช้ -tvā เมื่อธาตุไม่มีอุปสรรคนำหน้า; ใช้ -ya เมื่อธาตุมีอุปสรรคตั้งแต่หนึ่งตัวขึ้นไป (ปัจจัย -ya นี้กลายเป็น -tya เมื่อสระธาตุสั้น) ทั้งสองปัจจัยต่อบนธาตุรูปเบาตัวเดียวกับกริยาวิเศษณ์อดีตกรรมวาจก",
+    "rule_en": "An indeclinable form meaning '(having done X,) then...' — the standard way in classical Sanskrit to string together consecutive actions performed by the same subject (instead of repeating 'and then... and then...'). The choice of affix is mechanical: -tvā when the root carries no preposition; -ya when the root has one or more prepositions attached (this -ya becomes -tya when the root vowel is short). Both affixes attach to the same weak grade of the root used for the past passive participle.",
+    "examples": [
+      {
+        "input": "gam (ไป, ไม่มีอุปสรรค)",
+        "input_en": "gam ('go', no prefix)",
+        "output": "gatvā",
+        "th": "ไปแล้ว(จึง)...",
+        "en": "having gone, (then)..."
+      },
+      {
+        "input": "kṛ (ทำ, ไม่มีอุปสรรค)",
+        "input_en": "kṛ ('do/make', no prefix)",
+        "output": "kṛtvā",
+        "th": "ทำแล้ว(จึง)...",
+        "en": "having done, (then)..."
+      },
+      {
+        "input": "ā+gam (มาถึง, มีอุปสรรค ā)",
+        "input_en": "ā+gam ('arrive', with prefix ā)",
+        "output": "āgamya",
+        "th": "มาถึงแล้ว(จึง)...",
+        "en": "having arrived, (then)..."
+      },
+      {
+        "input": "pra+viś (เข้าไป, มีอุปสรรค pra)",
+        "input_en": "pra+viś ('enter', with prefix pra)",
+        "output": "praviśya",
+        "th": "เข้าไปแล้ว(จึง)...",
+        "en": "having entered, (then)..."
+      },
+      {
+        "input": "sam+kṛ (ปรุงแต่ง/ประกอบพิธี, สระเสียงสั้น+อุปสรรค)",
+        "input_en": "sam+kṛ ('prepare/perform a rite', short root vowel + prefix)",
+        "output": "saṃskṛtya",
+        "th": "ปรุงแต่ง/ประกอบพิธีแล้ว(จึง)... (-ย กลายเป็น -ตฺย เพราะสระธาตุสั้น)",
+        "en": "having prepared/performed the rite, (then)... (-ya becomes -tya because the root vowel is short)"
+      }
+    ],
+    "note_th": "ยังมีกริยาวิเศษณ์เชื่อมประโยคอีกแบบลงท้าย -am (พบน้อยกว่ามาก) ใช้เมื่อเน้นการทำซ้ำ (เช่น pāṭhaṃ pāṭham 'ทำซ้ำแล้วซ้ำเล่า') ถือเป็นรูปรองไม่สำคัญเท่า -tvā/-ya",
+    "note_en": "There is also a rarer absolutive in -am, used to mark emphatic repetition (e.g. pāṭhaṃ pāṭham 'reading again and again') — a minor form, less important than -tvā/-ya.",
+    "tags": [
+      "verb",
+      "participle",
+      "absolutive",
+      "gerund",
+      "tva-ya",
+      "common",
+      "important"
+    ]
+  },
+  {
+    "id": "verb.participle.infinitive",
+    "kale_ref": "§776",
+    "title_th": "อินฟินิทีฟ (Infinitive) — -ตุมฺ แสดงจุดประสงค์",
+    "title_en": "Infinitive: -tum, Expressing Purpose",
+    "rule_th": "เติม -tum เข้ากับธาตุ (มักเป็นรูปคุณ) ด้วยกฎ iṭ augment แบบเดียวกับ -tṛ ของลุฏ (periphrastic future) ความหมาย = จุดประสงค์ ('เพื่อจะทำ X') คล้าย supine ในภาษาละติน ข้อสำคัญที่ต่างจากอินฟินิทีฟภาษาอังกฤษ/ละติน/เยอรมัน: อินฟินิทีฟสันสกฤต 'ไม่สามารถ' เป็นประธานหรือกรรมของประโยคได้เลย ปรากฏได้แค่เป็นส่วนขยายของกริยากลุ่มเล็กๆ ที่แสดงความปรารถนา ความสามารถ หรือการเริ่มต้น (icchati 'ปรารถนา', śaknoti 'สามารถ', ārabhate 'เริ่ม', arhati 'ควร/สมควร')",
+    "rule_en": "Add -tum to the root (usually in the guṇa grade), with the same iṭ-augment rule as -tṛ of luṭ (the periphrastic future). The meaning is purpose ('in order to do X'), similar to the Latin supine. A key contrast with the English/Latin/German infinitive: the Sanskrit infinitive can never serve as the subject or object of a sentence — it appears only as a complement to a small set of verbs expressing desire, ability, or beginning (icchati 'wishes', śaknoti 'is able', ārabhate 'begins', arhati 'ought/deserves').",
+    "examples": [
+      {
+        "input": "kṛ (ทำ)",
+        "input_en": "kṛ ('do/make')",
+        "output": "kartum",
+        "th": "เพื่อจะทำ",
+        "en": "in order to do"
+      },
+      {
+        "input": "gam (ไป)",
+        "input_en": "gam ('go')",
+        "output": "gantum",
+        "th": "เพื่อจะไป",
+        "en": "in order to go"
+      },
+      {
+        "input": "dṛś (เห็น)",
+        "input_en": "dṛś ('see')",
+        "output": "draṣṭum",
+        "th": "เพื่อจะดู/เห็น",
+        "en": "in order to see"
+      },
+      {
+        "input": "vac (พูด)",
+        "input_en": "vac ('speak')",
+        "output": "vaktum",
+        "th": "เพื่อจะพูด",
+        "en": "in order to say"
+      },
+      {
+        "input": "icchati + kartum",
+        "output": "kartum icchati",
+        "th": "เขาปรารถนาจะทำ (รูปแบบที่พบบ่อยที่สุดของอินฟินิทีฟ)",
+        "en": "he wishes to do (the most common use of the infinitive)"
+      },
+      {
+        "input": "śaknoti + kartum",
+        "output": "kartum śaknoti",
+        "th": "เขาสามารถทำได้",
+        "en": "he is able to do"
+      }
+    ],
+    "note_th": "อย่านำสัญชาตญาณจากอินฟินิทีฟภาษาอังกฤษ/ละตินมาใช้ทั้งหมด — จะพูด 'การทำสิ่งนี้เป็นสิ่งที่ปรารถนา' โดยใช้อินฟินิทีฟเป็นประธานไม่ได้ ต้องใช้กริยาวิเศษณ์ควรกระทำหรือคำนามธรรมแทน",
+    "note_en": "Do not carry over every instinct from the English/Latin infinitive — you cannot say 'doing this is desirable' using the infinitive as subject in Sanskrit; the gerundive or an abstract noun must be used instead.",
+    "tags": [
+      "verb",
+      "participle",
+      "infinitive",
+      "tum",
+      "purpose"
+    ]
+  }
+]

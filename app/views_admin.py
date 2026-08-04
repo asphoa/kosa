@@ -7,7 +7,7 @@
 from datetime import datetime, timezone, timedelta
 from flask import Blueprint, render_template, redirect, url_for, request, flash, g
 from . import db, access, roles
-from .auth import admin_required, hash_password
+from .auth import admin_required, hash_password, valid_email
 from .i18n import t
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -23,14 +23,18 @@ def _is_creator_uid(conn, uid) -> bool:
 def index():
     conn = db.get_db()
     users_raw = db.list_users(conn)
-    # 用**實際生效**的角色覆蓋資料庫裏那兩個已失效的旗標，免得後台顯示與真實授權不符
-    # （舊面板照 is_admin/full_access 畫，而那兩列現在對授權毫無作用）。
+    # 用**實際生效**的判斷覆蓋資料庫旗標，免得後台顯示與真實授權不符。
+    #  - is_admin：一律取 roles.is_admin()（白名單算出來的），users.is_admin 那一列
+    #    對授權永久無效，照它畫會騙人。
+    #  - full_access：2026-08-03 起這一列真的有作用了，所以**不能**再照抄 is_admin
+    #    （舊寫法 d["full_access"] = d["is_admin"] 會把管理員逐一授予的權限藏起來，
+    #    後台就看不出到底授了誰）。取 has_restricted_access＝admin ∪ 逐一授權。
     users = []
     for u in users_raw:
         d = dict(u)
         d["role"] = roles.role_of(u)
         d["is_admin"] = 1 if roles.is_admin(u) else 0
-        d["full_access"] = d["is_admin"]
+        d["full_access"] = 1 if roles.has_restricted_access(u) else 0
         d["is_creator"] = roles.is_creator(u)
         users.append(d)
     invites_raw = db.list_invites(conn)
@@ -41,12 +45,53 @@ def index():
         inv_dict["used_by_name"] = user_map.get(inv_dict["used_by"]) if inv_dict["used_by"] else None
         invites.append(inv_dict)
     stored_vis = db.get_section_visibility(conn)
+    cohorts = db.list_cohorts(conn)
     conn.close()
     sections = [{"key": k, "label": t(label),
                  "visibility": stored_vis.get(k, access.DEFAULT_VISIBILITY)}
                 for k, label in access.SECTIONS]
     return render_template("admin.html", users=users, invites=invites,
-                           current_uid=g.user["id"], sections=sections)
+                           current_uid=g.user["id"], sections=sections, cohorts=cohorts)
+
+
+@bp.route("/message/new", methods=["POST"])
+@admin_required
+def new_message():
+    target = request.form.get("target", "user")
+    subject = (request.form.get("subject") or "").strip() or None
+    body = (request.form.get("body") or "").strip()
+    if not body:
+        flash(t("admin_msg_err_empty"), "error")
+        return redirect(url_for("admin.index") + "#messages")
+
+    conn = db.get_db()
+    if target == "user":
+        try:
+            uid = int(request.form.get("user_id", ""))
+        except (TypeError, ValueError):
+            uid = None
+        row = db.get_user_by_id(conn, uid) if uid is not None else None
+        if not row:
+            conn.close()
+            flash(t("admin_msg_err_no_user"), "error")
+            return redirect(url_for("admin.index") + "#messages")
+        with conn:
+            db.create_message(conn, uid, subject, body)
+        n = 1
+    elif target == "cohort":
+        cohort = (request.form.get("cohort") or "").strip()
+        uids = db.user_ids_by_cohort(conn, cohort) if cohort else []
+        with conn:
+            db.broadcast_message(conn, uids, subject, body)
+        n = len(uids)
+    else:  # 'all'
+        uids = db.all_user_ids(conn)
+        with conn:
+            db.broadcast_message(conn, uids, subject, body)
+        n = len(uids)
+    conn.close()
+    flash(t("admin_msg_sent").replace("{n}", str(n)), "info")
+    return redirect(url_for("admin.index") + "#messages")
 
 
 @bp.route("/visibility", methods=["POST"])
@@ -154,14 +199,39 @@ def toggle_active(uid):
 @bp.route("/user/<int:uid>/toggle-access", methods=["POST"])
 @admin_required
 def toggle_access(uid):
-    """⚠ 2026-08-01 起**已失效**，保留只為不讓後台舊表單按鈕 404。
+    """給／收某帳號的**內容**授權（users.full_access）。全站唯一的該列寫入路徑。
 
-    users.full_access 這一列對授權不再有任何作用（權限改由 CORPUS_ADMINS
-    白名單按需計算，見 app/roles.py）。真去翻這個旗標只會造成「後台顯示已授權、
-    實際沒授權」的錯覺，比不做還糟，所以這裏乾脆不寫庫，只提示正確做法。
+    2026-08-01～08-03 之間這裏是個空殼（只 flash 一句「已停用」不寫庫），因為當時
+    整列被判定為漏洞遺留。08-03 重新啓用：漏洞在於**寫入路徑是匿名自助註冊**，
+    不在於這一列存在；本路由掛 @admin_required，是可信寫入路徑。完整論證見
+    app/roles.py 頂部。
+
+    授予的是「看得到在版權內容」，**不含任何站務能力**——被授權者進 /admin、
+    /reports/content 一樣 404（那兩處走 is_admin()，未放寬）。
+
+    ⚠ 08-03 晚起，本旗標的內容視野也包含 `/refs` 參考書語義檢索：那一整塊都是在版權
+    參考書的正文片段，屬內容不屬站務，故改判 has_restricted_access（見 views_refs.py
+    頂部）。也就是說按下這顆按鈕，對方會多出一個導航入口——這是預期行為。
     """
-    flash("此開關已停用。授權改為白名單制：編輯 /opt/corpus/corpus.env 的 "
-          "CORPUS_ADMINS 後 systemctl restart corpus-site。", "error")
+    conn = db.get_db()
+    row = db.get_user_by_id(conn, uid)
+    if row is None:
+        conn.close()
+        flash("用戶不存在。", "error")
+        return redirect(url_for("admin.index"))
+    # admin（含 creator）的內容權限來自 CORPUS_ADMINS，與這一列無關。允許在這裏
+    # 翻他們的旗標只會製造兩個問題：後台顯示與實際授權不符；以及日後把某人移出
+    # 白名單時，殘留的 full_access=1 讓他悄悄保住版權內容。故直接拒絕。
+    if roles.is_admin(row):
+        conn.close()
+        flash("管理員的權限由 CORPUS_ADMINS 白名單決定，此開關對其無效。", "error")
+        return redirect(url_for("admin.index"))
+    with conn:
+        db.toggle_full_access(conn, uid)
+    granted = not roles.has_content_grant(row)   # row 是改動前的快照
+    conn.close()
+    flash(f"已{'授予' if granted else '取消'}用戶 {row['username']} 的完整內容權限"
+          f"（僅內容，不含後台）。", "info")
     return redirect(url_for("admin.index"))
 
 
@@ -186,4 +256,39 @@ def reset_password(uid):
         db.set_password(conn, uid, hash_password(new_pw))
     conn.close()
     flash(f"用戶 {row['username']} 的密碼已重置。", "info")
+    return redirect(url_for("admin.index"))
+
+
+@bp.route("/user/<int:uid>/update-profile", methods=["POST"])
+@admin_required
+def update_profile(uid):
+    """改 email／cohort。這兩個是純資料欄位，不涉及權限判定（is_admin/full_access
+    另有各自的專用寫入路徑），故沒有 creator 保護：任何 admin 都能改任何人（含 creator
+    自己）的這兩欄，改壞了也頂多是聯絡方式或班級標籤錯，不會動到誰能登進後台。
+    """
+    conn = db.get_db()
+    row = db.get_user_by_id(conn, uid)
+    if row is None:
+        conn.close()
+        flash("用戶不存在。", "error")
+        return redirect(url_for("admin.index"))
+
+    email = (request.form.get("email") or "").strip() or None
+    cohort = (request.form.get("cohort") or "").strip() or None
+
+    if email is not None and not valid_email(email):
+        conn.close()
+        flash("Email 格式不對。", "error")
+        return redirect(url_for("admin.index"))
+    if email is not None:
+        existing = db.get_user_by_email(conn, email)
+        if existing is not None and existing["id"] != uid:
+            conn.close()
+            flash(f"Email {email} 已被用戶 {existing['username']} 使用。", "error")
+            return redirect(url_for("admin.index"))
+
+    with conn:
+        db.update_profile(conn, uid, email, cohort)
+    conn.close()
+    flash(f"用戶 {row['username']} 的資料已更新。", "info")
     return redirect(url_for("admin.index"))

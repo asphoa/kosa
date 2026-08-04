@@ -5,7 +5,7 @@
 """
 import json
 from flask import Blueprint, g, jsonify, request
-from . import db
+from . import db, roles
 
 bp = Blueprint("srs", __name__)
 
@@ -16,10 +16,19 @@ _MAX_BLOB = 800 * 1024   # 每用戶上限 800KB（幾千張卡綽綽有餘）�
 def whoami():
     """公開端點：登錄狀態（靜態頁導航條據此渲染與 Flask 頁一致的菜單）。"""
     u = g.get("user")
+    unread = 0
+    if u:
+        conn = db.get_db()
+        unread = db.unread_message_count(conn, u["id"])
+        conn.close()
     return jsonify({
         "auth": bool(u),
-        "admin": bool(u and u["is_admin"]),
+        # ⚠ 不讀 users.is_admin 那一列（對授權永久無效，照它畫會給非 admin 的靜態頁
+        # 導航亮出後台入口）。與 base.html 走同一個 roles.is_admin()——2026-08-01
+        # 修 base.html 時漏了這個 JSON 端點，2026-08-03 補上。
+        "admin": roles.is_admin(u),
         "name": u["username"] if u else None,
+        "unread": unread,
     })
 
 

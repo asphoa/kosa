@@ -84,6 +84,58 @@ def grammar():
     return _render("grammar")
 
 
+# ---- Kale《高等梵語語法》泰譯參考頁（184 條，公有領域原文＋原創泰語詮釋）----
+
+KALE_DIR = config.CONTENT_DIR / "kale"
+_KALE_CHAPTERS = None
+
+
+def _kale_chapters():
+    """懶載入並緩存全部語法點，按章分組；沒有章節目錄時回傳空列表而非報錯。"""
+    global _KALE_CHAPTERS
+    if _KALE_CHAPTERS is None:
+        chapters = []
+        for man_path in sorted(KALE_DIR.glob("*/manifest.json")):
+            with open(man_path, encoding="utf-8") as f:
+                man = json.load(f)
+            base = man_path.parent
+            points = []
+            for sec in man.get("sections", []):
+                with open(base / sec["file"], encoding="utf-8") as f:
+                    points.extend(json.load(f))
+            chapters.append({
+                "key": base.name,
+                "title_th": man.get("title_th", base.name),
+                "title_en": man.get("title_en", base.name),
+                "source": man.get("source", ""),
+                "points": points,
+            })
+        _KALE_CHAPTERS = chapters
+    return _KALE_CHAPTERS
+
+
+@bp.route("/grammar/kale")
+def grammar_kale():
+    """章節索引頁——不在此頁塞全部 184 點（試過，單頁 95,000+ px 高，體驗很差，
+    連自動化截圖工具在深捲動位置都會失敗），每章各自成頁。"""
+    chapters = _kale_chapters()
+    total = sum(len(c["points"]) for c in chapters)
+    return render_template("kale_grammar_index.html", chapters=chapters, total=total)
+
+
+@bp.route("/grammar/kale/<chapter_key>")
+def grammar_kale_chapter(chapter_key):
+    chapters = _kale_chapters()
+    chapter = next((c for c in chapters if c["key"] == chapter_key), None)
+    if chapter is None:
+        abort(404)
+    idx = chapters.index(chapter)
+    prev_ch = chapters[idx - 1] if idx > 0 else None
+    next_ch = chapters[idx + 1] if idx < len(chapters) - 1 else None
+    return render_template("kale_grammar_chapter.html", chapter=chapter,
+                           chapters=chapters, prev_ch=prev_ch, next_ch=next_ch)
+
+
 # ---- 巴利讀本（SuttaCentral CC0 三語段落對齊，佛典欄目首個實接）----
 
 def _pali_catalog():

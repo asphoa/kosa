@@ -1,9 +1,21 @@
 #!/usr/bin/env bash
 # 把本地代碼 + 數據同步到 VPS 的 /opt/corpus/。可重複跑（增量、可斷點續傳）。
-# 用法：bash deploy/sync.sh [code|data|ocr|all] [do|oracle]   默認 all do
+# 用法：bash deploy/sync.sh [code|data|ocr|homepage|all] [ovh|do|oracle]   默認 all ovh
 #
-# 依賴：本地 ~/.ssh/config 裡的 do-vps / oracle-sanskrit 別名；
-# 兩台 VPS 上 /opt/corpus/{app,data,content} 路徑完全一致。
+# ⚠ 260803：首頁（kosa.asphodelus.me 根路徑）不歸這個 Flask app 管，Caddy 把它單獨
+# 指到 /var/www/kosa-homepage/（見 corpus.env 所在機器的 /etc/caddy/Caddyfile），
+# 這個位置以前完全沒有同步腳本管，導致 homepage/ 目錄裡改過的東西一直沒真的上線過。
+# 現在補上 sync_homepage()，來源固定是 homepage/index.html（唯一真實來源，改首頁
+# 內容都改這個檔案；index_new.html/build_homepage.py 是另一版尚未採用的重新設計草稿，
+# 不要拿它生成的東西覆蓋過去）。只同步這一個檔案，不動同目錄下未進版控的
+# favicon.png/apple-touch-icon.png/fonts_embed.css，免得誤刪。
+#
+# 依賴：本地 ~/.ssh/config 裡的 ovh-rise1 / do-vps / oracle-sanskrit 別名；
+# VPS 上 /opt/corpus/{app,data,content} 路徑完全一致。
+#
+# ⚠ 260731：do-vps、oracle-sanskrit 兩台已被刪除，僅存歷史參考；
+# ovh-rise1（Tailscale IP 100.97.2.43）是目前唯一在用的伺服器，見記憶
+# project_ovh_rise1_server.md。連線走 Tailscale，須繞沙箱。
 #
 # 瘦身原則（2026-06-11）：服務器只放站點眞正讀的文件——
 #   書庫只要 *_complete.md + provenance.json（中間產物 images/archive/pages 不上服務器）；
@@ -11,12 +23,17 @@
 set -euo pipefail
 
 ACTION="${1:-all}"
-TARGET="${2:-do}"
+TARGET="${2:-ovh}"
 LOCAL_ROOT="$HOME/Claude"
 APP_DIR="$LOCAL_ROOT/corpus-site"
 RSYNC=(rsync -a --info=progress2 --partial --human-readable)
 
 case "$TARGET" in
+  ovh)
+    REMOTE=ovh-rise1
+    # 登錄用戶 ubuntu 對 corpus:corpus 名下的 /opt/corpus 無直接寫權，遠端側用 sudo rsync 落盤
+    RSYNC+=(--rsync-path="sudo rsync")
+    ;;
   do)
     REMOTE=do-vps
     ;;
@@ -26,7 +43,7 @@ case "$TARGET" in
     RSYNC+=(--rsync-path="sudo rsync")
     ;;
   *)
-    echo "未知目標: $TARGET（可選 do|oracle）"; exit 1
+    echo "未知目標: $TARGET（可選 ovh|do|oracle）"; exit 1
     ;;
 esac
 
@@ -40,6 +57,14 @@ sync_code() {
     --exclude 'static/reader/data' \
     --exclude 'deploy/.secret_key.txt' --exclude 'deploy/corpus.env' \
     "$APP_DIR/" "$REMOTE:/opt/corpus/app/"
+
+  # ⚠ 2026-08-03：chown + restart 以前只是最後印一行「記得手動執行」的提示，
+  # 於是 restart 有機會排在 rsync 之前（或被忘掉）。後果不是報錯，而是靜默不一致：
+  # 磁碟上 grep 得到新代碼，跑着的進程卻還是舊的（Jinja 模板編譯後常駐記憶體）。
+  # 現在把三步綁死成一個原子順序：rsync → chown → restart，落盤完才重啓。
+  echo "▶ 校正屬主並重啓服務（rsync → chown → restart，順序不能顛倒）"
+  ssh "$REMOTE" "sudo chown -R corpus:corpus /opt/corpus/app && sudo systemctl restart corpus-site"
+  ssh "$REMOTE" "systemctl is-active corpus-site"
 }
 
 sync_data() {
@@ -57,6 +82,14 @@ sync_data() {
     "$REMOTE:/opt/corpus/data/mdx_source/abhidhanacintamani/_mdd_resources/"
 }
 
+sync_homepage() {
+  echo "▶ 同步首頁 → /var/www/kosa-homepage/index.html"
+  # 目錄下其餘檔案（favicon.png 等）都是 www-data:www-data；rsync -a 從本機同步
+  # 只會帶本機的 uid/gid 過去，要靠遠端 sudo 明確 chown 回來，不然跟鄰居檔案對不上。
+  "${RSYNC[@]}" "$APP_DIR/homepage/index.html" "$REMOTE:/var/www/kosa-homepage/index.html"
+  ssh "$REMOTE" "sudo chown www-data:www-data /var/www/kosa-homepage/index.html"
+}
+
 sync_ocr() {
   echo "▶ 同步 OCR 文獻庫（僅成品 md + provenance，約 33M）→ /opt/corpus/content/06_completed/"
   "${RSYNC[@]}" --delete --delete-excluded --prune-empty-dirs \
@@ -69,12 +102,13 @@ sync_ocr() {
 }
 
 case "$ACTION" in
-  code) sync_code ;;
-  data) sync_data ;;
-  ocr)  sync_ocr ;;
-  all)  sync_code; sync_data; sync_ocr ;;
-  *) echo "用法: bash deploy/sync.sh [code|data|ocr|all] [do|oracle]"; exit 1 ;;
+  code)     sync_code ;;
+  data)     sync_data ;;
+  ocr)      sync_ocr ;;
+  homepage) sync_homepage ;;
+  all)      sync_code; sync_data; sync_ocr; sync_homepage ;;
+  *) echo "用法: bash deploy/sync.sh [code|data|ocr|homepage|all] [ovh|do|oracle]"; exit 1 ;;
 esac
 
-echo "✓ 同步完成（目標：${REMOTE}）。記得在該服務器上執行："
-echo "  sudo chown -R corpus:corpus /opt/corpus && sudo systemctl restart corpus-site"
+echo "✓ 同步完成（目標：${REMOTE}）。"
+echo "  code 目標已自動完成 chown + restart；data/ocr/homepage 不需要重啓應用。"

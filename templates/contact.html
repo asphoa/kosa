@@ -29,7 +29,15 @@
       {% endif %}
       {% for m in msgs %}
         <div class="board-item">
-          <div class="board-meta"><strong>{{ m['username'] }}</strong> <span class="dim">· {{ m['created_at'][:16] }} UTC</span></div>
+          <div class="board-meta">
+            <strong>{{ m['username'] }}</strong> <span class="dim">· {{ m['created_at'][:16] }} UTC</span>
+            {% if is_admin %}
+            <form method="post" action="{{ url_for('contact.delete_message', msg_id=m['id']) }}" class="inline-form" style="display:inline"
+                  onsubmit="return confirm('{{ t('contact_confirm_delete') }}')">
+              <button type="submit" class="btn-xs danger" style="margin-left:.6em">{{ t('contact_btn_delete') }}</button>
+            </form>
+            {% endif %}
+          </div>
           <div class="board-body">{{ m['body'] }}</div>
         </div>
       {% endfor %}

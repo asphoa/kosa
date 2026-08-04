@@ -1,0 +1,54 @@
+{
+  "chapter": "XV",
+  "title_en": "Syntax",
+  "title_th": "วากยสัมพันธ์ (Syntax)",
+  "source": "M.R. Kale, A Higher Sanskrit Grammar, 7th ed. 1931, §781-972 (書 p.468-536)",
+  "sections": [
+    {
+      "id": "concord",
+      "title_th": "ความสอดคล้อง (Concord)",
+      "title_en": "Concord",
+      "file": "concord.json",
+      "kale_range": "§781-793"
+    },
+    {
+      "id": "government",
+      "title_th": "การควบคุมวิภักติ (Government)",
+      "title_en": "Government",
+      "file": "government.json",
+      "kale_range": "§794-880"
+    },
+    {
+      "id": "pronouns_usage",
+      "title_th": "การใช้สรรพนาม",
+      "title_en": "Use of Pronouns",
+      "file": "pronouns_usage.json",
+      "kale_range": "§140, §793, §883-884"
+    },
+    {
+      "id": "participles_usage",
+      "title_th": "การใช้กริยาวิเศษณ์ (Participles)",
+      "title_en": "Use of Participles",
+      "file": "participles_usage.json",
+      "kale_range": "§877-880, §891-909"
+    },
+    {
+      "id": "tenses_moods_usage",
+      "title_th": "การใช้กาลและมาลาของกริยา (Tenses and Moods)",
+      "title_en": "Use of Tenses and Moods",
+      "file": "tenses_moods_usage.json",
+      "kale_range": "§918-957"
+    },
+    {
+      "id": "indeclinables",
+      "title_th": "การใช้อัพยยศัพท์ (Indeclinables)",
+      "title_en": "Use of Indeclinables",
+      "file": "indeclinables.json",
+      "kale_range": "§933, §963-972"
+    }
+  ],
+  "terminology": "../terminology.json",
+  "total_points": 40,
+  "generated": "2026-07-26",
+  "_verified": "2026-07-26：全部例句對照印本 PDF 頁面圖（170-700dpi 渲染）逐字核對，未使用 OCR 轉錄本判定字形；頁碼經 section_index.json 換算並核對頁眉 § 範圍。詳見 qa/write_syntax.md。"
+}

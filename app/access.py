@@ -3,9 +3,18 @@
 **① 版權硬鎖（item 級，恒生效、無開關）** — enforce_restricted_item()
     roles.RESTRICTED_{DICTS,BOOKS,HTML_BOOKS,RESOURCES} 裏列名的在版權內容，
     creator/admin 之外一律 **404**（不是 403、不是跳登錄頁——讓 student
-    與匿名訪客連它存在都不知道）。不受 CONTENT_GATING 影響。
-    唯一的例外是 worker 專案分權：被標進他所屬專案的那幾項可見，其餘照舊 404
-    （見 roles.can_view_item；本輪交付時無任何項目標了專案，故此例外為空）。
+    與匿名訪客連它存在都不知道；且**不出任何提示**，連結／卡片／列表項在他們
+    眼裏根本不渲染，見 content.py 的過濾）。不受 CONTENT_GATING 影響。
+    兩個例外，都在 roles.can_view_item 裏：
+      - worker 專案分權：被標進他所屬專案的那幾項可見，其餘照舊 404
+        （目前無任何項目標了專案，故此例外為空）；
+      - 逐用戶內容授權（2026-08-03）：後台按下「給完整」的帳號，受限內容
+        全部可見（users.full_access，見 roles.has_content_grant）。他仍**不是**
+        admin——/admin、/reports/content 對他一樣 404。
+
+    另有**板塊級**硬鎖 RESTRICTED_SECTIONS（目前只有 /refs），見下方定義：
+    整塊都是在版權內容、沒有 slug 可逐項判，故只能整塊攔。判斷同樣是
+    roles.has_restricted_access()，所以被授權的老師在這裏也一併放行。
 
     這一層攔三種形狀的東西，都在 enforce_restricted_item() 裏：
       a) 有 slug 的路由（詞典／整書）——按 (endpoint, slug) 判，見 _ITEM_GUARD；
@@ -42,6 +51,28 @@ SECTIONS = [
 ]
 SECTION_KEYS = [k for k, _ in SECTIONS]
 DEFAULT_VISIBILITY = "members"
+
+# ------------------------------------------------------------
+#  板塊級版權硬鎖（2026-08-03 晚）
+# ------------------------------------------------------------
+# 這裏列的板塊**整個**都是在版權內容，且沒有 slug 可供逐項判斷，故只能整塊鎖。
+# 與 ② 層那個可配置的 public/members 分級**不是**一回事：它恒生效、不看
+# CONTENT_GATING、不受 /admin/visibility 影響，語義等同 ① 層的版權硬鎖。
+#
+#   refs：/refs 參考書語義檢索。10 部書中 6 部 all-rights-reserved
+#         （Mayrhofer EWAia I/II、Salomon、Renou…，見 inventory.REFS_BOOKS），
+#         檢索直接返回正文片段且無長度上限。
+#
+# 這個集合**同時**餵給兩處，這是它存在的全部理由——讓「路由攔不攔」與
+# 「導航顯不顯」不可能各說各話：
+#   ① can_see()：導航入口對無權者直接不渲染。少了這一步，student 會看到一條
+#      指向 404 的連結，等於換個方式告訴他這個功能存在——正是 404-not-403
+#      那條原則要避免的事。
+#   ② enforce_restricted_item()：before_request 兜底，蓋住整個藍圖。路由上的
+#      `roles.restricted_content_only` 才是主守衛，這裏是防「將來往 refs 藍圖
+#      加了新路由卻忘了掛裝飾器」。兩者判斷同一個 has_restricted_access()，
+#      判準不可能分叉，只可能覆蓋面不同——而多一層只會更嚴。
+RESTRICTED_SECTIONS = frozenset({"refs"})
 
 # endpoint（精確名）→ 板塊
 _ENDPOINT_SECTION = {
@@ -94,14 +125,22 @@ def section_for(endpoint, path):
 
 
 def is_full(user) -> bool:
-    """完整權限＝admin 層以上。**worker 不算**——專案分權開放的是逐項內容，
-    不是整個板塊；把 worker 放進來等於讓他繞過 ② 層看到所有 members 板塊。
+    """完整權限＝admin 層以上，**或**被管理員逐一授予內容權限（users.full_access）。
+    **worker 不算**——專案分權開放的是逐項內容，不是整個板塊；把 worker 放進來
+    等於讓他繞過 ② 層看到所有 members 板塊。
 
-    ⚠ 2026-08-01 改：舊實現是 `user["is_admin"] or user["full_access"]`，讀資料庫
-    欄位；而註冊流程對每個自助註冊者寫死 full_access=1 → 人人「完整權限」。
-    現在一律委託 roles，按 creator 帳號名＋白名單按需計算，不碰那兩個欄位。
+    ⚠ 2026-08-01：舊實現是 `user["is_admin"] or user["full_access"]`，直接讀兩個
+    資料庫欄位；而當時註冊流程對每個自助註冊者寫死 full_access=1 → 人人「完整權限」。
+    ⚠ 2026-08-03：改為委託 `roles.has_restricted_access()`。看起來像是把上面那行改
+    回來了，其實不是，差別有二：(a) 判斷收攏進 roles 這一個權威函式，不在這裏自己
+    讀欄位——is_admin 那一列仍然永久無效，只有 full_access 這一列有效；(b) full_access
+    的寫入路徑已從「匿名自助註冊」換成「後台 @admin_required 的單一路由」。
+    照這樣接上，① 版權硬鎖與 ② 板塊分級對同一個人的判斷必然一致，
+    不會出現「書看得到、板塊進不去」這種兩套機制互不知情的裂縫。
+
+    （本層受 CONTENT_GATING 管、生產環境默認關，故此改動目前不改變線上行為。）
     """
-    return roles.is_admin(user)
+    return roles.has_restricted_access(user)
 
 
 def _vismap():
@@ -117,7 +156,15 @@ def _vismap():
 
 
 def can_see(section_key) -> bool:
-    """當前用戶能否看見某板塊（供模板導航門控）。"""
+    """當前用戶能否看見某板塊（供模板導航門控）。
+
+    ⚠ 版權硬鎖那幾個板塊（RESTRICTED_SECTIONS）判在最前面、且在 CONTENT_GATING
+    之前——因為生產機沒設那個開關，判在後面等於恒不生效（這正是 2026-08-01 事故
+    第 2 條的形狀：守衛第一行就 return，一個請求都不攔）。這裏的順序是刻意的。
+    """
+    if section_key in RESTRICTED_SECTIONS:
+        user = g.get("user")
+        return user is not None and roles.has_restricted_access(user)
     if not config.CONTENT_GATING:      # 分級總開關關閉：人人可見全部
         return True
     if is_full(g.get("user")):
@@ -202,6 +249,13 @@ def enforce_restricted_item():
     輪到逐項判斷之前就被當成 student 一刀切掉。
     """
     user = g.get("user")
+
+    # 板塊級硬鎖（/refs）：主守衛是路由上的 roles.restricted_content_only，
+    # 這裏是兜底，蓋住整個藍圖——將來往 refs 加新路由忘了掛裝飾器也不會裸奔。
+    # 判斷與裝飾器同一個 has_restricted_access()，不是第二套身份系統。
+    if section_for(request.endpoint, request.path) in RESTRICTED_SECTIONS:
+        if user is None or not roles.has_restricted_access(user):
+            abort(404)
 
     rule = _ITEM_GUARD.get(request.endpoint)
     if rule:

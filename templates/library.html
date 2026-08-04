@@ -16,7 +16,9 @@
     <p class="kicker">{{ t('lib_total').replace('{n}', total|string) }}</p>
     <h1>{{ t('lib_h') }}</h1>
     <p class="lede">{{ t('lib_lede') }}</p>
+    {# TEMP-HIDDEN 260803 for MoU signing ceremony demo — restore after ceremony:
     {% if is_admin %}<p class="restricted-note">{{ t('restricted_note') }}</p>{% endif %}
+    #}
   </div>
 
   {% if html_books %}

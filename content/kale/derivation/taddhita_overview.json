@@ -1,0 +1,93 @@
+[
+  {
+    "id": "derivation.taddhita.krt_vs_taddhita",
+    "kale_ref": "§337-338",
+    "title_th": "กฤต (kṛt) กับ ตัทธิต (taddhita) ต่างกันอย่างไร",
+    "title_en": "Two Classes of Secondary-Formation Suffixes: Kṛt vs. Taddhita",
+    "rule_th": "ปัจจัยที่ใช้สร้างคำนามอนุพัทธ์ (derivative) ในภาษาสันสกฤตแบ่งเป็น 2 ประเภท: (1) กฤต (कृत्) คือปัจจัยที่เติมเข้ากับธาตุ (กริยา) โดยตรง คำที่ได้เรียกว่าปราติปทิกปฐมภูมิ (primary nominal base) — รวมกริยาวิเศษณ์ทุกชนิดและคำนามแสดงผู้กระทำ/การกระทำ/เครื่องมือที่มาจากธาตุ; เนื้อหานี้ยกไปไว้บทที่ XIV (ดู krt_suffixes.json); (2) ตัทธิต (तद्धित) คือปัจจัยที่เติมเข้ากับนามศัพท์ (ไม่ว่าจะเป็นคำเดิมหรือคำที่มาจากกฤตอีกทีก็ตาม) คำที่ได้เรียกว่าปราติปทิกทุติยภูมิ (secondary nominal base) — เป็นเนื้อหาของบทที่ IX (ไฟล์นี้และ taddhita_types.json)",
+    "rule_en": "Sanskrit derivative suffixes fall into two classes. (1) Kṛt (kṛt) affixes attach directly to a verbal root (dhātu); the result is called a primary nominal base (pratipadika) — this covers every kind of participle plus nouns of agent/action/instrument formed from roots, and it is placed in Chapter XIV of the source (see krt_suffixes.json). (2) Taddhita (taddhita) affixes attach to a nominal stem (whether an original word or one already derived by a kṛt affix); the result is called a secondary nominal base (pratipadika) — this is the material of Chapter IX (this file and taddhita_types.json).",
+    "note_th": "ต้นฉบับอ้างกลับไป §179 (นิยามปราติปทิก) ทั้งกฤตและตัทธิตจึงเป็นสองกลไกคู่ขนานที่ขยายคลังคำจากรากศัพท์เดียวกัน ต่างกันแค่ 'ติดกับอะไร' (ธาตุ vs นาม) ไม่ใช่ต่างกันที่ความหมายกว้างๆ",
+    "note_en": "The source refers back to §179 (the definition of pratipadika). Kṛt and taddhita are thus two parallel mechanisms for expanding the vocabulary from the same root material; they differ only in what they attach to (a verbal root vs. a nominal stem), not in the range of meanings they can express.",
+    "examples": [],
+    "tags": [
+      "derivation",
+      "taddhita",
+      "overview",
+      "krt-vs-taddhita"
+    ]
+  },
+  {
+    "id": "derivation.taddhita.vrddhi_rule",
+    "kale_ref": "§339",
+    "title_th": "กฎวฤทธิพยางค์แรกเมื่อเติมปัจจัยตัทธิต",
+    "title_en": "Vṛddhi of the Base's First Vowel Before Most Taddhita Affixes",
+    "rule_th": "กฎทั่วไป: สระแรกของคำฐาน (base) มักแปลงเป็นวฤทธิ (วฤทธิ) ก่อนปัจจัยตัทธิตส่วนใหญ่ — โดยเฉพาะ -a, -ya, -ika, -īna, -eya, -tya ฯลฯ นี่คือเหตุผลที่คำนามเดิมกับคำอนุพัทธ์มักมีสระพยางค์แรกต่างกัน (a→ā, i/ī→ai, u/ū→au)",
+    "rule_en": "General rule: the first vowel of the base word usually takes its vṛddhi substitute before most taddhita affixes — especially -a, -ya, -ika, -īna, -eya, -tya, and the like. This is why a base noun and its derivative regularly differ in their first-syllable vowel (a→ā, i/ī→ai, u/ū→au).",
+    "examples": [
+      {
+        "input": "vasudeva + a (วฤทธิ v→vā)",
+        "input_en": "vasudeva + a (vṛddhi v→vā)",
+        "output": "vāsudevaḥ",
+        "th": "บุตรของวสุเทพ คือ พระกฤษณะ — ตัวอย่างคลาสสิกของกฎนี้",
+        "en": "the son of Vasudeva, i.e. Kṛṣṇa — the classic example of this rule"
+      },
+      {
+        "input": "aśvapati + a",
+        "output": "āśvapataḥ",
+        "th": "ที่เป็นของ/เกี่ยวกับพระเจ้าอัศวบดี",
+        "en": "belonging to/connected with king Aśvapati"
+      },
+      {
+        "input": "manu + a",
+        "output": "mānavaḥ",
+        "th": "ผู้สืบเชื้อสายจากพระมนู, มนุษย์ (คำนี้กลายเป็นคำสามัญแปลว่า 'มนุษย์')",
+        "en": "a descendant of Manu, a human being (the word that became the ordinary word for 'human')"
+      },
+      {
+        "input": "parvata + a + ī (เพศหญิง)",
+        "input_en": "parvata + a + ī (feminine)",
+        "output": "pārvatī",
+        "th": "ธิดาแห่งขุนเขา คือ พระนางปารวตี",
+        "en": "daughter of the mountain, i.e. the goddess Pārvatī"
+      },
+      {
+        "input": "vyākaraṇa + a (มีอุปสรรค vi ขึ้นต้น เปลี่ยน i→ai)",
+        "input_en": "vyākaraṇa + a (prefixed vi- causes i→ai)",
+        "output": "vaiyākaraṇaḥ",
+        "th": "ผู้ศึกษาไวยากรณ์, นักไวยากรณ์",
+        "en": "one who studies grammar, a grammarian (here the prefixed vi- causes i→ai)"
+      }
+    ],
+    "cases": [
+      {
+        "label": "กรณีพิเศษ",
+        "rule_th": "ก่อนปัจจัยที่ขึ้นต้นด้วยสระหรือ y: สระท้าย a/ā/i/ī ของฐานจะหายไป, u/ū แปลงเป็นคุณ (guṇa) แล้วจึงเกิดสนธิกับปัจจัย (เช่น manu+a→mānava จาก u→o แล้ว o+a→ava), ส่วน o/au เป็นไปตามกฎสนธิปกติ (go+ya→gavya); ในคำประสม บางครั้งสระแรกของ 'คำที่สอง' ในคำประสมต่างหากที่รับวฤทธิ (เช่น pūrva+varṣa→pūrvavārṣikaḥ 'ของปีที่แล้ว'); ถ้าเป็นทวันทวะของชื่อเทพสององค์ ทั้งสองคำรับวฤทธิพร้อมกัน (agni+marut→āgnimārutam 'พลีที่ถวายแด่อัคนีและมรุต'); ก่อนปัจจัยที่ขึ้นต้นด้วยพยัญชนะ พยัญชนะท้าย -n ของฐานมักหลุดหายไป (rājan→rājakam, ātman→ātmīyam)",
+        "rule_en": "Special cases: before affixes beginning with a vowel or with y — a base's final a/ā/i/ī is dropped outright; u/ū first take their guṇa substitute and then undergo the ordinary sandhi with the affix (e.g. manu+a→mānava, via u→o, then o+a→ava); o/au simply follow the ordinary rules of sandhi (go+ya→gavya). In compounds, it is sometimes the first vowel of the second member that takes vṛddhi instead (e.g. pūrva+varṣa→pūrvavārṣikaḥ 'of the previous year'); and when the base is a dvandva naming two deities, both members take vṛddhi together (e.g. agni+marut→āgnimārutam 'an oblation offered to Agni and the Maruts'). Before affixes beginning with a consonant, a base's final -n is usually dropped (rājan→rājakam, ātman→ātmīyam).",
+        "examples": []
+      }
+    ],
+    "tags": [
+      "derivation",
+      "taddhita",
+      "vrddhi",
+      "overview"
+    ]
+  },
+  {
+    "id": "derivation.taddhita.three_sections",
+    "kale_ref": "§340-343",
+    "title_th": "โครงสร้าง 3 หมวดของปัจจัยตัทธิตในต้นฉบับ",
+    "title_en": "The Three Sections of Kale's Taddhita Chapter",
+    "rule_th": "ต้นฉบับจัดปัจจัยตัทธิตที่ 'พบบ่อย' (ไม่ใช่ทุกปัจจัยที่มีในไวยากรณ์ปาณินี) ออกเป็น 3 หมวดใหญ่: หมวดที่ 1 'ปัจจัยเบ็ดเตล็ด' (Miscellaneous Affixes, §340) รวมความหมายหลากหลาย เช่น บุตร/ผู้สืบเชื้อสาย ทำด้วย เป็นของ กลุ่ม/ฝูง ผู้ศึกษา ฯลฯ; หมวดที่ 2 'ปัจจัยแสดงความมี' (มัตวรรถีย, Affixes Showing Possession, §341-342); หมวดที่ 3 'ปัจจัยสร้างกริยาวิเศษณ์บอกลักษณะ' (Affixes Forming Adverbs, §343) ไฟล์ taddhita_types.json จัดกลุ่มตามความหมาย (แบบที่ผู้เรียนใช้งานง่ายกว่า) แต่ผู้อ่านที่จะเทียบกับต้นฉบับโดยตรงควรรู้โครงสร้าง 3 หมวดนี้ไว้ก่อน",
+    "rule_en": "The source arranges the taddhita affixes that are 'in common use' (not the full Pāṇinian inventory) into three sections: Section I, 'Miscellaneous Affixes' (§340), covering a wide range of senses — son/descendant, made of, belonging to, a group/collection of, a student of, and so on; Section II, 'Affixes Showing Possession' (§341–342); and Section III, 'Affixes Forming Adverbs' (§343). taddhita_types.json regroups the same material by meaning (more convenient for a learner), but a reader comparing directly against the source should know this three-part structure first.",
+    "note_th": "บทที่ IX ในต้นฉบับ (หน้า 194-216) จบที่ §343 แล้วต่อด้วยบทที่ X 'Gender' (เรื่องเพศของคำนาม) ซึ่งไม่เกี่ยวกับการสร้างคำด้วยปัจจัยแล้ว — งานชุดนี้จึงไม่ครอบคลุมเนื้อหาบทที่ X",
+    "note_en": "In the source, Chapter IX (pages 194–216) ends at §343 and is followed by Chapter X, 'Gender' (the grammatical gender of nouns), which no longer concerns word-formation by affix — this set of files accordingly does not cover Chapter X.",
+    "examples": [],
+    "tags": [
+      "derivation",
+      "taddhita",
+      "overview",
+      "structure"
+    ]
+  }
+]

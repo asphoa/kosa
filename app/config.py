@@ -89,7 +89,10 @@ def _parse_admins(raw: str) -> frozenset:
 # admin 白名單。**目前刻意為空**——導師、投資方都還沒註冊帳號。
 # 加人＝改 /opt/corpus/corpus.env 的 CORPUS_ADMINS，然後 systemctl restart corpus-site。
 # ⚠ 絕不要改成「讀資料庫裏某個旗標」：那正是 2026-08-01 漏洞的形狀（註冊流程
-#   對每個自助註冊者寫死 full_access=1）。權限按需從本配置計算，不落庫。
+#   對每個自助註冊者寫死 full_access=1）。**站務**權限按需從本配置計算，不落庫。
+# 註：2026-08-03 起 users.full_access 重新生效，但它只授**內容**可見性、且只能由
+#   後台 @admin_required 的路由寫。這條「admin 不落庫」的鐵律未鬆動，
+#   兩者的分野與安全論證見 app/roles.py 頂部。
 ADMIN_WHITELIST = _parse_admins(os.environ.get("CORPUS_ADMINS", ""))
 
 

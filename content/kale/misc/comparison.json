@@ -1,0 +1,172 @@
+[
+  {
+    "id": "comparison.tara_tama",
+    "kale_ref": "§171-§173",
+    "title_th": "-ตรฺ/-ตมฺ ปัจจัยเปรียบเทียบทั่วไป (เติมที่ฐานคำ)",
+    "title_en": "General Comparative/Superlative -tara/-tama (added to the stem)",
+    "rule_th": "-ตรฺ (tara, ขั้นกว่า) และ -ตมฺ (tama, ขั้นสูงสุด) เป็นปัจจัยเปรียบเทียบที่ใช้ได้กว้างที่สุด ใช้กับคำคุณศัพท์ได้แทบทุกชนิด (ต่างจาก -ईयस्/-इष्ठ ที่ใช้ได้เฉพาะคุณศัพท์บอกคุณภาพ) เติมเข้าที่รูปฐาน (ก้านคำ, crude form) ก่อนวิภักติตติยาทวิพจน์ คำที่ลงท้ายด้วยปัจจัยแสดงความมี (-มตฺ/-วตฺ) หรือ -อินฺ ยังคงปัจจัยเดิมไว้ ไม่ตัดออกเหมือนที่ทำก่อนเติม -ईयस्/-इष्ठ; เมื่อ -ตรฺ/-ตมฺ เติมเข้ากับคำกริยาหรือคำวิเศษณ์ (adverb) จะกลายรูปเป็น -ตรามฺ/-ตมามฺ แทน",
+    "rule_en": "-tara (comparative) and -tama (superlative) are the most general comparison suffixes, usable with almost any adjective (unlike -īyas/-iṣṭha, which are restricted to quality adjectives). They are added to the crude/stem form a word takes before the instrumental dual ending. Words ending in the possessive suffixes -mat/-vat, or in -in, keep that suffix rather than dropping it, unlike what happens before -īyas/-iṣṭha. When -tara/-tama are attached to a verb form or to an indeclinable forming an adverb, they instead take the shape -tarām/-tamām.",
+    "note_th": "§172: สระ ī/ū ท้ายปราติปทิกอาจย่อเป็นสั้นก่อน -ตรฺ/-ตมฺ ได้ (ไม่บังคับ) เช่น śrī 'มีศรี/โชคดี' → śrītarā หรือ śritarā",
+    "note_en": "§172: the final -ī or -ū of a prātipadika may optionally be shortened before -tara/-tama (this is not compulsory).",
+    "examples": [
+      {
+        "input": "dhanin + tara / tama",
+        "output": "dhanitaraḥ / dhanitamaḥ",
+        "th": "รวยกว่า / รวยที่สุด (dhanin 'ผู้มั่งมี' ลงท้าย -in ยังคงปัจจัยไว้ ไม่ตัดออก)",
+        "en": "richer / richest (dhanin 'wealthy', ending in -in, keeps the suffix rather than dropping it)"
+      },
+      {
+        "input": "guru + tara / tama",
+        "output": "gurutaraḥ / gurutamaḥ",
+        "th": "หนักกว่า / หนักที่สุด (guru คำเดียวกันนี้ยังมีรูปไม่ปกติ garīyas/gariṣṭha อีกแบบด้วย ดูข้อ comparison.irregular_and_ablative)",
+        "en": "heavier / heaviest (this same word also has the irregular forms garīyas/gariṣṭha — see comparison.irregular_and_ablative)"
+      },
+      {
+        "input": "ati + tara / tama",
+        "output": "atitaraḥ / atitamaḥ",
+        "th": "เกินกว่า / เกินที่สุด",
+        "en": "more excessive / most excessive"
+      },
+      {
+        "input": "paca-ti + tarām / tamām",
+        "output": "pacatitarām / pacatitamām",
+        "th": "หุงต้มมากกว่า / มากที่สุด (-ตรฺ/-ตมฺ เติมกับรูปกริยา จึงกลายเป็น -ตรามฺ/-ตมามฺ)",
+        "en": "cooks more / cooks most (-tara/-tama attached to a finite verb form become -tarām/-tamām)"
+      },
+      {
+        "input": "ucchais (คำวิเศษณ์ 'ดัง/สูง') + tarām / tamām",
+        "input_en": "ucchais (adverb 'loud/high') + tarām / tamām",
+        "output": "ucchaistarām / ucchaistamām",
+        "th": "ดังกว่า / ดังที่สุด (แต่ ucchaistaraḥ ที่เป็นคุณศัพท์ยังคงรูปคุณศัพท์ปกติ ไม่ใช่ -ตรามฺ)",
+        "en": "more loudly / most loudly (but the adjective ucchaistaraḥ keeps the ordinary adjectival form, not -tarām)"
+      }
+    ],
+    "tags": [
+      "comparison",
+      "degree",
+      "adjective"
+    ]
+  },
+  {
+    "id": "comparison.iyas_ishtha",
+    "kale_ref": "§174-§176",
+    "title_th": "-ईयสฺ/-อิษฐ ปัจจัยเปรียบเทียบเฉพาะคุณศัพท์บอกคุณภาพ",
+    "title_en": "-īyas/-iṣṭha (restricted to quality adjectives, with stem-shortening and vṛddhi/guṇa)",
+    "rule_th": "-ईयस् (ขั้นกว่า) และ -इष्ठ (ขั้นสูงสุด) เป็นปัจจัยเปรียบเทียบอีกคู่หนึ่ง แต่ใช้ได้เฉพาะกับคุณศัพท์บอกคุณภาพเท่านั้น (ไม่ใช้กับคำนามผู้กระทำ) ก่อนเติมปัจจัยนี้ต้องตัดสระท้ายคำพร้อมพยัญชนะที่ตามมา (ถ้ามี) ออกก่อนเสมอ (§174); ปัจจัยแสดงความมี (-มตฺ/-วตฺ) และปัจจัยผู้กระทำ -ตฺฤ ต้องถูกตัดออกก่อนเช่นกัน (§175); ถ้าฐานที่เหลือลงท้ายด้วย ऋ สั้นซึ่งมีพยัญชนะอื่นนำหน้า ให้แทนที่ ऋ ด้วย र् แล้วจึงเติมปัจจัย (§176) ผลคือมักเกิดเสียงคุณ (guṇa) ขึ้นที่พยางค์นั้น",
+    "rule_en": "-īyas (comparative) and -iṣṭha (superlative) are another pair of comparison suffixes, but restricted to quality adjectives (not used with agent nouns). Before adding this suffix, the final vowel of the word — together with any following consonant — is always dropped first (§174); the possessive suffixes -mat/-vat and the agent suffix -tṛ must likewise be dropped first (§175); if the remaining stem ends in a short -ṛ preceded by another consonant, that -ṛ is replaced by -r- before the suffix is added (§176). The result usually shows a guṇa-grade vowel in that syllable.",
+    "examples": [
+      {
+        "input": "laghu + īyas / iṣṭha",
+        "output": "laghīyas / laghiṣṭha",
+        "th": "เบากว่า / เบาที่สุด",
+        "en": "lighter / lightest"
+      },
+      {
+        "input": "paṭu + īyas / iṣṭha",
+        "output": "paṭīyas / paṭiṣṭha",
+        "th": "ฉลาดกว่า / ฉลาดที่สุด",
+        "en": "cleverer / cleverest"
+      },
+      {
+        "input": "mahat + īyas / iṣṭha",
+        "output": "mahīyas / mahiṣṭha",
+        "th": "ใหญ่กว่า / ใหญ่ที่สุด",
+        "en": "bigger / biggest"
+      },
+      {
+        "input": "kartṛ (ตัด -ตฺฤ ออกตาม §175 แล้วแทน ऋ ด้วย र् ตาม §176)",
+        "input_en": "kartṛ (-tṛ dropped per §175, then ṛ replaced by r per §176)",
+        "output": "karīyas / kariṣṭha",
+        "th": "(ผู้กระทำ) มากกว่า / มากที่สุดในการกระทำ",
+        "en": "(of an agent) more/most active in doing"
+      },
+      {
+        "input": "guru + īyas / iṣṭha (เกิดคุณ)",
+        "input_en": "guru + īyas / iṣṭha (guṇa occurs)",
+        "output": "garīyas / gariṣṭha",
+        "th": "หนักกว่า / หนักที่สุด",
+        "en": "heavier / heaviest"
+      }
+    ],
+    "exceptions": [
+      {
+        "rule_th": "คำนามผู้กระทำ (ไม่ใช่คุณศัพท์บอกคุณภาพ) ใช้ได้เฉพาะ -ตรฺ/-ตมฺ เท่านั้น ห้ามใช้ -ईयस्/-इष्ठ",
+        "rule_en": "Agent nouns (as opposed to quality adjectives) can only take -tara/-tama; -īyas/-iṣṭha is not available to them.",
+        "example": {
+          "input": "pācaka ('พ่อครัว') + tara / tama เท่านั้น",
+          "output": "pācakataraḥ / pācakatamaḥ",
+          "th": "พ่อครัวที่(ทำอาหารเก่ง)กว่า / เก่งที่สุด — *pācakīyas ใช้ไม่ได้",
+          "en": "a (better) cook / the best cook — *pācakīyas is not possible"
+        }
+      }
+    ],
+    "tags": [
+      "comparison",
+      "degree",
+      "adjective"
+    ]
+  },
+  {
+    "id": "comparison.irregular_and_ablative",
+    "kale_ref": "§177",
+    "title_th": "รูปเปรียบเทียบไม่ปกติ และวิธีเปรียบเทียบด้วยการกปัญจมี",
+    "title_en": "Irregular (suppletive) comparatives/superlatives, and the ablative alternative to morphological comparison",
+    "rule_th": "คำคุณศัพท์สามัญบางคำมีรูปเปรียบเทียบ/ขั้นสูงสุดที่ไม่ได้สร้างจากฐานเดิมตามกฎทั่วไป (suppletive) ต้องท่องจำเป็นรายคำ นอกจากนี้ ภาษาสันสกฤตยังมีอีกวิธีหนึ่งที่แสดงการเปรียบเทียบได้โดยไม่ต้องพึ่งปัจจัยเปรียบเทียบเลย คือนำคุณศัพท์ธรรมดา (ขั้นปกติ) มาใช้คู่กับคำที่ถูกนำมาเทียบซึ่งผันในการกที่ 5 (ปัญจมี, ablative) ความหมาย 'ยิ่งกว่า...' จะเกิดขึ้นเองจากบริบทของการกนี้ วิธีนี้พบได้บ่อยพอ ๆ กับรูป -ตรฺ/-ईยส् และมักใช้ควบคู่กันได้",
+    "rule_en": "Some common adjectives have comparative/superlative forms that are not built regularly from the adjective's own stem (suppletive) and must be learned individually. Independently of any comparison suffix, Sanskrit also has another way of expressing comparison: pairing a plain-grade adjective with the term being compared placed in the ablative case; the sense 'more than...' then arises purely from the ablative construction itself. This device is about as common as the -tara/-īyas forms, and the two are often used together.",
+    "examples": [
+      {
+        "input": "priya 'เป็นที่รัก'",
+        "input_en": "priya 'dear, beloved'",
+        "output": "preyas / preṣṭha",
+        "th": "เป็นที่รักกว่า / เป็นที่รักที่สุด",
+        "en": "dearer / dearest"
+      },
+      {
+        "input": "praśasya 'น่าสรรเสริญ'",
+        "input_en": "praśasya 'praiseworthy'",
+        "output": "śreyas หรือ jyāyas / śreṣṭha หรือ jyeṣṭha",
+        "output_en": "śreyas or jyāyas / śreṣṭha or jyeṣṭha",
+        "th": "ดีกว่า / ดีที่สุด (มีสองรูปคู่ ใช้แทนกันได้)",
+        "en": "better / best (two interchangeable pairs)"
+      },
+      {
+        "input": "alpa 'น้อย'",
+        "input_en": "alpa 'little'",
+        "output": "alpīyas หรือ kanīyas / alpiṣṭha หรือ kaniṣṭha",
+        "output_en": "alpīyas or kanīyas / alpiṣṭha or kaniṣṭha",
+        "th": "น้อยกว่า / น้อยที่สุด",
+        "en": "less / least"
+      },
+      {
+        "input": "guru 'หนัก' (รูปไม่ปกติ นอกเหนือจาก gurutara ปกติ)",
+        "input_en": "guru 'heavy' (irregular form, alongside the regular gurutara)",
+        "output": "garīyas / gariṣṭha",
+        "th": "หนักกว่า / หนักที่สุด — เห็นได้ว่าคำเดียวกันอาจมีทั้งรูปปกติและรูปไม่ปกติ",
+        "en": "heavier / heaviest — note the same word can also have the regular form gurutara/gurutama"
+      }
+    ],
+    "cases": [
+      {
+        "label": "การเปรียบเทียบด้วยการกปัญจมี (ไม่ใช้ปัจจัยเปรียบเทียบเลย)",
+        "rule_th": "วางคำที่เป็นฐานเปรียบ (สิ่งที่ 'ด้อยกว่า') ไว้ในการกปัญจมี แล้วใช้คุณศัพท์รูปธรรมดา (ไม่ต้องมีปัจจัยเปรียบเทียบ) ขยายสิ่งที่ 'เหนือกว่า' ความหมายเปรียบเทียบจะเกิดขึ้นจากโครงสร้างประโยคเอง",
+        "rule_en": "Place the standard of comparison (the item that is 'lesser') in the ablative case, and describe the 'greater' item with a plain-grade adjective, with no comparison suffix at all; the comparative sense then arises purely from the sentence's structure.",
+        "examples": [
+          {
+            "input": "aśvāt gauḥ mandaḥ (mandataraḥ ก็ได้)",
+            "output": "aśvāt gauḥ mandaḥ",
+            "th": "วัวเชื่องช้ากว่าม้า (aśvāt = 'กว่าม้า' อยู่ในการกปัญจมี ทำให้ mandaḥ ธรรมดาสื่อความเปรียบเทียบได้เอง)",
+            "en": "the cow is slower than the horse (mandataraḥ 'slower' would also be possible) — aśvāt, 'than the horse', stands in the ablative, which lets the plain adjective mandaḥ convey the comparison by itself"
+          }
+        ]
+      }
+    ],
+    "tags": [
+      "comparison",
+      "degree",
+      "adjective",
+      "syntax"
+    ],
+    "note_th": "ตารางรูปไม่ปกติมาจาก §177; ส่วนการใช้การกปัญจมีแทนปัจจัยเปรียบเทียบเป็นความรู้ไวยากรณ์ทั่วไปของสันสกฤต ไม่ได้ผูกกับเลข § ใดโดยเฉพาะใน Ch. VI ของฉบับพิมพ์นี้ — ดู qa/write_misc.md",
+    "note_en": "The table of irregular forms comes from §177; the ablative-instead-of-suffix construction is general Sanskrit grammar and is not tied to any specific numbered section in Ch. VI of this edition — see qa/write_misc.md."
+  }
+]

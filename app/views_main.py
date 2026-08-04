@@ -5,7 +5,7 @@ import json
 import zipfile
 from flask import Blueprint, render_template, redirect, url_for, abort, g, send_file, send_from_directory, Response
 from flask import request, jsonify
-from . import config, content, markdown_render, sanskrit, roles
+from . import config, content, markdown_render, sanskrit, roles, db
 from .auth import login_required
 
 bp = Blueprint("main", __name__)
@@ -169,6 +169,21 @@ def roadmap():
     return render_template("roadmap.html", body=html, toc=toc)
 
 
+@bp.route("/hindi")
+def hindi():
+    # 公開頁（免登錄）：面向印度訪客的印地語橋接構想引介，用於引起興趣，非完整教材。
+    lang = g.get("lang", "zh")
+    suffix = _LANG_SUFFIX.get(lang, "")
+    path = config.CONTENT_DIR / f"hindi{suffix}.md"
+    if not path.exists():
+        path = config.CONTENT_DIR / "hindi.md"
+    if not path.exists():
+        abort(404)
+    text = _strip_frontmatter(path.read_text(encoding="utf-8"))
+    html, toc = markdown_render.render(text)
+    return render_template("hindi.html", body=html, toc=toc)
+
+
 @bp.route("/preferences")
 @login_required
 def preferences():
@@ -191,6 +206,48 @@ def dashboard():
     readable = sum(len(v) for v in groups.values())
     return render_template("dashboard.html", project=project, groups=groups,
                            labels=labels, readable=readable)
+
+
+def _learn_total_lessons() -> int:
+    try:
+        with open(config.BASE_DIR / "static" / "learn" / "course.json", encoding="utf-8") as f:
+            return len(json.load(f))
+    except (OSError, json.JSONDecodeError):
+        return 0
+
+
+def _blob_data(conn, table, uid):
+    """讀某用戶的 blob 並解出 JSON;沒存過或壞掉一律回 None,呼叫端自行判斷「尚無資料」。"""
+    row = db.get_blob(conn, table, uid)
+    if not row:
+        return None
+    try:
+        return json.loads(row["data"])
+    except (TypeError, ValueError):
+        return None
+
+
+@bp.route("/me")
+@login_required
+def my_content():
+    """我的內容:彙總三個各自獨立的個人數據 blob(上課進度/生詞本/詞形操練),
+    純唯讀展示,不新建任何寫入邏輯——資料本身早就在存,只是先前沒有一個地方能一次看到。"""
+    conn = db.get_db()
+    learn = _blob_data(conn, "learn_data", g.user["id"]) or {}
+    srs = _blob_data(conn, "srs_data", g.user["id"]) or {}
+    drill = _blob_data(conn, "drill_data", g.user["id"]) or {}
+    conn.close()
+
+    done = learn.get("done") if isinstance(learn.get("done"), list) else []
+    total_lessons = _learn_total_lessons()
+    bank = srs.get("bank") if isinstance(srs.get("bank"), list) else []
+    drill_cards = drill.get("cards") if isinstance(drill.get("cards"), dict) else {}
+
+    return render_template(
+        "my_content.html",
+        lessons_done=len(done), lessons_total=total_lessons, week=learn.get("week"),
+        vocab_saved=len(bank), drill_practiced=len(drill_cards),
+    )
 
 
 @bp.route("/library")
@@ -259,7 +316,7 @@ def dictionaries():
     return render_template(
         "dictionaries.html",
         groups=groups,
-        group_labels=content.dict_group_labels(),
+        # 分組標題模板走 t('dgrp_' + group_key)，不需要再傳一份標籤進去
         total=len(dicts),
         font_families=content.list_font_families(),
         preview_manifest=content.preview_manifest(),
@@ -423,7 +480,9 @@ def api_dicts():
     受限的在版權詞典對 student 不出現在選擇器裏（連名字都不給）。"""
     cat = content._dict_catalog()
     dmeta = cat.get("dicts", {})
-    groups = cat.get("groups", {})
+    # 整包 {zh,en,th} 送前端，由 read.html 按當前介面語言挑——
+    # 閱讀器的語言切換不重新請求本接口，服務端先解析會鎖死在請求當下的語言。
+    groups = content.dict_group_labels()
     blocked = _blocked_dicts()
     out = []
     for d in sorted(sanskrit.SELECTABLE_DICTS - blocked):
@@ -431,6 +490,9 @@ def api_dicts():
         out.append({
             "id": d,
             "title": m.get("title") or d.replace("_", " "),
-            "group": m.get("group", "其他"),
+            # 默認組跟 content.list_dicts() 對齊。原本這裏寫死中文 "其他"，
+            # 於是沒登記在 dict_catalog 的詞典（boehtlingk_roth_grosses_1855_bi/_en）
+            # 在英/泰介面的偏好面板裏頂着一個中文組名，且與詞典頁的分組不一致。
+            "group": m.get("group", "SA-EN"),
         })
     return jsonify({"dicts": out, "groups": groups})

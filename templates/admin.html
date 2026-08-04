@@ -3,8 +3,8 @@
 {% block body %}
 <div class="wrap">
   <div class="page-head">
-    <p class="kicker">僅管理員可見</p>
-    <h1>站點管理</h1>
+    <p class="kicker">{{ t('admin_only_kicker') }}</p>
+    <h1>{{ t('admin_page_title') }}</h1>
   </div>
 
   {% with msgs = get_flashed_messages(with_categories=true) %}
@@ -15,7 +15,7 @@
 
   <!-- ── 內容可見性 ── -->
   <section class="block" id="visibility">
-    <h2>{{ t('vis_h') }} <span class="meta">{{ sections|length }} 個板塊</span></h2>
+    <h2>{{ t('vis_h') }} <span class="meta">{{ sections|length }} {{ t('admin_vis_unit') }}</span></h2>
     <p class="meta" style="margin:.2rem 0 .8rem">{{ t('vis_lede') }}</p>
     <form method="post" action="{{ url_for('admin.save_visibility') }}">
       <table class="admin-table">
@@ -38,20 +38,68 @@
     </form>
   </section>
 
+  <!-- ── 發訊息給用戶 ── -->
+  <section class="block" id="messages">
+    <h2>{{ t('admin_msg_h') }}</h2>
+    <p class="meta" style="margin:.2rem 0 .8rem">{{ t('admin_msg_lede') }}</p>
+    <form method="post" action="{{ url_for('admin.new_message') }}" class="admin-msg-form">
+      <div class="admin-msg-target">
+        <label><input type="radio" name="target" value="user" checked class="msg-target-radio" data-show="msg-field-user"> {{ t('admin_msg_target_user') }}</label>
+        <label><input type="radio" name="target" value="cohort" class="msg-target-radio" data-show="msg-field-cohort"> {{ t('admin_msg_target_cohort') }}</label>
+        <label><input type="radio" name="target" value="all" class="msg-target-radio" data-show=""> {{ t('admin_msg_target_all') }}</label>
+      </div>
+      <div class="field msg-field" id="msg-field-user">
+        <label for="msg_user_id">{{ t('admin_msg_target_user') }}</label>
+        <select id="msg_user_id" name="user_id">
+          {% for u in users %}<option value="{{ u.id }}">{{ u.username }}{% if u.cohort %} · {{ u.cohort }}{% endif %}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field msg-field" id="msg-field-cohort" style="display:none">
+        <label for="msg_cohort">{{ t('admin_msg_target_cohort') }}</label>
+        {% if cohorts %}
+        <select id="msg_cohort" name="cohort">
+          {% for c in cohorts %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+        </select>
+        {% else %}
+        <p class="meta">{{ t('admin_msg_no_cohorts') }}</p>
+        {% endif %}
+      </div>
+      <div class="field">
+        <label for="msg_subject">{{ t('admin_msg_subject') }}</label>
+        <input id="msg_subject" name="subject" type="text" maxlength="200">
+      </div>
+      <div class="field">
+        <label for="msg_body">{{ t('admin_msg_body') }}</label>
+        <textarea id="msg_body" name="body" rows="4" maxlength="4000" required></textarea>
+      </div>
+      <button class="btn" type="submit">{{ t('admin_msg_send') }}</button>
+    </form>
+    <script>
+    document.querySelectorAll('.msg-target-radio').forEach(function(r){
+      r.addEventListener('change', function(){
+        document.querySelectorAll('.msg-field').forEach(function(f){ f.style.display = 'none'; });
+        var show = this.dataset.show;
+        if (show) document.getElementById(show).style.display = '';
+      });
+    });
+    </script>
+  </section>
+
   <!-- ── 用戶管理 ── -->
   <section class="block">
-    <h2>用戶 <span class="meta">{{ users|length }} 人</span></h2>
+    <h2>{{ t('admin_users_h') }} <span class="meta">{{ users|length }} {{ t('admin_users_unit') }}</span></h2>
     <table class="admin-table">
       <thead>
         <tr>
           <th>ID</th>
-          <th>用戶名</th>
-          <th>角色</th>
-          <th>權限</th>
-          <th>班級</th>
-          <th>狀態</th>
-          <th>註冊時間</th>
-          <th>操作</th>
+          <th>{{ t('admin_th_username') }}</th>
+          <th>Email</th>
+          <th>{{ t('admin_th_role') }}</th>
+          <th>{{ t('admin_th_perm') }}</th>
+          <th>{{ t('admin_th_cohort') }}</th>
+          <th>{{ t('admin_th_status') }}</th>
+          <th>{{ t('admin_th_created') }}</th>
+          <th>{{ t('admin_th_actions') }}</th>
         </tr>
       </thead>
       <tbody>
@@ -60,46 +108,56 @@
           <td class="muted">{{ u.id }}</td>
           <td>
             {{ u.username }}
-            {% if u.id == current_uid %}<span class="badge ocr" style="margin-left:.4rem">我</span>{% endif %}
+            {% if u.id == current_uid %}<span class="badge ocr" style="margin-left:.4rem">{{ t('admin_badge_me') }}</span>{% endif %}
+          </td>
+          <td class="muted">{{ u.email or '—' }}</td>
+          <td>
+            {% if u.is_admin %}<span class="badge final">{{ t('admin_badge_admin') }}</span>{% else %}<span class="muted">—</span>{% endif %}
           </td>
           <td>
-            {% if u.is_admin %}<span class="badge final">管理員</span>{% else %}<span class="muted">—</span>{% endif %}
-          </td>
-          <td>
-            {% if u.is_admin or u.full_access %}<span class="badge final">完整</span>
-            {% else %}<span class="badge review">受限</span>{% endif %}
+            {% if u.is_admin or u.full_access %}<span class="badge final">{{ t('admin_badge_full') }}</span>
+            {% else %}<span class="badge review">{{ t('admin_badge_restricted') }}</span>{% endif %}
           </td>
           <td class="muted">{{ u.cohort or '—' }}</td>
           <td>
-            {% if u.is_active %}<span class="badge final">正常</span>
-            {% else %}<span class="badge review">已停用</span>{% endif %}
+            {% if u.is_active %}<span class="badge final">{{ t('admin_badge_active') }}</span>
+            {% else %}<span class="badge review">{{ t('admin_badge_disabled') }}</span>{% endif %}
           </td>
           <td class="muted">{{ u.created_at[:10] }}</td>
           <td class="action-cell">
             {% if u.id != current_uid %}
             <form method="post" action="{{ url_for('admin.toggle_active', uid=u.id) }}" class="inline-form">
-              <button type="submit" class="btn-xs">{{ '啓用' if not u.is_active else '停用' }}</button>
+              <button type="submit" class="btn-xs">{{ t('admin_btn_enable') if not u.is_active else t('admin_btn_disable') }}</button>
             </form>
             {% endif %}
 
             {% if not u.is_admin %}
             <form method="post" action="{{ url_for('admin.toggle_access', uid=u.id) }}" class="inline-form">
-              <button type="submit" class="btn-xs">{{ '設受限' if u.full_access else '給完整' }}</button>
+              <button type="submit" class="btn-xs">{{ t('admin_btn_set_restricted') if u.full_access else t('admin_btn_set_full') }}</button>
             </form>
             {% endif %}
 
             <details class="pw-details">
-              <summary class="btn-xs">改密碼</summary>
+              <summary class="btn-xs">{{ t('admin_btn_edit_profile') }}</summary>
+              <form method="post" action="{{ url_for('admin.update_profile', uid=u.id) }}" class="pw-form">
+                <input type="email" name="email" value="{{ u.email or '' }}" placeholder="{{ t('admin_email_placeholder') }}">
+                <input type="text" name="cohort" value="{{ u.cohort or '' }}" placeholder="{{ t('admin_cohort_placeholder') }}">
+                <button type="submit" class="btn-xs">{{ t('admin_btn_confirm') }}</button>
+              </form>
+            </details>
+
+            <details class="pw-details">
+              <summary class="btn-xs">{{ t('admin_btn_change_pw') }}</summary>
               <form method="post" action="{{ url_for('admin.reset_password', uid=u.id) }}" class="pw-form">
-                <input type="password" name="new_password" placeholder="新密碼（≥ 8 位）" required minlength="8">
-                <button type="submit" class="btn-xs danger">確認</button>
+                <input type="password" name="new_password" placeholder="{{ t('admin_pw_placeholder') }}" required minlength="8">
+                <button type="submit" class="btn-xs danger">{{ t('admin_btn_confirm') }}</button>
               </form>
             </details>
 
             {% if u.id != current_uid %}
             <form method="post" action="{{ url_for('admin.delete_user', uid=u.id) }}" class="inline-form"
-                  onsubmit="return confirm('確定刪除用戶「{{ u.username }}」？此操作不可逆。')">
-              <button type="submit" class="btn-xs danger">刪除</button>
+                  onsubmit="return confirm('{{ t('admin_confirm_delete_user').replace('{name}', u.username) }}')">
+              <button type="submit" class="btn-xs danger">{{ t('admin_btn_delete') }}</button>
             </form>
             {% endif %}
           </td>
@@ -111,29 +169,29 @@
 
   <!-- ── 邀請碼 ── -->
   <section class="block">
-    <h2>邀請碼 <span class="meta">{{ invites|length }} 枚</span></h2>
+    <h2>{{ t('admin_invites_h') }} <span class="meta">{{ invites|length }} {{ t('admin_unit_codes') }}</span></h2>
 
     <form method="post" action="{{ url_for('admin.new_invite') }}" class="invite-gen">
-      <label>生成
+      <label>{{ t('admin_generate') }}
         <input type="number" name="count" value="1" min="1" max="20" class="count-input">
-        枚
+        {{ t('admin_unit_codes') }}
       </label>
-      <label title="每碼可兌換人數；0 = 不限（班級碼，全班共用一枚）">人數上限
+      <label title="{{ t('admin_max_uses_title') }}">{{ t('admin_max_uses_label') }}
         <input type="number" name="max_uses" value="0" min="0" max="500" class="count-input">
       </label>
-      <label title="N 天後過期；0 = 不過期">有效天數
+      <label title="{{ t('admin_expires_title') }}">{{ t('admin_expires_label') }}
         <input type="number" name="expires_days" value="0" min="0" max="365" class="count-input">
       </label>
-      <input type="text" name="cohort" placeholder="班級（可選，如 2026-1）" class="note-input">
-      <input type="text" name="note" placeholder="備注（可選）" class="note-input">
-      <button type="submit" class="btn-sm">生成</button>
+      <input type="text" name="cohort" placeholder="{{ t('admin_cohort_placeholder') }}" class="note-input">
+      <input type="text" name="note" placeholder="{{ t('admin_note_placeholder') }}" class="note-input">
+      <button type="submit" class="btn-sm">{{ t('admin_generate') }}</button>
     </form>
-    <p class="meta">班級碼＝人數上限填 <b>0</b>（不限）、有效天數填如 <b>30</b>、班級填 <b>2026-1</b>：全班用同一枚碼自助註冊，逾期自動失效。個別碼＝人數上限填 <b>1</b>。</p>
+    <p class="meta">{{ t('admin_invite_hint')|safe }}</p>
 
     {% if invites %}
     <table class="admin-table invite-table">
       <thead>
-        <tr><th>邀請碼</th><th>班級</th><th>備注</th><th>創建</th><th>已用 / 上限</th><th>過期</th><th>操作</th></tr>
+        <tr><th>{{ t('admin_th_code') }}</th><th>{{ t('admin_th_cohort') }}</th><th>{{ t('admin_th_note') }}</th><th>{{ t('admin_th_created_short') }}</th><th>{{ t('admin_th_uses') }}</th><th>{{ t('admin_th_expires') }}</th><th>{{ t('admin_th_actions') }}</th></tr>
       </thead>
       <tbody>
         {% for inv in invites %}
@@ -150,8 +208,8 @@
           <td>
             {% if not inv.uses %}
             <form method="post" action="{{ url_for('admin.revoke_invite', code=inv.code) }}" class="inline-form"
-                  onsubmit="return confirm('撤銷邀請碼 {{ inv.code }}？')">
-              <button type="submit" class="btn-xs danger">撤銷</button>
+                  onsubmit="return confirm('{{ t('admin_confirm_revoke_invite').replace('{code}', inv.code) }}')">
+              <button type="submit" class="btn-xs danger">{{ t('admin_btn_revoke') }}</button>
             </form>
             {% endif %}
           </td>
@@ -160,7 +218,7 @@
       </tbody>
     </table>
     {% else %}
-    <p class="muted" style="margin-top:.8rem">暫無邀請碼，點上方「生成」按鈕創建。</p>
+    <p class="muted" style="margin-top:.8rem">{{ t('admin_no_invites') }}</p>
     {% endif %}
   </section>
 </div>

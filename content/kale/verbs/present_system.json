@@ -1,0 +1,505 @@
+[
+  {
+    "id": "verb.present.lat_formation",
+    "kale_ref": "§382",
+    "title_th": "ลฏ (ปัจจุบันกาล) — โครงสร้างและการใช้",
+    "title_en": "Laṭ (Present Indicative): Formation and Usage",
+    "rule_th": "ลฏ สร้างจากก้านปัจจุบัน (ต่างกันไปตามคณะของธาตุ — ดูจุดที่เหลือในไฟล์นี้) บวกวิภักติส่วนบุคคลชุด 'primary' (ปรัสไมบท -ti, -taḥ, -anti ฯลฯ; อาตมเนบท -te, -ete, -ante ฯลฯ) ความหมายหลักคือปัจจุบันกาลทั่วไป แต่ที่สำคัญสำหรับผู้อ่านวรรณคดีคือ 'ปัจจุบันเชิงประวัติศาสตร์' (historical present) — การเล่าเหตุการณ์ในอดีตราวกับกำลังเกิดขึ้นต่อหน้า ซึ่งพบบ่อยมากในกาพย์บรรยาย",
+    "rule_en": "Laṭ is formed from the present stem (which varies by the root's class — see the remaining points in this file) plus the 'primary' set of personal endings (parasmaipada -ti, -taḥ, -anti, etc.; ātmanepada -te, -ete, -ante, etc.). Its core meaning is the ordinary present tense, but what matters most for readers of literature is the 'historical present' — narrating a past event as though it were happening before one's eyes — which is very common in narrative poetry.",
+    "examples": [
+      {
+        "input": "paṭh (อ่าน)",
+        "input_en": "paṭh ('read')",
+        "output": "paṭhati",
+        "th": "เขาอ่าน / กำลังอ่าน",
+        "en": "he reads / is reading"
+      },
+      {
+        "input": "gam (ไป)",
+        "input_en": "gam ('go')",
+        "output": "gacchati",
+        "th": "เขาไป",
+        "en": "he goes"
+      },
+      {
+        "input": "labh (ได้รับ, อาตมเนบท)",
+        "input_en": "labh ('obtain'), ātmanepada",
+        "output": "labhate",
+        "th": "เขาได้รับ",
+        "en": "he obtains"
+      },
+      {
+        "input": "ปัจจุบันเชิงประวัติศาสตร์ (เล่าอดีต)",
+        "input_en": "historical present (narrating a past event)",
+        "output": "tataḥ rāmaḥ vadati",
+        "th": "'...แล้วพระรามก็พูดว่า...' — เล่าเหตุการณ์ในอดีตด้วยรูปปัจจุบันเพื่อความมีชีวิตชีวา",
+        "en": "'...then Rāma said...' — narrating a past event in the present tense for vividness"
+      }
+    ],
+    "tags": [
+      "verb",
+      "present-system",
+      "lat",
+      "present-tense"
+    ]
+  },
+  {
+    "id": "verb.present.lan_imperfect",
+    "kale_ref": "§378-§393",
+    "title_th": "ลง (อดีตกาลไม่ไกล) — augment อ/อา + วิภักติที่สอง",
+    "title_en": "Laṅ (Imperfect): Augment + Secondary Endings",
+    "rule_th": "ลง สร้างจากก้านปัจจุบันตัวเดียวกับลฏ บวก augment 'อ' (a-) ข้างหน้า แล้วต่อด้วยวิภักติชุด 'secondary' ซึ่งสั้นกว่าชุด primary (ปรัสไมบท -t, -tām, -an ฯลฯ; อาตมเนบท -ta, -ātām, -anta ฯลฯ) กฎพิเศษ: augment 'อ' จะกลายเป็น 'อา' เมื่อธาตุขึ้นต้นด้วยสระ (แล้วรวมเป็นวฤทธิ ไม่ใช่แค่คุณ) และถ้าธาตุมีอุปสรรคนำหน้า augment จะแทรกอยู่ระหว่างอุปสรรคกับธาตุ ไม่ใช่อยู่หน้าอุปสรรค",
+    "rule_en": "Laṅ is built on the same present stem as laṭ, with the augment a- prefixed, followed by the 'secondary' set of endings, which are shorter than the primary set (parasmaipada -t, -tām, -an, etc.; ātmanepada -ta, -ātām, -anta, etc.). A special rule: the augment a- becomes ā- when the root begins with a vowel (merging into vṛddhi rather than mere guṇa), and when the root carries a preposition (upasarga), the augment is inserted between the preposition and the root, not before the preposition.",
+    "examples": [
+      {
+        "input": "gam (ไป) + augment",
+        "input_en": "gam ('go') + augment",
+        "output": "agacchat",
+        "th": "เขาไปแล้ว",
+        "en": "he went"
+      },
+      {
+        "input": "bhū (เป็น/มี) + augment",
+        "input_en": "bhū ('be/exist') + augment",
+        "output": "abhavat",
+        "th": "เขาเป็น/มีแล้ว",
+        "en": "he was/became"
+      },
+      {
+        "input": "hṛ (ยึด/โจมตี) + pra + augment",
+        "input_en": "hṛ ('seize/attack') + pra + augment",
+        "output": "prāharat",
+        "th": "เขาโจมตี (augment แทรกหลังอุปสรรค pra: pra+a+harat, a+a→ā)",
+        "en": "he struck (augment inserted after the preposition pra: pra+a+harat, a+a→ā)"
+      },
+      {
+        "input": "iṣ (ปรารถนา) + augment",
+        "input_en": "iṣ ('desire') + augment",
+        "output": "aicchat",
+        "th": "เขาปรารถนาแล้ว (augment อ→อา หน้าสระ, อา+อิ→ไอ แบบวฤทธิ)",
+        "en": "he desired (augment a→ā before a vowel, ā+i→ai, vṛddhi)"
+      }
+    ],
+    "note_th": "ในร้อยแก้วคลาสสิก ลง แข่งกับลุง (aorist) และลิฏ (perfect) ในการเล่าอดีต — ลงพบน้อยกว่าสมัยพระเวทแต่ผู้อ่านยังพบได้สม่ำเสมอ",
+    "note_en": "In classical prose, laṅ competes with luṅ (the aorist) and liṭ (the perfect) for narrating the past — laṅ is rarer than in the Vedic period, but readers still meet it regularly.",
+    "tags": [
+      "verb",
+      "present-system",
+      "lan",
+      "imperfect",
+      "augment"
+    ]
+  },
+  {
+    "id": "verb.present.lot_imperative",
+    "kale_ref": "§409, §417",
+    "title_th": "โลฏ (คำสั่ง) — การสร้างและบุรุษที่ 1 เชิงชักชวน",
+    "title_en": "Loṭ (Imperative): Formation and the Cohortative First Person",
+    "rule_th": "โลฏ สร้างจากก้านปัจจุบันตัวเดียวกับลฏ บวกวิภักติคำสั่งเฉพาะ บุรุษที่ 2 เอกพจน์ปรัสไมบทของธาตุกลุ่ม thematic มักเป็นก้านเปล่าไม่มีวิภักติปรากฏ ส่วนธาตุกลุ่ม athematic ใช้ -hi (หรือ -āna หลังธาตุที่ลงท้ายพยัญชนะบางตัว) ข้อสังเกตสำคัญ: สันสกฤตมีคำสั่งบุรุษที่ 1 จริง (ความหมายเชิงชักชวน 'ขอให้ข้าพเจ้า/พวกเราจงทำ...') ซึ่งภาษาอังกฤษไม่มี สร้างด้วย -āni (เอกพจน์), -āva (ทวิพจน์), -āma (พหูพจน์)",
+    "rule_en": "Loṭ is built on the same present stem as laṭ, with a special set of imperative endings. For thematic roots, the second person singular parasmaipada is usually the bare stem with no visible ending; athematic roots use -hi (or -āna after certain final consonants). A notable point: Sanskrit has a genuine first-person imperative (a cohortative sense, 'let me/us do...') that English lacks, formed with -āni (singular), -āva (dual), -āma (plural).",
+    "examples": [
+      {
+        "input": "gam (ไป) — 2 เอกพจน์",
+        "input_en": "gam ('go') — 2nd person singular",
+        "output": "gaccha",
+        "th": "ไปเถิด! (ก้านเปล่า, thematic)",
+        "en": "go! (bare stem, thematic)"
+      },
+      {
+        "input": "paṭh (อ่าน) — 2 เอกพจน์",
+        "input_en": "paṭh ('read') — 2nd person singular",
+        "output": "paṭha",
+        "th": "อ่านเถิด!",
+        "en": "read!"
+      },
+      {
+        "input": "śru (ฟัง) — 2 เอกพจน์",
+        "input_en": "śru ('hear') — 2nd person singular",
+        "output": "śṛṇuhi",
+        "th": "จงฟัง! (athematic + -hi)",
+        "en": "listen! (athematic + -hi)"
+      },
+      {
+        "input": "as (เป็น) — 2 เอกพจน์ (รูปพิเศษ)",
+        "input_en": "as ('be') — 2nd person singular (irregular form)",
+        "output": "edhi",
+        "th": "จงเป็น/จงมีอยู่เถิด!",
+        "en": "be!/exist! (irregular form)"
+      },
+      {
+        "input": "gam (ไป) — 1 เอกพจน์ เชิงชักชวน",
+        "input_en": "gam ('go') — 1st person singular, cohortative",
+        "output": "gacchāni",
+        "th": "ขอให้ข้าพเจ้าไปเถิด",
+        "en": "let me go"
+      },
+      {
+        "input": "gam (ไป) — 1 พหูพจน์ เชิงชักชวน",
+        "input_en": "gam ('go') — 1st person plural, cohortative",
+        "output": "gacchāma",
+        "th": "ไปกันเถิด",
+        "en": "let us go"
+      }
+    ],
+    "tags": [
+      "verb",
+      "present-system",
+      "lot",
+      "imperative",
+      "cohortative"
+    ]
+  },
+  {
+    "id": "verb.present.lin_potential",
+    "kale_ref": "§403-§409",
+    "title_th": "ลิง (วิธิ/ควรจะ) — ความหมายและการสร้าง",
+    "title_en": "Liṅ (Potential/Optative): Formation and Meaning",
+    "rule_th": "ลิง แสดงความหมาย 'ควร/พึง/อาจจะ' — ใช้เป็นคำสั่งสุภาพ ข้อบัญญัติทั่วไป ความเป็นไปได้ หรือความปรารถนา มี 2 แบบตามคณะ: (ก) ธาตุกลุ่ม thematic (คณะ 1, 4, 6, 10) แทรก -e- ก่อนวิภักติ (เช่น bhavet 'พึงเป็น'); (ข) ธาตุกลุ่ม athematic (คณะ 2, 3, 5, 7, 8, 9) ต่อ -yāt/-yāḥ/-yām ฯลฯ กับก้านรูปเบาสำหรับปรัสไมบท (เช่น kuryāt 'พึงทำ', syāt 'พึงมี/อาจจะเป็น' — คำที่พบบ่อยมากในคัมภีร์ศาสตร์) และ -īta/-etha ฯลฯ สำหรับอาตมเนบท",
+    "rule_en": "Liṅ expresses 'should/may/might' — used as a polite command, a general precept, a possibility, or a wish. It has two formations by class: (a) thematic roots (classes 1, 4, 6, 10) insert -e- before the ending (e.g. bhavet 'may he be'); (b) athematic roots (classes 2, 3, 5, 7, 8, 9) attach -yāt/-yāḥ/-yām, etc. to the weak grade of the stem for parasmaipada (e.g. kuryāt 'may he do', syāt 'may it be' — a very common formula in technical/philosophical texts), and -īta/-etha, etc. for ātmanepada.",
+    "examples": [
+      {
+        "input": "bhū (เป็น) — thematic",
+        "input_en": "bhū ('be') — thematic",
+        "output": "bhavet",
+        "th": "พึงเป็น / คงจะเป็น",
+        "en": "may he be / he would probably be"
+      },
+      {
+        "input": "as (เป็น) — athematic",
+        "input_en": "as ('be') — athematic",
+        "output": "syāt",
+        "th": "พึงมี / อาจจะเป็น (คำสูตรที่พบบ่อยมากในศาสตร์)",
+        "en": "may it be / it may be (a very common formula in technical texts)"
+      },
+      {
+        "input": "kṛ (ทำ) — athematic ปรัสไมบท",
+        "input_en": "kṛ ('do') — athematic parasmaipada",
+        "output": "kuryāt",
+        "th": "พึงทำ",
+        "en": "may he do"
+      },
+      {
+        "input": "kṛ (ทำ) — athematic อาตมเนบท",
+        "input_en": "kṛ ('do') — athematic ātmanepada",
+        "output": "kurvīta",
+        "th": "พึงทำ (เพื่อตนเอง)",
+        "en": "may he do (for himself)"
+      },
+      {
+        "input": "gam (ไป) — 1 เอกพจน์",
+        "input_en": "gam ('go') — 1st person singular",
+        "output": "gaccheyam",
+        "th": "ข้าพเจ้าพึงไป",
+        "en": "may I go"
+      }
+    ],
+    "note_th": "ลิงยังเป็นฐานของอาศีรลิงฺ (benedictive, คำอวยพร เช่น jīvyāt 'ขอให้เขามีชีวิตยืนยาว!') ซึ่งสร้างต่างออกไปเล็กน้อยและพบเฉพาะบริบทอวยพรทางการเท่านั้น ไม่ลงรายละเอียดในที่นี้",
+    "note_en": "Liṅ is also the base of āśīrliṅ (the benedictive, e.g. jīvyāt 'may he live long!'), which is built slightly differently and is confined to formal wishes — not detailed here.",
+    "tags": [
+      "verb",
+      "present-system",
+      "lin",
+      "potential",
+      "optative"
+    ]
+  },
+  {
+    "id": "verb.present.group1_thematic_classes",
+    "kale_ref": "§386-§402",
+    "title_th": "กลุ่ม 1: คณะ 1, 4, 6, 10 — ก้านเติม -อ- คงที่",
+    "title_en": "Group I: Classes 1, 4, 6, 10 — Fixed Thematic -a-",
+    "rule_th": "ทั้ง 4 คณะนี้สร้างก้านปัจจุบันลงท้ายด้วย -a คงที่เสมอ ('unchangeable base') ไม่เปลี่ยนรูปตามบุรุษ/พจน์ — จึงเรียนง่ายที่สุดในบรรดา 10 คณะ ต่างกันเฉพาะวิธีที่ -a- นี้ต่อเข้ากับธาตุ ดังนี้:",
+    "rule_en": "These four classes all form a present stem ending in a fixed -a — an 'unchangeable base' that does not vary with person or number, making them the easiest of the ten classes to learn. They differ only in how this -a is attached to the root, as follows:",
+    "cases": [
+      {
+        "label": "คณะ 1 (ภฺวาทิ)",
+        "rule_th": "ธาตุ (รูปคุณ) + a",
+        "rule_en": "root (guṇa grade) + a",
+        "examples": [
+          {
+            "input": "bhū (เป็น/มี)",
+            "output": "bhavati",
+            "th": "เขาเป็น/มี",
+            "en": "he is/becomes"
+          },
+          {
+            "input": "nī (นำ)",
+            "output": "nayati",
+            "th": "เขานำ",
+            "en": "he leads"
+          }
+        ]
+      },
+      {
+        "label": "คณะ 4 (ทิวาทิ)",
+        "rule_th": "ธาตุ (รูปเดิม ไม่มีคุณ) + ya — หน้าตาคล้ายเครื่องหมายกรรมวาจกแต่ไม่ใช่ แค่เป็นเครื่องหมายคณะนี้เท่านั้น",
+        "rule_en": "root (unchanged, no guṇa) + ya — this looks like the passive marker but is not; here it is only the mark of this class",
+        "examples": [
+          {
+            "input": "nṛt (เต้นรำ)",
+            "output": "nṛtyati",
+            "th": "เขาเต้นรำ",
+            "en": "he dances"
+          },
+          {
+            "input": "naś (สูญหาย)",
+            "output": "naśyati",
+            "th": "เขาสูญหาย",
+            "en": "he is lost"
+          }
+        ]
+      },
+      {
+        "label": "คณะ 6 (ตุทาทิ)",
+        "rule_th": "ธาตุ (รูปเดิม ไม่มีคุณ) + a",
+        "rule_en": "root (unchanged, no guṇa) + a",
+        "examples": [
+          {
+            "input": "tud (แทง)",
+            "output": "tudati",
+            "th": "เขาแทง",
+            "en": "he strikes"
+          },
+          {
+            "input": "kṣip (ขว้าง)",
+            "output": "kṣipati",
+            "th": "เขาขว้าง",
+            "en": "he throws"
+          }
+        ]
+      },
+      {
+        "label": "คณะ 10 (จุราทิ)",
+        "rule_th": "ธาตุ (รูปคุณ/วฤทธิ) + aya — หน้าตาเหมือนเครื่องหมายเหตุกรรตุ (causative) ทุกประการ และธาตุคณะ 10 ส่วนใหญ่ก็มีความหมายเชิงเหตุกรรตุอยู่ในตัวอยู่แล้ว",
+        "rule_en": "root (guṇa/vṛddhi grade) + aya — identical in shape to the causative marker, and most class-10 roots do in fact carry a causative sense already",
+        "examples": [
+          {
+            "input": "cur (ขโมย)",
+            "output": "corayati",
+            "th": "เขาขโมย",
+            "en": "he steals"
+          },
+          {
+            "input": "gaṇ (นับ)",
+            "output": "gaṇayati",
+            "th": "เขานับ",
+            "en": "he counts"
+          }
+        ]
+      }
+    ],
+    "note_th": "วิภักติบุรุษที่ 3 เอกพจน์ต่อท้าย -a นี้ตรงไปตรงมา: ปรัสไมบท -ti (เช่น bhavati), อาตมเนบท -te (เช่น bhavate) — ก้านทั้งกลุ่มนี้ทำตัวเหมือนก้านนามลงท้าย -a ในการผันนามทุกประการ",
+    "note_en": "The third person singular ending on this -a is straightforward: parasmaipada -ti (e.g. bhavati), ātmanepada -te (e.g. bhavate) — throughout this group the stem behaves in every respect like an -a stem noun.",
+    "tags": [
+      "verb",
+      "present-system",
+      "group1",
+      "class1",
+      "class4",
+      "class6",
+      "class10",
+      "thematic",
+      "important"
+    ]
+  },
+  {
+    "id": "verb.present.classes_2_3",
+    "kale_ref": "§419, §424, §426, §443-§449",
+    "title_th": "คณะ 2 และ 3 — ต่อวิภักติตรงกับธาตุ / ซ้อนพยางค์ต้น",
+    "title_en": "Classes 2 and 3: Direct Endings and Reduplication",
+    "rule_th": "คณะ 2 (อทาทิ): ต่อวิภักติเข้ากับธาตุโดยตรง ไม่มีสระเชื่อมใดๆ เลย เป็นรูปแบบ 'ดั้งเดิม' ที่สุด ใกล้เคียงรูปธาตุดิบที่สุด รูปหนัก (คุณ) ในเอกพจน์ รูปเบา (ลดรูป) ในที่อื่น คณะ 3 (ชุโหตฺยาทิ): กลไกสร้างก้านคือการซ้อนพยางค์ต้นของธาตุ (reduplication) ก่อน แล้วต่อวิภักติตรงแบบเดียวกับคณะ 2 บนก้านที่ซ้อนแล้ว",
+    "rule_en": "Class 2 (adādi): endings are attached directly to the root, with no connecting vowel at all — the most 'primitive' formation, closest to the bare root. It shows the strong (guṇa) grade in the singular, the weak (reduced) grade elsewhere. Class 3 (juhotyādi): the stem-forming mechanism is reduplication of the root's first syllable, after which the endings are attached directly, exactly as in class 2, but on the reduplicated stem.",
+    "examples": [
+      {
+        "input": "as (เป็น) — 3 เอกพจน์ (คณะ 2)",
+        "input_en": "as ('be') — 3rd person singular (class 2)",
+        "output": "asti",
+        "th": "เขาเป็น/มี",
+        "en": "he is"
+      },
+      {
+        "input": "as (เป็น) — 3 พหูพจน์ (คณะ 2)",
+        "input_en": "as ('be') — 3rd person plural (class 2)",
+        "output": "santi",
+        "th": "พวกเขาเป็น/มี",
+        "en": "they are"
+      },
+      {
+        "input": "i (ไป) — 3 เอกพจน์ (คณะ 2)",
+        "input_en": "i ('go') — 3rd person singular (class 2)",
+        "output": "eti",
+        "th": "เขาไป",
+        "en": "he goes"
+      },
+      {
+        "input": "i (ไป) — 3 พหูพจน์ (คณะ 2)",
+        "input_en": "i ('go') — 3rd person plural (class 2)",
+        "output": "yanti",
+        "th": "พวกเขาไป",
+        "en": "they go"
+      },
+      {
+        "input": "hu (เซ่นสรวง, ซ้อนเป็น ju-hu) — 3 เอกพจน์ (คณะ 3)",
+        "input_en": "hu ('offer', reduplicated as ju-hu) — 3rd person singular (class 3)",
+        "output": "juhoti",
+        "th": "เขาเซ่นสรวง",
+        "en": "he offers"
+      },
+      {
+        "input": "hu (เซ่นสรวง) — 3 พหูพจน์ (คณะ 3)",
+        "input_en": "hu ('offer') — 3rd person plural (class 3)",
+        "output": "juhvati",
+        "th": "พวกเขาเซ่นสรวง",
+        "en": "they offer"
+      },
+      {
+        "input": "dā (ให้, ซ้อนเป็น da-dā) — 3 เอกพจน์ (คณะ 3)",
+        "input_en": "dā ('give', reduplicated as da-dā) — 3rd person singular (class 3)",
+        "output": "dadāti",
+        "th": "เขาให้",
+        "en": "he gives"
+      },
+      {
+        "input": "bhī (กลัว, ซ้อนเป็น bi-bhī) — 3 เอกพจน์ (คณะ 3)",
+        "input_en": "bhī ('fear', reduplicated as bi-bhī) — 3rd person singular (class 3)",
+        "output": "bibheti",
+        "th": "เขากลัว",
+        "en": "he fears"
+      }
+    ],
+    "note_th": "การซ้อนพยางค์ต้นที่ใช้สร้างก้านคณะ 3 นี้ใช้กลไกเดียวกับที่ใช้สร้างลิฏ (Perfect — ดู past_and_future.json) เมื่อเจอกริยาที่ขึ้นต้นด้วยพยางค์ซ้ำ ให้สงสัยว่าเป็นคณะ 3 หรือลิฏ (หรือสันนันตะ/ยงันตะ ดู derived.json)",
+    "note_en": "The reduplication that forms the class-3 stem uses the same mechanism that builds liṭ (see verbs/past_and_future.json): take the root's initial consonant plus its first vowel and double it. Whenever you meet a verb form beginning with a repeated syllable, suspect class 3 or liṭ (or the desiderative/intensive — see derived.json).",
+    "tags": [
+      "verb",
+      "present-system",
+      "group2",
+      "class2",
+      "class3",
+      "reduplication"
+    ]
+  },
+  {
+    "id": "verb.present.classes_5_8",
+    "kale_ref": "§406-§410",
+    "title_th": "คณะ 5 และ 8 — แทรก -โน-/-นุ- หรือ -โอ-/-อุ-",
+    "title_en": "Classes 5 and 8: The -no-/-nu- and -o-/-u- Infix",
+    "rule_th": "คณะ 5 (สฺวาทิ): แทรก -no- (รูปหนัก) หรือ -nu- (รูปเบา) ระหว่างธาตุกับวิภักติ คณะ 8 (ตนาทิ): เป็นคณะเล็กที่มีสมาชิกน้อยมาก แทรกแค่ -o-/-u- (แบบเดียวกับคณะ 5 แต่ไม่มีนาสิก) ในทางปฏิบัติสมาชิกที่พบบ่อยเกือบทั้งหมดของคณะนี้คือ kṛ 'ทำ' ตัวเดียว จึงควรจำรูปผันของ kṛ ให้ขึ้นใจก่อนสมาชิกอื่นของคณะนี้",
+    "rule_en": "Class 5 (svādi): inserts -no- (strong grade) or -nu- (weak grade) between the root and the ending. Class 8 (tanādi): a very small class, inserting only -o-/-u- (the same pattern as class 5 but without the nasal). In practice almost every common member of this class is the single root kṛ 'to do', so its paradigm is worth memorising before any other member of the class.",
+    "examples": [
+      {
+        "input": "su (คั้นน้ำโสม) — รูปหนัก (คณะ 5)",
+        "input_en": "su ('press out Soma juice') — strong grade (class 5)",
+        "output": "sunoti",
+        "th": "เขาคั้น",
+        "en": "he presses out (Soma juice)"
+      },
+      {
+        "input": "su (คั้นน้ำโสม) — รูปเบา (คณะ 5)",
+        "input_en": "su ('press out Soma juice') — weak grade (class 5)",
+        "output": "sunvanti",
+        "th": "พวกเขาคั้น",
+        "en": "they press out"
+      },
+      {
+        "input": "śru (ฟัง) — รูปหนัก (คณะ 5)",
+        "input_en": "śru ('hear') — strong grade (class 5)",
+        "output": "śṛṇoti",
+        "th": "เขาฟัง",
+        "en": "he hears"
+      },
+      {
+        "input": "śru (ฟัง) — รูปเบา (คณะ 5)",
+        "input_en": "śru ('hear') — weak grade (class 5)",
+        "output": "śṛṇvanti",
+        "th": "พวกเขาฟัง",
+        "en": "they hear"
+      },
+      {
+        "input": "kṛ (ทำ) — รูปหนัก (คณะ 8)",
+        "input_en": "kṛ ('do') — strong grade (class 8)",
+        "output": "karoti",
+        "th": "เขาทำ",
+        "en": "he does/makes"
+      },
+      {
+        "input": "kṛ (ทำ) — รูปเบา (คณะ 8)",
+        "input_en": "kṛ ('do') — weak grade (class 8)",
+        "output": "kurvanti",
+        "th": "พวกเขาทำ (kṛ คือธาตุที่พบบ่อยที่สุดในภาษาสันสกฤตทั้งหมด)",
+        "en": "they do/make (kṛ is the single most common root in all of Sanskrit)"
+      }
+    ],
+    "tags": [
+      "verb",
+      "present-system",
+      "group2",
+      "class5",
+      "class8",
+      "infix",
+      "important"
+    ]
+  },
+  {
+    "id": "verb.present.classes_7_9",
+    "kale_ref": "§410-§412, §455-§456",
+    "title_th": "คณะ 7 และ 9 — แทรก -น-/-นฺ- ในธาตุ หรือ -นา-/-นี- หลังธาตุ",
+    "title_en": "Classes 7 and 9: Nasal Infix Within vs. After the Root",
+    "rule_th": "คณะ 7 (รุธาทิ): แทรก -na- (รูปหนัก) หรือ -n- (รูปเบา) เข้าไป 'ภายใน' ตัวธาตุเอง คือแทรกก่อนพยัญชนะตัวสุดท้ายของธาตุ (ธาตุถูกผ่าออกตามตัวอักษร) เป็นรูปแบบที่สังเกตง่ายเมื่อรู้จักแล้ว คณะ 9 (กฺรฺยาทิ): เติม -nā- (รูปหนัก) หรือ -nī-/-n- (รูปเบา) ต่อ 'ท้าย' ธาตุทั้งตัว ไม่ได้แทรกเข้าไปข้างใน",
+    "rule_en": "Class 7 (rudhādi): inserts -na- (strong grade) or -n- (weak grade) 'inside' the root itself — before the root's final consonant, splitting the root in two. It is easy to spot once recognised. Class 9 (kryādi): adds -nā- (strong grade) or -nī-/-n- (weak grade) 'after' the whole root, rather than inserting anything inside it.",
+    "examples": [
+      {
+        "input": "rudh (ขัดขวาง) — รูปหนัก (คณะ 7)",
+        "input_en": "rudh ('obstruct') — strong grade (class 7)",
+        "output": "ruṇaddhi",
+        "th": "เขาขัดขวาง (-na- แทรกก่อน dh ท้ายธาตุ, n เปลี่ยนเป็น ṇ ตามกฎณตฺวเพราะอยู่หลัง r)",
+        "en": "he obstructs (-na- inserted before the final dh of the root; n becomes ṇ by the ṇatva rule, since it follows r)"
+      },
+      {
+        "input": "rudh (ขัดขวาง) — รูปเบา (คณะ 7)",
+        "input_en": "rudh ('obstruct') — weak grade (class 7)",
+        "output": "rundhanti",
+        "th": "พวกเขาขัดขวาง",
+        "en": "they obstruct"
+      },
+      {
+        "input": "añj (ทา/เจิม) — รูปหนัก (คณะ 7)",
+        "input_en": "añj ('anoint') — strong grade (class 7)",
+        "output": "anakti",
+        "th": "เขาทา/เจิม",
+        "en": "he anoints"
+      },
+      {
+        "input": "krī (ซื้อ) — รูปหนัก (คณะ 9)",
+        "input_en": "krī ('buy') — strong grade (class 9)",
+        "output": "krīṇāti",
+        "th": "เขาซื้อ",
+        "en": "he buys"
+      },
+      {
+        "input": "krī (ซื้อ) — รูปเบา (คณะ 9)",
+        "input_en": "krī ('buy') — weak grade (class 9)",
+        "output": "krīṇanti",
+        "th": "พวกเขาซื้อ",
+        "en": "they buy"
+      },
+      {
+        "input": "jñā (รู้) — รูปหนัก (คณะ 9)",
+        "input_en": "jñā ('know') — strong grade (class 9)",
+        "output": "jānāti",
+        "th": "เขารู้",
+        "en": "he knows"
+      }
+    ],
+    "how_to_identify_th": "วิธีแยกคณะ 7 กับคณะ 9 อย่างรวดเร็ว: ถ้า -น-/-นา- อยู่ 'ข้างใน' ธาตุ (แทรกระหว่างสระธาตุกับพยัญชนะท้ายธาตุ) คือคณะ 7; ถ้า -นา-/-นี- อยู่ 'ต่อท้าย' ธาตุทั้งก้อนอย่างชัดเจน คือคณะ 9",
+    "how_to_identify_en": "Quick way to tell class 7 from class 9: if -n-/-nā- sits 'inside' the root (inserted between the root vowel and the root's final consonant), it is class 7; if -nā-/-nī- is clearly attached 'after' the whole root, it is class 9.",
+    "tags": [
+      "verb",
+      "present-system",
+      "group2",
+      "class7",
+      "class9",
+      "infix",
+      "nasal"
+    ]
+  }
+]

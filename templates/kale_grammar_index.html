@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ t('kale_pagetitle') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <div class="page-head">
+    <h1>{{ t('kale_pagetitle') }}</h1>
+    <p class="lede">{{ t('kale_lede') }}</p>
+  </div>
+
+  <div class="kale-idx-list">
+    {% for ch in chapters %}
+    <a class="kale-idx-card" href="{{ url_for('hub.grammar_kale_chapter', chapter_key=ch.key) }}">
+      <div class="kale-idx-hd">
+        <span class="kale-idx-th">{{ ch.title_th }}</span>
+        <span class="kale-idx-count">{{ ch.points|length }}</span>
+      </div>
+      <p class="kale-idx-en">{{ ch.title_en }}</p>
+      {% if ch.source %}<p class="kale-idx-src">{{ ch.source }}</p>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+
+  <p class="kale-colophon">{{ t('kale_colophon') }}</p>
+</div>
+
+<style>
+.kale-idx-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 1rem; margin-top: 1.4rem; }
+.kale-idx-card {
+  display: block; text-decoration: none; border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 1.1rem 1.3rem; background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  box-shadow: var(--shadow); transition: transform .12s ease, box-shadow .12s ease;
+}
+.kale-idx-card:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(60,46,24,.12); }
+.kale-idx-hd { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; }
+.kale-idx-th { font-family: var(--serif-thai); font-size: 1.15rem; font-weight: 700; color: var(--accent); }
+.kale-idx-count { font-size: .78rem; color: #fff; background: var(--accent-2); border-radius: 999px; padding: .1rem .55rem; flex-shrink: 0; }
+.kale-idx-en { margin: .3rem 0 0; font-family: var(--serif-latin); font-style: italic; color: var(--muted); font-size: .88rem; }
+.kale-idx-src { margin: .5rem 0 0; font-size: .76rem; color: var(--muted); border-top: 1px dashed var(--line-soft); padding-top: .4rem; }
+.kale-colophon { margin-top: 2rem; padding-top: 1rem; border-top: 1px dashed var(--line); color: var(--muted); font-size: .84rem; line-height: 1.7; }
+</style>
+{% endblock %}

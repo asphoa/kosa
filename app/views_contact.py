@@ -5,7 +5,7 @@ import time
 import threading
 from flask import Blueprint, render_template, request, redirect, url_for, flash, g
 from . import db
-from .auth import login_required
+from .auth import login_required, admin_required
 from .i18n import t
 
 bp = Blueprint("contact", __name__)
@@ -61,3 +61,14 @@ def board():
     msgs = db.list_contact_messages(conn)
     conn.close()
     return render_template("contact.html", msgs=msgs)
+
+
+@bp.route("/contact/<int:msg_id>/delete", methods=["POST"])
+@admin_required
+def delete_message(msg_id):
+    conn = db.get_db()
+    with conn:
+        db.delete_contact_message(conn, msg_id)
+    conn.close()
+    flash(t("contact_deleted"), "info")
+    return redirect(url_for("contact.board"))

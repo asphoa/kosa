@@ -1,0 +1,46 @@
+{
+  "chapter": "XII",
+  "title_en": "Conjugation of Verbs",
+  "title_th": "การผันกริยา",
+  "source": "M.R. Kale, A Higher Sanskrit Grammar, 7th ed. 1931, §378-§780 (Ch. XII \"Conjugation of Verbs\" + Ch. XIV \"Verbal Derivatives\" for participles)",
+  "sections": [
+    {
+      "id": "overview",
+      "title_th": "ภาพรวม: ธาตุ คณะ ลการ",
+      "title_en": "Overview: Root, Class, and Tense-Mood System",
+      "file": "overview.json",
+      "kale_range": "§378-§387"
+    },
+    {
+      "id": "present_system",
+      "title_th": "ระบบปัจจุบัน (ลฏ ลง โลฏ ลิง) ตาม 10 คณะ",
+      "title_en": "The Present System (Laṭ, Laṅ, Loṭ, Liṅ) Across the 10 Classes",
+      "file": "present_system.json",
+      "kale_range": "§382-§465"
+    },
+    {
+      "id": "past_and_future",
+      "title_th": "อดีตและอนาคต (ลิฏ ลุง ลฤฏ ลฤง ลุฏ)",
+      "title_en": "Past and Future (Liṭ, Luṅ, Lṛṭ, Lṛṅ, Luṭ)",
+      "file": "past_and_future.json",
+      "kale_range": "§467-§586"
+    },
+    {
+      "id": "derived",
+      "title_th": "กริยาแผลง: กรรมวาจก เหตุกรรตุ สันนันตะ ยงันตะ นามธาตุ",
+      "title_en": "Derived Verbs: Passive, Causative, Desiderative, Intensive, Denominative",
+      "file": "derived.json",
+      "kale_range": "§589-§664"
+    },
+    {
+      "id": "participles",
+      "title_th": "กริยาวิเศษณ์และอินฟินิทีฟ",
+      "title_en": "Participles and the Infinitive",
+      "file": "participles.json",
+      "kale_range": "§665-§776"
+    }
+  ],
+  "terminology": "../terminology.json",
+  "total_points": 28,
+  "generated": "2026-07-12"
+}

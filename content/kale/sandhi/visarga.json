@@ -1,0 +1,557 @@
+[
+  {
+    "id": "sandhi.visarga.formation",
+    "kale_ref": "§45",
+    "title_th": "วิสรรคเกิดจากอะไร",
+    "title_en": "Formation of Visarga",
+    "sutra": "visarjanīyasya saḥ śarpi visarjanīyaḥ (A. 8.3.34-35); vā śari (A. 8.3.36)",
+    "rule_th": "s ท้ายคำ ตามด้วยพยัญชนะอโฆษ (hard) หรือเมื่อเงียบ (ท้ายประโยค) ให้เปลี่ยนเป็นวิสรรค (ḥ); r ท้ายคำตามด้วยพยัญชนะอโฆษหรือเงียบ ก็เปลี่ยนเป็นวิสรรคเช่นกัน",
+    "rule_en": "Final s of a word, when followed by a voiceless (hard) consonant or by silence (end of sentence), is changed to visarga (ḥ); final r, under the same conditions, likewise changes to visarga.",
+    "examples": [
+      {
+        "input": "rāmas + paṭhati",
+        "output": "rāmaḥ paṭhati",
+        "th": "พระรามอ่าน",
+        "en": "Rāma reads"
+      },
+      {
+        "input": "pitar",
+        "output": "pitaḥ",
+        "th": "โอ้บิดา (สัมโพธน)",
+        "en": "O father (vocative)"
+      },
+      {
+        "input": "bhrātur + kanyakā",
+        "output": "bhrātuḥ kanyakā",
+        "th": "ธิดาของพี่ชาย (ฉัฏฐี bhrātur ลงท้ายด้วย r)",
+        "en": "brother's daughter (genitive bhrātur ends in r)"
+      }
+    ],
+    "tags": [
+      "visarga-sandhi",
+      "formation",
+      "s-to-visarga"
+    ]
+  },
+  {
+    "id": "sandhi.visarga.before_voiceless",
+    "kale_ref": "§46",
+    "title_th": "วิสรรค + พยัญชนะอโฆษ",
+    "title_en": "Visarga Before Voiceless Consonants",
+    "rule_th": "วิสรรคก่อน k, kh, ṭ, ṭh และ t, th (ที่ไม่ตามด้วยเสียงเสียดแทรก) ให้เปลี่ยนเป็น s — หมายเหตุ: ไม่รวม p, ph (ซึ่งวิสรรคกลายเป็นเสียง upadhmānīya ต่างหาก); ก่อน ś, ṣ หรือ s จะเปลี่ยนเป็น ś, ṣ, s ตามลำดับ (ไม่บังคับ)",
+    "rule_en": "Visarga before k, kh, ṭ, ṭh, and t, th — when these are not themselves followed by a sibilant — changes to s. (Note: this excludes p, ph, before which visarga instead becomes the separate upadhmānīya sound.) Before ś, ṣ, or s, visarga optionally changes to ś, ṣ, or s respectively.",
+    "examples": [
+      {
+        "input": "viṣṇuḥ + trātā",
+        "output": "viṣṇustrātā",
+        "th": "พระวิษณุผู้คุ้มครอง (ก่อน t)",
+        "en": "Viṣṇu the protector (before t)"
+      },
+      {
+        "input": "hariḥ + carati",
+        "output": "hariścarati",
+        "th": "หริ (พระวิษณุ) เดิน (ก่อน c: s→ś ต่อตาม §28(a))",
+        "en": "Hari (Viṣṇu) walks (before c: s→ś applies further per §28(a))"
+      },
+      {
+        "input": "rāmaḥ + ṭīkate",
+        "output": "rāmaṣṭīkate",
+        "th": "พระรามไป (ก่อน ṭ: s→ṣ ต่อตาม §28(b), เทียบ §28)",
+        "en": "Rāma goes (before ṭ: s→ṣ applies further per §28(b); cf. §28)"
+      },
+      {
+        "input": "kaḥ + tsaruḥ",
+        "output": "kaḥ tsaruḥ",
+        "th": "ด้ามดาบ (ไม่เปลี่ยน เพราะ t เองตามด้วย s)",
+        "en": "the hilt of a sword (unchanged, because the t is itself followed by s)"
+      },
+      {
+        "input": "rāmaḥ + sthātā",
+        "output": "rāmaḥ sthātā / rāmasthātā",
+        "th": "พระรามผู้จะยืน (ก่อน sth: ไม่บังคับ)",
+        "en": "Rāma, who is about to stand (before sth: optional)"
+      }
+    ],
+    "cases": [
+      {
+        "label": "(a) ก่อน pāśa/kalpa/ka/kāmya",
+        "rule_th": "วิสรรค (ที่ไม่ได้มาจากอัพยยะ) เปลี่ยนเป็น s เมื่อนำหน้าด้วย a และตามด้วยปัจจัย pāśa, kalpa, ka, kāmya; เปลี่ยนเป็น ṣ เมื่อนำหน้าด้วย i/ī (สั้นหรือยาว)",
+        "rule_en": "Visarga (not belonging to an indeclinable) changes to s when preceded by a and followed by pāśa, kalpa, ka, or kāmya; it changes to ṣ when preceded by i/ī, short or long.",
+        "examples": [
+          {
+            "input": "payaḥ + pāśam",
+            "output": "payaspāśam",
+            "th": "นมเสีย",
+            "en": "bad/spoiled milk"
+          },
+          {
+            "input": "yaśaḥ + kalpam",
+            "output": "yaśaskalpam",
+            "th": "เกือบจะมียศ",
+            "en": "almost, little short of having fame"
+          },
+          {
+            "input": "yaśaḥ + kāmyati",
+            "output": "yaśaskāmyati",
+            "th": "ปรารถนายศ (แต่ prātaḥkalpam ไม่เปลี่ยน เพราะ prātaḥ เป็นอัพยยะ)",
+            "en": "he desires fame (but prātaḥkalpam does not change, since prātaḥ is an indeclinable)"
+          },
+          {
+            "input": "sarpiḥ + kalpam",
+            "output": "sarpiṣkalpam",
+            "th": "เนยใสเกือบจะ (i นำหน้า → ṣ)",
+            "en": "inferior clarified butter/ghee (i precedes, so → ṣ)"
+          }
+        ]
+      },
+      {
+        "label": "(b) namaḥ/puraḥ + ก.วิ.",
+        "rule_th": "วิสรรคของ namaḥ และ puraḥ เมื่อใช้เป็นอัพยยะ (อุปสรรค) นำหน้ากริยาที่ขึ้นต้นด้วย k, kh, p — namaḥ เปลี่ยนเป็น s ได้ (ไม่บังคับ) puraḥ เปลี่ยนเป็น s บังคับ",
+        "rule_en": "The visarga of namaḥ and puraḥ, when used as indeclinable prefixes before a verb beginning with k, kh, or p, optionally changes to s in the case of namaḥ, and obligatorily in the case of puraḥ.",
+        "examples": [
+          {
+            "input": "namaḥ + karoti",
+            "output": "namaskaroti / namaḥkaroti",
+            "th": "เขาไหว้",
+            "en": "he bows, salutes"
+          },
+          {
+            "input": "puraḥ + karoti",
+            "output": "puraskaroti",
+            "th": "เขาเอาไว้ข้างหน้า (บังคับ, puraḥ เป็นอัพยยะ)",
+            "en": "he puts (it) in front (obligatory, since puraḥ here is an indeclinable)"
+          },
+          {
+            "input": "puraḥ + praveṣṭavyāḥ",
+            "output": "puraḥ praveṣṭavyāḥ",
+            "th": "เมืองที่ควรเข้าไป (ไม่เปลี่ยน — puraḥ ที่นี่เป็นคำนามพหูพจน์ 'เมืองทั้งหลาย' ไม่ใช่อัพยยะ)",
+            "en": "towns that are fit to be entered (unchanged — here puraḥ is a plural noun 'towns,' not an indeclinable)"
+          }
+        ]
+      },
+      {
+        "label": "(c) iḥ/uḥ + อโฆษกัณฐยะ/โอษฐยะ → ṣ",
+        "rule_th": "วิสรรคที่นำหน้าด้วย i/ī หรือ u/ū (ไม่ใช่วิภักติ) ก่อนพยัญชนะอโฆษวรรคกัณฐยะหรือโอษฐยะ ให้เปลี่ยนเป็น ṣ",
+        "rule_en": "Visarga preceded by i/ī or u/ū, and not belonging to a case-termination, changes to ṣ before a voiceless consonant of the guttural or labial class.",
+        "examples": [
+          {
+            "input": "niḥ + pratyūham",
+            "output": "niṣpratyūham",
+            "th": "ไร้อุปสรรค",
+            "en": "without obstacle"
+          },
+          {
+            "input": "āviḥ + kṛtam",
+            "output": "āviṣkṛtam",
+            "th": "ที่ถูกเปิดเผย",
+            "en": "disclosed, made manifest"
+          },
+          {
+            "input": "duḥ + kṛtam",
+            "output": "duṣkṛtam",
+            "th": "กรรมชั่ว",
+            "en": "a bad/evil deed"
+          },
+          {
+            "input": "suhṛḥ + kṛtam",
+            "output": "suhṛḥ kṛtam",
+            "th": "สหายทำแล้ว (ข้อยกเว้น: suhṛḥ ไม่เปลี่ยน)",
+            "en": "the friend has done/made (it) (exception: unchanged)"
+          },
+          {
+            "input": "mātuḥ + kṛpā",
+            "output": "mātuḥ kṛpā",
+            "th": "ความเมตตาของมารดา (mātuḥ ไม่เปลี่ยน)",
+            "en": "the mother's compassion (mātuḥ does not change)"
+          }
+        ],
+        "note_th": "ข้อยกเว้น: suhṛḥ ('สหาย') ไม่เข้ากฎนี้เลย ยังคงเป็นวิสรรคเสมอ — และกฎนี้เองก็ระบุไว้ว่าใช้เฉพาะวิสรรคที่ 'ไม่ใช่วิภักติ' เท่านั้น: mātuḥ (จากวิภักติฉัฏฐี mātṛ+as) จึงไม่เข้ากฎ ยังคงเป็น mātuḥ kṛpā ไม่ใช่ mātuṣkṛpā — แต่ในสมาส bhrātuṣputraḥ ('บุตรของพี่ชาย') กลับเป็นข้อยกเว้นซ้อนอีกชั้น คือเปลี่ยนเป็น ṣ ทั้งที่วิสรรคก็มาจากวิภักติเดียวกัน (ต้นฉบับ §46(c), PDF p.48)",
+        "note_en": "Exception: suhṛḥ ('friend') is not covered by this rule at all — its visarga always remains unchanged — and the rule itself specifies that it applies only to visarga that is 'not [from] a termination': mātuḥ (from the genitive termination mātṛ+as) therefore falls outside the rule and stays mātuḥ kṛpā, not mātuṣkṛpā. But in the compound bhrātuṣputraḥ ('brother's son'), there is a further nested exception — the change to ṣ occurs even though the visarga comes from that very same termination (original §46(c), PDF p.48)."
+      },
+      {
+        "label": "(d) tiraḥ/dviḥ/triḥ/catuḥ เป็นกริยาวิเศษณ์ + kṛ/kh/p/ph",
+        "rule_th": "tiraḥ (ซ่อน/ดูหมิ่น) คงวิสรรคไว้ได้ (ไม่บังคับ) เมื่อตามด้วย k/kh/p/ph เช่นเดียวกับ dviḥ, triḥ, catuḥ เมื่อใช้เป็นกริยาวิเศษณ์แสดงความถี่ (ทำกี่ครั้ง) — แต่ถ้า catuḥ ไม่ได้ทำหน้าที่กริยาวิเศษณ์ (เช่นเป็นส่วนหนึ่งของสมาสธรรมดา) กฎนี้ไม่ใช้",
+        "rule_en": "tiraḥ ('hides/scorns') may optionally retain its visarga (or change to s) before k, kh, p, or ph; likewise dviḥ, triḥ, and catuḥ when used as adverbs of frequency (indicating how many times). If catuḥ is not functioning as such an adverb (e.g. it is simply part of an ordinary compound), this rule does not apply.",
+        "examples": [
+          {
+            "input": "tiraḥ + karoti",
+            "output": "tiraḥ karoti / tiraskaroti",
+            "th": "ซ่อน/ดูหมิ่น",
+            "en": "hides, or scorns/disdains"
+          },
+          {
+            "input": "dviḥ + karoti",
+            "output": "dviṣkaroti / dviḥkaroti",
+            "th": "ทำสองครั้ง (dviḥ เป็นกริยาวิเศษณ์)",
+            "en": "does (it) twice (dviḥ functions as an adverb)"
+          },
+          {
+            "input": "catuḥ + kapālam",
+            "output": "catuṣkapālam",
+            "th": "มีสี่ส่วน (ไม่ใช่ตัวอย่างของกฎนี้ — catuḥ ในที่นี้ไม่ใช่กริยาวิเศษณ์แสดงความถี่ จึงเปลี่ยนตามกฎ §46(c) ทั่วไปแทน ไม่ใช่กฎ (d))",
+            "en": "having four parts (not an instance of this rule — here catuḥ is not a frequency adverb, so it changes under the general §46(c) rule instead of rule (d))"
+          }
+        ]
+      },
+      {
+        "label": "(e) iḥ/uḥ ท้ายคำ เมื่อความหมายเชื่อมโยงกับคำถัดไป",
+        "rule_th": "คำที่ลงท้ายด้วย iḥ หรือ uḥ เปลี่ยนวิสรรคเป็น s ได้ (ไม่บังคับ) ก่อน k/kh/p/ph เมื่อคำถัดไปจำเป็นต่อความสมบูรณ์ของความหมาย (คือสองคำสัมพันธ์กันทางวากยสัมพันธ์); แต่ถ้าไม่สัมพันธ์กันจริง ๆ (คนละประโยค/คนละความ) จะไม่เปลี่ยน — และเปลี่ยนแบบบังคับเมื่อคำนั้นอยู่ท้ายบทต้นของสมาส เว้นแต่คำนั้นทำหน้าที่เป็นบทหลัง (uttarapada) ของสมาสอีกชั้นหนึ่ง",
+        "rule_en": "A word ending in iḥ or uḥ may optionally change its visarga to s before k/kh/p/ph, when the following word is necessary to complete the sense (i.e. the two words are syntactically connected). If they are not truly connected (different clauses/different sense), it does not change. The change is obligatory when the word stands at the end of the first member of a compound — unless that word itself functions as the second member (uttarapada) of a further compound.",
+        "examples": [
+          {
+            "input": "sarpiḥ + karoti",
+            "output": "sarpiṣkaroti / sarpiḥkaroti",
+            "th": "ทำให้เป็นเนยใส",
+            "en": "turns (it) into ghee"
+          },
+          {
+            "input": "dhanuḥ + karoti",
+            "output": "dhanuṣkaroti / dhanuḥkaroti",
+            "th": "ทำเป็นคันธนู",
+            "en": "makes (it) into a bow"
+          },
+          {
+            "input": "tiṣṭhatu sarpiḥ + piba",
+            "output": "tiṣṭhatu sarpiḥ piba (ไม่เปลี่ยน)",
+            "th": "ปล่อยเนยใสไว้ก่อน จงดื่ม(น้ำ)เถิด — sarpiḥ กับ piba ไม่ได้สัมพันธ์กันในความหมาย จึงไม่รวมกัน",
+            "en": "let the ghee be — drink (the water)! (sarpiḥ and piba are not connected in sense, so they do not combine)"
+          },
+          {
+            "input": "sarpiḥ + kuṇḍikā",
+            "output": "sarpiṣkuṇḍikā",
+            "th": "หม้อเนยใส (สมาส: sarpiḥ เป็นบทต้น จึงเปลี่ยนแบบบังคับ)",
+            "en": "a pot for clarified butter (compound: sarpiḥ is the first member, so the change is obligatory)"
+          },
+          {
+            "input": "parama-sarpiḥ + kuṇḍikā",
+            "output": "paramasarpiḥ kuṇḍikā (ไม่เปลี่ยน)",
+            "th": "หม้อเนยใสใบใหญ่ (sarpiḥ ในที่นี้เป็นบทหลัง (uttarapada) ของสมาสย่อย 'parama-sarpiḥ' ไม่ใช่บทต้นของสมาสทั้งหมด จึงเป็นข้อยกเว้น)",
+            "en": "a big pot of ghee (here sarpiḥ is the second member (uttarapada) of the sub-compound 'parama-sarpiḥ,' not the first member of the whole compound, hence the exception)"
+          }
+        ]
+      },
+      {
+        "label": "(f) ในสมาส + คำที่มาจากราก kṛ/kam หรือคำเฉพาะ 5 คำ",
+        "rule_th": "วิสรรคหลัง a (ที่ไม่ใช่อัพยยะ) ในบทต้นของสมาส เปลี่ยนเป็น s เมื่อตามด้วยคำที่มาจากราก kṛ หรือ kam หรือคำเฉพาะ 5 คำ: kaṃsa, kumbha, pāśa, kuśā, karṇi",
+        "rule_en": "Visarga after a (in a word other than an indeclinable) forming the first member of a compound changes to s when followed by a derivative of the root kṛ or kam, or by one of five specific words: kaṃsa, kumbha, pāśa, kuśā, karṇi.",
+        "examples": [
+          {
+            "input": "ayaḥ + kāraḥ",
+            "output": "ayaskāraḥ",
+            "th": "ช่างเหล็ก (จากราก kṛ)",
+            "en": "an ironsmith (from the root kṛ)"
+          },
+          {
+            "input": "ayaḥ + kāmaḥ",
+            "output": "ayaskāmaḥ",
+            "th": "ผู้ปรารถนาเหล็ก (จากราก kam)",
+            "en": "one who desires iron (from the root kam)"
+          },
+          {
+            "input": "ayaḥ + kaṃsam",
+            "output": "ayaskaṃsam",
+            "th": "หม้อเหล็ก (kaṃsa)",
+            "en": "an iron vessel/pot (kaṃsa)"
+          },
+          {
+            "input": "ayaḥ + pātram",
+            "output": "ayaḥpātram",
+            "th": "ภาชนะเหล็ก (kumbha — ต้นฉบับใช้ pātra เป็นตัวอย่างแทน)",
+            "en": "an iron vessel (kumbha — the original text uses pātra as the example instead)"
+          },
+          {
+            "input": "ayaḥ + kuśā",
+            "output": "ayaskuśā",
+            "th": "บังเหียนเหล็ก (kuśā)",
+            "en": "an iron bridle (kuśā)"
+          },
+          {
+            "input": "ayaḥ + karṇi",
+            "output": "ayaskarṇi",
+            "th": "หม้อเหล็กชนิดหนึ่ง (karṇi)",
+            "en": "a kind of iron vessel (karṇi)"
+          }
+        ]
+      },
+      {
+        "label": "(g) adhaḥ/śiraḥ + pada",
+        "rule_th": "วิสรรคของ adhaḥ และ śiraḥ เปลี่ยนเป็น s ก่อน pada ในสมาส",
+        "rule_en": "The visarga of adhaḥ and śiraḥ changes to s before pada, when in a compound.",
+        "examples": [
+          {
+            "input": "adhaḥ + padam",
+            "output": "adhaspadam",
+            "th": "ที่เบื้องล่าง",
+            "en": "the place below, underfoot"
+          },
+          {
+            "input": "śiraḥ + padam",
+            "output": "śiraspadam",
+            "th": "ที่ศีรษะ",
+            "en": "the place of the head"
+          }
+        ]
+      },
+      {
+        "label": "(h) ก่อน ś/ṣ/s → เสียดแทรกตัวเดียวกัน",
+        "rule_th": "วิสรรคก่อน ś, ṣ หรือ s ให้เปลี่ยนเป็น ś, ṣ, s ตามลำดับ (ไม่บังคับ — คือยังคงเป็นวิสรรคก็ได้)",
+        "rule_en": "Visarga before ś, ṣ, or s optionally changes to ś, ṣ, or s respectively (i.e. it may also remain visarga).",
+        "examples": [
+          {
+            "input": "manaḥ + ṣaṣṭhāni",
+            "output": "manaṣṣaṣṭhāni / manaḥṣaṣṭhāni",
+            "th": "จิต 6 ประการ (BhG 15.7)",
+            "en": "the senses, mind included as the sixth (BhG 15.7)"
+          },
+          {
+            "input": "haviḥ + su",
+            "output": "haviṣṣu / haviḥsu",
+            "th": "ในเครื่องบูชา (วิสรรค+s: ṣ+ṣ ตามกฎ ṣatva ด้วย)",
+            "en": "among the oblations (visarga+s: ṣ+ṣ, also per the ṣatva rule)"
+          },
+          {
+            "input": "duḥ + śīlam",
+            "output": "duśśīlam / duḥśīlam",
+            "th": "อุปนิสัยไม่ดี (วิสรรค+ś → ś+ś)",
+            "en": "bad character/disposition (visarga+ś → ś+ś)"
+          }
+        ],
+        "note_th": "หมายเหตุที่มาของตัวอย่าง: กฎ (h) นี้ (ว/ษ/สหน้า ś/ṣ/s) มีระบุใน rule_th ของหัวข้อ §46 เอง แต่ต้นฉบับ Kale ไม่ได้ยกตัวอย่างกำกับไว้ในหน้า PDF p.47-48 โดยตรง — ตัวอย่างทั้ง 3 ข้างต้นสืบมาจากคัมภีร์ภควัทคีตาจริง (มิใช่คัดจากต้นฉบับ Kale) ซึ่งใช้แสดงกฎเดียวกันได้ถูกต้อง",
+        "note_en": "Note on the source of these examples: rule (h) here (visarga before ś/ṣ/s) is stated in §46's own rule text, but Kale's original does not attach worked examples to it directly on PDF pp.47–48 — the three examples above are drawn from the actual Bhagavad Gītā (not excerpted from Kale's text itself), and correctly illustrate the same rule."
+      }
+    ],
+    "tags": [
+      "visarga-sandhi",
+      "voiceless",
+      "s-change"
+    ]
+  },
+  {
+    "id": "sandhi.visarga.aḥ_before_voiced",
+    "kale_ref": "§47",
+    "title_th": "อะḥ + โฆษ → อะ โอ",
+    "title_en": "aḥ Before Voiced Sounds",
+    "sutra": "hashi ca (A. 6.1.114); ato rorapluyadaplute (A. 6.1.113)",
+    "rule_th": "วิสรรค (ที่แทน s ไม่ใช่ r) เมื่อนำหน้าด้วย a สั้น และตามด้วย a สั้น หรือพยัญชนะโฆษ (voiced/soft) ให้เปลี่ยนเป็น o; ในกรณีที่ตามด้วย a สั้น ให้ a ที่ตามมาหายไป (เขียนเป็นอวครหะ ʼ)",
+    "rule_en": "Visarga (standing for s, not r), when preceded by short a and followed by short a or a voiced (soft) consonant, changes to o; when followed by short a, that a then disappears (written as avagraha ʼ).",
+    "formula_iast": "aḥ + a → o' (a drops); aḥ + voiced C → o + voiced C",
+    "examples": [
+      {
+        "input": "śivaḥ + arcyaḥ",
+        "output": "śivo'rcyaḥ",
+        "th": "พระศิวะพึงบูชา",
+        "en": "Śiva is to be worshipped/adorable"
+      },
+      {
+        "input": "devaḥ + vandyaḥ",
+        "output": "devo vandyaḥ",
+        "th": "เทพพึงไหว้",
+        "en": "God is to be saluted"
+      },
+      {
+        "input": "rāmaḥ + gacchati",
+        "output": "rāmo gacchati",
+        "th": "พระรามไป",
+        "en": "Rāma goes"
+      }
+    ],
+    "note_th": "ถ้าวิสรรคแทน r (ไม่ใช่ s) กฎนี้ไม่ใช้: prātaḥ + atra → prātar atra (r คืนกลับ)",
+    "note_en": "If the visarga stands for r (not s), this rule does not apply: prātaḥ + atra → prātar atra (the r is restored).",
+    "tags": [
+      "visarga-sandhi",
+      "a-stem",
+      "voiced",
+      "common"
+    ]
+  },
+  {
+    "id": "sandhi.visarga.aḥ_before_other_vowel",
+    "kale_ref": "§47-§48",
+    "title_th": "อะḥ + สระอื่น (ไม่ใช่ อะ) → ตัดวิสรรค",
+    "title_en": "aḥ Before Vowels Other Than a",
+    "rule_th": "วิสรรค (ที่แทน s) เมื่อนำหน้าด้วย a สั้น และตามด้วยสระที่ไม่ใช่ a สั้น (คือ i, ī, u, ū, e, o, ai, au) ให้ตัดวิสรรคทิ้ง — ไม่เปลี่ยนเป็น o เหมือนก่อนพยัญชนะโฆษ จากนั้นสระที่อยู่ติดกันจะรวมกันตามกฎสระสนธิตามปกติ (เช่น a + u → o, a + i → e) หรือในบทกวีอาจคงเป็นช่องว่าง (hiatus) เพื่อรักษาฉันทลักษณ์ — นี่คือสภาพแวดล้อมวิสรรคที่พบบ่อยที่สุดแห่งหนึ่งในคัมภีร์",
+    "rule_en": "Visarga (standing for s), when preceded by short a and followed by a vowel other than short a (i.e. i, ī, u, ū, e, o, ai, au), is optionally dropped — it does not become o as it does before a voiced consonant. If dropped, the two vowels are simply left in hiatus, side by side (a common environment in verse, for metrical reasons); if not dropped, the visarga changes to y instead.",
+    "formula_iast": "aḥ + V (V ≠ a) → a + V → sandhi / hiatus",
+    "examples": [
+      {
+        "input": "arthaḥ + udapāne",
+        "output": "artha udapāne",
+        "th": "ประโยชน์ในบ่อน้ำ (BhG 2.46)",
+        "en": "the use/purpose, as in [the analogy of] a well (BhG 2.46)"
+      },
+      {
+        "input": "yogaḥ + ucyate",
+        "output": "yoga ucyate",
+        "th": "(การกระทำนี้) เรียกว่าโยคะ (BhG 2.48)",
+        "en": "(this) is called yoga (BhG 2.48)"
+      },
+      {
+        "input": "kāmaḥ + eṣa",
+        "output": "kāma eṣa",
+        "th": "ความปรารถนานี้ (BhG 3.37)",
+        "en": "this is desire (BhG 3.37)"
+      },
+      {
+        "input": "madhusūdanaḥ + iṣubhiḥ",
+        "output": "madhusūdana iṣubhiḥ",
+        "th": "มธุสูทนะด้วยลูกศร (BhG 2.4)",
+        "en": "Madhusūdana, with arrows (BhG 2.4)"
+      }
+    ],
+    "note_th": "อย่าสับสนกับ §47 (aḥ + a → o') หรือ §47 (aḥ + พยัญชนะโฆษ → o): กฎนี้ใช้เฉพาะเมื่อสระที่ตามมาไม่ใช่ a สั้นเท่านั้น; ผลลัพธ์ไม่ใช่ o แต่เป็นการตัดวิสรรคออก — ตามข้อความ §48 การตัดนี้เป็นทางเลือก (ไม่บังคับ) ถ้าไม่ตัด วิสรรคจะเปลี่ยนเป็น y แทน (เช่น artha udapāne ก็อาจเป็น arthayudapāne ได้ตามหลักไวยากรณ์ แม้กวีนิพนธ์มักเลือกตัดวิสรรคเพื่อรักษาฉันทลักษณ์)",
+    "note_en": "Not to be confused with §47 (aḥ + a → o', with elision) or §47 (aḥ + voiced consonant → o): this rule applies only when the following vowel is not short a. The result is not o but the dropping of the visarga altogether — per §48's own wording, this dropping is optional; if the visarga is not dropped, it changes to y instead (so artha udapāne could equally be arthayudapāne by the grammar, though poetry usually drops the visarga for the metre).",
+    "tags": [
+      "visarga-sandhi",
+      "a-stem",
+      "vowel",
+      "high-frequency"
+    ]
+  },
+  {
+    "id": "sandhi.visarga.āḥ_before_voiced",
+    "kale_ref": "§48",
+    "title_th": "อาḥ + โฆษ → อา (ตัดวิสรรค)",
+    "title_en": "āḥ Before Voiced Sounds",
+    "rule_th": "วิสรรคที่นำหน้าด้วย ā — ก่อนพยัญชนะโฆษ (voiced) วิสรรคหายไป (บังคับ); ก่อนสระ วิสรรคหายไป (ไม่บังคับ ถ้าไม่หายให้เปลี่ยนเป็น y); เมื่อนำหน้าด้วย a และตามด้วยสระที่ไม่ใช่ a วิสรรคหายไปก็ได้ (ไม่บังคับ ถ้าไม่หายก็เปลี่ยนเป็น y)",
+    "rule_en": "Visarga preceded by ā: before a voiced consonant, the visarga is obligatorily dropped; before a vowel, it is optionally dropped (if not dropped, it changes to y). Visarga preceded by short a and followed by a vowel other than a may likewise optionally be dropped (if not dropped, it changes to y).",
+    "examples": [
+      {
+        "input": "devāḥ + namyāḥ",
+        "output": "devā namyāḥ",
+        "th": "เทพทั้งหลายพึงไหว้ (บังคับ)",
+        "en": "the gods are to be venerated/saluted (obligatory)"
+      },
+      {
+        "input": "devāḥ + iha",
+        "output": "devā iha / devāyiha",
+        "th": "เทพทั้งหลายที่นี่ (ไม่บังคับ)",
+        "en": "the gods (are) here (optional)"
+      }
+    ],
+    "tags": [
+      "visarga-sandhi",
+      "aa-stem",
+      "voiced"
+    ]
+  },
+  {
+    "id": "sandhi.visarga.other_vowel_before_voiced",
+    "kale_ref": "§49",
+    "title_th": "สระอื่น + วิสรรค + โฆษ → r",
+    "title_en": "Visarga to r After Other Vowels Before Voiced",
+    "sutra": "ro ri (A. 8.3.14) etc.",
+    "rule_th": "วิสรรคที่นำหน้าด้วยสระใดก็ตาม (ยกเว้น a หรือ ā) เมื่อตามด้วยสระหรือพยัญชนะโฆษ (voiced) ให้เปลี่ยนเป็น r",
+    "rule_en": "Visarga preceded by any vowel except a or ā, when followed by a vowel or a voiced consonant, changes to r.",
+    "formula_iast": "i/ī/u/ū/ṛ/e/o/ai/au + ḥ + voiced → ...r + voiced",
+    "examples": [
+      {
+        "input": "hariḥ + jayati",
+        "output": "harir jayati",
+        "th": "พระหริชนะ",
+        "en": "Hari conquers"
+      },
+      {
+        "input": "bhānuḥ + udeti",
+        "output": "bhānur udeti",
+        "th": "พระอาทิตย์ขึ้น",
+        "en": "the sun rises"
+      },
+      {
+        "input": "gauḥ + āgacchati",
+        "output": "gaurāgacchati",
+        "th": "วัวมา (gauḥ ปฐมาเอกพจน์ของ go, ไม่ใช่ goḥ)",
+        "en": "a cow/bull comes (gauḥ is the nominative singular of go, not goḥ)"
+      }
+    ],
+    "exceptions": [
+      {
+        "rule_th": "วิสรรคของอนิบาต bhoḥ, bhagoḥ, aghoḥ ใช้กฎ §48 (ตัดวิสรรค) แทนกฎนี้",
+        "rule_en": "The visarga of the particles bhoḥ, bhagoḥ, and aghoḥ follows §48 (visarga-dropping) instead of this rule.",
+        "example": {
+          "input": "bhoḥ + acyuta",
+          "output": "bho acyuta / bhoyacyuta",
+          "th": "โอ้ พระอจยุตะ",
+          "en": "O Acyuta!"
+        }
+      },
+      {
+        "rule_th": "r หรือ h ตามด้วย r หรือ h (ตามลำดับ) ให้ตัดตัวแรกทิ้ง และยืดสระ a/i/u ก่อนหน้าให้ยาวถ้าเป็นสระเสียงสั้น",
+        "rule_en": "r or h, when followed by r or h respectively, is dropped, and the preceding a, i, or u — if short — is lengthened.",
+        "example": {
+          "input": "punar + ramate",
+          "output": "punā ramate",
+          "th": "สนุกอีกครั้ง (r ตัดทิ้ง, a → ā)",
+          "en": "sports/enjoys again (the r is dropped, a → ā)"
+        }
+      },
+      {
+        "rule_th": "เช่นเดียวกัน: r ตามด้วย r ตัดทิ้งและยืดสระ i ก่อนหน้า",
+        "rule_en": "Likewise: r followed by r is dropped, and the preceding i is lengthened.",
+        "example": {
+          "input": "hariḥ + ramyaḥ",
+          "output": "harī ramyaḥ",
+          "th": "พระหริงามสง่า (r ตัดทิ้ง, i → ī)",
+          "en": "Hari is graceful (the r is dropped, i → ī)"
+        }
+      }
+    ],
+    "tags": [
+      "visarga-sandhi",
+      "r-restoration",
+      "voiced"
+    ]
+  },
+  {
+    "id": "sandhi.visarga.saḥ_eṣaḥ",
+    "kale_ref": "§50",
+    "title_th": "สḥ / เอษḥ ก่อนพยัญชนะ → ตัด ส",
+    "title_en": "saḥ/eṣaḥ Before Consonants",
+    "sutra": "saḥ-related rules",
+    "rule_th": "s ของสรรพนาม saḥ (เขา) และ eṣaḥ (นี้) ในปฐมาเอกพจน์บุรุษเพศ ให้ตัดทิ้งก่อนพยัญชนะ — ยกเว้นเมื่อลงท้ายด้วย saḥ (ก่อน k/kh) หรือเมื่ออยู่ในสมาสเชิงปฏิเสธ (negative tatpuruṣa)",
+    "rule_en": "The s of the nominative singular masculine pronouns saḥ ('he') and eṣaḥ ('this') is dropped before a consonant — except when followed by ko/kha (i.e. before k/kh) or when used in a negative tatpuruṣa compound.",
+    "examples": [
+      {
+        "input": "saḥ + śaṅkhaḥ",
+        "output": "sa śaṅkhaḥ",
+        "th": "สังข์นั้น",
+        "en": "that conch"
+      },
+      {
+        "input": "eṣaḥ + viṣṇuḥ",
+        "output": "eṣa viṣṇuḥ",
+        "th": "พระวิษณุนี้",
+        "en": "this Viṣṇu"
+      }
+    ],
+    "exceptions": [
+      {
+        "rule_th": "ก่อน k/kh: sa ยังคงเป็น saḥ",
+        "rule_en": "Before k/kh: sa remains saḥ (unelided).",
+        "example": {
+          "input": "eṣaḥ + ko",
+          "output": "eṣaḥ korudraḥ",
+          "th": "ผู้นี้คือรุทระ",
+          "en": "this is Rudra"
+        }
+      },
+      {
+        "rule_th": "สมาสเชิงปฏิเสธ: ยังคง saḥ/eṣaḥ",
+        "rule_en": "In a negative tatpuruṣa compound: saḥ/eṣaḥ likewise remains unelided.",
+        "example": {
+          "input": "asat + śivaḥ",
+          "output": "asacchivaḥ",
+          "th": "สิ่งที่ไม่ใช่พระศิวะ",
+          "en": "that which is not Śiva"
+        }
+      }
+    ],
+    "note_th": "ในบทกวี s ของ saḥ/eṣaḥ ก่อนสระ (ไม่ใช่ a) บางครั้งถือว่าไม่มี เพื่อให้สระรวมกันเข้าฉันทลักษณ์",
+    "note_en": "In poetry, the s of saḥ/eṣaḥ before a vowel other than a is sometimes treated as absent, allowing the two vowels to combine to suit the metre.",
+    "tags": [
+      "visarga-sandhi",
+      "pronoun",
+      "sah",
+      "common"
+    ]
+  }
+]

@@ -1,0 +1,178 @@
+[
+  {
+    "id": "indeclinables.ca_postposition",
+    "kale_ref": "§966",
+    "title_th": "จ (ca, 'และ') ต้องวางหลังคำที่เชื่อม ห้ามขึ้นต้นประโยค",
+    "title_en": "ca ('and') is Always Postpositive, Never Sentence-Initial",
+    "rule_th": "นิบาต จ (ca แปลว่า 'และ') เป็นคำเชื่อมที่สำคัญและใช้บ่อยที่สุด แต่มีข้อจำกัดตำแหน่งที่ต่างจาก 'and' ในภาษาอังกฤษอย่างชัดเจน: จ ห้ามขึ้นต้นประโยคเด็ดขาด และห้ามวางไว้หน้าคำที่เชื่อม (ต่างจาก 'and X and Y' ในภาษาอังกฤษ) แต่ต้องวางไว้หลังคำ (หรืออนุประโยค) แต่ละอันที่เชื่อม หรืออย่างน้อยหลังคำสุดท้ายที่เชื่อม",
+    "rule_en": "ca ('and') is the most important and most frequently used conjunction in Sanskrit, and its positional restrictions differ sharply from English 'and': ca can never stand first in a sentence, and it is never placed before the words it connects (unlike English 'and X and Y'). Instead it must follow each word (or clause) being joined, or at least follow the last one joined.",
+    "examples": [
+      {
+        "iast": "rāmaśca lakṣmaṇaśca",
+        "th": "พระรามและพระลักษมณ์ (จ ตามหลังทั้งสองคำ)",
+        "en": "Rāma and Lakṣmaṇa. (ca follows both words)"
+      },
+      {
+        "iast": "rāmaḥ lakṣmaṇaśca",
+        "th": "พระรามและพระลักษมณ์ (จ ตามหลังเฉพาะคำสุดท้ายก็ได้)",
+        "en": "Rāma and Lakṣmaṇa. (ca may also follow only the last word)"
+      },
+      {
+        "iast": "kāmaśca jṛmbhitaguṇo navayauvanaṃ ca",
+        "th": "ความรักที่คุณสมบัติผลิบานขึ้น และวัยหนุ่มสาวที่เพิ่งผลิบาน (จ วางหลังแต่ละวลีที่เชื่อม; jṛmbhita จากราก jṛmbh 'ผลิบาน, ขยายตัว')",
+        "en": "Love, its excellent qualities now in full bloom, and fresh youth besides. (ca follows each connected phrase; jṛmbhita is from the root jṛmbh, 'to expand, blossom')"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "indeclinables",
+      "ca",
+      "conjunction",
+      "word-order",
+      "important"
+    ]
+  },
+  {
+    "id": "indeclinables.tu_hi_va_kila_postposition",
+    "kale_ref": "§968",
+    "title_th": "ตุ, หิ, วา ก็ห้ามขึ้นต้นประโยคเช่นกัน; กิล แสดงความหมาย 'ได้ยินว่า, กล่าวกันว่า'",
+    "title_en": "tu, hi, vā are Also Postpositive; kila Marks Hearsay/Assertion",
+    "rule_th": "เช่นเดียวกับ จ นิบาต ตุ (tu แปลว่า 'แต่'), หิ (hi แปลว่า 'เพราะว่า, ด้วยว่า'), และ วา (vā แปลว่า 'หรือ') ก็ห้ามขึ้นต้นประโยคเช่นกัน ต้องวางไว้หลังคำแรกของวลีหรืออนุประโยคเสมอ ส่วนนิบาต กิล (kila) แม้ Kale จะไม่ได้อธิบายไว้เป็นข้อแยกในหัวข้อนี้ แต่ปรากฏใช้ในลักษณะเดียวกัน (วางหลังคำที่เน้น) ในความหมาย 'ได้ยินว่า, กล่าวกันว่า, เชื่อกันว่า' ใช้แสดงว่าข้อความนั้นเป็นคำบอกเล่าต่อๆ กันมา ไม่ใช่สิ่งที่ผู้พูดยืนยันด้วยตนเอง",
+    "rule_en": "Like ca, the particles tu ('but'), hi ('for, because'), and vā ('or') are also barred from standing first in a sentence; each must be placed after the first word of its own phrase or clause. Kale does not treat kila as a separate rule in this section, but it appears here used the same way, attached to the word it emphasises, in the sense 'it is said, they say' — marking a statement as hearsay rather than something the speaker vouches for personally.",
+    "examples": [
+      {
+        "iast": "ātmā putraḥ sakhā bhāryā duhitā tu cintā kila",
+        "th": "บุตรชายคือตัวตนของตนเอง ภรรยาคือเพื่อน แต่บุตรสาวนั้น ว่ากันว่าเป็นเรื่องกังวลใจ (ต้นฉบับ §968, PDF p.546 — ประโยคนี้แสดงทั้ง ตุ ที่วางหลังคำแรกของวลีของตน และ กิล ที่แสดงความหมาย 'ว่ากันว่า' ต่อท้ายคำที่เน้น)",
+        "en": "A son is one's own self, a wife a friend, but a daughter, they say, is a cause for worry. (this single sentence shows both tu, placed after the first word of its own phrase, and kila, marking 'they say' after the emphasised word)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "indeclinables",
+      "tu",
+      "hi",
+      "va",
+      "kila",
+      "word-order"
+    ]
+  },
+  {
+    "id": "indeclinables.yadi_cet_conditional",
+    "kale_ref": "§969",
+    "title_th": "ยทิ และ เจตฺ ('ถ้า') ใช้กับกริยาลิงหรือกริยาสมมติ; เจตฺ ก็ห้ามขึ้นต้นประโยค",
+    "title_en": "yadi and cet ('if') Used with Potential or Conditional Mood",
+    "rule_th": "นิบาตแสดงเงื่อนไข ยทิ (yadi) และ เจตฺ (cet) ทั้งคู่แปลว่า 'ถ้า' มักใช้ร่วมกับกริยาลิง (potential) หรือกริยาสมมติ (conditional) ในประโยคเงื่อนไขที่ยังไม่เป็นจริงหรือขัดกับความจริง แต่ก็อาจใช้ร่วมกับกริยาปัจจุบันกาลบอกความจริงทั่วไปได้เช่นกัน ข้อสังเกตสำคัญ: เจตฺ (ต่างจาก ยทิ) ห้ามขึ้นต้นประโยคเด็ดขาด ต้องวางไว้หลังคำแรกของอนุประโยคเงื่อนไขเสมอ เหมือน จ/วา/ตุ/หิ",
+    "rule_en": "The conditional particles yadi and cet, both meaning 'if', are generally used with the potential mood or the conditional mood in sentences describing a condition not yet realised or contrary to fact, though they may also occur with the present indicative to state a general truth. Notably, cet — unlike yadi — can never begin a sentence; it must always follow the first word of the conditional clause, in the same way as ca, vā, tu, and hi.",
+    "examples": [
+      {
+        "iast": "yadi so'tra sannihito bhavet tarhi mama sāhāyyaṃ kuryāt",
+        "th": "ถ้าเขาอยู่ที่นี่ เขาก็คงจะช่วยข้าพเจ้า (ยทิ + ลิง แสดงเงื่อนไขที่ไม่เป็นจริง; so'tra = saḥ 'เขา' + atra 'ที่นี่' สนธิกัน)",
+        "en": "If he were present here, he would help me. (yadi with the potential mood expresses an unreal condition; so'tra = saḥ 'he' + atra 'here', joined by sandhi)"
+      },
+      {
+        "iast": "yadi jīvati bhadrāṇi paśyati",
+        "th": "ถ้าเขายังมีชีวิตอยู่ เขาจะได้พบกับความเจริญรุ่งเรือง (ยทิ + ปัจจุบันกาล แสดงเงื่อนไขทั่วไป)",
+        "en": "If he is alive, he will see good fortune. (yadi with the present indicative expresses a general condition)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "indeclinables",
+      "yadi",
+      "cet",
+      "conditional"
+    ]
+  },
+  {
+    "id": "indeclinables.atha_multiple_senses",
+    "kale_ref": "§970",
+    "title_th": "อถ (atha) มี 6 ความหมาย: มงคล เริ่มต้น 'แล้วก็/จากนั้น' คำถาม 'และ' และ 'ถ้า'",
+    "title_en": "atha: Six Senses (Auspiciousness, Beginning, 'then', Question, 'and', 'if')",
+    "rule_th": "นิบาต อถ (atha) ตามต้นฉบับ Kale §970 มี 6 ความหมาย: (1) เป็นเครื่องหมายมงคลเปิดเรื่อง (2) บ่งบอกจุดเริ่มต้นของงานประพันธ์ (3) แปลว่า 'แล้วก็, จากนั้น' (4) ใช้ตั้งคำถาม (5) แปลว่า 'และ, รวมทั้ง' (6) แปลว่า 'ถ้า' — ข้อสังเกต: อถ ไม่ได้แปลว่า 'เพราะว่า' หรือ 'ในฐานะที่เป็น' ตามที่เคยเข้าใจผิด ความหมายเหล่านั้นเป็นของนิบาตอื่น (เช่น อิติ ในความหมายแสดงสาเหตุ ดู sandhi.indeclinables.iti_quotation_marker)",
+    "rule_en": "According to Kale, the particle atha is used in six senses: (1) as a mark of auspiciousness opening a work; (2) marking the beginning of a composition; (3) 'then, after that'; (4) introducing a question; (5) 'and, including'; (6) 'if'. Note that atha does not mean 'because' or 'in the capacity of', as is sometimes mistakenly thought — those senses belong to other particles.",
+    "examples": [
+      {
+        "iast": "athāto brahmajijñāsā",
+        "th": "บัดนี้เริ่มการสืบค้นเรื่องพรหมัน (อถ เป็นเครื่องหมายมงคลเปิดเรื่อง — วรรคเปิดของพรหมสูตร)",
+        "en": "Now begins the inquiry into Brahman. (atha marks an auspicious opening — the first words of the Brahma Sūtras)"
+      },
+      {
+        "iast": "atha bhagavān lokānugrahāya kuśalī kāśyapaḥ",
+        "th": "พระกาศยปะผู้ทรงเกื้อกูลโลกสุขสบายดีหรือไม่ (อถ ใช้ตั้งคำถาม)",
+        "en": "Is the venerable Kāśyapa, who benefits the world, well? (atha here introduces a question)"
+      },
+      {
+        "iast": "bhīmaḥ atha arjunaḥ",
+        "th": "ภีมะและอรชุนด้วย (อถ แปลว่า 'และ, รวมทั้ง')",
+        "en": "Bhīma, and Arjuna too. (atha in the sense 'and, including')"
+      },
+      {
+        "iast": "atha maraṇam avaśyam eva jantoḥ",
+        "th": "ถ้าความตายเป็นสิ่งที่สัตว์ทุกตัวต้องประสบแน่นอน (อถ แปลว่า 'ถ้า')",
+        "en": "If death is certainly inevitable for every creature... (atha in the sense 'if')"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "indeclinables",
+      "atha",
+      "particle"
+    ]
+  },
+  {
+    "id": "indeclinables.iti_quotation_marker",
+    "kale_ref": "§971",
+    "title_th": "อิติ (iti) ทำหน้าที่เป็นเครื่องหมายคำพูด และแสดงสาเหตุ/จุดประสงค์",
+    "title_en": "iti as Quotation Marker and Marker of Cause/Purpose",
+    "rule_th": "อถ เป็นสัญลักษณ์เริ่มต้นบทประพันธ์ฉันใด อิติ (iti) ก็เป็นสัญลักษณ์ปิดท้ายฉันนั้น อิติ ใช้ในหลายความหมายที่สำคัญที่สุดคือ: (1) ทำหน้าที่แทนเครื่องหมายคำพูด (quotation marks) โดยวางไว้หลังคำพูดที่ยกมาอ้างตรงตัว เนื่องจากภาษาสันสกฤตไม่มีโครงสร้างคำพูดทางอ้อม (indirect speech) การแปลประโยคที่มีโครงสร้างทางอ้อมจากภาษาอื่นเป็นสันสกฤตจึงต้องใช้คำพูดที่ยกมาตรงตัวตามด้วย อิติ เสมอ (2) แสดงสาเหตุ (แปลว่า 'เพราะว่า, เนื่องจาก')",
+    "rule_en": "Just as atha marks the beginning of a composition, iti marks its close. Among its several uses, the most important are: (1) standing in for quotation marks, placed after words quoted verbatim — since Sanskrit has no construction for indirect speech, translating indirect discourse into Sanskrit requires quoting the original words directly and following them with iti; and (2) marking cause, rendered in English as 'because, since'.",
+    "examples": [
+      {
+        "iast": "brāhmaṇāḥ ūcuḥ kṛtakṛtyāḥ sma iti",
+        "th": "พวกพราหมณ์กล่าวว่า 'พวกเราสำเร็จภารกิจแล้ว' (อิติ ทำหน้าที่เป็นเครื่องหมายคำพูดปิดท้ายคำพูดที่ยกมา)",
+        "en": "The Brahmins said, 'We have accomplished our purpose.' (iti closes the quoted speech, functioning as a closing quotation mark)"
+      },
+      {
+        "iast": "vaideśiko'smi iti pṛcchāmi",
+        "th": "ข้าพเจ้าถามเพราะข้าพเจ้าเป็นชาวต่างถิ่น (อิติ ในความหมายแสดงสาเหตุ)",
+        "en": "I ask because I am a foreigner. (iti here marks cause)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "indeclinables",
+      "iti",
+      "quotation",
+      "important"
+    ]
+  },
+  {
+    "id": "indeclinables.na_vs_ma_aorist",
+    "kale_ref": "§933",
+    "title_th": "นะ (na) ปฏิเสธทั่วไป ต่างจาก มา (mā) ห้ามปรามที่ใช้กับอดีตกาลไม่กำหนดเวลาแบบตัดพยางค์เสริม",
+    "title_en": "na (General Negation) vs. mā (Prohibitive, with Augmentless Aorist)",
+    "rule_th": "นะ (na) เป็นคำปฏิเสธทั่วไปที่ใช้กับกริยาแทบทุกกาล/มาลา ส่วน มา (mā หรือ มางฺ) เป็นนิบาตห้ามปราม ('อย่า...') ที่ใช้เฉพาะคู่กับกริยาอดีตกาลไม่กำหนดเวลา (ลุง, aorist) ที่ตัดพยางค์เสริม (augment, อ-) ออกไป ทำให้มีความหมายเทียบเท่ากับกริยาคำสั่งห้าม (negative imperative) แม้รูปกริยาจะเป็นอดีตกาลก็ตาม ในงานประพันธ์โบราณบางแห่งยังคงพยางค์เสริมไว้ก็มี",
+    "rule_en": "na is the ordinary negative, used with verbs in almost any tense or mood. mā (or māṅ), by contrast, is the prohibitive particle ('do not...'), used specifically with the aorist (luṅ) with its temporal augment dropped, which gives it the force of a negative imperative even though the verb form is technically past. In some older compositions the augment is nevertheless retained.",
+    "examples": [
+      {
+        "iast": "iti te saṃśayo mā bhūt",
+        "th": "อย่าได้มีความสงสัยเช่นนี้แก่ท่านเลย (มา + ภูตฺ ซึ่งเป็นลุงตัดพยางค์เสริม a- ออก มีความหมายเทียบเท่า 'อย่ามี...')",
+        "en": "Let there be no such doubt in you. (mā with bhūt, an augmentless aorist, carries the force 'let there not be...')"
+      },
+      {
+        "iast": "mā sma pratīpaṃ gamaḥ",
+        "th": "อย่าได้ไปในทางตรงกันข้ามเลย (มา สฺม ก็ใช้ในความหมายห้ามปรามเช่นเดียวกัน)",
+        "en": "Do not go against it. (mā sma is likewise used in the prohibitive sense)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "indeclinables",
+      "na",
+      "ma",
+      "prohibitive",
+      "aorist",
+      "important"
+    ]
+  }
+]

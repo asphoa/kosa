@@ -1,0 +1,177 @@
+[
+  {
+    "id": "declension.numerals.eka_to_catur",
+    "kale_ref": "§164-§165",
+    "title_th": "เอก-ทวิ-ตริ-จตุร (1-4) — สังขยาที่ผันตามเพศจริง",
+    "title_en": "eka, dvi, tri, catur (1-4): True Gender-agreeing Numerals",
+    "rule_th": "สังขยา 1 ถึง 4 เป็นคุณศัพท์แท้ๆ ที่ผันตามเพศ พจน์ การก ของนามที่นับ — ต่างจากสังขยาตั้งแต่ 5 ขึ้นไปที่จะเห็นในบทถัดไป เอก (eka, 'หนึ่ง') ผันแบบสรรพนาม (แบบ sarva) มีทั้งเอกพจน์ (ปกติ) ทวิพจน์ และพหูพจน์ (เมื่อแปลว่า 'บางพวก') ทวิ (dvi, 'สอง') มีแค่ทวิพจน์เท่านั้น ตริ (tri, 'สาม') และ จตุรฺ (catur, 'สี่') มีแค่พหูพจน์เท่านั้น และทั้งสองคำนี้มีจุดสำคัญที่ต้องจำเป็นพิเศษ: รูปสตรีลิงค์ไม่ได้มาจากฐานเดียวกับปุงลิงค์/นปุงสกลิงค์ แต่มีฐานพิเศษของตัวเอง (tisṛ- และ catasṛ-)",
+    "rule_en": "The numerals 1 to 4 are true adjectives, taking the gender, number, and case of the noun they count — unlike the numerals from 5 upward, treated in the next section. eka ('one') declines like a pronoun (on the sarva pattern), with a singular (its normal use), and also a dual and plural (when it means 'some'). dvi ('two') has only a dual. tri ('three') and catur ('four') have only a plural, and both have a special point to remember: their feminine forms are not built on the same base as the masculine/neuter, but have their own bases, tisṛ- and catasṛ-.",
+    "examples": [
+      {
+        "input": "eka ('หนึ่ง') ปุงลิงค์ปฐมาเอกพจน์",
+        "input_en": "eka ('one'), masculine nominative singular",
+        "output": "ekaḥ",
+        "th": "หนึ่ง (คน/สิ่ง) — ผันแบบสรรพนามเหมือน sarva",
+        "en": "eka ('one'), masculine nominative singular → ekaḥ, 'one (person/thing)' — declines as a pronoun, like sarva"
+      },
+      {
+        "input": "dvi ('สอง') ปุงลิงค์/นปุงสกลิงค์ ปฐมาทวิพจน์",
+        "input_en": "dvi ('two'), masculine/neuter nominative dual",
+        "output": "dvau",
+        "th": "สอง — มีแค่ทวิพจน์เท่านั้น ไม่มีเอกพจน์หรือพหูพจน์",
+        "en": "dvi ('two'), masculine/neuter nominative dual → dvau, 'two' — dvi has only a dual, no singular or plural"
+      },
+      {
+        "input": "dvi สตรีลิงค์ ปฐมาทวิพจน์",
+        "input_en": "dvi, feminine nominative dual",
+        "output": "dve",
+        "th": "สอง (สตรีลิงค์)",
+        "en": "dvi, feminine nominative dual → dve, 'two' (feminine)"
+      },
+      {
+        "input": "tri ('สาม') ปุงลิงค์ปฐมาพหูพจน์",
+        "input_en": "tri ('three'), masculine nominative plural",
+        "output": "trayaḥ",
+        "th": "สาม (ปุงลิงค์/นปุงสกลิงค์ใช้ฐาน tri-)",
+        "en": "tri ('three'), masculine nominative plural → trayaḥ, 'three' (masculine/neuter use the base tri-)"
+      },
+      {
+        "input": "tri สตรีลิงค์ปฐมาพหูพจน์",
+        "input_en": "tri, feminine nominative plural",
+        "output": "tisraḥ",
+        "th": "สาม (สตรีลิงค์) — คนละฐานกับปุงลิงค์เลย (tisṛ- ไม่ใช่ tri-) ต้องจำแยกต่างหาก",
+        "en": "tri, feminine nominative plural → tisraḥ, 'three' (feminine) — an entirely different base from the masculine (tisṛ-, not tri-), which must be memorised separately"
+      },
+      {
+        "input": "catur ('สี่') สตรีลิงค์ปฐมาพหูพจน์",
+        "input_en": "catur ('four'), feminine nominative plural",
+        "output": "catasraḥ",
+        "th": "สี่ (สตรีลิงค์) — ฐานพิเศษ catasṛ- ขนานกับ tisṛ- ของ tri",
+        "en": "catur ('four'), feminine nominative plural → catasraḥ, 'four' (feminine) — the special base catasṛ-, parallel to tri's tisṛ-"
+      }
+    ],
+    "tags": [
+      "declension",
+      "numerals",
+      "eka",
+      "dvi",
+      "tri",
+      "catur"
+    ]
+  },
+  {
+    "id": "declension.numerals.panca_and_higher",
+    "kale_ref": "§166-§167",
+    "title_th": "ปัญจนฺ ขึ้นไป (5+) — เลิกผันตามเพศ, วีสติขึ้นไปกลายเป็นคำนาม",
+    "title_en": "pañcan and Beyond: Gender-neutral, then Feminine Substantives",
+    "rule_th": "ตั้งแต่ ปญฺจนฺ (pañcan, 'ห้า') ถึง นวทศนฺ (navadaśan, 'สิบเก้า') สังขยาทุกคำ ผันรูปเดียวกันหมดในทั้งสามเพศ (ไม่แยกปุงลิงค์/สตรีลิงค์/นปุงสกลิงค์อีกต่อไป) และมีแค่พหูพจน์เท่านั้น — ง่ายกว่า 1-4 มาก ตั้งแต่ วึศติ (viṃśati, '20') ถึง นวนวติ (navanavati, '99') สังขยาเหล่านี้กลับกลายเป็น คำนามสตรีลิงค์เอกพจน์แท้ๆ (ไม่ใช่คุณศัพท์!) ผันแบบนามธรรมดา (viṃśati ผันแบบ mati) แล้ววางคู่กับนามพหูพจน์ที่ถูกนับโดยไม่ต้องพ้องเพศ/พจน์กัน ส่วน ศต (śata, '100') และ สหสฺร (sahasra, '1000') เป็นคำนามนปุงสกลิงค์ธรรมดา",
+    "rule_en": "From pañcan ('five') through navadaśan ('nineteen'), every numeral declines identically in all three genders (no more masculine/feminine/neuter distinction) and has only a plural — much simpler than 1-4. From viṃśati ('20') through navanavati ('99'), the numerals become genuine feminine substantives (not adjectives!), declining like an ordinary noun (viṃśati like mati) and standing beside the plural noun being counted without needing to agree with it in gender or number. śata ('100') and sahasra ('1000') are ordinary neuter substantives.",
+    "examples": [
+      {
+        "input": "pañca ('ห้า') ปฐมา/ทุติยา (ทุกเพศเหมือนกัน)",
+        "input_en": "pañca ('five'), nominative/accusative (all genders alike)",
+        "output": "pañca",
+        "th": "รูปเดียวไม่แยกเพศเลย ต่างจาก eka-catur ที่ต้องผันตามเพศนามที่นับ",
+        "en": "pañca ('five'), nominative/accusative (all genders alike) → pañca — a single form with no gender distinction at all, unlike eka-catur, which must agree with the gender of the counted noun"
+      },
+      {
+        "input": "pañca ตติยา / สัตตมี",
+        "input_en": "pañca, instrumental / locative",
+        "output": "pañcabhiḥ / pañcasu",
+        "th": "โดยห้า (คน/สิ่ง) / ในห้า (คน/สิ่ง)",
+        "en": "pañca, instrumental / locative → pañcabhiḥ / pañcasu, 'by five (people/things)' / 'among five (people/things)'"
+      },
+      {
+        "input": "viṃśati ('ยี่สิบ') ปฐมาเอกพจน์",
+        "input_en": "viṃśati ('twenty'), nominative singular",
+        "output": "viṃśatiḥ",
+        "th": "เป็นคำนามสตรีลิงค์เอกพจน์แท้ๆ ผันแบบ mati ไม่ใช่คุณศัพท์ที่พ้องรูปกับนามที่นับ",
+        "en": "viṃśati ('twenty'), nominative singular → viṃśatiḥ — a genuine feminine singular substantive, declining like mati, not an adjective agreeing with the counted noun"
+      },
+      {
+        "input": "pañcaviṃśatir brāhmaṇāḥ",
+        "output": "พราหมณ์ 25 คน",
+        "output_en": "25 Brāhmaṇas",
+        "th": "ตัวเลข 20 ขึ้นไปเป็นนามเอกพจน์บอกจำนวน วางคู่กับนามพหูพจน์ โดยไม่ต้องพ้องเพศ/พจน์",
+        "en": "pañcaviṃśatir brāhmaṇāḥ, '25 Brāhmaṇas' — from 20 upward, the numeral is a singular substantive placed beside a plural noun, with no need to agree in gender or number"
+      },
+      {
+        "input": "śata ('ร้อย') / sahasra ('พัน') ปฐมาเอกพจน์",
+        "input_en": "śata ('hundred') / sahasra ('thousand'), nominative singular",
+        "output": "śatam / sahasram",
+        "th": "ทั้งสองคำเป็นนปุงสกลิงค์ ผันแบบ jñāna ธรรมดา",
+        "en": "śata ('hundred') / sahasra ('thousand'), nominative singular → śatam / sahasram — both are neuter, declining as ordinary a-stem neuter nouns"
+      }
+    ],
+    "note_th": "ข้อคิดสำหรับการอ่าน: เจอสังขยาที่ลงท้าย -ti, -śat, -at (viṃśati, triṃśat, śata) แล้วดูเหมือนไม่พ้องเพศ/พจน์กับนามข้างเคียง อย่าเพิ่งคิดว่าอ่านผิด — นั่นเป็นพฤติกรรมปกติของสังขยากลุ่มนี้ที่ทำตัวเป็นคำนามเอกพจน์ ไม่ใช่คุณศัพท์",
+    "note_en": "For the reader: on meeting a numeral ending in -ti, -śat, or -at (viṃśati, triṃśat, śata) that appears not to agree in gender or number with the noun beside it, do not assume a misreading — that is the normal behaviour of this group of numerals, which act as singular substantives rather than adjectives.",
+    "tags": [
+      "declension",
+      "numerals",
+      "pancan",
+      "vimsati",
+      "gender-neutral"
+    ]
+  },
+  {
+    "id": "declension.numerals.ordinals_and_formation",
+    "kale_ref": "§159-§163, §168-§170",
+    "title_th": "รูปแบบการประกอบเลข + สังขยาบอกลำดับ (ordinal)",
+    "title_en": "Compound-number Formation Patterns and Ordinals",
+    "rule_th": "สองรูปแบบการประกอบเลขที่ควรจำไว้เพื่ออ่านตัวเลขผสมได้ (ไม่ต้องท่องตารางเต็ม 1-99): (1) รูปแบบ 'ลบหนึ่ง' (เอกอูน-, ekona-) ใช้กับเลขลงท้าย 9 ทุกสิบ เช่น เลข 19, 29, 49 ฯลฯ สร้างจาก 'หนึ่งน้อยกว่าสิบถัดไป' (2) รูปแบบบวกปกติ เอาหน่วยนำหน้าสิบ เช่น pañca+viṃśati = 25 สังขยาบอกลำดับ (ordinal): ปฐม (prathama, 'ที่หนึ่ง'), ทวิตีย (dvitīya, 'ที่สอง'), ตฤตีย (tṛtīya, 'ที่สาม') ผิดปกติ ต้องจำเฉพาะคำ ตั้งแต่ ปญฺจม (pañcama, 'ที่ห้า') เป็นต้นไป สร้างตามกฎสม่ำเสมอ (ตัดพยัญชนะ/นาสิกท้ายคาร์ดินัลแล้วเติม -ma) ordinal ผันแบบคุณศัพท์ a-stem ธรรมดา ยกเว้น prathama/dvitīya/tṛtīya ที่ยังมีทางเลือกผันแบบสรรพนามได้ในจตุตถี/ปัญจมี/ฉัฏฐี/สัตตมีเอกพจน์ — เชื่อมโยงกับกลุ่มสรรพนามในบทก่อน",
+    "rule_en": "Two formation patterns are worth remembering, so as to read compound numbers without memorising a full table of 1-99: (1) the 'one-less' pattern (ekona-) is used for any number ending in 9 within a decade (19, 29, 49, etc.), built as 'one less than' the next decade; (2) the ordinary additive pattern places the unit before the ten, e.g. pañca+viṃśati = 25. The ordinal numbers: prathama ('first'), dvitīya ('second'), and tṛtīya ('third') are irregular and must be memorised individually; from pañcama ('fifth') onward, ordinals are formed regularly (dropping the cardinal's final consonant/nasal and adding -ma). Ordinals decline as ordinary a-stem adjectives, except that prathama, dvitīya, and tṛtīya optionally have the option of declining as pronouns in the dative, ablative, genitive, and locative singular — linking back to the pronoun class covered earlier.",
+    "examples": [
+      {
+        "input": "ekonaviṃśati ('สิบเก้า')",
+        "input_en": "ekonaviṃśati ('nineteen')",
+        "output": "eka+ūna+viṃśati = 'หนึ่งน้อยกว่ายี่สิบ'",
+        "output_en": "eka+ūna+viṃśati = 'one less than twenty'",
+        "th": "รูปแบบลบหนึ่ง (subtractive) — ใช้กับเลขลงท้าย 9 ทุกสิบ (19, 29, 39...)",
+        "en": "ekonaviṃśati ('nineteen') → eka+ūna+viṃśati, 'one less than twenty' — the subtractive pattern, used for any number ending in 9 (19, 29, 39...)"
+      },
+      {
+        "input": "pañcaviṃśati ('ยี่สิบห้า')",
+        "input_en": "pañcaviṃśati ('twenty-five')",
+        "output": "pañca+viṃśati = 'ห้า-ยี่สิบ'",
+        "output_en": "pañca+viṃśati = 'five-twenty'",
+        "th": "รูปแบบบวกปกติ หน่วยนำหน้าสิบ",
+        "en": "pañcaviṃśati ('twenty-five') → pañca+viṃśati, 'five-twenty' — the ordinary additive pattern, the unit placed before the ten"
+      },
+      {
+        "input": "eka / dvi / tri → สังขยาบอกลำดับ",
+        "input_en": "eka / dvi / tri → ordinal numerals",
+        "output": "prathama, dvitīya, tṛtīya",
+        "th": "อันดับที่ 1-3 ผิดปกติ ต้องจำเฉพาะคำ ไม่ได้มาจากฐานคาร์ดินัลตรงๆ",
+        "en": "eka / dvi / tri → the ordinals prathama, dvitīya, tṛtīya — irregular for 1st-3rd, memorised individually rather than derived directly from the cardinal base"
+      },
+      {
+        "input": "pañcan → สังขยาบอกลำดับ",
+        "input_en": "pañcan → ordinal numeral",
+        "output": "pañcama",
+        "th": "อันดับที่ห้า — ตัดพยัญชนะ/นาสิกท้ายออกแล้วเติม -ma (แบบแผนปกติตั้งแต่ 5 ขึ้นไป)",
+        "en": "pañcan → the ordinal pañcama, 'fifth' — drop the final consonant/nasal and add -ma, the regular pattern from 5 upward"
+      },
+      {
+        "input": "viṃśati → สังขยาบอกลำดับ",
+        "input_en": "viṃśati → ordinal numeral",
+        "output": "viṃśatitama หรือ viṃśa",
+        "output_en": "viṃśatitama or viṃśa",
+        "th": "อันดับที่ยี่สิบ — เติม -tama หรือตัด -ti ออกแล้วเติม -śa",
+        "en": "viṃśati → the ordinal viṃśatitama or viṃśa, 'twentieth' — either add -tama, or drop -ti and add -śa"
+      },
+      {
+        "input": "pañcan → กริยาวิเศษณ์บอกจำนวนครั้ง",
+        "input_en": "pañcan → frequency adverb",
+        "output": "pañcakṛtvaḥ",
+        "th": "ห้าครั้ง — เติม -kṛtvaḥ (1-4 มีรูปเฉพาะ: sakṛt 'ครั้งเดียว', dvis 'สองครั้ง', tris, catuḥ)",
+        "en": "pañcan → the frequency adverb pañcakṛtvaḥ, 'five times' — add -kṛtvaḥ (1-4 have their own dedicated forms: sakṛt 'once', dvis 'twice', tris, catuḥ)"
+      }
+    ],
+    "tags": [
+      "declension",
+      "numerals",
+      "ordinals",
+      "compound-numbers"
+    ]
+  }
+]

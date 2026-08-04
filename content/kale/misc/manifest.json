@@ -1,0 +1,41 @@
+{
+  "chapter": "VI + VIII + X + XI",
+  "title_en": "Degrees of Comparison; Formation of Feminine Bases; Gender; Avyayas or Indeclinables",
+  "title_th": "ขั้นเปรียบเทียบ; การสร้างฐานสตรีลิงค์; เพศ; อัพยยศัพท์ (คำนิบาต)",
+  "source": "M.R. Kale, A Higher Sanskrit Grammar, 7th ed. 1931 — §171-§178 (Ch. VI, Degrees of Comparison, book pp. 110-113); §305-§336 (Ch. VIII, Formation of Feminine Bases, book pp. 180-193, before Ch. IX Taddhita begins at §337); §344-§361 (Ch. X, Gender, book pp. 217-223); §362-§377 (Ch. XI, Avyayas or Indeclinables, book pp. 223-237, before Ch. XII Conjugation of Verbs begins at §378)",
+  "sections": [
+    {
+      "id": "comparison",
+      "title_th": "ขั้นเปรียบเทียบ",
+      "title_en": "Degrees of Comparison",
+      "file": "comparison.json",
+      "kale_range": "§171-§178"
+    },
+    {
+      "id": "feminine",
+      "title_th": "การสร้างฐานสตรีลิงค์",
+      "title_en": "Formation of Feminine Bases",
+      "file": "feminine.json",
+      "kale_range": "§305-§336"
+    },
+    {
+      "id": "gender",
+      "title_th": "เพศ",
+      "title_en": "Gender",
+      "file": "gender.json",
+      "kale_range": "§344-§361"
+    },
+    {
+      "id": "indeclinables",
+      "title_th": "อัพยยศัพท์ (คำนิบาต)",
+      "title_en": "Avyayas or Indeclinables",
+      "file": "indeclinables.json",
+      "kale_range": "§362-§377"
+    }
+  ],
+  "terminology": "../terminology.json",
+  "total_points": 21,
+  "generated": "2026-07-26",
+  "_ref_verified": "2026-07-26：所有 kale_ref 經 PDF 頁面圖（非 OCR 轉錄本）逐點核對；渲染頁碼經 section_index.json 定位、頁眉核正。詳見 qa/write_misc.md（含未直接見於印本、屬補充一般常識的部分，逐項標注）。",
+  "_ref_verified_round2": "2026-07-26：獨立第二輪覆核完成，修正 3 處內容錯誤（§322 rambhorūḥ 長短元音、§317 pati/patnī 規則過度簡化、§345 詞根 दा 誤植為 कृ）與本檔 2 處書頁碼錯誤（Ch VI 128-131→110-113、Ch X 217-222→217-223），並更正 2 處 indeclinables.json 對「印本沒有」的誤判（tarhi 與 ta-/ya- 格位化石副詞其實直接見於 §373）。三項原作者自述斷言（§366 缺 pra、§175 medhāvin 印成 modhiṣṭha、§320 svaru/kharu）逐頁讀圖全部驗證屬實。詳見 qa/verify_misc_round2.md。"
+}

@@ -1,0 +1,126 @@
+[
+  {
+    "id": "participles.general_agreement",
+    "kale_ref": "§891-892",
+    "title_th": "หลักทั่วไป: กริยาวิเศษณ์สอดคล้องกับนามที่ขยายเสมอ และปัจจุบันกาลวิเศษณ์แสดงความพร้อมกัน",
+    "title_en": "General Rule of Participle Agreement; Present Participle for Contemporaneous Action",
+    "rule_th": "กริยาวิเศษณ์ (participle) ทุกชนิดต้องสอดคล้องกับนามที่ตนขยายในลิงค์ พจน์ และวิภักติเสมอ เหมือนคุณศัพท์ ในภาษาสันสกฤตร้อยแก้ว กริยาวิเศษณ์มักถูกใช้แทนกริยาแท้ในกาลต่างๆ โดยเฉพาะกาลอดีตและกรรมวาจก ปัจจุบันกาลวิเศษณ์ (present participle) โดยเฉพาะ ใช้แสดงว่าการกระทำสองอย่างเกิดขึ้นพร้อมกัน (ตรงกับ 'ขณะที่, ในขณะ' ในภาษาไทย)",
+    "rule_en": "All declinable participles in Sanskrit — themselves kṛdantas, primary derivatives from verbal roots — share the nature of adjectives: they agree with the noun they qualify in gender, number, and case. In Sanskrit prose, participles are frequently used in place of finite verbs, especially to express past time and the passive voice. The present participle (śatṛ in the parasmaipada, śānac in the ātmanepada) specifically marks that its action is contemporaneous with another, and is often used idiomatically to express 'while' or 'whilst'.",
+    "examples": [],
+    "tags": [
+      "syntax",
+      "participles",
+      "agreement",
+      "present-participle",
+      "overview"
+    ]
+  },
+  {
+    "id": "participles.ppp_as_predicate",
+    "kale_ref": "§896",
+    "title_th": "อดีตกรรมวาจกกริยาวิเศษณ์ (past passive participle) ใช้แทนกริยาแท้ในร้อยแก้ว",
+    "title_en": "Past Passive Participle Used as the Main Predicate",
+    "rule_th": "ในร้อยแก้วสันสกฤต อดีตกรรมวาจกกริยาวิเศษณ์ (past passive participle เช่น กฺฤต 'ทำแล้ว') ถูกใช้แทนกริยาแท้บ่อยมาก บางครั้งใช้ร่วมกับกริยาช่วย อสฺ หรือ ภู กริยาวิเศษณ์นี้สอดคล้องกับกรรม (ผู้ถูกกระทำ) ในลิงค์ พจน์ และวิภักติ ส่วนผู้กระทำอยู่ในตติยาวิภักติ ในทางตรงข้าม กริยาวิเศษณ์กรรตุวาจก (เช่น กฺฤตวตฺ 'ได้ทำแล้ว') ปฏิบัติเหมือนกริยาแท้ทั่วไป คือประธานอยู่ในปฐมาวิภักติ",
+    "rule_en": "In Sanskrit prose, the past passive participle (kta) is very frequently used in place of a finite verb, sometimes together with an auxiliary verb ('to be' or 'to become'). This participle agrees adjectively with the object — the one acted upon — in gender, number, and case, while the agent is put in the instrumental case. The past active participle (ktavatu), by contrast, behaves exactly like a finite verb in the past tense, with its subject in the nominative case.",
+    "examples": [
+      {
+        "iast": "tena kāryaṃ kṛtam",
+        "th": "งานถูกทำเสร็จโดยเขา (tena = ผู้กระทำ ตติยาวิภักติ, kāryam กับ kṛtam สอดคล้องกันเป็นนปุงสกลิงค์)",
+        "en": "The work was done by him. (tena, the agent, is in the instrumental; kāryaṃ and kṛtam agree as neuter)"
+      },
+      {
+        "iast": "sa kāryaṃ kṛtavān",
+        "th": "เขาทำงานเสร็จแล้ว (กริยาวิเศษณ์กรรตุวาจกลง -วตฺ ทำหน้าที่เหมือนกริยาแท้ ประธาน sa อยู่ในปฐมาวิภักติ)",
+        "en": "He did the work. (the active participle behaves like a finite verb; the subject sa is in the nominative)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "participles",
+      "ppp",
+      "predicate",
+      "important"
+    ]
+  },
+  {
+    "id": "participles.gerundive_obligation",
+    "kale_ref": "§905",
+    "title_th": "การิยกริยาวิเศษณ์ (potential passive participle) แสดงความจำเป็น/พึงกระทำ",
+    "title_en": "Potential Passive Participle (Gerundive) Expressing Obligation",
+    "rule_th": "กริยาวิเศษณ์ที่ลงปัจจัยแสดงความเป็นไปได้ในทางกรรมวาจก (potential passive participle เช่น -ตวฺย, -อนีย) แสดงความหมายว่า 'สิ่งที่ควรกระทำ' หรือ 'สิ่งที่จำเป็นต้องกระทำ' ผู้กระทำอยู่ในตติยาวิภักติ",
+    "rule_en": "The potential passive participle — the gerundive, formed with suffixes such as -tavya or -anīya (also called kṛtya) — expresses 'what should' or 'ought to be done'. Beyond bare obligation, it can also convey fitness, necessity, or capacity. The agent of the action is put in the instrumental case.",
+    "examples": [
+      {
+        "iast": "kiṃ kartavyaṃ mayā",
+        "th": "อะไรคือสิ่งที่ข้าพเจ้าควรกระทำ (mayā = ผู้กระทำ ตติยาวิภักติ)",
+        "en": "What ought I to do? (mayā, the agent, is in the instrumental)"
+      },
+      {
+        "iast": "dharmaḥ anusaraṇīyaḥ",
+        "th": "หน้าที่ทางธรรมเป็นสิ่งที่พึงปฏิบัติตาม (anusaraṇīya จากราก anu-sṛ 'ติดตาม, ปฏิบัติตาม')",
+        "en": "Religious duty ought to be followed. (anusaraṇīyaḥ is from the root anu-sṛ, 'to follow, pursue')"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "participles",
+      "gerundive",
+      "obligation"
+    ]
+  },
+  {
+    "id": "participles.gerund_connecting_clauses",
+    "kale_ref": "§909",
+    "title_th": "กริยาวิเศษณ์อสมาปิกลง -ตฺวา/-ย (gerund) เชื่อมเหตุการณ์ที่ทำโดยประธานเดียวกัน",
+    "title_en": "Indeclinable Past Participle (Gerund/Absolutive) Connecting Actions of the Same Agent",
+    "rule_th": "กริยาวิเศษณ์อสมาปิกที่ลง -ตฺวา หรือ -ย (เรียกว่า gerund หรือ absolutive) แสดงว่าการกระทำนั้นเกิดขึ้นก่อนการกระทำของกริยาหลัก โดยมีเงื่อนไขสำคัญคือ ประธานของกริยาวิเศษณ์นี้ต้องเป็นประธานตัวเดียวกันกับประธานของกริยาหลักเสมอ ในประโยคเดียวกันอาจมีกริยาวิเศษณ์ชนิดนี้ต่อเนื่องกันหลายตัวได้ แต่ละตัวก็ต้องมีประธานร่วมเดียวกันทั้งหมด",
+    "rule_en": "The indeclinable past participle — ktvā (in -tvā) or lyap (in -ya, used after a verb compounded with a prefix) — is also called the gerund or absolutive, and denotes an action prior to that of the main verb. Its essential condition is that its own subject must be the same as the subject of the main verb. A sentence may string together several such gerunds in succession, but every one of them must still share that same subject.",
+    "examples": [
+      {
+        "iast": "iti uktvā virarāma",
+        "th": "กล่าวเช่นนี้แล้ว เขาก็หยุดนิ่ง (ผู้กล่าวกับผู้หยุด เป็นคนเดียวกัน)",
+        "en": "Having said this, he fell silent. (the one who spoke and the one who fell silent are the same person)"
+      },
+      {
+        "iast": "tān pṛṣṭham āropya jalāśayaṃ nītvā bhakṣayati",
+        "th": "ให้พวกมันขึ้นนั่งบนหลังแล้ว พาไปยังสระน้ำแล้ว ก็กินพวกมันเสีย (กริยาวิเศษณ์ต่อเนื่องกันสองตัว āropya และ nītvā ตามด้วยกริยาแท้ bhakṣayati — ทั้งสามส่วนมีประธานตัวเดียวกัน)",
+        "en": "Having made them climb onto his back and carried them to the pond, he eats them. (the two successive gerunds āropya and nītvā precede the finite verb bhakṣayati — all three share the same subject)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "participles",
+      "gerund",
+      "absolutive",
+      "important"
+    ]
+  },
+  {
+    "id": "participles.absolute_construction",
+    "kale_ref": "§877-880",
+    "title_th": "โครงสร้างอิสระด้วยฉัฏฐีวิภักติหรือสัตตมีวิภักติ (Genitive/Locative Absolute)",
+    "title_en": "The Genitive and Locative Absolute Constructions",
+    "rule_th": "เมื่อกริยาวิเศษณ์มีประธานของตนต่างไปจากประธานของกริยาหลักในประโยค จะเกิดโครงสร้างที่เรียกว่า absolute (โครงสร้างอิสระ) — ในภาษาอังกฤษใช้ Nominative Absolute แต่ในภาษาสันสกฤตใช้ฉัฏฐีวิภักติหรือสัตตมีวิภักติแทน โครงสร้างนี้แสดงความหมาย 'เมื่อ, ในขณะที่, เนื่องจาก, แม้ว่า' และอาจใช้แทนอดีตกาลสมบูรณ์ (pluperfect) ในภาษาอังกฤษได้ เมื่อประสงค์จะแสดงความหมาย 'ไม่ยี่หระ/ไม่แยแสต่อ' นิยมใช้ฉัฏฐีวิภักติมากกว่าสัตตมี",
+    "rule_en": "When a participle has a subject different from that of the main verb, the resulting construction is called 'absolute'. Where English uses the nominative absolute, Sanskrit instead uses the genitive absolute or the locative absolute (sati saptamī): the subject of the participle is put in the genitive or locative case, and the participle is made to agree with it in gender, number, and case. This construction covers senses such as 'when, while, since, although', and can stand in for the pluperfect tense. To express disregard or contempt ('in spite of, notwithstanding'), the genitive absolute is the more common choice.",
+    "examples": [
+      {
+        "iast": "evaṃ tayoḥ parasparaṃ vadatoḥ",
+        "th": "ขณะที่ทั้งสองกำลังสนทนากันอยู่เช่นนี้ (สัตตมีวิภักติทวิพจน์ — แสดงความพร้อมกันของเหตุการณ์)",
+        "en": "While the two of them were thus talking to one another. (locative absolute, dual, marking simultaneity)"
+      },
+      {
+        "iast": "rudataḥ putrasya prāvrājīt",
+        "th": "เขาออกบวชเป็นนักพรต โดยไม่ยี่หระต่อบุตรที่กำลังร่ำไห้อยู่ (ฉัฏฐีวิภักติ — แสดงความหมาย 'แม้ว่า, ไม่แยแสต่อ')",
+        "en": "He became a wandering ascetic, disregarding his weeping son. (genitive absolute, expressing 'in spite of, notwithstanding')"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "participles",
+      "absolute",
+      "genitive",
+      "locative",
+      "important"
+    ]
+  }
+]

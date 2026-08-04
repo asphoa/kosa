@@ -1,0 +1,337 @@
+[
+  {
+    "id": "feminine.a_stem_default",
+    "kale_ref": "§307",
+    "title_th": "ฐาน -อ (a-stem): ส่วนใหญ่เติม -อา",
+    "title_en": "a-stem: the default feminine in -ā (majority rule + the Ajādi group)",
+    "rule_th": "ปราติปทิกที่ลงท้ายด้วย -อ (a-stem) ส่วนใหญ่สร้างรูปสตรีลิงค์โดยเติม -อา (ā) นี่คือกฎพื้นฐานที่สุดของบทนี้ นอกจากนี้ คำในกลุ่มที่เรียกว่า 'อชาทิ' (Ajādi, บัญชีคำปิดจำนวนหนึ่ง) ก็เข้ากฎ -อา นี้เสมอ แม้บางคำในกลุ่มจะเข้าเงื่อนไขอื่น (เช่น §313 บอกชั้น/วรรณะ) ที่ปกติควรลง -อี ก็ตาม — กลุ่มอชาทิจึงเป็นข้อยกเว้นซ้อนข้อยกเว้น",
+    "rule_en": "A prātipadika ending in -a, and the words belonging to the closed 'Ajādi' list, form their feminine in -ā. This is the most basic rule of the chapter. The Ajādi words always follow this -ā rule even where some of them would otherwise fall under a different rule (e.g. §313, animal/class names, which normally take -ī) — so the Ajādi group is an exception layered on top of another exception.",
+    "examples": [
+      {
+        "input": "bāla (m. 'เด็กหนุ่ม')",
+        "input_en": "bāla (m. 'boy, young man')",
+        "output": "bālā (f.)",
+        "th": "เด็กหญิง, สาวรุ่น",
+        "en": "girl, young woman"
+      },
+      {
+        "input": "aja (m. 'แพะตัวผู้')",
+        "input_en": "aja (m. 'he-goat')",
+        "output": "ajā (f.)",
+        "th": "แพะตัวเมีย (กลุ่มอชาทิ)",
+        "en": "she-goat (Ajādi group)"
+      },
+      {
+        "input": "eḍaka (m. 'แกะตัวผู้')",
+        "input_en": "eḍaka (m. 'ram')",
+        "output": "eḍakā (f.)",
+        "th": "แกะตัวเมีย (กลุ่มอชาทิ)",
+        "en": "ewe (Ajādi group)"
+      },
+      {
+        "input": "mūṣika (m. 'หนูตัวผู้')",
+        "input_en": "mūṣika (m. 'male mouse')",
+        "output": "mūṣikā (f.)",
+        "th": "หนูตัวเมีย (กลุ่มอชาทิ)",
+        "en": "female mouse (Ajādi group)"
+      },
+      {
+        "input": "aśva (m. 'ม้าตัวผู้')",
+        "input_en": "aśva (m. 'stallion')",
+        "output": "aśvā (f.)",
+        "th": "ม้าตัวเมีย (กลุ่มอชาทิ — เป็นข้อยกเว้นของ §313 ซึ่งปกติคำบอกชนิดสัตว์ควรลง -อี)",
+        "en": "mare (Ajādi group — an exception to §313, which would otherwise put animal-class names in -ī)"
+      }
+    ],
+    "tags": [
+      "feminine",
+      "a-stem",
+      "morphology"
+    ]
+  },
+  {
+    "id": "feminine.a_stem_i_class",
+    "kale_ref": "§308, §313",
+    "title_th": "ฐาน -อ บางกลุ่ม: เติม -อี แทน -อา",
+    "title_en": "a-stem exceptions: certain semantic/derivational classes take -ī instead of -ā",
+    "rule_th": "a-stem บางกลุ่มไม่ใช้ -อา ตามปกติ แต่ใช้ -อี (ī) แทน ที่พบบ่อยที่สุดคือ (ก) §313: คำที่ลงท้าย -อ (ไม่มี -ย- อยู่พยางค์รองสุดท้าย) เมื่อใช้บอก 'ชั้น/วรรณะ/ชนิด' — เช่นชื่อวรรณะ ชื่อสัตว์บอกชนิด; (ข) §308(a): คำจำเพาะบางคำที่ระบุไว้ตรง ๆ ในบัญชี เช่น เทว (เมื่อหมายถึงเทวีจริง ๆ ไม่ใช่แค่คุณศัพท์ทั่วไป); (ค) §308(b-c): คำแสดงวัยของหญิง (ยกเว้นคำสุดท้ายที่บ่งวัยชรา) และคำลงท้ายด้วยปัจจัยตัทธิตบางตัว (-น, -สฺน, -อีก, -ย ที่ทำให้เกิดวฤทธิ) เช่น ตรุณ",
+    "rule_en": "Certain a-stem groups do not take -ā but instead take -ī. The most common cases are: (a) §313 — words ending in -a (without -ya in the penultimate syllable) that denote a 'class, caste or kind' — such as caste names or animal-kind names; (b) §308(a) — specific words listed directly in the text, e.g. deva (when it means an actual goddess, not merely used as an adjective); (c) §308(b–c) — words indicating a woman's stage of life (except the one denoting old age), and words ending in certain taddhita suffixes that cause vṛddhi (-na, -sna, -īka, -ya), e.g. taruṇa.",
+    "examples": [
+      {
+        "input": "deva (m. 'เทพ')",
+        "input_en": "deva (m. 'god, deity')",
+        "output": "devī (f.)",
+        "th": "เทวี (§308a: คำจำเพาะที่ระบุตรง ๆ ให้ลง -อี ไม่ใช่ -อา)",
+        "en": "goddess (§308a — a specific word listed directly, taking -ī rather than -ā)"
+      },
+      {
+        "input": "brāhmaṇa (m. 'พราหมณ์')",
+        "input_en": "brāhmaṇa (m. 'brahmin')",
+        "output": "brāhmaṇī (f.)",
+        "th": "หญิงวรรณะพราหมณ์ (§313: บอกวรรณะ)",
+        "en": "a woman of the brāhmaṇa class (§313 — class/caste name)"
+      },
+      {
+        "input": "hariṇa (m. 'กวางตัวผู้')",
+        "input_en": "hariṇa (m. 'stag')",
+        "output": "hariṇī (f.)",
+        "th": "กวางตัวเมีย (§313: บอกชนิดสัตว์)",
+        "en": "doe (§313 — animal-kind name)"
+      },
+      {
+        "input": "taruṇa (m. 'หนุ่ม')",
+        "input_en": "taruṇa (m. 'young man')",
+        "output": "taruṇī (f.)",
+        "th": "สาว (§308b: ปัจจัย -น ทำให้ลง -อี)",
+        "en": "young woman (§308b — the suffix -na triggers -ī)"
+      },
+      {
+        "input": "kumāra (m. 'เด็กชาย')",
+        "input_en": "kumāra (m. 'boy')",
+        "output": "kumārī (f.)",
+        "th": "เด็กหญิง (§308c: คำแสดงวัย)",
+        "en": "girl (§308c — a word denoting a stage of life)"
+      }
+    ],
+    "tags": [
+      "feminine",
+      "a-stem",
+      "morphology"
+    ]
+  },
+  {
+    "id": "feminine.consonant_n_r_stem",
+    "kale_ref": "§306, §325",
+    "title_th": "ฐานพยัญชนะ -อนฺ/-ฤ สั้น: เติม -อี",
+    "title_en": "n-stem and short-ṛ stem: feminine in -ī",
+    "rule_th": "ปราติปทิกที่ลงท้ายด้วยพยัญชนะ โดยเฉพาะฐาน -न् และ -ऋ สั้น มักสร้างสตรีลิงค์ด้วยการเติม -อี มีสองกลุ่มย่อย: (ก) §306 — คำผันไม่ปกติกลุ่มหนึ่งที่ต้องใช้รูปฐานเดียวกับก่อนวิภักติตติยาเอกพจน์ก่อนเติม -อี (ทำให้รูปเปลี่ยนไปมากกว่าการเติมปัจจัยตรง ๆ); (ข) §325 — กฎทั่วไปกว่าและตรงไปตรงมากว่า: ฐาน -ऋ สั้น หรือ -न् (สั้น, ไม่ใช่ตระกูล -อนฺ ยาวที่มีเรื่องซับซ้อนกว่าอย่าง rājan) เติม -อี ตรง ๆ",
+    "rule_en": "Prātipadikas ending in a consonant, especially -n stems and short -ṛ stems, generally form the feminine by adding -ī. There are two sub-groups: (a) §306 — an irregular set that must first take the same base-form used before the instrumental singular ending, before -ī is added (so the change is more than a simple suffix addition); (b) §325 — a more general, straightforward rule: stems in short -ṛ, or in -n (short, not the more complex -an family like rājan), take -ī directly.",
+    "examples": [
+      {
+        "input": "rājan (m. 'พระราชา')",
+        "input_en": "rājan (m. 'king')",
+        "output": "rājñī (f.)",
+        "th": "พระราชินี (§306: ใช้รูปฐานก่อนตติยาเอกพจน์ rājñā)",
+        "en": "queen (§306 — uses the base form before the instrumental singular, rājñā)"
+      },
+      {
+        "input": "maghavan (m. 'พระอินทร์')",
+        "input_en": "maghavan (m. 'Indra')",
+        "output": "maghonī (f.)",
+        "th": "พระมเหสีพระอินทร์ (§306)",
+        "en": "Indra's consort (§306)"
+      },
+      {
+        "input": "śvan (m. 'สุนัขตัวผู้')",
+        "input_en": "śvan (m. 'male dog')",
+        "output": "śunī (f.)",
+        "th": "สุนัขตัวเมีย (§306)",
+        "en": "female dog (§306)"
+      },
+      {
+        "input": "kartṛ (m. 'ผู้กระทำ')",
+        "input_en": "kartṛ (m. 'agent, doer')",
+        "output": "kartrī (f.)",
+        "th": "ผู้กระทำ(หญิง) (§325: ฐาน -ऋ สั้น เติม -อี ตรง ๆ)",
+        "en": "female agent/doer (§325 — a short -ṛ stem takes -ī directly)"
+      },
+      {
+        "input": "daṇḍin (m. 'ผู้ถือไม้เท้า')",
+        "input_en": "daṇḍin (m. 'staff-bearer')",
+        "output": "daṇḍinī (f.)",
+        "th": "ผู้ถือไม้เท้า(หญิง) (§325: ฐาน -อินฺ เติม -อี ตรง ๆ)",
+        "en": "female staff-bearer (§325 — an -in stem takes -ī directly)"
+      }
+    ],
+    "tags": [
+      "feminine",
+      "consonant-stem",
+      "morphology"
+    ]
+  },
+  {
+    "id": "feminine.u_stem",
+    "kale_ref": "§320, §322",
+    "title_th": "ฐาน -อุ: -วี (คุณศัพท์ทั่วไป) เทียบกับ -อู (สมาสลงท้าย -ऊรु)",
+    "title_en": "u-stem: optional -vī for ordinary adjectives vs. lengthened -ū for -ūru ('thigh') bahuvrīhi compounds",
+    "rule_th": "คุณศัพท์ที่ลงท้าย -उ (u-stem) ซึ่งไม่มีพยัญชนะควบกล้ำอยู่หน้า -อุ สามารถเลือกเติม -อี ได้ (ไม่บังคับ) โดยเกิดสนธิ อุ + อี → -วี (guru → gurvī) — นี่คือกฎทั่วไปสำหรับคุณศัพท์ u-stem ธรรมดา แต่คำประสมพหุวรีหิที่ลงท้ายด้วย -ऊरु ('ต้นขา') กลับมีกฎเฉพาะ (§322): สร้างสตรีลิงค์ด้วยการยืดสระท้ายเป็น -อู แทน ไม่ใช้ -วี",
+    "rule_en": "Adjectives ending in -u without a conjunct consonant before the -u may optionally take -ī, with sandhi turning u+ī into -vī (guru → gurvī) — this is the general rule for ordinary u-stem adjectives. But bahuvrīhi compounds ending in -ūru ('thigh') follow a separate rule (§322): they form the feminine by lengthening the final vowel to -ū instead, not by adding -vī.",
+    "examples": [
+      {
+        "input": "guru (m. 'หนัก, สำคัญ')",
+        "input_en": "guru (m. 'heavy, important')",
+        "output": "gurvī (f., ทางเลือก)",
+        "output_en": "gurvī (f., optional)",
+        "th": "หนัก/สำคัญ (หญิง)",
+        "en": "heavy/important (feminine)"
+      },
+      {
+        "input": "paṭu (m. 'ฉลาด, คล่องแคล่ว')",
+        "input_en": "paṭu (m. 'clever, skilful')",
+        "output": "paṭvī (f., ทางเลือก)",
+        "output_en": "paṭvī (f., optional)",
+        "th": "ฉลาด/คล่องแคล่ว (หญิง)",
+        "en": "clever/skilful (feminine)"
+      },
+      {
+        "input": "mṛdu (m. 'อ่อนนุ่ม')",
+        "input_en": "mṛdu (m. 'soft')",
+        "output": "mṛdvī (f., ทางเลือก)",
+        "output_en": "mṛdvī (f., optional)",
+        "th": "อ่อนนุ่ม (หญิง)",
+        "en": "soft (feminine)"
+      },
+      {
+        "input": "rambhā ('ต้นกล้วย') + ūru ('ต้นขา') — พหุวรีหิ",
+        "input_en": "rambhā ('plantain-stem') + ūru ('thigh') — bahuvrīhi",
+        "output": "rambhorūḥ (f.)",
+        "th": "(สตรี)ผู้มีขาอ่อนงามดั่งต้นกล้วย (§322: สมาสลงท้าย -ऊरु ยืดเป็น -อู ยาว ไม่ใช่ -วี — ยืนยันตรงจากพิมพ์ \"forms its feminine in ऊ, रम्भोरूः\")",
+        "en": "(a woman) whose thighs are lovely as a plantain-stem (§322 — a bahuvrīhi ending in -ūru lengthens to -ū rather than taking -vī — confirmed directly in the print: 'forms its feminine in ऊ, रम्भोरूः')"
+      }
+    ],
+    "tags": [
+      "feminine",
+      "u-stem",
+      "morphology"
+    ]
+  },
+  {
+    "id": "feminine.participle_and_consonant_adj",
+    "kale_ref": "§336",
+    "title_th": "กริยาวิเศษณ์ (participle) และคุณศัพท์ลงท้ายพยัญชนะ: เติม -อี พร้อมแทรก न्",
+    "title_en": "Present/future participles (Parasmaipada) and consonant-final adjectives: -ī with inserted न्",
+    "rule_th": "กริยาวิเศษณ์ (participle) ปัจจุบันกาลและอนาคตกาลฝ่ายปรัสไมบท ตลอดจนคุณศัพท์ทั่วไปที่ลงท้ายด้วยพยัญชนะ สร้างสตรีลิงค์ด้วยการเติม -อี โดยแทรก न् ไว้ก่อน त् (แบบเดียวกับที่แทรกใน นปุงสกลิงค์ ทวิพจน์ ปฐมา/ทุติยาวิภักติ)",
+    "rule_en": "Present and future participles of parasmaipada roots take -ī in the feminine, with an n inserted before it — the same insertion used in the neuter nominative/accusative dual (§116). Consonant-final adjectives generally form their feminine the same way.",
+    "examples": [
+      {
+        "input": "pacant- (กริยาวิเศษณ์ปัจจุบันของ √pac 'หุงต้ม')",
+        "input_en": "pacant- (present participle of √pac 'to cook')",
+        "output": "pacantī (f.)",
+        "th": "ผู้กำลังหุงต้ม(หญิง)",
+        "en": "cooking (feminine)"
+      },
+      {
+        "input": "yānt- (กริยาวิเศษณ์ของ √yā 'ไป')",
+        "input_en": "yānt- (participle of √yā 'to go')",
+        "output": "yāntī (f.)",
+        "th": "ผู้กำลังไป(หญิง)",
+        "en": "going (feminine)"
+      },
+      {
+        "input": "dīvyant- (กริยาวิเศษณ์ของ √div 'เล่น,เล่นพนัน')",
+        "input_en": "dīvyant- (participle of √div 'to play, gamble')",
+        "output": "dīvyantī (f.)",
+        "th": "ผู้กำลังเล่น(หญิง)",
+        "en": "playing, gambling (feminine)"
+      },
+      {
+        "input": "mahat (คุณศัพท์ลงท้ายพยัญชนะ 'ใหญ่')",
+        "input_en": "mahat (consonant-final adjective 'great')",
+        "output": "mahatī (f.)",
+        "th": "ใหญ่ (หญิง)",
+        "en": "great (feminine)"
+      }
+    ],
+    "tags": [
+      "feminine",
+      "participle",
+      "consonant-stem",
+      "morphology"
+    ]
+  },
+  {
+    "id": "feminine.irregular",
+    "kale_ref": "§315, §317, §318, §325(a)",
+    "title_th": "รูปสตรีลิงค์ไม่ปกติที่พบบ่อย",
+    "title_en": "Common irregular feminine formations",
+    "rule_th": "คำบางคำสร้างสตรีลิงค์แบบไม่ปกติ ต้องท่องจำเป็นรายคำ: (ก) §315 — nṛ 'บุรุษ' มีสตรีลิงค์เป็นคำคนละรากเลย คือ nārī; (ข) §317 — pati 'สามี, เจ้าของ' รูปสตรีลิงค์พื้นฐานคือ patnī ('ภรรยาผู้ร่วมยัชญกรรมกับสามี'); เมื่อ pati เป็นบทหลังของสมาส ตามปกติจะคงรูปเป็น pati หรือเปลี่ยนเป็น patnī ก็ได้ทั้งสองแบบ (เช่น gṛhapatiḥ หรือ gṛhapatnī) ยกเว้นเมื่อบทหน้าคือ samāna/eka/vīra/piṇḍa/bhrātṛ/bhadra/putra ฯลฯ ซึ่งบังคับต้องเปลี่ยนเป็น patnī เท่านั้น (เช่น sapatnī, ekapatnī); แต่ถ้า pati ไม่ได้เป็นสมาส เพียงมีบทขยายการกฉัฏฐีนำหน้า (เช่น grāmasya patiḥ 'นายบ้าน') รูปจะไม่เปลี่ยนเป็น patnī เลย ไม่ว่าผู้ถูกกล่าวถึงจะเป็นเพศใด; (ค) §318 — antarvat และ pativat เติม -อี แต่ต้องแทรก न् ไว้หน้า: antarvatnī, pativatnī; (ง) §325(a) — yuvan 'หนุ่ม' เติมปัจจัย -ติ (ไม่ใช่ -อี) พร้อมตัด न् ท้ายฐานออก",
+    "rule_en": "Some words form their feminine irregularly and must simply be learned by rote: (a) §315 — nṛ 'man' takes a wholly suppletive feminine, nārī, from a different word entirely; (b) §317 — pati 'husband, owner', in the sense of 'the wife who shares with her husband in the fruit of the sacrifices he performs', has patnī as its basic feminine. When pati ends a compound, the compound may generally either keep pati unchanged or replace it with patnī, except after a specific closed list of prior members, where the change to patnī is compulsory. But when pati is not actually compounded — merely preceded by a genitive-case qualifier — the form never changes to patnī, whoever is meant; (c) §318 — antarvat 'pregnant' inserts an n before the feminine -ī: antarvatnī; (d) §325(a) — yuvan 'young man' takes the suffix -ti rather than -ī, with the stem's final -n dropped: yuvatiḥ.",
+    "examples": [
+      {
+        "input": "nṛ (m. 'บุรุษ')",
+        "input_en": "nṛ (m. 'man')",
+        "output": "nārī (f.)",
+        "th": "สตรี (คนละรากศัพท์)",
+        "en": "woman (from a different word entirely)"
+      },
+      {
+        "input": "pati (m. 'สามี, เจ้าของ') ในความหมาย 'ภรรยาผู้ร่วมยัชญกรรม'",
+        "input_en": "pati (m. 'husband, owner'), in the sense of 'wife who shares in her husband's sacrifice'",
+        "output": "patnī (f.)",
+        "th": "ภรรยาผู้ร่วมยัชญกรรมกับสามี — ท้ายสมาสเลือกคงเป็น pati หรือเปลี่ยน patnī ก็ได้ (gṛhapati/gṛhapatnī) เว้นแต่หลัง samāna/eka/vīra ฯลฯ ที่บังคับ patnī (sapatnī); แต่ grāmasya patiḥ 'นายบ้าน' ไม่ใช่สมาสจึงไม่เปลี่ยนเลย",
+        "en": "the wife who shares with her husband in the fruit of his sacrifices — this is the basic feminine of pati in that sense"
+      },
+      {
+        "input": "antarvat (adj. 'มีครรภ์อยู่ภายใน')",
+        "input_en": "antarvat (adj. 'pregnant')",
+        "output": "antarvatnī (f.)",
+        "th": "หญิงมีครรภ์ (แทรก न् หน้า -อี)",
+        "en": "a pregnant woman (n inserted before -ī)"
+      },
+      {
+        "input": "yuvan (m. 'หนุ่ม')",
+        "input_en": "yuvan (m. 'young man')",
+        "output": "yuvatiḥ (f.)",
+        "th": "สาว (ตัด น์ ท้าย + เติม -ติ ไม่ใช่ -อี)",
+        "en": "young woman (final -n dropped, suffix -ti added instead of -ī)"
+      }
+    ],
+    "tags": [
+      "feminine",
+      "irregular",
+      "morphology"
+    ]
+  },
+  {
+    "id": "feminine.status_and_ethnic",
+    "kale_ref": "§311, §312, §313, §321",
+    "title_th": "สตรีลิงค์ของคำบอกอาชีพ/สถานะ และคำบอกชนชาติ/ถิ่นกำเนิด",
+    "title_en": "Feminine of profession/status nouns, and of ethnic or regional names",
+    "rule_th": "คำบอกอาชีพ/สถานะทางสังคม และคำบอกชนชาติ/ถิ่นกำเนิด มีกฎสตรีลิงค์เฉพาะกลุ่มของตนเอง: (ก) §311 — คำนามบอก 'ชายผู้ประกอบอาชีพ/บทบาทหนึ่ง' บางคำ เมื่อหมายถึง 'ภรรยาของชายผู้นั้น (หรือหญิงที่ทำหน้าที่เดียวกัน)' เติม -อี ตรง ๆ; (ข) §312 — กลุ่มคำเฉพาะ (อินทร, วรุณ, อาจารย์ ฯลฯ) เติม -อี แต่ต้องแทรก -आन्- (ān) ไว้ก่อน — ข้อนี้แยก 'ภรรยาของ...' (มี -आन्-) ออกจาก 'หญิงที่ทำหน้าที่นั้นเอง' (ไม่มี -आन्-) ได้ชัดเจน; (ค) ชื่อชนชาติ/ถิ่นกำเนิด: a-stem บางคำเข้ากฎ §313 (บอกชั้น/ชนชาติ ลง -อี ธรรมดา), ส่วน u-stem ที่ไม่มี -ย- นำหน้าและหมายถึงหมู่มนุษย์ กลับยืดเป็น -อูห (ūḥ) ตาม §321",
+    "rule_en": "Words denoting a profession or social status, and words denoting ethnic or regional origin, follow their own dedicated feminine rules: (a) §311 — certain nouns naming 'a man performing a role' take -ī directly when the meaning shifts to 'that man's wife' (or a woman performing the same role); (b) §312 — a specific list of words (Indra, Varuṇa, ācārya, etc.) take -ī but insert -ān- before it; this insertion cleanly distinguishes 'that man's wife' (with -ān-) from 'a woman who herself performs the role' (without it); (c) ethnic/regional names: some a-stem words fall under the general §313 class/caste rule (plain -ī), while u-stem words without -y- before the ending, when they denote a group of people, instead lengthen to -ūḥ under §321.",
+    "examples": [
+      {
+        "input": "gopa (m. 'คนเลี้ยงวัว')",
+        "input_en": "gopa (m. 'cowherd')",
+        "output": "gopī (f.)",
+        "th": "หญิงเลี้ยงวัว/ภรรยาคนเลี้ยงวัว (§311)",
+        "en": "female cowherd / cowherd's wife (§311)"
+      },
+      {
+        "input": "indra (m. 'พระอินทร์')",
+        "input_en": "indra (m. 'Indra')",
+        "output": "indrāṇī (f.)",
+        "th": "พระมเหสีพระอินทร์ (§312: แทรก -आन्- ก่อน -อี)",
+        "en": "Indra's consort (§312 — -ān- inserted before -ī)"
+      },
+      {
+        "input": "ācārya (m. 'อาจารย์')",
+        "input_en": "ācārya (m. 'teacher')",
+        "output": "ācāryā (f. 'อาจารย์หญิงเอง') / ācāryāṇī (f. 'ภรรยาของอาจารย์')",
+        "output_en": "ācāryā (f. 'a female teacher herself') / ācāryāṇī (f. 'the teacher's wife')",
+        "th": "ตัวอย่างคู่ที่แยกความหมายชัด: ไม่มี -आन्- = ทำหน้าที่เอง, มี -आन्- = เป็นภรรยาของ (§312)",
+        "en": "a clear minimal pair: without -ān- = she performs the role herself; with -ān- = she is the wife of one who does (§312)"
+      },
+      {
+        "input": "yavana (m. 'ชาวยวนะ/กรีก')",
+        "input_en": "yavana (m. 'a Greek/Ionian man')",
+        "output": "yavanī (f.)",
+        "th": "หญิงชาวยวนะ (§312: a-stem ชื่อชนชาติ ไม่มี -आन्- ในความหมายนี้)",
+        "en": "a Greek/Ionian woman (§312 — this a-stem ethnic name has no -ān- in this sense)"
+      },
+      {
+        "input": "kuru (u-stem, ชื่อแคว้น)",
+        "input_en": "kuru (u-stem, name of a country/people)",
+        "output": "kurūḥ (f.)",
+        "th": "หญิงชาวกุรุ (§321: u-stem ไม่มี y นำหน้า หมายถึงหมู่มนุษย์ จึงยืดเป็น -อูห)",
+        "en": "a woman of the Kuru people (§321 — u-stem with no preceding y, denoting a group of people, lengthens to -ūḥ)"
+      }
+    ],
+    "tags": [
+      "feminine",
+      "profession",
+      "ethnic",
+      "morphology"
+    ]
+  }
+]

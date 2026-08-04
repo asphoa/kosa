@@ -1,0 +1,350 @@
+[
+  {
+    "id": "indeclinables.upasarga_prefixes",
+    "kale_ref": "§365-§368",
+    "title_th": "อุปสรรค (upasarga): คำนำหน้าธาตุที่พบบ่อยที่สุด",
+    "title_en": "Prepositions/verbal prefixes (upasarga) commonly prefixed to roots",
+    "rule_th": "อุปสรรค (upasarga, เรียกอีกชื่อว่า gati) คือคำนิบาตที่เติมหน้าธาตุ (และคำที่มาจากธาตุ) เพื่อปรับ ขยาย หรือเปลี่ยนความหมายของรากศัพท์ บางครั้งก็เติมโดยไม่เปลี่ยนความหมายเลย มีทั้งหมด ๒๐ คำตามประเพณีไวยากรณ์ อาจใช้ควบสองสามคำพร้อมกันได้ (§367) และเมื่อใช้ในคำสมาส คำกริยาเดิมอาจถูกละไว้ในฐานที่เข้าใจหลังอุปสรรคบางตัว (§368) ด้านล่างคือ ๘ คำที่พบบ่อยที่สุดพร้อมตัวอย่างจากฉบับพิมพ์",
+    "rule_en": "An upasarga (also called gati) is a particle prefixed to a root (and to words derived from that root) to modify, extend or change the root's meaning — sometimes it is added with no change of meaning at all. Tradition counts twenty of these. Two or more may be combined and prefixed together (§367), and in a compound the underlying verb may be dropped and simply understood after certain of these prefixes (§368). Below are the eight most common, with examples from the printed text.",
+    "note_th": "หมายเหตุ: प्र (pra) ซึ่งเป็นอุปสรรคที่พบบ่อยมากในภาษาสันสกฤตทั่วไป กลับไม่ปรากฏเป็นรายการแยกในบัญชี §366 ของฉบับพิมพ์ พ.ศ. 2474 นี้ (ตรวจสอบซ้ำสามหน้าแล้วไม่พบ) จึงแทนที่ด้วย ปฺรติ (prati) ซึ่งมีอยู่จริงในบัญชี — ดูรายละเอียดใน qa/write_misc.md",
+    "note_en": "Note: pra, which is extremely common in Sanskrit generally, does not appear as a separate entry in this 1931 printing's list at §366 (checked across three pages, still absent); prati is substituted here, as it does genuinely appear in the list — see qa/write_misc.md for detail.",
+    "examples": [
+      {
+        "input": "ā- + kāra",
+        "output": "ākāraḥ",
+        "th": "รูปร่าง, ทรวดทรง (ā = จนถึง, รอบด้าน, เล็กน้อย)",
+        "en": "shape, form (ā = up to, all round, slightly)"
+      },
+      {
+        "input": "vi- + calana",
+        "output": "vicalanam",
+        "th": "การเคลื่อนแยกออกจากกัน (vi = แยก, ตรงข้าม, บางทีก็เข้ม)",
+        "en": "moving apart (vi = apart, opposite, sometimes intensive)"
+      },
+      {
+        "input": "sam- + gama",
+        "output": "saṅgamaḥ",
+        "th": "การรวมเข้าด้วยกัน (sam = พร้อมกัน, ดีเลิศ, เต็มที่)",
+        "en": "coming together, union (sam = together, excellent, fully)"
+      },
+      {
+        "input": "ud- + gama",
+        "output": "udgamaḥ",
+        "th": "การขึ้นไป, การงอกขึ้น (ud = ขึ้น)",
+        "en": "rising up, sprouting (ud = up)"
+      },
+      {
+        "input": "ni- + keta",
+        "output": "niketaḥ",
+        "th": "ที่อยู่, บ้าน (ni = เข้าใน, ยิ่งใหญ่, ตรงข้าม)",
+        "en": "dwelling, house (ni = into, great, opposite)"
+      },
+      {
+        "input": "anu- + kramaṇa",
+        "output": "anukramaṇam",
+        "th": "การเรียงตามลำดับ (anu = ตาม, หลัง)",
+        "en": "arranging in sequence (anu = after, following)"
+      },
+      {
+        "input": "adhi- + gama",
+        "output": "adhigamaḥ",
+        "th": "การบรรลุ, การได้มาซึ่งความรู้ (adhi = เหนือ, สูง)",
+        "en": "attainment, acquiring [knowledge] (adhi = over, above)"
+      },
+      {
+        "input": "prati- + bhāṣaṇa",
+        "output": "pratibhāṣaṇam",
+        "th": "คำตอบ, คำพูดโต้ตอบ (prati = ต่อ, กลับ, ตรงข้าม)",
+        "en": "an answer, a reply (prati = against, back, in opposition)"
+      }
+    ],
+    "tags": [
+      "indeclinable",
+      "upasarga",
+      "prefix"
+    ]
+  },
+  {
+    "id": "indeclinables.adverbs_from_case_fossils",
+    "kale_ref": "§372-§373",
+    "title_th": "คำวิเศษณ์ที่กลายรูปมาจากการก (case-fossil adverbs)",
+    "title_en": "Adverbs formed from fossilized case-forms of nouns/pronouns",
+    "rule_th": "คำวิเศษณ์จำนวนมากในภาษาสันสกฤตกลายรูปมาจากการก (case) ของคำนามหรือสรรพนามที่ 'แข็งตัว' กลายเป็นคำเดียวไม่ผันต่อแล้ว ตัวอย่างที่เป็นระบบชัดเจนที่สุดคือปัจจัยที่เติมกับก้านสรรพนาม ta- ('นั่น') ให้เกิดชุดคำวิเศษณ์ที่คล้ายกันเป็นคู่ ๆ: -ตสฺ (จากที่นั้น/เหตุนั้น, คล้ายการกปัญจมี), -ตฺร (ในที่นั้น, คล้ายการกสัตตมี), -ทา (เมื่อนั้น), -ถา (โดยวิธีนั้น) ชุดปัจจัยเดียวกันนี้เกิดกับก้าน ya- (สัมพัทธ์) ได้คู่ขนานกันทุกตัว ทำให้คำวิเศษณ์เหล่านี้จับคู่กันเป็นระบบสัมพัทธ์-ชี้เฉพาะ (correlative) ที่เรียนรู้ง่ายเมื่อจำโครงเดียวได้",
+    "rule_en": "Many Sanskrit adverbs are 'fossilised' case-forms of nouns or pronouns that have hardened into a single indeclinable word, no longer inflected. The clearest systematic example is the set of suffixes added to the pronominal stem ta- ('that'), producing a family of related adverbs in pairs: -tas (from that/for that reason, resembling an ablative), -tra (in that place, resembling a locative), -dā (at that time), -thā (in that manner). The same suffix set attaches to the relative stem ya- in exact parallel, so these adverbs come in matched relative-correlative pairs that are easy to learn once the one pattern is known.",
+    "examples": [
+      {
+        "input": "atra (จาก a- + -tra, ยืนยันในบัญชี §373)",
+        "input_en": "atra (from a- + -tra, confirmed in the list at §373)",
+        "output": "atra",
+        "th": "ที่นี่",
+        "en": "here"
+      },
+      {
+        "input": "adya (การกที่กลายรูป, ยืนยันในบัญชี §373)",
+        "input_en": "adya (a fossilised case-form, confirmed in the list at §373)",
+        "output": "adya",
+        "th": "วันนี้",
+        "en": "today"
+      },
+      {
+        "input": "adhunā (การกตติยาที่กลายรูป, ยืนยันในบัญชี §373)",
+        "input_en": "adhunā (a fossilised instrumental case-form, confirmed in the list at §373)",
+        "output": "adhunā",
+        "th": "ขณะนี้",
+        "en": "now"
+      },
+      {
+        "input": "ta- + -tas/-tra/-dā/-thā (ยืนยันตรงในบัญชี §373 ทุกคำ)",
+        "input_en": "ta- + -tas/-tra/-dā/-thā (all directly confirmed in the list at §373)",
+        "output": "tataḥ / tatra / tadā / tathā",
+        "th": "จากนั้น / ที่นั่น / เมื่อนั้น / ดังนั้น — คู่สัมพัทธ์คือ yataḥ/yatra/yadā/yathā (ก็ยืนยันตรงในบัญชี §373 เช่นกัน)",
+        "en": "from then / there / then / thus — with the correlative pair built the same way on the relative stem ya-"
+      }
+    ],
+    "tags": [
+      "indeclinable",
+      "adverb",
+      "correlative"
+    ],
+    "note_th": "ตัวอย่าง atra/adya/adhunā และชุดคำจากก้าน ta-/ya- ทั้งหมด (tataḥ/tatra/tadā/tathā/yataḥ/yatra/yadā/yathā) ยืนยันตรงจากหน้าพิมพ์ §373 ทุกคำ (การตรวจรอบสองพบว่าคำเหล่านี้อยู่ในบัญชี §373 จริง — PDF p.246-248 — ไม่ใช่เพียงความรู้ไวยากรณ์ทั่วไปอย่างที่เข้าใจในตอนแรก); ส่วนที่ §372 ระบุว่า \"ให้ดูในที่ที่เหมาะสม\" หมายถึงคำอธิบายเชิงระบบของปัจจัยเหล่านี้อยู่ในบทอื่น ไม่ใช่ว่าตัวคำศัพท์เหล่านี้ไม่ปรากฏใน Ch. XI — ดู qa/verify_misc_round2.md",
+    "note_en": "atra, adya, adhunā, and the full ta- stem set (tataḥ/tatra/tadā/tathā) are directly confirmed in the printed §373 list (PDF pp. 246–248); this entry originally treated them as general grammatical knowledge only, but a second check located them verbatim in the source. Where §372 says 'see the proper place', that refers to the systematic explanation of these suffixes appearing in a different chapter, not to the words themselves being absent from Chapter XI."
+  },
+  {
+    "id": "indeclinables.mood_particles",
+    "kale_ref": "§374",
+    "title_th": "นิบาตเน้นความ/เติมจังหวะ: hi, tu, khalu, kila, nu, vai",
+    "title_en": "Discourse/mood particles: hi, tu, khalu, kila, nu, vai",
+    "rule_th": "คำนิบาตกลุ่มนี้ทำหน้าที่เป็นคำเน้นความหรือคำเติมเต็มจังหวะประโยค (expletive/intensive) ไม่มีความหมายศัพท์ของตัวเองเด่นชัดเหมือนคำอื่น ต้องอาศัยบริบทตัดสิน เป็นกลุ่มที่พบแทบทุกบทกวี/ร้อยแก้วสันสกฤต: हि (เพราะว่า, แท้จริง — มักให้เหตุผลแฝง), तु (แต่, ก็จริงอยู่ — เน้นความขัดแย้งแบบเบา ๆ), खलु (แน่แท้, จริงหนอ — เน้นสิ่งที่ผู้ฟังก็รู้อยู่แล้ว), किल (ว่ากันว่า, เล่าลือกันว่า — บอกเล่าตามคำเล่าลือ ผู้พูดไม่ยืนยันเอง), नु (หนอ, นะ — มักปรากฏในประโยคคำถามเชิงสงสัย), वै (แท้จริง, จริง ๆ — เน้นความหนักแน่น) ข้อสำคัญ: คำเหล่านี้เป็น 'คำหลังคำ' (postpositive) เสมอ คือวางหลังคำแรกของวรรค/ประโยค ห้ามขึ้นต้นประโยค",
+    "rule_en": "This group of particles functions as discourse fillers or intensives (\"expletives or intensives\" in Kale's own terms), with no strong independent lexical meaning of their own — their sense depends on context. They occur in virtually every piece of Sanskrit verse or prose: hi ('for, indeed' — often supplies an implicit reason), tu ('but, yet' — a mild adversative), khalu ('surely, indeed' — emphasising something the listener already knows), kila ('it is said, reportedly' — reporting hearsay without the speaker's own commitment), nu ('I wonder, pray' — typically found in hesitant questions), vai ('indeed, truly' — emphatic). Importantly, these words are always postpositive: placed after the first word of their clause or phrase, never at the very start of a sentence.",
+    "examples": [
+      {
+        "input": "sa hi paṇḍitaḥ",
+        "output": "sa hi paṇḍitaḥ",
+        "th": "เพราะเขาเป็นบัณฑิต / เขาเป็นบัณฑิตแท้ ๆ (hi ให้เหตุผลแฝง)",
+        "en": "he is indeed a scholar / for he is a scholar (hi supplies an implicit reason)"
+      },
+      {
+        "input": "rāmaḥ tu balavān",
+        "output": "rāmaḥ tu balavān",
+        "th": "แต่พระรามทรงมีกำลัง (tu เน้นความขัดแย้งเบา ๆ)",
+        "en": "but Rāma is strong (tu marks a mild contrast)"
+      },
+      {
+        "input": "sarvam khalu satyam",
+        "output": "sarvam khalu satyam",
+        "th": "ทุกสิ่งนี้แน่แท้คือสัจจะ (khalu เน้นสิ่งที่รู้กันอยู่แล้ว)",
+        "en": "all this is indeed true (khalu emphasises something already known)"
+      },
+      {
+        "input": "saḥ rājā kila āsīt",
+        "output": "saḥ rājā kila āsīt",
+        "th": "เล่าลือกันว่าเขาเคยเป็นราชา (kila = ตามคำบอกเล่า)",
+        "en": "he was, it is said, a king (kila = reportedly, per hearsay)"
+      },
+      {
+        "input": "kiṃ nu karomi",
+        "output": "kiṃ nu karomi",
+        "th": "ฉันควรทำอะไรดีหนอ (nu ในประโยคคำถามเชิงสงสัย)",
+        "en": "what, I wonder, should I do? (nu in a hesitant question)"
+      },
+      {
+        "input": "saḥ vai vidvān",
+        "output": "saḥ vai vidvān",
+        "th": "เขาแท้จริงเป็นบัณฑิต (vai เน้นความหนักแน่น)",
+        "en": "he is truly learned (vai for emphasis)"
+      }
+    ],
+    "tags": [
+      "indeclinable",
+      "particle",
+      "syntax"
+    ]
+  },
+  {
+    "id": "indeclinables.focus_and_connective_particles",
+    "kale_ref": "§373 (เอว), §366 (อปิ), §376(a,b) (จ/วา)",
+    "title_th": "นิบาตเน้นความ eva/api และสันธาน ca/vā: ตำแหน่ง 'หลังคำ' เสมอ",
+    "title_en": "Focus particles eva/api and connectives ca/vā: always postpositive placement",
+    "rule_th": "เอว (eva 'นั่นเอง, เท่านั้น') และ อปิ (api 'แม้แต่, ด้วย' — เดิมเป็นอุปสรรค §366 แต่ในภาษาสันสกฤตคลาสสิกใช้เป็นคำวิเศษณ์อิสระเน้นความบ่อยกว่า) เป็นคำนิบาตเน้นความ (focus particle) ใช้เน้นคำที่อยู่ข้างหน้าตนเอง; จ (ca 'และ') และ วา (vā 'หรือ') เป็นสันธานที่ทำหน้าที่คล้ายภาษาไทย/อังกฤษ แต่ตำแหน่งต่างกันโดยสิ้นเชิง: ทั้งสี่คำนี้เป็นคำ 'หลังคำ' (postpositive/enclitic) เสมอ คือวางไว้ 'หลัง' คำหรือวลีที่ตนเน้น/เชื่อม ไม่ใช่วางไว้หน้าแบบ 'and/or' ในภาษาอังกฤษ และห้ามขึ้นต้นประโยคหรือขึ้นต้นวรรคเด็ดขาด",
+    "rule_en": "eva ('precisely, only') and api ('even, also' — originally a preposition per §366, but in Classical Sanskrit used more often as an independent intensive/focus adverb) are focus particles that emphasise the word standing immediately before them. ca ('and') and vā ('or') are connectives that work like English 'and'/'or' in meaning, but their position is entirely different: all four of these words are postpositive/enclitic — placed after the word or phrase they focus on or connect, not before it as in English 'and X' / 'or Y' — and none of them may open a sentence or clause.",
+    "examples": [
+      {
+        "input": "rāma eva gacchati",
+        "output": "rāma eva gacchati",
+        "th": "มีแต่พระรามที่ไป (ไม่ใช่คนอื่น) — eva เน้น 'rāma'",
+        "en": "only Rāma goes (no one else) — eva focuses on 'rāma'"
+      },
+      {
+        "input": "tvam api gacchasi",
+        "output": "tvam api gacchasi",
+        "th": "แม้แต่เจ้าก็ไปด้วย — api เน้น 'tvam'",
+        "en": "even you go — api focuses on 'tvam'"
+      },
+      {
+        "input": "rāmaḥ kṛṣṇaḥ ca gacchataḥ",
+        "output": "rāmaḥ kṛṣṇaḥ ca gacchataḥ",
+        "th": "พระรามและกฤษณะไป — ca วางหลัง kṛṣṇaḥ (คำที่สอง) ไม่ใช่วางหน้าแบบภาษาไทย/อังกฤษ",
+        "en": "Rāma and Kṛṣṇa go — ca is placed after kṛṣṇaḥ (the second item), not before it as in English"
+      },
+      {
+        "input": "rāmaḥ kṛṣṇaḥ vā āgacchatu",
+        "output": "rāmaḥ kṛṣṇaḥ vā āgacchatu",
+        "th": "ขอให้พระรามหรือกฤษณะมาเถิด — vā วางหลังตัวเลือกที่สอง",
+        "en": "let Rāma or Kṛṣṇa come — vā is placed after the second alternative"
+      }
+    ],
+    "tags": [
+      "indeclinable",
+      "particle",
+      "syntax"
+    ]
+  },
+  {
+    "id": "indeclinables.conditional_and_temporal_conjunctions",
+    "kale_ref": "§376(d, h); tarhi: §373",
+    "title_th": "สันธานคู่: yadi...(tarhi), yāvat-tāvat, yadā-tadā, yathā-tathā",
+    "title_en": "Correlative conjunction pairs for conditional, temporal, and manner clauses",
+    "rule_th": "Kale ระบุสันธานเงื่อนไข (§376d) ไว้คือ चेत्/यदि/यदापि ('ถ้า'), नेत्/नोचेत् ('ถ้าไม่'), वेत् (ใช้ในพิธียัชญกรรม) ในการใช้จริง यदि มักมีคำคู่ตรฺหิ (tarhi 'ถ้าเช่นนั้น') รับอยู่ที่ประโยคผล — tarhi ไม่ได้อยู่ในบัญชีสันธานเงื่อนไข §376(d) โดยเฉพาะ แต่ปรากฏตรงในบัญชีคำวิเศษณ์ §373 ของฉบับพิมพ์นี้เอง (พิมพ์ไว้ว่า \"Then, at that time\", PDF p.246) จึงมีที่มาจากฉบับพิมพ์จริง ไม่ใช่แค่ความรู้ทั่วไปเสริมตามที่เข้าใจในตอนแรก ส่วนสันธานแสดงเวลา (§376h) ที่ระบุตรง ๆ คือ यावत्-तावत् ('ตราบเท่าที่-ตราบนั้น') และ यदा-तदा ('เมื่อใด-เมื่อนั้น') นอกจากนี้ในภาษาสันสกฤตทั่วไปยังมีคู่ यथा-तथा ('อย่างไร-ก็อย่างนั้น') สำหรับประโยคแสดงลักษณะ/เหตุผล ซึ่งเป็นระบบสัมพัทธ์-ชี้เฉพาะแบบเดียวกับคู่ข้างต้นทั้งหมด",
+    "rule_en": "Kale gives the conditional conjunctions at §376(d): a set of words meaning 'if' (yadi being the most common), a set meaning 'if not', and one form reserved for sacrificial contexts. In practice, yadi is often answered by the correlative tarhi ('in that case, then') in the result clause; tarhi is not listed among the conditional conjunctions of §376(d) itself, but it does appear directly in the adverb list at §373 of this printing ('Then, at that time', PDF p.246), so it has a real basis in the printed text and is not merely supplied from general knowledge. The temporal conjunctions given directly at §376(h) are the pairs yāvat-tāvat ('as long as – so long') and yadā-tadā ('when – then'). Ordinary Sanskrit also uses the pair yathā-tathā ('as – so') for clauses of manner or reason, following the same relative-correlative pattern as the pairs above.",
+    "examples": [
+      {
+        "input": "yadi vṛṣṭiḥ bhavati, tarhi bhūmiḥ ārdrā bhavati",
+        "output": "yadi ... tarhi ...",
+        "th": "ถ้าฝนตก (ก็) พื้นดินจะเปียก",
+        "en": "if it rains, (then) the ground becomes wet"
+      },
+      {
+        "input": "yāvat sūryaḥ udayate, tāvat andhakāraḥ naśyati",
+        "output": "yāvat ... tāvat ...",
+        "th": "ตราบใดที่ดวงอาทิตย์ขึ้น ความมืดก็จะดับไปตราบนั้น",
+        "en": "as long as the sun rises, the darkness perishes accordingly"
+      },
+      {
+        "input": "yadā saḥ vṛddhaḥ bhavati, tadā saḥ smarati",
+        "output": "yadā ... tadā ...",
+        "th": "เมื่อใดที่เขาแก่ เมื่อนั้นเขาย่อมระลึกได้",
+        "en": "when he grows old, then he remembers"
+      },
+      {
+        "input": "yathā rājā, tathā prajāḥ",
+        "output": "yathā ... tathā ...",
+        "th": "พระราชาเป็นเช่นใด ราษฎรก็เป็นเช่นนั้น (สุภาษิตที่คุ้นเคย)",
+        "en": "as the king, so the subjects (a familiar proverb)"
+      }
+    ],
+    "tags": [
+      "indeclinable",
+      "conjunction",
+      "syntax"
+    ]
+  },
+  {
+    "id": "indeclinables.comparison_iva_yatha",
+    "kale_ref": "§373; cf. §221",
+    "title_th": "อิว/ยถา: คำเปรียบเทียบหรืออุปมา",
+    "title_en": "iva and yathā as simile particles",
+    "rule_th": "อิว (iva) และ ยถา (yathā) เป็นสองคำหลักที่ใช้สร้างอุปมา (simile) ในภาษาสันสกฤต ต่างกันที่ตำแหน่ง: iva เป็นคำหลังคำ (postpositive) วางไว้ 'หลัง' คำที่เป็นสิ่งเปรียบ (upamāna) เสมอ ความหมายคือ '...ราวกับ...'; yathā มักวางไว้ 'หน้า' สิ่งเปรียบแทน ความหมายเดียวกัน ทั้งสองคำใช้แทนกันได้ในบริบทอุปมา และเป็นพื้นฐานของสมาสประเภทอุปมานปูรวปทกรรมธารยะ (upamāna-pūrvapada-karmadhāraya) ที่พบในบทสมาส",
+    "rule_en": "iva and yathā are the two principal words used to form a simile in Sanskrit. They differ in position: iva is postpositive, placed after the standard of comparison (upamāna), meaning '...as if...' / 'like...'; yathā is usually placed before the standard of comparison instead, with the same meaning. The two are interchangeable in simile contexts, and they underlie the upamāna-pūrvapada-karmadhāraya type of compound found in the Compounds chapter.",
+    "examples": [
+      {
+        "input": "candraḥ iva mukham",
+        "output": "candraḥ iva mukham",
+        "th": "ใบหน้า(งาม)ราวกับดวงจันทร์ (iva วางหลัง candraḥ)",
+        "en": "a face like the moon (iva placed after candraḥ)"
+      },
+      {
+        "input": "siṃhaḥ yathā garjati",
+        "output": "siṃhaḥ yathā garjati",
+        "th": "เขาคำรามราวกับราชสีห์ (yathā วางหน้าสิ่งเปรียบ)",
+        "en": "he roars like a lion (yathā placed before the standard of comparison)"
+      },
+      {
+        "input": "ghanaḥ iva śyāmaḥ → ghanaśyāmaḥ",
+        "output": "ghanaśyāmaḥ",
+        "th": "ดำราวกับเมฆฝน (ตัวอย่างขนานจากบทสมาส §221 ที่ iva กลายเป็นส่วนหนึ่งของคำประสม)",
+        "en": "dark as a raincloud (a parallel example from the Compounds chapter, §221, where iva becomes fused into the compound itself)"
+      }
+    ],
+    "tags": [
+      "indeclinable",
+      "particle",
+      "comparison"
+    ],
+    "note_th": "ยถา ยืนยันตรงในบัญชีคำวิเศษณ์ §373; iva ไม่ปรากฏเป็นรายการเดี่ยวในบท XI ของฉบับพิมพ์ แต่ใช้เป็นอุปมาศัพท์หลักทั่วทั้งเล่ม (ตัวอย่างที่ชัดเจนอยู่ที่บทสมาส §221) — ดู qa/write_misc.md",
+    "note_en": "yathā is directly confirmed in the adverb list at §373; iva does not appear as a standalone entry in Chapter XI of this printing but is the standard word for simile throughout the book (a clear instance is at the Compounds chapter, §221) — see qa/write_misc.md."
+  },
+  {
+    "id": "indeclinables.negation_na_ma",
+    "kale_ref": "cf. §362-§377",
+    "title_th": "na กับ mā: การปฏิเสธสองแบบที่ใช้คู่กับกาล/มาลาต่างกัน",
+    "title_en": "na (plain negation) vs. mā (prohibitive, used with the injunctive/aorist, not the imperative)",
+    "rule_th": "न (na) เป็นคำปฏิเสธทั่วไป ใช้ปฏิเสธกริยาหรือคำใดก็ได้แทบทุกกาล/มาลา ไม่มีข้อจำกัดพิเศษ; มา (mā) เป็นคำปฏิเสธเชิงห้าม (prohibitive) แต่มีข้อจำกัดสำคัญ: ใช้คู่กับรูปกริยาวิภัตติ 'ลุงฺ' (aorist) ที่ตัดอาคม अ ออก (เรียกรูปนี้ว่า 'injunctive') เท่านั้น ห้ามใช้คู่กับรูปคำสั่ง 'โลฏฺ' (imperative) — นี่คือข้อผิดพลาดที่พบบ่อยที่สุดในผู้เริ่มเรียน เพราะทั้งสองภาษาไทย/อังกฤษไม่มีข้อแยกแบบนี้",
+    "rule_en": "na is the general negative, used to negate a verb or virtually any word in almost any tense or mood, with no special restriction. mā is a prohibitive negative, but with an important restriction: it is used only with the 'injunctive' — the aorist (luṅ) form with its augment a- dropped — never with the imperative (loṭ). This is the single most common mistake beginners make, since neither English nor Thai marks this distinction.",
+    "examples": [
+      {
+        "input": "saḥ na gacchati",
+        "output": "saḥ na gacchati",
+        "th": "เขาไม่ไป (na + ปัจจุบันกาลธรรมดา)",
+        "en": "he does not go (na + an ordinary present tense)"
+      },
+      {
+        "input": "mā bhaiṣīḥ (mā + ลุงฺ ตัดอาคม จาก √bhī)",
+        "input_en": "mā bhaiṣīḥ (mā + aorist with augment dropped, from √bhī)",
+        "output": "mā bhaiṣīḥ",
+        "th": "อย่ากลัวเลย! (ตัวอย่างมาตรฐานของ mā + injunctive — ไม่ใช่ *mā bibhihi ซึ่งเป็นรูปโลฏฺ ใช้คู่กับ mā ไม่ได้)",
+        "en": "do not be afraid! (the standard example of mā + injunctive — not *mā bibhihi, which is an imperative and cannot be used with mā)"
+      }
+    ],
+    "tags": [
+      "indeclinable",
+      "negation",
+      "syntax"
+    ],
+    "note_th": "na/mā ใช้งานกระจายอยู่ทั่วทั้งเล่ม ไม่ได้ถูกรวมเป็นหัวข้อเดียวในช่วง §362-§377 ของฉบับพิมพ์นี้ เนื้อหานี้เป็นความรู้ไวยากรณ์ทั่วไป — เทียบ verbs/ สำหรับรายละเอียดโครงกริยาลุงฺ/โลฏฺ — ดู qa/write_misc.md",
+    "note_en": "Usage of na/mā is scattered throughout the book and is not gathered into a single topic within §362–377 of this printing; this entry is general Sanskrit grammar — compare verbs/ for the structure of the luṅ/loṭ forms — see qa/write_misc.md."
+  },
+  {
+    "id": "indeclinables.interjections",
+    "kale_ref": "§377",
+    "title_th": "คำอุทาน",
+    "title_en": "Interjections",
+    "rule_th": "คำอุทานในสันสกฤตไม่ถือเป็นส่วนหนึ่งของโครงสร้างประโยคอย่างแท้จริง (ไม่เข้าไวยากรณ์ประโยค) เป็นเพียงเสียงอุทานที่พรั่งออกมาจากอารมณ์ Kale แบ่งตามอารมณ์ที่แสดง: ความประหลาดใจ/เศร้าเสียใจ (आ,इ,उ,ए,ऐ,ओ,अह,अहह,अहो,बत,हा,हाहा); ความดูหมิ่น (किम्,धिक्); ความโศกเศร้า (हा,बत); ความโกรธ (आ,हुम्,हुम्); ความยินดี (हन्त); และคำอุทานเรียกร้องความสนใจ ซึ่งแยกเป็นสองกลุ่มย่อยคือแสดงความเคารพ (अङ्ग,अये,अहो,भोः ฯลฯ) กับแสดงการดูหมิ่น (अरे,रे,रेरे,अरेरे) ส่วนคำอุทานในพิธียัชญกรรมมีเฉพาะกลุ่ม: श्रौषट्/वौषट्/वषट् (เมื่อถวายเครื่องบูชาแด่เทพหรือบรรพบุรุษ) และ स्वाहा/स्वधा (ถวายแด่เทพ/บรรพบุรุษตามลำดับ)",
+    "rule_en": "Interjections in Sanskrit are not really part of sentence structure at all — they play no grammatical role in the sentence, being simply exclamations that burst out from strong feeling. Kale groups them by the emotion or function expressed: surprise or grief (a set of vowel-exclamations and a few longer forms); contempt; sorrow; anger; joy; and interjections used to call attention, which split further into respectful forms and contemptuous forms. A separate small closed set is used only in sacrificial ritual: two words for offering oblations to gods or ancestors, and two further exclamations used at the moment of the offering itself.",
+    "examples": [
+      {
+        "input": "aho",
+        "output": "aho",
+        "th": "โอ้! (แสดงความประหลาดใจ)",
+        "en": "oh! (expressing surprise)"
+      },
+      {
+        "input": "hā",
+        "output": "hā",
+        "th": "อนิจจา! (แสดงความเศร้าเสียใจ)",
+        "en": "alas! (expressing grief)"
+      },
+      {
+        "input": "dhik",
+        "output": "dhik",
+        "th": "น่าอาย!, ช่างน่าดูหมิ่น! (แสดงการดูหมิ่น)",
+        "en": "shame!, fie! (expressing contempt)"
+      },
+      {
+        "input": "bhoḥ",
+        "output": "bhoḥ",
+        "th": "ท่านเอ๋ย (เรียกด้วยความเคารพ)",
+        "en": "sir! (a respectful form of address)"
+      },
+      {
+        "input": "svāhā",
+        "output": "svāhā",
+        "th": "สวาหะ (คำถวายเครื่องบูชาแด่เทพในพิธียัชญกรรม)",
+        "en": "svāhā (said when offering an oblation to a god in sacrificial ritual)"
+      }
+    ],
+    "tags": [
+      "indeclinable",
+      "interjection"
+    ]
+  }
+]

@@ -1,0 +1,130 @@
+[
+  {
+    "id": "concord.subject_verb",
+    "kale_ref": "§781-783",
+    "title_th": "ความสอดคล้องคืออะไร และกริยาต้องสอดคล้องกับประธานในพจน์และบุรุษ",
+    "title_en": "Definition of Concord; Concord of the Verb with the Subject",
+    "rule_th": "ความสอดคล้อง (concord) คือการที่คำในประโยคต้องมีลิงค์ (เพศ)、พจน์ (จำนวน)、บุรุษ หรือกาล ตรงกัน ในไวยากรณ์สันสกฤตมีความสอดคล้องที่สำคัญ 3 แบบ: (1) กริยากับประธาน (2) คุณศัพท์กับนามที่ขยาย (3) สรรพนามเชื่อมความ (ยตฺ) กับคำนามที่อ้างถึง (antecedent) ในแบบที่ (1) กริยาต้องสอดคล้องกับประธานในพจน์ (เอกพจน์/ทวิพจน์/พหูพจน์) และบุรุษเสมอ เมื่อประธานสองตัวขึ้นไปที่พจน์ต่างกันเชื่อมด้วย จ (และ) กริยาต้องเป็นพหูพจน์ แต่บางครั้งกริยาสอดคล้องกับประธานตัวที่อยู่ใกล้ที่สุดแทน โดยเฉพาะเมื่อประธานเชื่อมด้วย วา (หรือ)",
+    "rule_en": "Concord (agreement) means that words in a sentence match one another in gender, number, person, or tense. Sanskrit grammar recognises three concords worth noting: (1) the verb with the subject; (2) the adjective with the substantive it qualifies; and (3) the relative pronoun (yat) with its antecedent. Under (1), the verb must always agree with its subject in number and person. When two or more subjects of differing number are joined by ca ('and'), the verb must be plural — though sometimes the verb agrees instead with the nearest subject. When subjects are joined by vā ('or'), the verb generally agrees with the nearest subject rather than taking a plural.",
+    "examples": [
+      {
+        "iast": "āsīt rājā nalo nāma",
+        "th": "มีพระราชาพระองค์หนึ่งพระนามว่านละ (กริยาเอกพจน์สอดคล้องกับประธานเอกพจน์)",
+        "en": "There was a king named Nala. (the singular verb agrees with the singular subject)"
+      },
+      {
+        "iast": "brāhmaṇau gacchataḥ",
+        "th": "พราหมณ์สองคนไป (กริยาทวิพจน์สอดคล้องกับประธานทวิพจน์)",
+        "en": "Two Brahmins go. (the dual verb agrees with the dual subject)"
+      },
+      {
+        "iast": "kuntī ca rājā ca bhīṣmaśca saha bandhubhiḥ",
+        "th": "นางกุนตี พระราชา และภีษมะ พร้อมด้วยญาติทั้งหลาย (ประธานหลายตัวเชื่อมด้วย จ ทำให้กริยาที่ตามมาต้องเป็นพหูพจน์)",
+        "en": "Kuntī, the king, and Bhīṣma, together with their kinsmen. (several subjects joined by ca require the following verb to be plural)"
+      }
+    ],
+    "exceptions": [
+      {
+        "rule_th": "เมื่อประธานเชื่อมด้วย วา (หรือ) กริยามักสอดคล้องกับประธานตัวที่อยู่ใกล้ที่สุด ไม่ใช่พหูพจน์รวม",
+        "rule_en": "When the subjects are joined by vā ('or'), the verb usually agrees with the subject nearest to it, rather than taking a collective plural.",
+        "example": {
+          "iast": "aham rāmo athavā rājā lakṣmaṇo vā mariṣyati",
+          "th": "ไม่ว่าข้าพเจ้า หรือพระราชาราม หรือลักษมณะ จะต้องตายไปคนหนึ่ง (กริยาเอกพจน์ mariṣyati สอดคล้องกับ lakṣmaṇaḥ ซึ่งอยู่ใกล้ที่สุด)",
+          "en": "Whether it is I, or King Rāma, or Lakṣmaṇa, one of us shall perish. (the singular verb mariṣyati agrees with the nearest subject, lakṣmaṇo, not with the whole series)"
+        }
+      }
+    ],
+    "tags": [
+      "syntax",
+      "concord",
+      "verb-subject"
+    ]
+  },
+  {
+    "id": "concord.predicate_participle",
+    "kale_ref": "§785",
+    "title_th": "ภาคแสดงที่เป็นกริยาวิเศษณ์ (participle) หรือคุณศัพท์ ต้องสอดคล้องกับประธาน",
+    "title_en": "Concord of Participle / Adjective Used as Predicate",
+    "rule_th": "ภาคแสดงของประโยคไม่จำเป็นต้องเป็นกริยาแท้เสมอไป อาจเป็นกริยาวิเศษณ์ (participle) หรือคุณศัพท์ หรือคำนามก็ได้ เมื่อใช้กริยาวิเศษณ์เป็นภาคแสดง ต้องสอดคล้องกับประธานในพจน์และลิงค์ ส่วนคุณศัพท์หรือคำนามที่ใช้เป็นภาคแสดง อาจมีหรือไม่มีกริยา อสฺ/ภู ประกอบก็ได้ แต่ก็ต้องสอดคล้องกับประธานในพจน์และลิงค์เช่นกัน",
+    "rule_en": "The predicate of a sentence need not be a finite verb — a participle, an adjective, or a noun may take its place instead. When a participle serves as the predicate, it must agree with the subject in number and gender. When an adjective or noun serves as the predicate, an auxiliary verb may optionally accompany it, but is not required; in either case the adjective or noun used predicatively still agrees with the subject in number and gender.",
+    "examples": [
+      {
+        "iast": "sa taduktavān",
+        "th": "เขา (ชาย) กล่าวเช่นนั้นแล้ว",
+        "en": "He said that. (the masculine participle agrees with the masculine subject)"
+      },
+      {
+        "iast": "sā taduktavatī",
+        "th": "นาง (หญิง) กล่าวเช่นนั้นแล้ว (กริยาวิเศษณ์เปลี่ยนรูปตามลิงค์ของประธาน)",
+        "en": "She said that. (the participle changes form to agree with the feminine subject)"
+      },
+      {
+        "iast": "teṣāṃ bandhanāni chinnāni",
+        "th": "เครื่องพันธนาการของพวกเขาถูกตัดขาดแล้ว (chinnāni พหูพจน์นปุงสกลิงค์ สอดคล้องกับ bandhanāni)",
+        "en": "Their bonds were cut. (chinnāni, neuter plural, agrees with bandhanāni)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "concord",
+      "predicate",
+      "participle"
+    ]
+  },
+  {
+    "id": "concord.adjective_noun",
+    "kale_ref": "§788-789",
+    "title_th": "คุณศัพท์ต้องสอดคล้องกับนามในลิงค์ พจน์ และวิภักติ",
+    "title_en": "Concord of the Adjective with the Substantive",
+    "rule_th": "คุณศัพท์ต้องสอดคล้องกับนามที่ตนขยายในลิงค์ พจน์ และวิภักติเสมอ ยกเว้นคุณศัพท์บอกจำนวน (เช่น ศตํ 'ร้อย', สหสฺรํ 'พัน') ซึ่งมีลิงค์และพจน์ตายตัว ไม่เปลี่ยนตามนามที่ขยาย เมื่อคุณศัพท์ตัวเดียวขยายนามหลายตัว จะสอดคล้องกับพจน์รวมของนามทั้งหมด และถ้านามเหล่านั้นมีลิงค์ต่างกัน คุณศัพท์จะเป็นปุงลิงค์เมื่อนามเป็นปุงลิงค์กับสตรีลิงค์ปนกัน และเป็นนปุงสกลิงค์เมื่อมีนามทั้งสามลิงค์ปนกัน",
+    "rule_en": "An adjective — whether participial or otherwise qualitative — must always agree with the substantive it qualifies in gender, number, and case. Numeral adjectives of fixed gender and number (such as words meaning 'hundred' or 'thousand'), however, remain unchanged regardless of the noun they qualify. When one adjective qualifies two or more substantives, it agrees with them in their combined number; and if those substantives differ in gender, the adjective takes the masculine when the nouns are masculine and feminine together, and the neuter when all three genders are represented.",
+    "examples": [
+      {
+        "iast": "rūpavān puruṣaḥ",
+        "th": "ชายรูปงาม (คุณศัพท์ปุงลิงค์เอกพจน์สอดคล้องกับนามปุงลิงค์)",
+        "en": "A handsome man. (the masculine singular adjective agrees with the masculine noun)"
+      },
+      {
+        "iast": "rūpavatī strī",
+        "th": "หญิงรูปงาม (คุณศัพท์เปลี่ยนเป็นสตรีลิงค์ตามนาม)",
+        "en": "A beautiful woman. (the adjective takes the feminine form to agree with the noun)"
+      },
+      {
+        "iast": "śataṃ brāhmaṇāḥ",
+        "th": "พราหมณ์ร้อยคน (ศตํ เป็นนปุงสกลิงค์เอกพจน์ตายตัว ไม่เปลี่ยนตามพราหมณ์ที่เป็นพหูพจน์ปุงลิงค์)",
+        "en": "A hundred Brahmins. (śataṃ is fixed as neuter singular and does not change to agree with the plural masculine brāhmaṇāḥ)"
+      },
+      {
+        "iast": "rājā rājñī ca stutyacaritau staḥ",
+        "th": "พระราชาและพระราชินีทั้งสองมีความประพฤติน่าสรรเสริญ (คุณศัพท์ทวิพจน์เป็นปุงลิงค์ เพราะนามตัวหนึ่งเป็นปุงลิงค์อีกตัวเป็นสตรีลิงค์)",
+        "en": "The king and the queen are both of praiseworthy conduct. (the dual adjective is masculine, since one noun is masculine and the other feminine)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "concord",
+      "adjective-noun"
+    ]
+  },
+  {
+    "id": "concord.relative_antecedent",
+    "kale_ref": "§791-792",
+    "title_th": "สรรพนามเชื่อมความ (ยตฺ) ต้องสอดคล้องกับคำที่อ้างถึงในลิงค์ พจน์ และบุรุษ",
+    "title_en": "Concord of the Relative with its Antecedent",
+    "rule_th": "สรรพนามเชื่อมความ ยตฺ (yat) ต้องสอดคล้องกับคำนามที่ตนอ้างถึง (antecedent) ในลิงค์ พจน์ และบุรุษ ส่วนวิภักติของสรรพนามเชื่อมความและของคำที่อ้างถึงนั้น แต่ละตัวกำหนดโดยหน้าที่ของตนในอนุประโยคของตนเอง ไม่จำเป็นต้องเป็นวิภักติเดียวกัน เมื่อสรรพนามชี้เฉพาะ (ตทฺ) ในอนุประโยคหลักมีภาคแสดงที่ลิงค์ต่างจากคำอ้างถึง สรรพนามชี้เฉพาะนั้นมักคงลิงค์ตามคำอ้างถึง (ไม่ตามภาคแสดง)",
+    "rule_en": "The relative pronoun yat agrees with its antecedent in gender, number, and person; the case of the relative and the case of its antecedent, however, are each determined independently by the relative's and the antecedent's own function within their respective clauses. When the relative's own predicate noun differs in gender from the antecedent, the demonstrative pronoun (tad) in the main clause generally keeps the gender of the antecedent, not that of its own predicate.",
+    "examples": [
+      {
+        "iast": "yasyāsti vittaṃ sa naraḥ kulīnaḥ",
+        "th": "ผู้ใดมีทรัพย์ ผู้นั้นย่อมเป็นผู้มีตระกูลสูง (ยสฺย เป็นเอกพจน์ปุงลิงค์บุรุษที่สาม สอดคล้องกับ สะ/นระ ที่อ้างถึง แต่ ยสฺย อยู่ในฉัฏฐีวิภักติ ส่วน สะ อยู่ในปฐมาวิภักติ ตามหน้าที่ในแต่ละอนุประโยค)",
+        "en": "He who has wealth is of noble family. (the relative pronoun embedded in yasyāsti is masculine singular third person, agreeing with its antecedent sa/naraḥ in gender, number, and person; yet the relative stands in the genitive case here while sa stands in the nominative, each according to its own clause)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "concord",
+      "relative",
+      "pronoun"
+    ]
+  }
+]

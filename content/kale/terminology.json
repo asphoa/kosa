@@ -1,0 +1,467 @@
+{
+  "_meta": {
+    "description": "Thai metalanguage for Sanskrit grammar (Kale translation project)",
+    "convention": "Thai terms follow Pali-derived tradition where established; Sanskrit-specific terms use Sanskrit-based Thai transliteration",
+    "updated": "2026-07-12",
+    "terminology_verified": "2026-07-25：以 17 部泰語梵語／巴利教材（350 萬字，已 OCR）為參照語料核驗全部 81 條術語。10 條依語料頻次改用更慣用的寫法，舊寫法保留於 alt_th。審閱表見 qa/terminology_review.md，仍待泰語母語者過語感一關。註：不可用皇家學術院詞典核專科語法術語——วิภักติ、วิสรรค 這類本來就不進通用詞典。",
+    "pending_review": [
+      {
+        "term": "apatya (父名式/族名式類別名)",
+        "used_in_json": "ปิตฤนาม (0 次見於語料)",
+        "corpus_alternative": "ผู้สืบเชื้อสาย (9 次，但為描述性短語非固定術語標籤)",
+        "note": "derivation/taddhita_types.json 目前用 ปิตฤนาม，語料零命中且無更好的固定術語候選，請母語者確認慣用寫法或維持現狀"
+      },
+      {
+        "term": "matvarthīya (「擁有」義詞綴類別名)",
+        "used_in_json": "มัตวรรถีย (0 次見於語料)",
+        "corpus_alternative": "無（僅詞綴本身 มตุ 5 次，非類別名）",
+        "note": "derivation/taddhita_types.json 目前用 มัตวรรถีย，屬冷僻文法術語，語料零命中在預期之內（教材少談到這層分類），維持現狀待母語者確認"
+      }
+    ]
+  },
+  "phonology": {
+    "svara": {
+      "th": "สระ",
+      "en": "vowel"
+    },
+    "vyañjana": {
+      "th": "พยัญชนะ",
+      "en": "consonant"
+    },
+    "hrasva": {
+      "th": "สระเสียงสั้น",
+      "en": "short vowel",
+      "alt_th": "สระสั้น",
+      "evidence": "泰語梵語教材語料：สระเสียงสั้น 22 次，สระสั้น 0 次"
+    },
+    "dīrgha": {
+      "th": "สระเสียงยาว",
+      "en": "long vowel",
+      "alt_th": "สระยาว",
+      "evidence": "泰語梵語教材語料：สระเสียงยาว 7 次，สระยาว 0 次"
+    },
+    "pluta": {
+      "th": "สระลาก",
+      "en": "protracted vowel"
+    },
+    "guṇa": {
+      "th": "คุณ",
+      "en": "guṇa (strengthened grade)"
+    },
+    "vṛddhi": {
+      "th": "วฤทธิ",
+      "en": "vṛddhi (lengthened grade)"
+    },
+    "visarga": {
+      "th": "วิสรรค",
+      "en": "visarga (ḥ)"
+    },
+    "anusvāra": {
+      "th": "อนุสวาร",
+      "en": "anusvāra (ṃ)"
+    },
+    "anunāsika": {
+      "th": "อนุนาสิก",
+      "en": "nasal"
+    },
+    "antaḥstha": {
+      "th": "กึ่งสระ",
+      "en": "semivowel (y r l v)",
+      "alt_th": "อันตัสถะ",
+      "evidence": "泰語梵語教材語料：กึ่งสระ 10 次，อันตัสถะ 0 次"
+    },
+    "ūṣman": {
+      "th": "อูษมัน",
+      "en": "sibilant/fricative (ś ṣ s h)"
+    },
+    "sparśa": {
+      "th": "พยัญชนะวรรค",
+      "en": "stop/plosive",
+      "alt_th": "สปรรศะ",
+      "evidence": "泰語梵語教材語料：พยัญชนะวรรค 24 次，สปรรศะ 0 次"
+    },
+    "alpaPrāṇa": {
+      "th": "สิถิล",
+      "en": "unaspirate",
+      "alt_th": "อัลปปราณ",
+      "evidence": "泰語梵語教材語料：สิถิล 7 次，อัลปปราณ 0 次"
+    },
+    "mahāprāṇa": {
+      "th": "ธนิต",
+      "en": "aspirate",
+      "alt_th": "มหาปราณ",
+      "evidence": "泰語梵語教材語料：ธนิต 8 次，มหาปราณ 1 次"
+    },
+    "ghoṣavat": {
+      "th": "โฆษ",
+      "en": "voiced (soft)"
+    },
+    "aghoṣa": {
+      "th": "อโฆษ",
+      "en": "voiceless (hard)"
+    }
+  },
+  "articulation": {
+    "kaṇṭhya": {
+      "th": "กัณฐยะ",
+      "en": "guttural (velar)"
+    },
+    "tālavya": {
+      "th": "ตาลัพยะ",
+      "en": "palatal"
+    },
+    "mūrdhanya": {
+      "th": "มูรธัญญะ",
+      "en": "cerebral (retroflex)"
+    },
+    "dantya": {
+      "th": "ทันตยะ",
+      "en": "dental"
+    },
+    "oṣṭhya": {
+      "th": "โอษฐยะ",
+      "en": "labial"
+    }
+  },
+  "sandhi": {
+    "saṃdhi": {
+      "th": "สนธิ",
+      "en": "euphonic combination"
+    },
+    "svarasandhi": {
+      "th": "สระสนธิ",
+      "en": "vowel sandhi",
+      "alt_th": "สวรสนธิ",
+      "evidence": "泰語梵語教材語料：สระสนธิ 16 次，สวรสนธิ 0 次"
+    },
+    "halsandhi": {
+      "th": "พยัญชนะสนธิ",
+      "en": "consonant sandhi",
+      "alt_th": "หลสนธิ",
+      "evidence": "泰語梵語教材語料：พยัญชนะสนธิ 14 次，หลสนธิ 0 次"
+    },
+    "visargasandhi": {
+      "th": "วิสรรคสนธิ",
+      "en": "visarga sandhi"
+    },
+    "savarṇa": {
+      "th": "สวรรณ",
+      "en": "homogeneous (same class)"
+    },
+    "ādeśa": {
+      "th": "อาเทศ",
+      "en": "substitute"
+    },
+    "pragṛhya": {
+      "th": "ปรคฤหยะ",
+      "en": "exempt from sandhi"
+    }
+  },
+  "morphology": {
+    "dhātu": {
+      "th": "ธาตุ",
+      "en": "root"
+    },
+    "prātipadika": {
+      "th": "ปราติปทิก",
+      "en": "nominal stem/base"
+    },
+    "pratyaya": {
+      "th": "ปัจจัย",
+      "en": "suffix/affix",
+      "alt_th": "ปรัตยยะ",
+      "evidence": "泰語梵語教材語料：ปัจจัย 509 次，ปรัตยยะ 3 次"
+    },
+    "vibhakti": {
+      "th": "วิภักติ",
+      "en": "case ending"
+    },
+    "upasarga": {
+      "th": "อุปสรรค",
+      "en": "verbal prefix/preposition"
+    },
+    "samāsa": {
+      "th": "สมาส",
+      "en": "compound"
+    },
+    "pada": {
+      "th": "บท",
+      "en": "word (inflected form)"
+    },
+    "saṃhitā": {
+      "th": "สังหิตา",
+      "en": "continuous text (sandhi applied)"
+    },
+    "taddhita": {
+      "th": "ตัทธิต",
+      "en": "secondary (taddhita) suffix",
+      "evidence": "泰語梵語教材語料：ตัทธิต 46 次"
+    },
+    "uṇādi": {
+      "th": "อุณาทิ",
+      "en": "uṇādi (irregular kṛt) suffixes",
+      "evidence": "泰語梵語教材語料：อุณาทิ 3 次（罕見但確有此用法）"
+    },
+    "avyaya": {
+      "th": "อัพยยศัพท์",
+      "en": "indeclinable (word class)",
+      "evidence": "泰語梵語教材語料：อัพยยศัพท์ 57 次、อัพยย 63 次"
+    },
+    "nipāta": {
+      "th": "นิบาต",
+      "en": "particle (subclass of avyaya)",
+      "evidence": "泰語梵語教材語料：นิบาต 23 次；declension/pronouns.json 已用此譯"
+    },
+    "kāraka": {
+      "th": "การก",
+      "en": "kāraka (semantic role governing case)",
+      "evidence": "泰語梵語教材語料：การก 227 次，遠高於音譯 กาารก 0 次"
+    }
+  },
+  "compound_types": {
+    "dvandva": {
+      "th": "ทวันทวะ",
+      "en": "copulative compound"
+    },
+    "tatpuruṣa": {
+      "th": "ตัตปุรุษะ",
+      "en": "determinative compound"
+    },
+    "karmadhāraya": {
+      "th": "กรรมธารย",
+      "en": "appositional compound"
+    },
+    "bahuvrīhi": {
+      "th": "พหุวรีหิ",
+      "en": "possessive compound"
+    },
+    "avyayībhāva": {
+      "th": "อัพยยีภาวะ",
+      "en": "adverbial compound"
+    }
+  },
+  "case_names": {
+    "prathamā": {
+      "th": "ปฐมา",
+      "en": "nominative",
+      "num": 1
+    },
+    "sambodhana": {
+      "th": "สัมโพธน",
+      "en": "vocative",
+      "num": "1v",
+      "alt_th": "สัมโพธนะ",
+      "evidence": "泰語梵語教材語料：สัมโพธน 36 次，สัมโพธนะ 0 次"
+    },
+    "dvitīyā": {
+      "th": "ทุติยา",
+      "en": "accusative",
+      "num": 2
+    },
+    "tṛtīyā": {
+      "th": "ตติยา",
+      "en": "instrumental",
+      "num": 3
+    },
+    "caturthī": {
+      "th": "จตุตถี",
+      "en": "dative",
+      "num": 4
+    },
+    "pañcamī": {
+      "th": "ปัญจมี",
+      "en": "ablative",
+      "num": 5
+    },
+    "ṣaṣṭhī": {
+      "th": "ฉัฏฐี",
+      "en": "genitive",
+      "num": 6
+    },
+    "saptamī": {
+      "th": "สัตตมี",
+      "en": "locative",
+      "num": 7
+    }
+  },
+  "verb_morphology": {
+    "_note": "Added for the Verb Conjugation chapter (Kale Ch. XII-XIV, §378-780ish)",
+    "gaṇa": {
+      "th": "คณะ",
+      "en": "verb class (1-10)"
+    },
+    "lakāra": {
+      "th": "ลการ",
+      "en": "tense/mood category (10 lakāras)"
+    },
+    "vikaraṇa": {
+      "th": "วิกรณ",
+      "en": "class-sign / present-stem formative"
+    },
+    "parasmaipada": {
+      "th": "ปรัสไมบท",
+      "en": "parasmaipada (active, 'for another')"
+    },
+    "ātmanepada": {
+      "th": "อาตมเนบท",
+      "en": "ātmanepada (middle, 'for oneself')"
+    },
+    "ubhayapada": {
+      "th": "อุภยบท",
+      "en": "ubhayapada (either voice)"
+    },
+    "aṅga": {
+      "th": "อังคะ",
+      "en": "verb stem/base"
+    },
+    "iṭ": {
+      "th": "อิฏ",
+      "en": "the augment iṭ (i-) before consonantal endings"
+    },
+    "seṭ": {
+      "th": "เสฏ",
+      "en": "seṭ: root that takes the iṭ augment"
+    },
+    "aniṭ": {
+      "th": "อนิฏ",
+      "en": "aniṭ: root that rejects the iṭ augment"
+    },
+    "veṭ": {
+      "th": "เวฏ",
+      "en": "veṭ: root that takes iṭ optionally"
+    },
+    "kṛt": {
+      "th": "กฤต",
+      "en": "primary affix (forms nouns/participles from roots)"
+    },
+    "kṛdanta": {
+      "th": "กฤทันต์",
+      "en": "primary derivative (participle etc.) formed with a kṛt affix"
+    }
+  },
+  "lakara_names": {
+    "_note": "The ten lakāras (tense/mood categories); 'group' marks whether the form is built on the gaṇa-specific present stem (special) or directly on the root (general)",
+    "laṭ": {
+      "th": "ลฏ",
+      "en": "present indicative",
+      "group": "special"
+    },
+    "laṅ": {
+      "th": "ลง",
+      "en": "imperfect",
+      "group": "special"
+    },
+    "loṭ": {
+      "th": "โลฏ",
+      "en": "imperative",
+      "group": "special"
+    },
+    "liṅ": {
+      "th": "ลิง (วิธิลิงฺ)",
+      "en": "potential/optative",
+      "group": "special"
+    },
+    "liṭ": {
+      "th": "ลิฏ",
+      "en": "perfect",
+      "group": "general"
+    },
+    "luṭ": {
+      "th": "ลุฏ",
+      "en": "periphrastic future (1st future)",
+      "group": "general"
+    },
+    "lṛṭ": {
+      "th": "ลฤฏ",
+      "en": "simple future (2nd future)",
+      "group": "general"
+    },
+    "lṛṅ": {
+      "th": "ลฤง",
+      "en": "conditional",
+      "group": "general"
+    },
+    "luṅ": {
+      "th": "ลุง",
+      "en": "aorist",
+      "group": "general"
+    },
+    "āśīrliṅ": {
+      "th": "อาศีรลิงฺ",
+      "en": "benedictive",
+      "group": "general"
+    }
+  },
+  "prayoga_voice": {
+    "kartari": {
+      "th": "กรรตุวาจก",
+      "en": "active/agent construction"
+    },
+    "karmaṇi": {
+      "th": "กรรมวาจก",
+      "en": "passive/object construction"
+    },
+    "bhāve": {
+      "th": "ภาววาจก",
+      "en": "impersonal construction"
+    },
+    "karmakartari": {
+      "th": "กรรมกรรตุวาจก",
+      "en": "reflexive-passive construction"
+    }
+  },
+  "derived_verb_types": {
+    "ṇijanta": {
+      "th": "ณิชันตะ (การิต)",
+      "en": "causative"
+    },
+    "sannanta": {
+      "th": "สันนันตะ",
+      "en": "desiderative"
+    },
+    "yaṅanta": {
+      "th": "ยงันตะ",
+      "en": "intensive/frequentative"
+    },
+    "nāmadhātu": {
+      "th": "นามธาตุ",
+      "en": "denominative (noun-derived verb)"
+    }
+  },
+  "gender_number": {
+    "_note": "由 syntax/misc 章新增內容整理；核對過泰語梵語教材語料，命中次數見各條 evidence",
+    "liṅga": {
+      "th": "เพศ",
+      "en": "gender",
+      "evidence": "泰語梵語教材語料：เพศ 70 次（作「性」概念總稱時）"
+    },
+    "puṃliṅga": {
+      "th": "ปุงลิงค์",
+      "en": "masculine gender",
+      "evidence": "泰語梵語教材語料：ปุงลิงค์ 126 次 vs ปุลลิงค์ 70 次"
+    },
+    "strīliṅga": {
+      "th": "สตรีลิงค์",
+      "en": "feminine gender",
+      "evidence": "泰語梵語教材語料：สตรีลิงค์ 266 次"
+    },
+    "napuṃsakaliṅga": {
+      "th": "นปุงสกลิงค์",
+      "en": "neuter gender",
+      "evidence": "泰語梵語教材語料：นปุงสกลิงค์ 169 次"
+    }
+  },
+  "comparison_terms": {
+    "_note": "泰國學校英語文法課慣用譯名，非梵語專科術語音譯",
+    "comparative": {
+      "th": "ขั้นกว่า",
+      "en": "comparative degree",
+      "evidence": "泰語梵語教材語料：ขั้นกว่า 14 次"
+    },
+    "superlative": {
+      "th": "ขั้นสูงสุด",
+      "en": "superlative degree",
+      "evidence": "泰語梵語教材語料：ขั้นสูงสุด 僅 2 次，信心較低，請母語者確認是否為慣用寫法"
+    }
+  }
+}

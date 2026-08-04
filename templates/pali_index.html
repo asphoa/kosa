@@ -13,7 +13,7 @@
 
   <div class="pali-index">
     {% for x in texts %}
-    <a class="pali-item" href="{{ url_for('hub.pali_reader', uid=x.uid) }}">
+    <a class="pali-item content-card" href="{{ url_for('hub.pali_reader', uid=x.uid) }}">
       <div class="pi-hd">
         <span class="pi-title">{{ x.title_pli }}</span>
         <span class="pi-acr">{{ x.acronym }}</span>
@@ -30,13 +30,11 @@
 
 <style>
 .pali-index{display:flex;flex-direction:column;gap:1rem}
-.pali-item{display:block;text-decoration:none;border:1px solid #E2D7C0;border-radius:.7rem;padding:1rem 1.2rem;background:linear-gradient(180deg,#FFFDF7,#FBF6EB);color:inherit}
-.pali-item:hover{border-color:#C9B896;box-shadow:0 1px 6px rgba(110,43,43,.06)}
 .pi-hd{display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap}
-.pi-title{font-size:1.2rem;font-weight:700;color:#2E2A23;font-family:"Gentium Plus",Georgia,serif}
-.pi-acr{margin-left:auto;font-size:.78rem;color:#8A6D3B;background:#EFE6D0;padding:.1rem .55rem;border-radius:.4rem}
-.pi-tr{margin-top:.25rem;color:#6E2B2B;font-size:.95rem}
-.pi-blurb{margin:.5rem 0 .3rem;color:#4A4337;line-height:1.6}
+.pi-title{font-size:1.2rem;font-weight:700;color:var(--ink);font-family:"Gentium Plus",Georgia,serif}
+.pi-acr{margin-left:auto;font-size:.78rem;color:var(--accent-2);background:#EFE6D0;padding:.1rem .55rem;border-radius:.4rem}
+.pi-tr{margin-top:.25rem;color:var(--accent);font-size:.95rem}
+.pi-blurb{margin:.5rem 0 .3rem;color:var(--ink-soft);line-height:1.6}
 .pi-meta{margin-top:.35rem;font-size:.82rem;color:#9A8F79}
 </style>
 {% endblock %}

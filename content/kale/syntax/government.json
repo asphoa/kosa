@@ -1,0 +1,537 @@
+[
+  {
+    "id": "government.accusative.direct_object",
+    "kale_ref": "§794, §798",
+    "title_th": "การก (kāraka) คืออะไร; ทุติยาวิภักติ: กรรมตรงของกริยาสกรรม และกรรมซ้อน (double accusative)",
+    "title_en": "Overview of Kāraka; Accusative: Direct Object and Factitive (Double) Accusative",
+    "rule_th": "การก (kāraka) คือความสัมพันธ์เชิงหน้าที่ระหว่างคำนามกับกริยาในประโยค มี 6 อย่าง คือ กรรตฤ (ผู้กระทำ), กรรม (ผู้ถูกกระทำ), กรณ (เครื่องมือ), สัมปทาน (ผู้รับ), อปาทาน (แหล่งที่แยกออกมา), และอธิกรณ (สถานที่/เวลาที่กระทำ) ส่วนฉัฏฐีวิภักติ (สัมพันธการก) ไม่ถือเป็นการก เพราะแสดงเพียงความสัมพันธ์ทั่วไประหว่างคำนามสองคำ ไม่ใช่ความสัมพันธ์กับกริยาโดยตรง หัวข้อของ 'การควบคุมวิภักติ' (government) ทั้งหมดนี้ว่าด้วยกริยาและคำแต่ละกลุ่มกำหนด (govern) วิภักติใด เริ่มจากทุติยาวิภักติ: กริยาสกรรมทุกตัวกำหนดกรรมตรงเป็นทุติยาวิภักติ นอกจากนี้ กริยาสกรรมบางตัว (โดยเฉพาะที่มีความหมายว่า 'ถือว่า' 'ทำให้เป็น' 'แต่งตั้งเป็น') กำหนดกรรมสองตัวพร้อมกัน คือกรรมตรงและกรรมที่แสดงผลลัพธ์ (factitive object) ทั้งสองอยู่ในทุติยาวิภักติ",
+    "rule_en": "Kāraka is the relation that a noun bears to a verb in a sentence. There are six kārakas — kartṛ, karman, karaṇa, sampradāna, apādāna, and adhikaraṇa — corresponding to the first, second, third, fourth, fifth, and seventh cases; the genitive is not a kāraka case, since it expresses only a general relation between two nouns and not a relation to the verb. The whole topic of 'government' concerns which case a verb, or a word of a given class, governs. Beginning with the accusative: every transitive verb governs its direct object in the accusative. Several transitive verbs — especially those meaning 'to consider', 'to make', or 'to appoint as' — govern two accusatives at once: a direct object and a factitive object expressing the result, both in the accusative.",
+    "examples": [
+      {
+        "iast": "puṣpāṇy avacinoti",
+        "th": "เขาเก็บดอกไม้ (ดอกไม้เป็นกรรมตรง)",
+        "en": "he gathers flowers (puṣpāṇi is the direct object)"
+      },
+      {
+        "iast": "tvām āmananti prakṛtiṃ tvām eva puruṣaṃ viduḥ",
+        "th": "พวกเขาถือว่าท่านคือประกฤติ และรู้ว่าท่านคือปุรุษะเอง (ตัวประธานเดียวกันถูกเรียกเป็นทั้งประกฤติและปุรุษะ — กรรมซ้อนสองตัว) (กุมารสัมภวะ 2.13)",
+        "en": "they consider thee to be Prakṛti, and know thee to be Puruṣa (the same subject is named as both — a double accusative) (Kumārasambhava 2.13)"
+      },
+      {
+        "iast": "kumāraṃ netāraṃ kṛtvā",
+        "th": "แต่งตั้งกุมารให้เป็นแม่ทัพแล้ว (kumāram กรรมตรง, netāram กรรมแสดงผลลัพธ์)",
+        "en": "having made Kumāra the leader (kumāram is the direct object, netāram the factitive object)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "government",
+      "accusative",
+      "double-accusative"
+    ]
+  },
+  {
+    "id": "government.accusative.time_space",
+    "kale_ref": "§799",
+    "title_th": "ทุติยาวิภักติ: แสดงระยะเวลาหรือระยะทาง",
+    "title_en": "Accusative of Duration of Time and Distance",
+    "rule_th": "กริยาอกรรมบางตัวกำหนดทุติยาวิภักติของคำนามที่แสดงพื้นที่/ประเทศที่อยู่ หรือระยะเวลาที่กระทำต่อเนื่อง หรือระยะทางที่เคลื่อนที่ไป แม้กริยาจะเป็นอกรรมก็ตาม",
+    "rule_en": "Certain intransitive roots govern the accusative of a noun denoting the space or country in which the action occurs, the duration of time over which it continues, or the distance covered — even though the verb itself is intransitive.",
+    "examples": [
+      {
+        "iast": "kurūn svapiti",
+        "th": "เขานอนหลับอยู่ในดินแดนของชาวกุรุ (แสดงพื้นที่)",
+        "en": "he sleeps in the country of the Kurus (denoting space)"
+      },
+      {
+        "iast": "tatra katipayān divasān avasat",
+        "th": "เขาพักอยู่ที่นั่นสองสามวัน (แสดงระยะเวลา)",
+        "en": "he dwelt there for some days (denoting duration)"
+      },
+      {
+        "iast": "krośaṃ pratitiṣṭhate",
+        "th": "เขาเดินไปเป็นระยะทางหนึ่งโกรศะ (แสดงระยะทาง)",
+        "en": "he walks on for a krośa (denoting distance)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "government",
+      "accusative",
+      "time",
+      "distance"
+    ]
+  },
+  {
+    "id": "government.accusative.motion",
+    "kale_ref": "§800",
+    "title_th": "ทุติยาวิภักติ: เป้าหมายของกริยาแสดงการเคลื่อนที่ (จริงหรือโดยนัย)",
+    "title_en": "Accusative with Verbs of Motion (Literal or Metaphorical)",
+    "rule_th": "ธาตุที่มีความหมายแสดงการเคลื่อนที่ ไม่ว่าจะเคลื่อนที่จริงหรือโดยนัย (เช่น ทางความคิด) กำหนดทุติยาวิภักติของสถานที่หรือสิ่งที่มุ่งไปถึง",
+    "rule_en": "Roots having the sense of motion, whether real or metaphorical (e.g. motion of the mind), govern the accusative of the place or thing to which the motion is directed.",
+    "examples": [
+      {
+        "iast": "grāmaṃ gacchati",
+        "th": "เขาไปยังหมู่บ้าน (การเคลื่อนที่จริง)",
+        "en": "he goes to the village (literal motion)"
+      },
+      {
+        "iast": "manasā kṛṣṇam eti",
+        "th": "เขาระลึกถึงพระกฤษณะด้วยใจ (แท้จริงแล้วคือ 'ไปหาพระกฤษณะด้วยใจ' — การเคลื่อนที่โดยนัย)",
+        "en": "he goes to Kṛṣṇa in thought, i.e. he thinks of him (literally 'goes to Kṛṣṇa with the mind' — metaphorical motion)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "government",
+      "accusative",
+      "motion"
+    ]
+  },
+  {
+    "id": "government.accusative.double_object_verbs",
+    "kale_ref": "§806, §808, §810",
+    "title_th": "ทุติยาวิภักติ: กริยาบางกลุ่ม (ขอ รีดนม สอน ฯลฯ) กำหนดกรรมสองตัว",
+    "title_en": "Verbs Governing Two Accusatives (Asking, Milking, Teaching, etc.) and Causatives",
+    "rule_th": "ธาตุกลุ่มหนึ่งที่มีความหมายว่า รีดนม (ทุหฺ), หุงต้ม (ปจฺ), ลงโทษ (ทณฺฑฺ), ขัดขวาง (รุธฺ), ถาม (ปฺรจฺฉฺ), เก็บรวบรวม (จิ), บอกกล่าว (พฺรู), สอน (ศาสฺ), ชนะพนัน (ชิ), กวน (มถฺ), ขโมย (หฺฤ) ฯลฯ กำหนดกรรมสองตัวพร้อมกัน โดยไม่มีตัวใดเป็นกรรมรอง นอกจากนี้ กริยาการิต (causative) ของธาตุที่มีความหมายเกี่ยวกับการเคลื่อนที่ การรู้ หรือการกิน เมื่อทำเป็นการิต ก็กำหนดกรรมสองตัวเช่นกัน (ตัวหนึ่งเป็นกรรมเดิม อีกตัวเป็นผู้ถูกใช้ให้กระทำ)",
+    "rule_en": "A set of roots meaning 'to milk', 'to cook', 'to punish', 'to obstruct', 'to ask', 'to collect', 'to tell', 'to instruct', 'to win (a wager)', 'to churn', and 'to steal' — together with roots meaning 'to lead' and 'to carry' and their synonyms — govern two accusatives at once, with neither counted as an indirect object. In addition, the causative of a root meaning motion, knowledge, or eating likewise governs two accusatives: one is the original object of the primitive verb, the other is the person made to act. Where the causative is that of the root meaning 'to do', the person made to act may instead be put in the instrumental.",
+    "examples": [
+      {
+        "iast": "gāṃ dogdhi payaḥ",
+        "th": "เขารีดนมวัวเพื่อเอานม (gām และ payaḥ ต่างเป็นกรรม)",
+        "en": "he milks the cow for milk (gām and payaḥ are both accusative)"
+      },
+      {
+        "iast": "māṇavakaṃ panthānaṃ pṛcchati",
+        "th": "เขาถามเด็กชายถึงหนทาง",
+        "en": "he asks the boy the way"
+      },
+      {
+        "iast": "grāmam ajaṃ nayati",
+        "th": "เขาต้อนแพะไปยังหมู่บ้าน",
+        "en": "he leads the goat to the village"
+      },
+      {
+        "iast": "devadattaṃ devadattena vā kaṭaṃ kārayati",
+        "th": "เขาให้เทวทัตต์ทำเสื่อ (การิตของ กฺฤ 'ทำ': devadattam กรรมเดิมของ kaṭam, หรือจะใช้ devadattena ตติยาวิภักติแทนก็ได้)",
+        "en": "he causes Devadatta to make a mat (causative of the root meaning 'to do': devadattam as the original object of kaṭam, or devadattena in the instrumental as an alternative)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "government",
+      "accusative",
+      "double-accusative",
+      "causative"
+    ]
+  },
+  {
+    "id": "government.accusative.particles",
+    "kale_ref": "§804-805",
+    "title_th": "ทุติยาวิภักติ: คำอุปสรรค/นิบาตบางคำ (ปฺรติ, อภิ, อนุ, ปริ, ธิกฺ ฯลฯ)",
+    "title_en": "Accusative with Certain Particles and Karmapravacanīya Prepositions",
+    "rule_th": "นิบาตบางคำ เช่น ธิกฺ (น่าอับอาย), อนฺตรา (ระหว่าง), อนฺตเรณ (ปราศจาก, เกี่ยวกับ), ปฺรติ (แปลว่า 'ถึง, ต่อ'), สมยา/นิกษา (ใกล้) กำหนดทุติยาวิภักติ นอกจากนี้บุพบทชนิดกรรมประวจนีย (karmapravacanīya) คือ อภิ, อนุ, ปริ, ปฺรติ เมื่อใช้ในความหมายเฉพาะเจาะจง ('มุ่งไปยัง' 'ด้อยกว่า' 'รอบ' 'แต่ละ') ก็กำหนดทุติยาวิภักติเช่นกัน",
+    "rule_en": "Certain particles govern the accusative — including one expressing 'shame, disgrace', and others meaning 'near' or (with a following accusative) 'towards, to'. In addition, the karmapravacanīya prepositions govern the accusative when used in specific senses such as 'directed towards' or 'each and every'.",
+    "examples": [
+      {
+        "iast": "dhik sānujaṃ kurupatim",
+        "th": "น่าอับอายแก่เจ้าเมืองกุรุพร้อมด้วยน้องชายทั้งหลาย (ธิกฺ + ทุติยาวิภักติ)",
+        "en": "shame upon the lord of the Kurus, together with his younger brothers (dhik + accusative)"
+      },
+      {
+        "iast": "grāmaṃ samayā vrajati",
+        "th": "เขาเดินเข้าไปใกล้หมู่บ้าน",
+        "en": "he goes near the village"
+      },
+      {
+        "iast": "vṛkṣaṃ vṛkṣam prati siñcati",
+        "th": "เขารดน้ำต้นไม้ทุกต้น (ปฺรติ แปลว่า 'แต่ละ')",
+        "en": "he waters every single tree (prati here meaning 'each')"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "government",
+      "accusative",
+      "particles",
+      "karmapravacaniya"
+    ]
+  },
+  {
+    "id": "government.instrumental.agent_means",
+    "kale_ref": "§812-813",
+    "title_th": "ตติยาวิภักติ: ผู้กระทำในประโยคกรรมวาจก และเครื่องมือ/วิธีการ",
+    "title_en": "Instrumental of Agent (Passive) and Instrument/Means",
+    "rule_th": "ความหมายหลักของตติยาวิภักติคือแสดงผู้กระทำ (เมื่อประโยคเป็นกรรมวาจก) หรือแสดงเครื่องมือ/วิธีการที่ใช้กระทำ ทั้งสองความหมายอาจปรากฏพร้อมกันในประโยคเดียวได้",
+    "rule_en": "The primary sense of the instrumental case is either the agent — when the construction is passive — or the instrument or means by which an action is done; both senses may occur together in the same sentence. The instrumental of a word expressing a length of time or distance is further used, distinctly from this, when the completion (not merely the continuance) of an action within that span is meant.",
+    "examples": [
+      {
+        "iast": "tava mahimānam ajānatā mayā asatkṛto'si",
+        "th": "ท่านถูกข้าพเจ้าดูหมิ่น เพราะข้าพเจ้าไม่รู้ถึงความยิ่งใหญ่ของท่าน (mayā = ผู้กระทำในกรรมวาจก)",
+        "en": "thou wast disrespected by me, since I did not know thy greatness (mayā is the agent in the passive construction)"
+      },
+      {
+        "iast": "rāmeṇa bāṇena hato vālī",
+        "th": "วาลีถูกพระรามฆ่าด้วยลูกศร (rāmeṇa = ผู้กระทำ, bāṇena = เครื่องมือ ปรากฏพร้อมกัน)",
+        "en": "Vālī was killed by Rāma with an arrow (rāmeṇa is the agent, bāṇena the instrument, occurring together)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "government",
+      "instrumental",
+      "agent",
+      "passive"
+    ]
+  },
+  {
+    "id": "government.instrumental.cause",
+    "kale_ref": "§816, §818(c)",
+    "title_th": "ตติยาวิภักติ: แสดงสาเหตุหรือแรงจูงใจของการกระทำ; และกับนิบาตแสดงความร่วมด้วย (สห, สมมฺ, สารฺธมฺ, สากมฺ)",
+    "title_en": "Instrumental of Cause or Motive; and with Particles of Accompaniment (saha, samam, sārdham, sākam)",
+    "rule_th": "ตติยาวิภักติยังใช้แสดงสาเหตุหรือแรงจูงใจของการกระทำหรือสภาวะ ซึ่งต่างจากการแสดงเครื่องมือที่แท้จริง นอกจากนี้ นิบาตที่แสดงความหมาย 'ร่วมกับ, พร้อมกับ' ได้แก่ สห (saha), สมมฺ (samam), สารฺธมฺ (sārdham), สากมฺ (sākam) ก็กำหนดตติยาวิภักติของผู้ที่ร่วมไปด้วยเช่นกัน",
+    "rule_en": "The instrumental is also used to express the cause or motive of an action or state, as distinguished from expressing a true instrument. In addition, particles meaning 'together with, accompanied by' — saha, samam, sārdham, sākam — govern the instrumental of the person accompanied.",
+    "examples": [
+      {
+        "iast": "puṇyena dṛṣṭo hariḥ",
+        "th": "พระหริได้ถูกพบเห็น เนื่องด้วยบุญกุศล (บุญเป็นสาเหตุ ไม่ใช่เครื่องมือ)",
+        "en": "Hari was seen by virtue of merit (merit is the cause, not the instrument)"
+      },
+      {
+        "iast": "tenāparādhena daṇḍyo'si",
+        "th": "ท่านสมควรถูกลงโทษเพราะความผิดนั้น",
+        "en": "thou art to be punished for that offence"
+      },
+      {
+        "iast": "vanaṃ mayā sārdham asi prapannaḥ",
+        "th": "ท่านได้เข้าสู่ป่าร่วมกับข้าพเจ้าแล้ว (รฆุวํศะ 14.63)",
+        "en": "thou hast entered the forest together with me (Raghuvaṃśa 14.63)"
+      },
+      {
+        "iast": "āho nivatsyati samaṃ hariṇāṅganābhiḥ",
+        "th": "เจ้าลูกกวางนี้จะอยู่ร่วมฝูงกับกวางตัวเมียแล้วสิหนอ (ศากุนตล 1.27; nivatsyati จากราก ni-vas 'อาศัยอยู่' — ยืนยันจาก Apte ที่อ้างวรรคนี้เป็นตัวอย่างของราก nivas โดยตรง)",
+        "en": "ah, it will now dwell together with the does (Śakuntalā 1.27; nivatsyati from the root ni-vas 'to dwell' — confirmed by Apte's citation of this verse s.v. nivas)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "government",
+      "instrumental",
+      "cause",
+      "saha",
+      "samam",
+      "accompaniment"
+    ]
+  },
+  {
+    "id": "government.dative.recipient_purpose",
+    "kale_ref": "§819-820, §827",
+    "title_th": "จตุตถีวิภักติ: ผู้รับ (สัมปทาน), จุดประสงค์, และผู้ที่พึงพอใจ",
+    "title_en": "Dative of Recipient, Purpose, and the Person Pleased",
+    "rule_th": "จตุตถีวิภักติแสดงกรรมรอง (สัมปทาน) ของธาตุ ทา 'ให้' และธาตุอื่นที่คล้ายกัน รวมทั้งบุคคลหรือสิ่งที่การกระทำมุ่งไปถึงเป็นจุดประสงค์ นอกจากนี้ ธาตุที่มีความหมายว่า 'พึงพอใจ, ชอบใจ' (เช่น รุจฺ) ก็กำหนดจตุตถีวิภักติของผู้ที่พึงพอใจนั้น",
+    "rule_en": "The primary sense of the dative is sampradāna: the indirect object of the root meaning 'to give' and similar roots, as well as the person or thing with reference to whom or which an action is done, including its purpose. Roots meaning 'to please, to be pleasing to' likewise govern the dative of the person pleased.",
+    "examples": [
+      {
+        "iast": "viprāya gāṃ dadāti",
+        "th": "เขาให้วัวแก่พราหมณ์ (กรรมรอง)",
+        "en": "he gives a cow to a Brahmin (indirect object)"
+      },
+      {
+        "iast": "yuddhāya saṃnahyate",
+        "th": "เขาเตรียมตัวเพื่อการรบ (แสดงจุดประสงค์)",
+        "en": "he prepares for battle (expressing purpose)"
+      },
+      {
+        "iast": "haraye rocate bhaktiḥ",
+        "th": "ความภักดีเป็นที่โปรดปรานของพระหริ (ผู้ที่พึงพอใจอยู่ในจตุตถีวิภักติ)",
+        "en": "devotion is pleasing to Hari (the person pleased is in the dative)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "government",
+      "dative",
+      "purpose"
+    ]
+  },
+  {
+    "id": "government.dative.namas_svaha",
+    "kale_ref": "§829",
+    "title_th": "จตุตถีวิภักติ: กับคำอุทานถวายเครื่องบูชา (นมสฺ, สฺวาหา, สฺวธา) และ อลมฺ, วษฏฺ",
+    "title_en": "Dative with namas, svāhā, svadhā, alam, vaṣaṭ",
+    "rule_th": "คำอุทานที่ใช้ในการถวายเครื่องบูชาแด่เทพเจ้าและบรรพบุรุษ ได้แก่ นมสฺ (namas 'ความนอบน้อม'), สฺวสฺติ (svasti 'ความสวัสดี'), สฺวาหา (svāhā ใช้ถวายแด่เทพ), สฺวธา (svadhā ใช้ถวายแด่บรรพบุรุษ), อลมฺ (alam ในความหมาย 'เทียบเท่า, สู้ได้') และ วษฏฺ (vaṣaṭ คำอุทานประกอบการถวายเครื่องบูชา) ล้วนกำหนดจตุตถีวิภักติ แต่เมื่อธาตุ กฺฤ ประกอบกับ นมสฺ (นมสฺการ 'กราบไหว้') กฺฤ จะกลายเป็นกริยาหลัก และกำหนดทุติยาวิภักติแทน",
+    "rule_en": "Exclamations used in offering oblations to gods and to the manes — namas 'homage', svāhā (offered to a deity), svadhā (offered to the manes), and similar exclamations of blessing — together with alam in the sense 'a match for, equal to' and vaṣaṭ (an exclamation accompanying an oblation) all govern the dative. But when the root meaning 'to do' is compounded with namas, it becomes the main verb of the sentence and governs the accusative instead.",
+    "examples": [
+      {
+        "iast": "tasmai namaḥ śambhave",
+        "th": "ขอนอบน้อมแด่พระศัมภุนั้น",
+        "en": "homage to that Śambhu"
+      },
+      {
+        "iast": "agnaye svāhā",
+        "th": "ขอถวายเครื่องบูชานี้แด่พระอัคนี",
+        "en": "this oblation to Agni"
+      },
+      {
+        "iast": "daityebhyo hariḥ alam",
+        "th": "พระหริทรงสู้เหล่าอสูรได้ (alam + จตุตถีวิภักติ ในความหมาย 'สู้ได้')",
+        "en": "Hari is a match for the demons (alam + dative, in the sense 'a match for')"
+      }
+    ],
+    "exceptions": [
+      {
+        "rule_th": "เมื่อใช้ธาตุ กฺฤ ร่วมกับ นมสฺ กฺฤ กลายเป็นกริยาหลักของประโยค จึงกำหนดทุติยาวิภักติแทนจตุตถี",
+        "rule_en": "When the root meaning 'to do' is used together with namas, it becomes the main verb of the sentence, and so governs the accusative in place of the dative.",
+        "example": {
+          "iast": "namaskaroti devān",
+          "th": "เขากราบไหว้เทพเจ้าทั้งหลาย (devān อยู่ในทุติยาวิภักติ เพราะ กฺฤ เป็นกริยาหลัก)",
+          "en": "he bows down to the gods (devān is accusative, since kṛ is the main verb here)"
+        }
+      }
+    ],
+    "tags": [
+      "syntax",
+      "government",
+      "dative",
+      "namas",
+      "svaha",
+      "particles"
+    ]
+  },
+  {
+    "id": "government.dative.anger_verbs",
+    "kale_ref": "§823",
+    "title_th": "จตุตถีวิภักติ: กับธาตุแสดงความโกรธ ริษยา และรังเกียจ",
+    "title_en": "Dative with Verbs of Anger, Jealousy, and Envy",
+    "rule_th": "ธาตุ กฺรุธฺ (โกรธ), ทฺรุหฺ (มุ่งร้าย), อีรฺษฺยฺ (ริษยา), อสูยฺ (รังเกียจ, จับผิด) และธาตุอื่นที่มีความหมายคล้ายกัน กำหนดจตุตถีวิภักติของบุคคลที่ความรู้สึกนั้นมุ่งไปถึง",
+    "rule_en": "Roots meaning 'to be angry', 'to bear ill will', 'to be jealous', and 'to find fault with, be displeased at', together with other roots of similar sense, govern the dative of the person at whom the feeling is directed.",
+    "examples": [
+      {
+        "iast": "haraye krudhyati",
+        "th": "เขาโกรธพระหริ",
+        "en": "he is angry with Hari"
+      },
+      {
+        "iast": "haraye druhyati īrṣyati asūyati vā",
+        "th": "เขามุ่งร้ายต่อพระหริ หรือริษยาพระหริ หรือรังเกียจพระหริ (สังเกตว่าทุกธาตุกำหนดจตุตถีวิภักติเหมือนกันหมด)",
+        "en": "he bears ill will towards Hari, or is jealous of him, or finds fault with him (note that every one of these roots governs the same dative)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "government",
+      "dative",
+      "krudh"
+    ]
+  },
+  {
+    "id": "government.ablative.source_separation",
+    "kale_ref": "§833-834, §837(b)",
+    "title_th": "ปัญจมีวิภักติ: แหล่งที่มา การแยกจาก และความกลัวจาก",
+    "title_en": "Ablative of Source, Separation, and Fear",
+    "rule_th": "ความหมายหลักของปัญจมีวิภักติคืออปาทาน หรือ 'การเคลื่อนออกจาก' คำนามที่การเคลื่อนที่ (จริงหรือโดยนัย) เริ่มต้นขึ้น จึงอยู่ในปัญจมีวิภักติ ซึ่งรวมถึงแหล่งกำเนิดของสิ่งใดสิ่งหนึ่ง ธาตุแสดงความกลัวหรือการป้องกันภัยก็กำหนดปัญจมีวิภักติของสิ่งที่ก่อให้เกิดความกลัวนั้นเช่นกัน",
+    "rule_en": "The principal sense of the ablative is apādāna, 'motion away from': the noun from which a motion, real or conceived, proceeds is put in the ablative — including the ultimate source or origin of something. Roots expressing fear or protection likewise govern the ablative of that from which the fear proceeds.",
+    "examples": [
+      {
+        "iast": "grāmād āyāti",
+        "th": "เขามาจากหมู่บ้าน",
+        "en": "he comes from the village"
+      },
+      {
+        "iast": "himavato gaṅgā prabhavati",
+        "th": "แม่น้ำคงคาไหลมาจากภูเขาหิมาลัย (แสดงแหล่งกำเนิด)",
+        "en": "the Gaṅgā rises from the Himālaya (denoting source)"
+      },
+      {
+        "iast": "śvetavāhād bhīto'smi",
+        "th": "ข้าพเจ้ากลัวผู้มีม้าขาว คือ อรชุน (แสดงสิ่งที่ก่อความกลัว)",
+        "en": "I am afraid of the one with the white horses, i.e. Arjuna (denoting the object of fear)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "government",
+      "ablative",
+      "source",
+      "fear"
+    ]
+  },
+  {
+    "id": "government.ablative.comparison_cause",
+    "kale_ref": "§843",
+    "title_th": "ปัญจมีวิภักติ: มาตรฐานเปรียบเทียบ (กว่า) และสาเหตุ",
+    "title_en": "Ablative of Comparison and Cause",
+    "rule_th": "ปัญจมีวิภักติใช้แสดงสิ่งที่นำมาเปรียบเทียบกับคำคุณศัพท์ขั้นกว่า (comparative) หรือคำที่มีความหมายเชิงเปรียบเทียบ ตรงกับคำว่า 'กว่า' ในภาษาไทย และยังใช้แสดงสาเหตุของการกระทำหรือสภาวะได้ด้วย",
+    "rule_en": "The ablative is used of the standard against which a comparative adjective, or a word with comparative force, is measured — corresponding to English 'than'. It is also used to express the cause of an action or state.",
+    "examples": [
+      {
+        "iast": "bhaktimārgāt jñānamārgaḥ śreyān",
+        "th": "หนทางแห่งความรู้ประเสริฐกว่าหนทางแห่งภักติ",
+        "en": "the path of knowledge is better than the path of devotion"
+      },
+      {
+        "iast": "aṇor apy aṇīyān",
+        "th": "เล็กยิ่งกว่าอณูเสียอีก",
+        "en": "smaller even than an atom"
+      },
+      {
+        "iast": "maunān mūrkho gaṇyate",
+        "th": "เขาถูกนับว่าเป็นคนโง่เขลาเพราะความเงียบของเขา (แสดงสาเหตุ)",
+        "en": "he is reckoned a fool because of his silence (denoting cause)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "government",
+      "ablative",
+      "comparison",
+      "cause"
+    ]
+  },
+  {
+    "id": "government.ablative.rte_bahis",
+    "kale_ref": "§840",
+    "title_th": "ปัญจมีวิภักติ: กับนิบาต ฤเต (ปราศจาก) และ พหิสฺ (ภายนอก)",
+    "title_en": "Ablative with ṛte 'without' and bahis 'outside'",
+    "rule_th": "นิบาต ฤเต (ṛte แปลว่า 'ปราศจาก, เว้นแต่') และ พหิสฺ (bahis แปลว่า 'ภายนอก') รวมทั้งคำเช่น อนฺย (anya 'อื่น'), อิตร (itara 'อื่น') ที่ใช้เปรียบเทียบความแตกต่าง กำหนดปัญจมีวิภักติ",
+    "rule_en": "The particle ṛte 'without, except' and bahis 'outside', together with words expressing 'other than' or 'different from' used to mark a distinction, govern the ablative.",
+    "examples": [
+      {
+        "iast": "ṛte krauryāt samāyātaḥ",
+        "th": "เขามาโดยปราศจากความโหดร้าย (ภัฏฏิกาวยะ 7.105)",
+        "en": "he came without (setting aside) cruelty (Bhaṭṭikāvya 7.105)"
+      },
+      {
+        "iast": "anyo bhinna itaro vā kṛṣṇāt",
+        "th": "แตกต่างหรือเป็นอื่นไปจากพระกฤษณะ",
+        "en": "different from, or other than, Kṛṣṇa"
+      },
+      {
+        "iast": "grāmād bahiḥ",
+        "th": "ภายนอกหมู่บ้าน",
+        "en": "outside the village"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "government",
+      "ablative",
+      "rte",
+      "bahis"
+    ]
+  },
+  {
+    "id": "government.genitive.possession_relation",
+    "kale_ref": "§846, §850",
+    "title_th": "ฉัฏฐีวิภักติ: ความเป็นเจ้าของ/ความสัมพันธ์ทั่วไป และธาตุแสดงการระลึกถึง/ปกครอง",
+    "title_en": "Genitive of Possession/Relation and Verbs of Remembering, Ruling, Compassion",
+    "rule_th": "ฉัฏฐีวิภักติไม่ใช่การก (kāraka) จึงแสดงเพียงความสัมพันธ์ทั่วไประหว่างนามสองคำ เช่น ความเป็นเจ้าของ แม้ในกรณีที่ฉัฏฐีวิภักติดูเหมือนทำหน้าที่แทนวิภักติอื่น ก็ยังคงแสดงเพียง 'สัมพันธ์' (sambandha) เท่านั้น นอกจากนี้ธาตุที่มีความหมายว่า 'ระลึกถึง' (สฺมฺฤ), 'เป็นใหญ่เหนือ' (อีศฺ), 'มีเมตตาต่อ' (ทฺฤ) ก็กำหนดฉัฏฐีวิภักติของกรรมเช่นกัน",
+    "rule_en": "The genitive is not a kāraka case, and so expresses only the general relation between two nouns, such as possession; even where the genitive appears to stand in for another case, it still expresses only sambandha 'relation'. In addition, roots meaning 'to remember', 'to be master of, to rule over', and 'to have compassion on' govern the genitive of their object.",
+    "examples": [
+      {
+        "iast": "rājñaḥ puruṣaḥ",
+        "th": "คนของพระราชา (ความเป็นเจ้าของ)",
+        "en": "the king's man (possession)"
+      },
+      {
+        "iast": "putrasya mātā",
+        "th": "มารดาของบุตร",
+        "en": "the mother of a son"
+      },
+      {
+        "iast": "mātuḥ smarati",
+        "th": "เขาระลึกถึงมารดา (สฺมฺฤ + ฉัฏฐีวิภักติ แม้ในความหมายจะคล้ายกรรมตรง)",
+        "en": "he remembers his mother (genitive, even though the sense resembles a direct object)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "government",
+      "genitive",
+      "possession",
+      "smr"
+    ]
+  },
+  {
+    "id": "government.genitive.krdanta_and_absolute",
+    "kale_ref": "§856-857, §877-880",
+    "title_th": "ฉัฏฐีวิภักติ/สัตตมีวิภักติ: กับกฤทันต์ และโครงสร้างอิสระ (Absolute)",
+    "title_en": "Genitive with Kṛdantas, and the Genitive/Locative Absolute",
+    "rule_th": "ฉัฏฐีวิภักติใช้กับคำนามที่มาจากกฤทันต์ (คำนามที่แผลงมาจากธาตุ) ได้ทั้งในความหมายเชิงประธาน (subjective) และเชิงกรรม (objective) ของกริยานั้น นอกจากนี้ เมื่อกริยาวิเศษณ์ (participle) มีประธานของตนต่างจากประธานของกริยาหลักในประโยค จะเกิดโครงสร้างที่เรียกว่า absolute (โครงสร้างอิสระ) ซึ่งในภาษาสันสกฤตใช้ฉัฏฐีวิภักติหรือสัตตมีวิภักติ (ต่างจากภาษาอังกฤษที่ใช้ Nominative) โครงสร้างนี้แสดงความหมาย 'เมื่อ, ในขณะที่, แม้ว่า' และเมื่อต้องการแสดงความหมาย 'ไม่แยแส/ไม่ยี่หระต่อ' มักนิยมใช้ฉัฏฐีวิภักติมากกว่าสัตตมี",
+    "rule_en": "The genitive is used, in both a subjective and an objective sense, with nouns formed by means of kṛt affixes (primary nominal derivatives of a verbal root) — subjectively to denote the agent of the underlying action, objectively to denote its object. Further, when a participle has a subject of its own, different from the subject of the main verb, the resulting construction is called an absolute; Sanskrit expresses this with the genitive or the locative, unlike English, which uses the nominative. The construction conveys 'when, while, although'; the genitive absolute is generally preferred over the locative when the sense is 'in spite of, notwithstanding'.",
+    "examples": [
+      {
+        "iast": "kṛṣṇasya kṛtiḥ",
+        "th": "การกระทำของพระกฤษณะ (เชิงประธาน — พระกฤษณะเป็นผู้กระทำ)",
+        "en": "an act of Kṛṣṇa (subjective — Kṛṣṇa is the agent)"
+      },
+      {
+        "iast": "jagataḥ kartā",
+        "th": "ผู้สร้างโลก (เชิงกรรม — โลกเป็นสิ่งที่ถูกสร้าง)",
+        "en": "the creator of the world (objective — the world is the object created)"
+      },
+      {
+        "iast": "evaṃ tayoḥ parasparaṃ vadatoḥ",
+        "th": "ขณะที่ทั้งสองกำลังสนทนากันอยู่ (สัตตมีวิภักติทวิพจน์แบบ absolute แสดงความพร้อมกันของเหตุการณ์)",
+        "en": "while the two of them were thus talking with each other (locative absolute dual, expressing the simultaneity of the two events)"
+      },
+      {
+        "iast": "rudataḥ putrasya prāvrājīt",
+        "th": "เขาออกบวชเป็นนักพรตโดยไม่ยี่หระต่อบุตรที่ร่ำไห้อยู่ (ฉัฏฐีวิภักติแบบ absolute แสดงความหมาย 'แม้ว่า, ไม่แยแสต่อ')",
+        "en": "he went forth as an ascetic disregarding his weeping son (genitive absolute, expressing 'although, in spite of')"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "government",
+      "genitive",
+      "locative",
+      "krdanta",
+      "absolute",
+      "important"
+    ]
+  },
+  {
+    "id": "government.locative.place_time",
+    "kale_ref": "§864, §874",
+    "title_th": "สัตตมีวิภักติ: สถานที่และเวลาที่กระทำ (อธิกรณ); และกับธาตุแสดงความรัก/ความผูกพัน",
+    "title_en": "Locative of Place and Time (Adhikaraṇa); and with Verbs of Love and Attachment",
+    "rule_th": "สถานที่ที่การกระทำเกิดขึ้น เมื่อพิจารณาจากประธานหรือกรรมของประโยค เรียกว่า อธิกรณ (adhikaraṇa) และอยู่ในสัตตมีวิภักติ นอกจากนี้สัตตมีวิภักติยังแสดงเวลาที่การกระทำเกิดขึ้นได้เช่นกัน และยังใช้กับธาตุที่มีความหมายว่า 'รัก, ผูกพัน' (สฺนิหฺ), 'พอใจใน' (อนุรญฺชฺ), 'ปรารถนา' (อภิลษฺ), 'สนุกสนานใน' (รมฺ) ซึ่งกำหนดสัตตมีวิภักติของสิ่งที่ความรู้สึกนั้นมุ่งไปถึง",
+    "rule_en": "The place where an action occurs, considered with reference to the subject or object of the sentence, is called adhikaraṇa and is put in the locative; the locative likewise denotes the time when an action occurs. Roots meaning 'to love, to be attached to', 'to be pleased with', 'to desire', and 'to delight in' govern the locative of the object of the feeling.",
+    "examples": [
+      {
+        "iast": "sthālyāṃ odanaṃ pacati",
+        "th": "เขาหุงข้าวในภาชนะหุงต้ม (แสดงสถานที่)",
+        "en": "he cooks rice in a cooking-pot (denoting place)"
+      },
+      {
+        "iast": "karṇe kathayati",
+        "th": "เขากระซิบบอกเข้าที่หู",
+        "en": "he whispers into the ear"
+      },
+      {
+        "iast": "tasmin kāle",
+        "th": "ในเวลานั้น (แสดงเวลา)",
+        "en": "at that time (denoting time)"
+      },
+      {
+        "iast": "pitā putre snihyati",
+        "th": "บิดารักบุตรของตน",
+        "en": "a father loves his son"
+      },
+      {
+        "iast": "rahasi ramate",
+        "th": "เขาสนุกสนานอยู่ในที่สงัด",
+        "en": "he delights in solitude"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "government",
+      "locative",
+      "place",
+      "time",
+      "snih"
+    ]
+  }
+]

@@ -50,7 +50,9 @@
     senses: {{ t('reader_senses') | tojson }},
     empty: {{ t('reader_panel_empty') | tojson }},
     save: {{ t('reader_save') | tojson }},
-    saved: {{ t('reader_saved') | tojson }}
+    saved: {{ t('reader_saved') | tojson }},
+    dictRemoveTip: {{ t('reader_dict_remove_tip') | tojson }},
+    addDictsBtn: {{ t('reader_add_dicts_btn') | tojson }}
   };
   var ANALYZE_URL = {{ url_for('main.api_analyze') | tojson }};
 
@@ -81,7 +83,7 @@
   function dchip(id, label, on, removable) {
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'rd-dchip' + (on ? ' on' : ''); b.textContent = label;
-    if (removable) b.title = PAGELANG === 'en' ? 'click to remove' : PAGELANG === 'th' ? 'คลิกเพื่อเอาออก' : '點擊移除';
+    if (removable) b.title = STR.dictRemoveTip;
     b.addEventListener('click', function () { toggleDict(id); });
     return b;
   }
@@ -91,7 +93,7 @@
     dictSel.forEach(function (id) { box.appendChild(dchip(id, dictLabel(id), true, true)); });
     var more = document.createElement('button');
     more.type = 'button'; more.className = 'rd-dchip rd-dmore';
-    more.textContent = pickerOpen ? '✕' : (PAGELANG === 'en' ? '＋ Dictionaries' : PAGELANG === 'th' ? '＋ พจนานุกรม' : '＋ 詞典');
+    more.textContent = pickerOpen ? '✕' : STR.addDictsBtn;
     more.addEventListener('click', function () { pickerOpen = !pickerOpen; renderDicts(); });
     box.appendChild(more);
     var panel = document.getElementById('rd-dpicker');

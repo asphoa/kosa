@@ -9,7 +9,7 @@
 import json
 import functools
 from pathlib import Path
-from . import config, markdown_render, roles
+from . import config, i18n, markdown_render, roles
 
 _CATALOG_CACHE = None
 _DICT_CATALOG_CACHE = None
@@ -34,8 +34,24 @@ def _dict_catalog():
     return _DICT_CATALOG_CACHE
 
 
-def dict_group_labels():
-    return _dict_catalog().get("groups", {})
+def dict_group_labels(lang: str | None = None):
+    """詞典分組標籤。不給 lang 回 {group_key: {zh, en, th}}；給了就回該語言的字串。
+
+    ⚠ 譯文的權威來源是 app/i18n.py 的 `dgrp_*` 鍵——templates/dictionaries.html
+    早就走這條路。dict_catalog.json 的 `groups` 只負責「有哪些組、什麼順序」，
+    其值不再當顯示文字用；不在 catalog 裏另存一份譯文，是為了避免同樣九個標籤
+    存兩處、日後漂移成詞典頁與閱讀器偏好面板文字不一致。
+
+    缺 `dgrp_*` 鍵時退回 catalog 裏的原字串（三語同值），與 i18n 的
+    「缺譯回退、永不報錯」一致。
+    """
+    out = {}
+    for gk, raw in _dict_catalog().get("groups", {}).items():
+        s = i18n.STRINGS.get("dgrp_" + gk)
+        label = ({l: s.get(l) or s.get("zh") for l in i18n.LANGS}
+                 if isinstance(s, dict) else {l: raw for l in i18n.LANGS})
+        out[gk] = (label.get(lang) or label["zh"]) if lang else label
+    return out
 
 
 def category_labels():

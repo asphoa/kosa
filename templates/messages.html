@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_messages') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+{# 版式刻意跟 /me（my_content.html）對齊：page-head + lede 起頭，而不是 .doc.about-doc
+   那種文章版心——兩頁都是「我的帳號」下的頁面，導航裏來回切換時該像同一套東西。
+   列表順序沿用 db.list_messages 的 id DESC（新的在上），收件匣本來就該這樣，不另做
+   「未讀優先」：進站即整批標已讀，未讀排序只會在那一次可見，反而打亂時間線。 #}
+<div class="wrap">
+  <div class="page-head">
+    <h1>{{ t('msg_h') }}</h1>
+    <p class="lede">{{ t('msg_sub') }}</p>
+  </div>
+
+  {% if msgs %}
+    <p class="inbox-meta">
+      {{ t('msg_meta_total_one') if msgs|length == 1 else t('msg_meta_total').replace('{n}', msgs|length|string) }}
+      {%- if unread_ids %}<span class="sep">·</span><span class="new">{{ t('msg_meta_unread').replace('{n}', unread_ids|length|string) }}</span>{% endif %}
+    </p>
+
+    <div class="inbox">
+      {% for m in msgs %}
+        {% set is_new = m['id'] in unread_ids %}
+        <article class="msg-card{{ ' unread' if is_new }}">
+          <div class="msg-head">
+            <h2 class="msg-subject">{{ m['subject'] if m['subject'] else t('msg_untitled') }}</h2>
+            {% if is_new %}<span class="badge review">{{ t('msg_new') }}</span>{% endif %}
+            <time class="msg-time" datetime="{{ m['created_at'][:19] }}Z">{{ m['created_at'][:16] }} UTC</time>
+          </div>
+          <div class="msg-body">{{ m['body'] }}</div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="inbox-empty">
+      <svg class="inbox-empty-icon" viewBox="0 0 64 48" width="66" height="50" aria-hidden="true"
+           fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="5" width="58" height="38" rx="5"/>
+        <path d="M3 11.5 32 30 61 11.5"/>
+      </svg>
+      <h2>{{ t('msg_empty') }}</h2>
+      <p>{{ t('msg_empty_body') }}</p>
+      <a class="cta-button" href="{{ url_for('contact.board') }}">{{ t('msg_empty_cta') }}</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

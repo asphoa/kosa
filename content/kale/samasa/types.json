@@ -1,0 +1,646 @@
+[
+  {
+    "id": "samasa.dvandva",
+    "kale_ref": "§185-§199",
+    "title_th": "ทวันทวะ — สมาสเชื่อม",
+    "title_en": "Dvandva: Copulative Compound",
+    "sutra": "cārthe dvandvaḥ (A. 2.2.29)",
+    "rule_th": "สมาสที่รวมคำสองคำขึ้นไปที่มีสถานะเท่าเทียมกัน เสมือนเชื่อมด้วย 'และ' (ca) มี 3 ชนิดย่อย:",
+    "rule_en": "A dvandva compound joins two or more nouns that would otherwise be connected by the copulative particle 'and'. There are three species: itaretara-dvandva, samāhāra-dvandva, and ekaśeṣa-dvandva.",
+    "subtypes": [
+      {
+        "id": "samasa.dvandva.itaretara",
+        "title_th": "อิตเรตรทวันทวะ (แจกรูปเป็นพหูพจน์)",
+        "title_en": "Itaretara-dvandva (declined in the dual or plural)",
+        "rule_th": "สมาชิกทุกตัวยังคงความหมายเฉพาะตน สมาสทั้งคำแจกรูปเป็นทวิพจน์ (ถ้า 2 สิ่ง) หรือพหูพจน์ (ถ้า 3+ สิ่ง) เพศตามสมาชิกตัวสุดท้าย",
+        "rule_en": "Each member keeps its own distinct meaning; the compound as a whole is declined in the dual (for two things) or the plural (for three or more), taking the gender of its final member.",
+        "examples": [
+          {
+            "compound": "rāmalakṣmaṇau",
+            "vigraha": "rāmaḥ ca lakṣmaṇaḥ ca",
+            "th": "พระรามและพระลักษมณ์ (ทวิพจน์)",
+            "en": "Rāma and Lakṣmaṇa (dual)"
+          },
+          {
+            "compound": "dharmārthakāmāḥ",
+            "vigraha": "dharmaḥ ca arthaḥ ca kāmaḥ ca",
+            "th": "ธรรม อรรถ และกาม (พหูพจน์)",
+            "en": "dharma, artha, and kāma (plural)"
+          }
+        ]
+      },
+      {
+        "id": "samasa.dvandva.samahara",
+        "title_th": "สมาหารทวันทวะ (รวมเป็นก้อน เอกพจน์นปุงสกลิงค์)",
+        "title_en": "Samāhāra-dvandva (collective aggregate, neuter singular)",
+        "rule_th": "สมาชิกทั้งหมดรวมเป็นกลุ่มเดียว สมาสลงรูปเป็นเอกพจน์นปุงสกลิงค์ (เพศกลาง) เสมอ ใช้เมื่อมองเป็นหมวดหมู่ ไม่เน้นตัวบุคคล",
+        "rule_en": "All the members are merged into a single aggregate; the compound is always singular and neuter, used when the members are viewed as forming one collective idea rather than as distinct individuals.",
+        "examples": [
+          {
+            "compound": "pāṇipādam",
+            "vigraha": "pāṇī ca pādau ca",
+            "th": "มือและเท้า (เป็นกลุ่ม)",
+            "en": "hands and feet (as a group)"
+          },
+          {
+            "compound": "ahorātram",
+            "vigraha": "ahaḥ ca rātriḥ ca",
+            "th": "กลางวันและกลางคืน (= หนึ่งวัน)",
+            "en": "day and night (as one unit, i.e. a full day)"
+          }
+        ]
+      },
+      {
+        "id": "samasa.dvandva.ekaśeṣa",
+        "title_th": "เอกเศษทวันทวะ (เหลือตัวเดียว)",
+        "title_en": "Ekaśeṣa-dvandva (only one form retained)",
+        "rule_th": "เมื่อสมาชิกทุกตัวเป็นคำเดียวกัน ให้เหลือแค่ตัวเดียวแล้วแจกรูปตามจำนวน",
+        "rule_en": "When all the members are identical in form, only one of them is retained, and it is declined according to the resulting number (dual, plural, etc.).",
+        "examples": [
+          {
+            "compound": "vṛkṣau",
+            "vigraha": "vṛkṣaḥ ca vṛkṣaḥ ca",
+            "th": "ต้นไม้สองต้น (= vṛkṣa ทวิพจน์)",
+            "en": "two trees (= vṛkṣa in the dual)"
+          }
+        ]
+      }
+    ],
+    "note_th": "ลำดับสมาชิกในทวันทวะมีกฎ: สระน้อยพยางค์ก่อนมากพยางค์ ชายก่อนหญิง สั้นก่อนยาว แต่บทกวีมักยืดหยุ่น",
+    "note_en": "The order of members in a dvandva follows fixed rules: a word ending in i or u is generally placed first (and a vowel-initial word ending in a takes precedence over even that rule); among words of equal length, the one with fewer syllables — or, if equal, more short syllables — comes first; and names of castes or of brothers are arranged by rank, from highest or eldest first. Poetic usage, however, often departs from these rules.",
+    "tags": [
+      "samasa",
+      "dvandva",
+      "copulative"
+    ]
+  },
+  {
+    "id": "samasa.tatpurusa",
+    "kale_ref": "§200-§217",
+    "title_th": "ตัตปุรุษะ — สมาสกำหนด (หัวอยู่ขวา)",
+    "title_en": "Tatpuruṣa: Determinative Compound",
+    "sutra": "tatpuruṣaḥ (A. 2.1.22)",
+    "rule_th": "สมาสที่บทต้นจำกัดความหมายของบทหลัง บทหลังเป็น 'หัว' (head) ของสมาส — เพศ พจน์ และวิภักติของสมาสทั้งคำตามบทหลัง เมื่อแยกสมาส บทต้นจะอยู่ในวิภักติใดวิภักติหนึ่ง (2-7) ซึ่งกำหนดชนิดย่อยของตัตปุรุษะ",
+    "rule_en": "A compound in which the first member limits the sense of the second; the second member is the head of the compound, and the gender, number, and case of the whole follow it. When a tatpuruṣa proper is dissolved, the first member stands in one of the oblique cases (accusative through locative), and which oblique case it takes determines its sub-variety.",
+    "subtypes": [
+      {
+        "case": 2,
+        "case_th": "ทุติยา (กรรม)",
+        "case_en": "Accusative",
+        "examples": [
+          {
+            "compound": "grāmagataḥ",
+            "vigraha": "grāmaṃ gataḥ",
+            "th": "ผู้ไปสู่หมู่บ้าน",
+            "en": "one who has gone to the village"
+          },
+          {
+            "compound": "sukhaprāptaḥ",
+            "vigraha": "sukhaṃ prāptaḥ",
+            "th": "ผู้ได้รับความสุข",
+            "en": "one who has obtained happiness"
+          }
+        ]
+      },
+      {
+        "case": 3,
+        "case_th": "ตติยา (กรณะ)",
+        "case_en": "Instrumental",
+        "examples": [
+          {
+            "compound": "ātmahatyā",
+            "vigraha": "ātmanā hatyā",
+            "th": "การฆ่าตัวเอง",
+            "en": "killing by/of oneself, suicide"
+          },
+          {
+            "compound": "devadattam",
+            "vigraha": "devena dattam",
+            "th": "สิ่งที่เทพประทาน",
+            "en": "that which is given by a god"
+          },
+          {
+            "compound": "dhanāḍhyaḥ",
+            "vigraha": "dhanena āḍhyaḥ",
+            "th": "ผู้ร่ำรวยด้วยทรัพย์",
+            "en": "rich in wealth (one who is wealthy by means of riches)"
+          }
+        ]
+      },
+      {
+        "case": 4,
+        "case_th": "จตุตถี (สัมปทาน)",
+        "case_en": "Dative",
+        "examples": [
+          {
+            "compound": "yūpadāru",
+            "vigraha": "yūpāya dāru",
+            "th": "ไม้สำหรับเสายัญ",
+            "en": "wood for a sacrificial post"
+          },
+          {
+            "compound": "dvijāgraḥ",
+            "vigraha": "dvijebhyaḥ agraḥ",
+            "th": "สิ่งที่ดีที่สุดสำหรับพราหมณ์",
+            "en": "the best (portion) for Brahmins"
+          }
+        ]
+      },
+      {
+        "case": 5,
+        "case_th": "ปัญจมี (อปาทาน)",
+        "case_en": "Ablative",
+        "examples": [
+          {
+            "compound": "svargapatanam",
+            "vigraha": "svargāt patanam",
+            "th": "การตกจากสวรรค์",
+            "en": "falling from heaven"
+          },
+          {
+            "compound": "corabhayam",
+            "vigraha": "corāt bhayam",
+            "th": "ความกลัวจากโจร",
+            "en": "fear of a thief"
+          }
+        ]
+      },
+      {
+        "case": 6,
+        "case_th": "ฉัฏฐี (สัมพันธ์)",
+        "case_en": "Genitive",
+        "note_th": "พบบ่อยที่สุด",
+        "note_en": "the most common type",
+        "examples": [
+          {
+            "compound": "rājaputraḥ",
+            "vigraha": "rājñaḥ putraḥ",
+            "th": "บุตรของพระราชา",
+            "en": "the king's son"
+          },
+          {
+            "compound": "gaṅgājalam",
+            "vigraha": "gaṅgāyāḥ jalam",
+            "th": "น้ำจากแม่น้ำคงคา",
+            "en": "water of the Ganges"
+          },
+          {
+            "compound": "indrasenaḥ",
+            "vigraha": "indrasya senā",
+            "th": "กองทัพของพระอินทร์",
+            "en": "Indra's army"
+          }
+        ]
+      },
+      {
+        "case": 7,
+        "case_th": "สัตตมี (อธิกรณ)",
+        "case_en": "Locative",
+        "examples": [
+          {
+            "compound": "vanapraveśaḥ",
+            "vigraha": "vane praveśaḥ",
+            "th": "การเข้าสู่ป่า",
+            "en": "entry into the forest"
+          },
+          {
+            "compound": "ākāśagamanam",
+            "vigraha": "ākāśe gamanam",
+            "th": "การเดินทางในท้องฟ้า",
+            "en": "going (travel) through the sky"
+          }
+        ]
+      }
+    ],
+    "note_th": "เคล็ดในการจำ: เมื่อเจอตัตปุรุษะ ให้ถามว่า 'บทต้นสัมพันธ์กับบทหลังแบบไหน?' — ถ้าเป็นกรรมของบทหลัง = ทุติยา, ถ้าเป็นเจ้าของ = ฉัฏฐี ฯลฯ",
+    "note_en": "A memory aid: when you meet a tatpuruṣa, ask 'what relation does the first member bear to the second?' — if it is the object acted upon, that's accusative; if it denotes possession, that's genitive; and so on.",
+    "tags": [
+      "samasa",
+      "tatpurusa",
+      "determinative",
+      "case-based"
+    ]
+  },
+  {
+    "id": "samasa.nan",
+    "kale_ref": "§218-§219",
+    "title_th": "นัญ-ตัตปุรุษะ — สมาสปฏิเสธ",
+    "title_en": "Nañ-Tatpuruṣa: Negative Compound",
+    "sutra": "nañ (A. 2.2.6)",
+    "rule_th": "อนิบาต na (ไม่) เปลี่ยนเป็น a ก่อนพยัญชนะ หรือ an ก่อนสระ แล้วรวมกับนามเพื่อปฏิเสธความหมาย",
+    "rule_en": "The negative particle na ('not') changes to a before a consonant and an before a vowel, and combines with a noun to negate its meaning.",
+    "formula_iast": "na + C... → a-C...; na + V... → an-V...",
+    "examples": [
+      {
+        "compound": "abrāhmaṇaḥ",
+        "vigraha": "na brāhmaṇaḥ",
+        "th": "ผู้ที่ไม่ใช่พราหมณ์",
+        "en": "one who is not a Brahmin"
+      },
+      {
+        "compound": "anarthaḥ",
+        "vigraha": "na arthaḥ",
+        "th": "สิ่งที่ไม่เป็นประโยชน์ / ภัย",
+        "en": "something useless, or a misfortune"
+      },
+      {
+        "compound": "asat",
+        "vigraha": "na sat",
+        "th": "สิ่งที่ไม่มี / ไม่ดี",
+        "en": "non-existent, or not good"
+      },
+      {
+        "compound": "avidyā",
+        "vigraha": "na vidyā",
+        "th": "อวิชชา ความไม่รู้",
+        "en": "ignorance (avidyā)"
+      }
+    ],
+    "note_th": "บางคำที่ดูเหมือนนัญ-ตัตปุรุษะอาจเป็นพหุวรีหิ: เช่น ananta อาจแปลว่า 'ไม่มีที่สุด' (นัญ-ตัตฯ) หรือ 'ผู้ที่ไม่มีที่สุด' (พหุวรีหิ ขยาย viṣṇu) — ต้องดูบริบท",
+    "note_en": "Some words that look like nañ-tatpuruṣa compounds are in fact bahuvrīhi — for example a word literally meaning 'not having an end' can be read either as a simple negative noun ('endlessness') or as a bahuvrīhi adjective ('one who is endless'), depending on what it modifies. Context decides which reading is intended; Kale himself notes that several of the negative compounds that keep their na unchanged are actually bahuvrīhi formations.",
+    "tags": [
+      "samasa",
+      "nan-tatpurusa",
+      "negative"
+    ]
+  },
+  {
+    "id": "samasa.karmadharaya",
+    "kale_ref": "§220-§230",
+    "title_th": "กรรมธารย — สมาสวิเศษณ์ (บทต้นขยายบทหลัง ในวิภักติเดียวกัน)",
+    "title_en": "Karmadhāraya: Appositional Compound",
+    "sutra": "samānādhikaraṇaḥ tatpuruṣaḥ karmadhārayaḥ (A. 1.2.42)",
+    "rule_th": "ตัตปุรุษะชนิดที่บทต้นและบทหลังอยู่ในวิภักติเดียวกัน (samānādhikaraṇa) เมื่อแยกสมาส — คือบทต้นเป็นคุณศัพท์ขยายบทหลัง หรือเป็นอุปมา (เปรียบเทียบ) กับบทหลัง",
+    "rule_en": "A tatpuruṣa in which the first and second members stand in the same case (samānādhikaraṇa) when the compound is dissolved — the first member is either an adjective qualifying the second, or a standard of comparison (upamāna) set against it.",
+    "subtypes": [
+      {
+        "id": "samasa.karmadharaya.adjective",
+        "title_th": "คุณศัพท์ + นาม",
+        "title_en": "Adjective + noun",
+        "examples": [
+          {
+            "compound": "nīlotpalam",
+            "vigraha": "nīlam utpalam",
+            "th": "บัวสีน้ำเงิน",
+            "en": "a blue lotus"
+          },
+          {
+            "compound": "mahārājaḥ",
+            "vigraha": "mahān rājaḥ",
+            "th": "พระมหาราชา",
+            "en": "a great king"
+          },
+          {
+            "compound": "priyasakhaḥ",
+            "vigraha": "priyaḥ sakhā",
+            "th": "เพื่อนรัก",
+            "en": "a dear friend"
+          }
+        ]
+      },
+      {
+        "id": "samasa.karmadharaya.upamana",
+        "title_th": "อุปมา (เปรียบเทียบ)",
+        "title_en": "Upamāna (standard of comparison)",
+        "rule_th": "บทต้นเป็นสิ่งที่ใช้เปรียบ (upamāna) บทหลังเป็นคุณสมบัติร่วม",
+        "rule_en": "The first member is the standard of comparison (upamāna); the second denotes the quality they share.",
+        "examples": [
+          {
+            "compound": "ghanaśyāmaḥ",
+            "vigraha": "ghana iva śyāmaḥ",
+            "th": "ดำเหมือนเมฆ",
+            "en": "dark as a cloud"
+          },
+          {
+            "compound": "mukhacandraḥ",
+            "vigraha": "mukham iva candraḥ / candraḥ iva mukham",
+            "th": "หน้าเหมือนจันทร์ / จันทร์เหมือนหน้า (อุปมา/รูปก)",
+            "en": "a moon-like face / a face-like moon (simile / metaphor)"
+          }
+        ]
+      },
+      {
+        "id": "samasa.karmadharaya.avadharana",
+        "title_th": "อวธารณา (เน้นความ 'คือ')",
+        "title_en": "Avadhāraṇā (emphatic 'is precisely')",
+        "examples": [
+          {
+            "compound": "vidyādhanam",
+            "vigraha": "vidyā eva dhanam",
+            "th": "ความรู้นั่นแหละคือทรัพย์",
+            "en": "knowledge alone is (true) wealth"
+          }
+        ]
+      }
+    ],
+    "note_th": "กรรมธารยแตกต่างจากตัตปุรุษะแท้ตรงที่: ตัตปุรุษะแท้แยกแล้วบทต้นอยู่วิภักติอื่น (เช่น ฉัฏฐี) แต่กรรมธารยแยกแล้วทั้งสองบทอยู่วิภักติเดียวกัน",
+    "note_en": "Karmadhāraya differs from tatpuruṣa proper in this: in tatpuruṣa proper, dissolving the compound puts the first member in some other (oblique) case, such as the genitive; in karmadhāraya, dissolving it leaves both members in the same case.",
+    "tags": [
+      "samasa",
+      "karmadharaya",
+      "appositional",
+      "adjective"
+    ]
+  },
+  {
+    "id": "samasa.dvigu",
+    "kale_ref": "§230-§231, §245",
+    "title_th": "ทฺวิคุ — กรรมธารยที่บทต้นเป็นตัวเลข",
+    "title_en": "Dvigu: Numeral Compound",
+    "sutra": "taddhisthasyāṃ dvigu (A. 2.1.52 etc.)",
+    "rule_th": "เมื่อบทต้นของกรรมธารยเป็นตัวเลข เรียกว่าทฺวิคุ สมาสลงรูปเป็นนปุงสกลิงค์เอกพจน์ (หรือสตรีลิงค์ เมื่อเป็นนาม)",
+    "rule_en": "When the first member of a karmadhāraya is a numeral, the compound is called dvigu. When it denotes an aggregate it is singular, and is generally neuter — though a dvigu ending in short a is usually feminine (denoting a group as a single feminine noun).",
+    "examples": [
+      {
+        "compound": "trilokaṃ / trilokī",
+        "vigraha": "trayāṇāṃ lokānāṃ samāhāraḥ",
+        "th": "สามโลกรวมกัน (ไตรโลก)",
+        "en": "the three worlds taken together"
+      },
+      {
+        "compound": "pañcagavam",
+        "vigraha": "pañcānāṃ gavāṃ samāhāraḥ",
+        "th": "กลุ่มวัวห้าตัว",
+        "en": "a group of five cows"
+      },
+      {
+        "compound": "saptapadī",
+        "vigraha": "saptānāṃ padānāṃ samāhāraḥ",
+        "th": "พิธีเจ็ดก้าว (ในงานแต่งงาน)",
+        "en": "the (bridal) rite of seven steps"
+      }
+    ],
+    "tags": [
+      "samasa",
+      "dvigu",
+      "numeral",
+      "karmadharaya"
+    ]
+  },
+  {
+    "id": "samasa.pradi_gati",
+    "kale_ref": "§232-§233",
+    "title_th": "ปราทิและคติ — สมาสบุพบท/นิบาต",
+    "title_en": "Prādi and Gati: Prepositional Compounds",
+    "rule_th": "ตัตปุรุษะยังมีอีกสองชนิดย่อยที่ Kale จัดไว้เป็นลำดับที่ (4) และ (5) ในหกชนิดย่อย (ดู samasa.tatpurusa) แต่มักถูกมองข้าม เพราะมีเนื้อหาแคบและเทคนิคสูง:",
+    "rule_en": "Tatpuruṣa has two further sub-varieties that Kale places as (4) and (5) of the six sub-varieties (see samasa.tatpurusa), though they are often overlooked because their content is narrow and highly technical:",
+    "subtypes": [
+      {
+        "id": "samasa.pradi_gati.pradi",
+        "title_th": "ปราทิ (Prādi) — บทต้นเป็นอุปสรรค",
+        "title_en": "Prādi — first member is a preverb (upasarga)",
+        "rule_th": "ตัตปุรุษะที่บทต้นเป็นอุปสรรค (upasarga) เรียกว่าปราทิ",
+        "rule_en": "A tatpuruṣa whose first member is a preverb (upasarga) is called prādi.",
+        "examples": [
+          {
+            "compound": "prācāryaḥ",
+            "vigraha": "prāgataḥ ācāryaḥ",
+            "th": "อาจารย์ผู้เป็นเลิศ",
+            "en": "an eminent teacher"
+          },
+          {
+            "compound": "atirathaḥ",
+            "vigraha": "atikrānto rathaṃ (rathinaṃ vā)",
+            "th": "นักรบบนราชรถผู้ไม่มีคู่ต่อกร",
+            "en": "a chariot-warrior who has no rival or equal"
+          },
+          {
+            "compound": "abhikokilaḥ",
+            "vigraha": "abhirucitaḥ kokilayā",
+            "th": "ผู้ถูกดึงดูดใจโดยนกกาเหว่า",
+            "en": "one attracted by the cuckoo"
+          },
+          {
+            "compound": "niṣkauśāmbiḥ",
+            "vigraha": "niṣkrāntaḥ kauśāmbyāḥ",
+            "th": "ผู้ออกจากเมืองเกาศามพี",
+            "en": "one who has gone out of (departed from) Kauśāmbī"
+          }
+        ],
+        "note_th": "สมาสที่มีอุปสรรคชนิด กรฺมปฺรวจนีย (บุพบทที่กำกับวิภักติ) ห้ามทำเป็นปราทิ เช่น ทูเร ปฺรติ ห้ามรวมเป็นสมาส",
+        "note_en": "A compound with a preposition of the karmapravacanīya type (one that governs a case rather than serving as a simple preverb) is not permitted as a prādi compound."
+      },
+      {
+        "id": "samasa.pradi_gati.gati",
+        "title_th": "คติ (Gati) — นิบาตบางคำ + กริยาสมภิหาร (กฺฤตฺวา)",
+        "title_en": "Gati — certain particles + gerund (kṛtvā/tvā)",
+        "rule_th": "สมาสของนิบาตกลุ่มหนึ่ง (ūrī, urarī, vaṣaṭ, svāhā, svadhā, prādur, āvis, śrat และคำว่า kārikā) กับกริยาวิเศษณ์ที่ลงท้าย -tvā/-ya เรียกว่าคติ",
+        "rule_en": "A compound of a fixed set of particles (ūrī, urarī, vaṣaṭ, svāhā, svadhā, prādur, āvis, śrat, and the word kārikā) with a verbal indeclinable (gerund) ending in -tvā or -ya is called gati.",
+        "examples": [
+          {
+            "compound": "ūrīkṛtya",
+            "vigraha": "ūrī + kṛtya",
+            "th": "หลังจากยอมรับแล้ว",
+            "en": "having accepted"
+          },
+          {
+            "compound": "vaṣaṭkṛtya",
+            "vigraha": "vaṣaṭ + kṛtya",
+            "th": "หลังจากเปล่งวาจาว่า vaṣaṭ แล้ว",
+            "en": "having uttered the word vaṣaṭ"
+          },
+          {
+            "compound": "prādurbhūya",
+            "vigraha": "prāduḥ + bhūya",
+            "th": "หลังจากปรากฏขึ้นแล้ว",
+            "en": "having appeared, having become manifest"
+          }
+        ]
+      }
+    ],
+    "note_th": "Kale เขียนไว้ชัดว่าตัตปุรุษะแบ่งเป็นหกชนิด และ (4)(5) ปราทิ/คติ ก็เป็นสองในหกนั้น แต่เนื้อหาเทคนิคเฉพาะทางมาก ผู้เรียนทั่วไปอาจข้ามได้ ให้จำแค่ว่ามีอยู่จริงในไวยากรณ์",
+    "note_en": "Kale states explicitly that tatpuruṣa has six varieties, and that prādi and gati are (4) and (5) of the six; but their content is highly specialised and technical, so general learners may skip the details — it is enough to remember that these two sub-varieties exist in the grammar.",
+    "tags": [
+      "samasa",
+      "pradi",
+      "gati",
+      "tatpurusa",
+      "prepositional"
+    ]
+  },
+  {
+    "id": "samasa.upapada",
+    "kale_ref": "§235-§237",
+    "title_th": "อุปปท — สมาสกับนามจากธาตุ (กฤทันต์)",
+    "title_en": "Upapada: Verbal-Noun Compound",
+    "rule_th": "เมื่อบทหลังของตัตปุรุษะเป็นนามที่มาจากธาตุ (กฤทันต์) และปัจจัยที่ใช้สร้างนามนั้นจำเป็นต้องมีบทต้นนำอยู่ เรียกว่าอุปปทตัตปุรุษะ",
+    "rule_en": "When the second member of a tatpuruṣa is a noun derived from a verbal root (a kṛt formation) that takes its particular kṛt affix only because the first member is present, the compound is called an upapada-tatpuruṣa.",
+    "examples": [
+      {
+        "compound": "kumbhakāraḥ",
+        "vigraha": "kumbhaṃ karoti iti kumbhakāraḥ",
+        "th": "ช่างปั้นหม้อ (ผู้ที่ทำหม้อ)",
+        "en": "a potter (one who makes pots)"
+      },
+      {
+        "compound": "jalacara",
+        "vigraha": "jale carati iti jalacara",
+        "th": "สัตว์น้ำ (ผู้ที่เที่ยวไปในน้ำ)",
+        "en": "an aquatic creature (one that moves about in water)"
+      },
+      {
+        "compound": "kṣetrajña",
+        "vigraha": "kṣetraṃ jānāti iti kṣetrajña",
+        "th": "ผู้รู้สนาม (= อาตมัน)",
+        "en": "the knower of the field (= the self, ātman)"
+      }
+    ],
+    "note_th": "อุปปทสมาสต่างจากตัตปุรุษะธรรมดาตรงที่: บทหลังเป็นรูปธาตุ (verbal noun) ที่ต้องการบทต้นเป็น argument ทางไวยากรณ์ — มันเป็น 'คำกริยาที่แปลงร่างเป็นนาม' ไม่ใช่นามธรรมดา",
+    "note_en": "Upapada compounds differ from an ordinary tatpuruṣa in that the second member is a verbal-noun form that grammatically requires the first member as its argument — it is a verb-form turned into a noun, not an ordinary noun; if the second member can stand as an independently formed noun, the compound is not upapada.",
+    "tags": [
+      "samasa",
+      "upapada",
+      "krt",
+      "verbal-noun"
+    ]
+  },
+  {
+    "id": "samasa.bahuvrihi",
+    "kale_ref": "§246-§267",
+    "title_th": "พหุวรีหิ — สมาสที่ขยายสิ่งอื่นนอกตัวเอง",
+    "title_en": "Bahuvrīhi: Possessive/Attributive Compound",
+    "sutra": "anekam anya-padārthe (A. 2.2.24)",
+    "rule_th": "สมาสที่ทั้งสองบทรวมกันไม่ได้หมายถึงตัวมันเอง แต่ใช้ขยายสิ่งอื่นที่อยู่นอกสมาส — เสมือนคุณศัพท์ที่บอกว่า 'ผู้ที่มี...' หรือ 'ผู้ที่เป็น...' เพศและพจน์ของพหุวรีหิตามสิ่งที่ถูกขยาย ไม่ตามบทหลังของสมาส",
+    "rule_en": "A compound whose members, taken together, do not denote themselves but qualify something else outside the compound — functioning like an adjective meaning 'one who has...' or 'one who is characterised by...'. A bahuvrīhi takes the gender and number of whatever it qualifies, not of its own final member.",
+    "examples": [
+      {
+        "compound": "mahābāhuḥ",
+        "vigraha": "mahān bāhuḥ yasya saḥ",
+        "th": "ผู้ที่มีแขนใหญ่ (ขยายบุคคล ไม่ใช่ 'แขนใหญ่' เฉยๆ)",
+        "en": "one who has mighty arms (qualifies a person, not simply 'a mighty arm')"
+      },
+      {
+        "compound": "pītāmbaraḥ",
+        "vigraha": "pītam ambaram yasya saḥ",
+        "th": "ผู้สวมผ้าเหลือง (= พระวิษณุ)",
+        "en": "one who wears a yellow garment (= Viṣṇu)"
+      },
+      {
+        "compound": "caturbhujaḥ",
+        "vigraha": "catvāri bhujāni yasya saḥ",
+        "th": "ผู้มีสี่แขน (= พระวิษณุ)",
+        "en": "one who has four arms (= Viṣṇu)"
+      },
+      {
+        "compound": "nīlakaṇṭhaḥ",
+        "vigraha": "nīlaḥ kaṇṭhaḥ yasya saḥ",
+        "th": "ผู้มีคอสีน้ำเงิน (= พระศิวะ)",
+        "en": "one whose throat is blue (= Śiva)"
+      },
+      {
+        "compound": "daśarathaḥ",
+        "vigraha": "daśa rathāḥ yasya saḥ",
+        "th": "ผู้มีรถสิบคัน (นามบุคคล)",
+        "en": "one who has ten chariots (a proper name)"
+      },
+      {
+        "compound": "bahuvrīhiḥ",
+        "vigraha": "bahavaḥ vrīhayaḥ yasya saḥ",
+        "th": "ผู้มีข้าวมาก (ชื่อสมาสประเภทนี้ก็เป็นตัวอย่างของตัวมันเอง!)",
+        "en": "one who has much rice (the class-name is itself an example of the class it names!)"
+      }
+    ],
+    "how_to_identify_th": "กุญแจสำคัญ: ถ้าสมาสทั้งคำทำหน้าที่เป็นคุณศัพท์ขยายอะไรบางอย่างที่อยู่ข้างนอก — เป็นพหุวรีหิ เปรียบเทียบ: nīlakaṇṭhaḥ = 'คอน้ำเงิน' (กรรมธารย) vs 'ผู้มีคอน้ำเงิน' (พหุวรีหิ) — รูปเหมือนกัน ความหมายต่างกันตามบริบท",
+    "how_to_identify_en": "Key test: if the whole compound functions as an adjective qualifying something outside itself, it is bahuvrīhi. Compare: nīlakaṇṭhaḥ = 'a blue throat' (karmadhāraya) vs. 'one whose throat is blue' (bahuvrīhi) — the form is identical; only the context distinguishes the meaning.",
+    "note_th": "พหุวรีหิเป็นสมาสที่ยากที่สุดสำหรับผู้เรียนต่างชาติ เพราะความหมายอยู่นอกตัวสมาส — ต้องอาศัยบริบท เทียบภาษาอังกฤษ: 'blue-eyed' (ผู้มีตาสีฟ้า) เป็นพหุวรีหิ ไม่ได้หมายถึง 'ตาสีฟ้า' แต่หมายถึง 'คน/สัตว์ที่มีตาสีฟ้า'",
+    "note_en": "Bahuvrīhi is the type of compound that foreign learners typically find hardest, because its meaning lies outside the compound itself and must be inferred from context. Compare English: 'blue-eyed' is a bahuvrīhi-like formation — it does not mean 'blue eyes' but 'a person or animal that has blue eyes'.",
+    "tags": [
+      "samasa",
+      "bahuvrihi",
+      "possessive",
+      "attributive",
+      "important"
+    ]
+  },
+  {
+    "id": "samasa.avyayibhava",
+    "kale_ref": "§268-§279",
+    "title_th": "อัพยยีภาวะ — สมาสกริยาวิเศษณ์",
+    "title_en": "Avyayībhāva: Adverbial Compound",
+    "sutra": "avyayībhāvaḥ (A. 2.1.5)",
+    "rule_th": "สมาสที่บทต้นเป็นอนิบาต (avyaya, คำไม่ผันแปร เช่น อุปสรรค) และทั้งสมาสทำหน้าที่เป็นอัพยยะ (กริยาวิเศษณ์) — ลงรูปเป็นนปุงสกลิงค์เอกพจน์ทุติยา (acc. sg. neut.) เสมอ หัวอยู่ซ้าย (ต่างจากตัตปุรุษะที่หัวอยู่ขวา)",
+    "rule_en": "A compound whose first member is, in most cases, an indeclinable (avyaya — a preposition or adverb) and whose second member is a noun; the whole is treated like the nominative (= accusative) singular neuter and, once so formed, is itself indeclinable. Avyayībhāva is the one type of compound that is left-headed — the indeclinable first member, not the final noun, governs the compound's meaning — unlike tatpuruṣa, karmadhāraya, and bahuvrīhi, which are all right-headed.",
+    "examples": [
+      {
+        "compound": "upakṛṣṇam",
+        "vigraha": "kṛṣṇasya samīpe",
+        "th": "ใกล้พระกฤษณะ",
+        "en": "near Kṛṣṇa"
+      },
+      {
+        "compound": "anuratham",
+        "vigraha": "rathasya paścāt",
+        "th": "ตามหลังรถ",
+        "en": "behind the chariot"
+      },
+      {
+        "compound": "pratyagnim",
+        "vigraha": "agnim agnim prati",
+        "th": "ทุกกองไฟ",
+        "en": "at/towards every fire (one fire after another)"
+      },
+      {
+        "compound": "nirjalam",
+        "vigraha": "jalasya abhāvaḥ",
+        "th": "ปราศจากน้ำ",
+        "en": "without water, waterless"
+      },
+      {
+        "compound": "yathāśakti",
+        "vigraha": "śaktiṃ anatikramya",
+        "th": "ตามกำลัง",
+        "en": "according to one's ability/power"
+      }
+    ],
+    "note_th": "สังเกตว่าอัพยยีภาวะเป็นสมาสประเภทเดียวที่ 'หัวอยู่ซ้าย' (left-headed) — อุปสรรค/อนิบาตบทต้นกำหนดความหมายหลัก ส่วนตัตปุรุษะ กรรมธารย และพหุวรีหิ ล้วนหัวอยู่ขวา",
+    "note_en": "Note that avyayībhāva is the one compound type that is 'left-headed' — the preverb/indeclinable first member carries the compound's main sense — whereas tatpuruṣa, karmadhāraya, and bahuvrīhi are all right-headed.",
+    "tags": [
+      "samasa",
+      "avyayibhava",
+      "adverbial",
+      "indeclinable"
+    ]
+  },
+  {
+    "id": "samasa.general_rules",
+    "kale_ref": "§180, §242, §280-§304",
+    "title_th": "กฎทั่วไปของสมาส",
+    "title_en": "General Rules for All Compounds",
+    "rule_th": "กฎที่ใช้กับสมาสทุกประเภท:",
+    "rule_en": "Rules that apply to every type of compound:",
+    "rules": [
+      {
+        "rule_th": "เพศของสมาส: ตัตปุรุษะและกรรมธารยตามเพศของบทหลัง; พหุวรีหิตามเพศของสิ่งที่ถูกขยาย; อัพยยีภาวะเป็นนปุงสกลิงค์เสมอ; ทวันทวะสมาหารเป็นนปุงสกลิงค์ ทวันทวะอิตเรตรตามบทสุดท้าย",
+        "rule_en": "Gender of the whole compound: tatpuruṣa and karmadhāraya follow the gender of the final member; bahuvrīhi takes the gender of whatever it qualifies (not of its own final member); avyayībhāva is always neuter; samāhāra-dvandva is always neuter; itaretara-dvandva follows the gender of its last member.",
+        "id": "gender"
+      },
+      {
+        "rule_th": "mahant → mahā เป็นบทต้นของกรรมธารยหรือพหุวรีหิ",
+        "rule_en": "mahant changes to mahā when it stands as the first member of a karmadhāraya or a bahuvrīhi compound.",
+        "example": {
+          "compound": "mahādevaḥ",
+          "vigraha": "mahān devaḥ",
+          "th": "พระมหาเทพ",
+          "en": "the great god"
+        },
+        "id": "mahant"
+      },
+      {
+        "rule_th": "สมาสสองชั้น: สมาสหนึ่งอาจเป็นสมาชิกของสมาสอีกตัว ทำให้เกิดสมาสยาว — ในกาวยะ (วรรณคดี) มักพบสมาสยาวมากเป็นแถบเดียว",
+        "rule_en": "Nested compounds: a compound may itself become a member of a further compound, producing longer compounds — in kāvya (literary poetry), very long compounds strung together this way are common.",
+        "example": {
+          "compound": "rājaputravadhaḥ",
+          "th": "การฆ่าบุตรพระราชา (สมาสซ้อน: rājaputra + vadha)",
+          "en": "the killing of the king's son (a nested compound: rājaputra + vadha)"
+        },
+        "id": "nesting"
+      }
+    ],
+    "tags": [
+      "samasa",
+      "general",
+      "gender",
+      "rules"
+    ]
+  }
+]

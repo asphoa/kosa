@@ -9,15 +9,13 @@
 
   <div class="sp-grid">
     {% for x in lessons %}
-    <a class="sp-item" href="{{ url_for('spoken.lesson', uid=x.uid) }}">L{{ x.lesson }}</a>
+    <a class="sp-item content-card" href="{{ url_for('spoken.lesson', uid=x.uid) }}">L{{ x.lesson }}</a>
     {% endfor %}
   </div>
 </div>
 
 <style>
 .sp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:.5rem;margin-top:1.2rem}
-.sp-item{display:block;text-align:center;padding:.55rem 0;border:1px solid #E2D7C0;border-radius:.5rem;
-  background:linear-gradient(180deg,#FFFDF7,#FBF6EB);color:#2E2A23;text-decoration:none;font-size:.92rem}
-.sp-item:hover{border-color:#C9B896;box-shadow:0 1px 6px rgba(110,43,43,.06)}
+.sp-item{text-align:center;padding:.55rem 0;border-radius:.5rem;font-size:.92rem}
 </style>
 {% endblock %}

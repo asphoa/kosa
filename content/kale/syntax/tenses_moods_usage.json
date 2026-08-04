@@ -1,0 +1,133 @@
+[
+  {
+    "id": "tenses.historical_present",
+    "kale_ref": "§919(c)",
+    "title_th": "ปัจจุบันกาล (ลฏ) ใช้แทนอดีตกาลในการเล่าเรื่อง (historical present)",
+    "title_en": "Present Tense Used for Past Time in Narration",
+    "rule_th": "ในการเล่าเรื่อง (narration) ลฏ (ปัจจุบันกาล) มักถูกใช้แทนอดีตกาล เพื่อทำให้เหตุการณ์ในอดีตดูมีชีวิตชีวาราวกับกำลังเกิดขึ้นต่อหน้า ซึ่งตรงกับปรากฏการณ์ 'historical present' ในหลายภาษา",
+    "rule_en": "In narration, the present tense (laṭ) is often used in place of the past, lending vividness to past events as though they were happening before the audience's eyes — a phenomenon comparable to the 'historical present' found in many languages.",
+    "examples": [
+      {
+        "iast": "gṛdhro brūte kastvam",
+        "th": "แร้งกล่าวว่า 'เจ้าคือใคร?' (brūte เป็นปัจจุบันกาล แต่บริบทคือการเล่าเรื่องในอดีต)",
+        "en": "The vulture says, 'Who are you?' (brūte is present tense, though the narrative context is past)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "tenses",
+      "present",
+      "historical-present",
+      "narration"
+    ]
+  },
+  {
+    "id": "tenses.perfect_vs_aorist",
+    "kale_ref": "§925, §929-930",
+    "title_th": "ลิฏ (สมบูรณ์กาล) กับ ลุง (อดีตกาลไม่กำหนดเวลา): การแบ่งหน้าที่",
+    "title_en": "Division of Labor between the Perfect and the Aorist",
+    "rule_th": "เดิมทีภาษาสันสกฤตมีกาลอดีตสามแบบที่มีความหมายต่างกันชัดเจน คือ ลง (Imperfect), ลิฏ (Perfect), และ ลุง (Aorist) แต่เมื่อสันสกฤตเลิกเป็นภาษาพูด ความแตกต่างที่ชัดเจนนี้ก็เลือนไป นักเขียนจึงเริ่มใช้ทั้งสามกาลนี้ปะปนกัน แม้กระนั้นยังคงมีแนวโน้มเดิมหลงเหลืออยู่บ้าง: ลิฏ มักใช้แสดงเหตุการณ์ในอดีตอันไกลโพ้นที่ผู้พูดไม่ได้ประสบด้วยตนเอง (เหมาะกับการเล่าตำนาน/ประวัติศาสตร์) ส่วน ลุง แสดงอดีตกาลอย่างไม่เจาะจงช่วงเวลา หรือเหตุการณ์ที่เพิ่งเกิดขึ้นในวันเดียวกัน",
+    "rule_en": "Sanskrit originally possessed three distinct past tenses with clearly differentiated senses: the imperfect (laṅ), the perfect (liṭ), and the aorist (luṅ). After Sanskrit ceased to be a spoken language, these distinctions blurred, and writers began to use the three tenses interchangeably. Even so, a residual tendency survives: the perfect tends to denote a remote past event not witnessed by the speaker (fitting for narrating legend or history), while the aorist denotes past time without reference to any particular period, or an event that occurred earlier the same day.",
+    "examples": [
+      {
+        "iast": "tāṃ tāṭakākhyāṃ nijaghāna rāmaḥ",
+        "th": "พระรามได้สังหารนางที่ชื่อตาฏกานั้น (ลิฏ — เหตุการณ์ในตำนานอันไกลโพ้น, ต้นฉบับ §929, PDF p.534)",
+        "en": "Rāma slew her who was called Tāṭakā. (perfect tense — a remote, legendary event)"
+      },
+      {
+        "iast": "abhūd vṛṣṭir adya",
+        "th": "วันนี้ฝนตกแล้ว (ลุง — abhūt 'เกิดขึ้นแล้ว' + vṛṣṭiḥ 'ฝน' + adya 'วันนี้', ต้นฉบับ §930, PDF p.535)",
+        "en": "It rained today. (aorist — abhūt 'occurred' + vṛṣṭiḥ 'rain' + adya 'today')"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "tenses",
+      "perfect",
+      "aorist",
+      "narration"
+    ]
+  },
+  {
+    "id": "tenses.future_doubt_courtesy",
+    "kale_ref": "§938, §942(a)",
+    "title_th": "อนาคตกาล (ลฤฏ) ใช้แสดงความสงสัย/คาดเดา หรือคำสั่งอย่างสุภาพ",
+    "title_en": "Simple Future Used to Express Doubt/Conjecture or as a Courteous Command",
+    "rule_th": "ลฤฏ (อนาคตกาลธรรมดา) นอกจากแสดงเหตุการณ์ในอนาคตแล้ว ยังใช้แสดงความสงสัยหรือการคาดเดา โดยเฉพาะเมื่อมีนิบาต อุต หรือ อปิ ที่แสดงความสงสัยกำกับอยู่ นอกจากนี้ยังใช้เป็นวิธีสั่งอย่างสุภาพ (แทนการออกคำสั่งตรงๆ ด้วยรูปบังคับ)",
+    "rule_en": "Besides denoting future events, the simple future (lṛṭ) is also used to express doubt or conjecture — especially when accompanied by particles such as uta or api marking doubt — and it is also used as a courteous way of giving a command, in place of a direct imperative.",
+    "examples": [
+      {
+        "iast": "uta daṇḍaḥ patiṣyati",
+        "th": "ไม้เท้าจะตกลงมาไหมหนอ (แสดงความสงสัย/คาดเดา)",
+        "en": "Will the stick fall, I wonder? (expresses doubt or conjecture)"
+      },
+      {
+        "iast": "paścāt saraḥ prati gamiṣyasi",
+        "th": "แล้วท่านจะไปยังสระน้ำนะ (ความหมายแท้จริงคือคำสั่งอย่างสุภาพ 'เชิญไปยังสระน้ำ')",
+        "en": "Then you will go to the lake. (in effect a courteous command: 'please go to the lake')"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "tenses",
+      "future",
+      "doubt",
+      "courtesy"
+    ]
+  },
+  {
+    "id": "tenses.potential_polite_command",
+    "kale_ref": "§950",
+    "title_th": "ลิง (วิธิลิงฺ, กริยาแสดงความเป็นไปได้) ใช้แสดงคำสั่งอย่างสุภาพและกฎเกณฑ์ทั่วไป",
+    "title_en": "Potential Mood (liṅ) for Polite Command and General Precept",
+    "rule_th": "ลิง (potential mood) นอกจากแสดงความเป็นไปได้แล้ว ยังใช้แสดงคำสั่ง คำเชื้อเชิญ หรือคำแนะนำอย่างสุภาพ (แทนการใช้ โลฏ ซึ่งฟังดูห้วนกว่า) และใช้แสดงกฎเกณฑ์ทั่วไปหรือหลักปฏิบัติที่พึงกระทำโดยทั่วไป (สอดคล้องกับ 'ควรจะ, พึง' ในภาษาไทย)",
+    "rule_en": "The potential mood (liṅ) is used not only to express possibility, but also to give a polite command, invitation, or piece of advice — in place of the more abrupt imperative (loṭ) — and to state a general rule or precept.",
+    "examples": [
+      {
+        "iast": "yajeta",
+        "th": "พึงประกอบพิธีบูชายัญ (แสดงหลักปฏิบัติทั่วไป ไม่เจาะจงบุคคล)",
+        "en": "One should perform a sacrifice. (states a general precept, with no particular person in view)"
+      },
+      {
+        "iast": "iha bhavān bhuñjīta",
+        "th": "ขอเชิญท่านรับประทานอาหารที่นี่เถิด (ลิง แสดงคำเชื้อเชิญอย่างสุภาพ แทนการสั่งตรงๆ)",
+        "en": "Please take your meal here, sir. (the potential mood expresses a courteous invitation)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "tenses",
+      "potential",
+      "lin",
+      "polite-command",
+      "general-rule"
+    ]
+  },
+  {
+    "id": "tenses.imperative_first_person",
+    "kale_ref": "§943(c)",
+    "title_th": "โลฏ (คำสั่ง) บุรุษที่หนึ่ง แสดงการชักชวน/ถามความเห็นตนเอง",
+    "title_en": "Imperative (loṭ) in the First Person Expressing Self-Exhortation",
+    "rule_th": "โลฏ (imperative mood) เมื่อผันในบุรุษที่หนึ่ง ไม่ได้แสดงคำสั่งต่อผู้อื่น แต่แสดงคำถามที่ผู้พูดถามตนเองว่าควรทำอย่างไร หรือแสดงความจำเป็น/การชักชวนตนเองให้ลงมือทำ ตรงกับ 'ข้าพเจ้าควรจะ...' หรือ 'เอาล่ะ ข้าพเจ้าจะ...' ในภาษาไทย",
+    "rule_en": "The imperative (loṭ), when inflected in the first person, does not issue a command to someone else; instead it expresses a question the speaker asks about their own right course of action, or a felt necessity or self-exhortation to act.",
+    "examples": [
+      {
+        "iast": "kiṃ karavāṇi te",
+        "th": "ข้าพเจ้าควรทำอะไรเพื่อท่าน (ถามความเห็นตนเอง)",
+        "en": "What should I do for you? (the speaker questions their own course of action)"
+      },
+      {
+        "iast": "adhunāhaṃ gacchāni",
+        "th": "เอาล่ะ บัดนี้ข้าพเจ้าจะต้องไปแล้ว (แสดงความจำเป็นที่ผู้พูดกำหนดขึ้นเอง)",
+        "en": "Well then, I must go now. (expresses a necessity the speaker has resolved upon)"
+      }
+    ],
+    "tags": [
+      "syntax",
+      "tenses",
+      "imperative",
+      "lot",
+      "first-person"
+    ]
+  }
+]

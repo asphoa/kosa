@@ -66,7 +66,7 @@ async function doSearch(ev){
     const f = document.getElementById('nofilter').checked ? 'none' : 'default';
     const r = await fetch(`/api/semantic-search?q=${encodeURIComponent(q)}&filter=${f}`);
     const data = await r.json();
-    if(data.error){ document.getElementById('status').textContent = data.error; }
+    if(data.error){ document.getElementById('status').textContent = '{{ t("search_err") }}'; }
     else render(data);
   }catch(e){
     document.getElementById('status').textContent = '{{ t("search_err") }}';

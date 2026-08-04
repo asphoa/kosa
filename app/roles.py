@@ -9,14 +9,47 @@
 2. `access.enforce()` 受 `CORPUS_CONTENT_GATING` 開關管，而生產機 `corpus.env`
    裏根本沒設這個變量 → 守衛第一行直接 return，一個請求都不攔。
 
-**根因是「把權限當成註冊流程能寫進資料庫的一個旗標」。** 因此本模塊立下鐵律：
+**根因不是「資料庫裏有這個欄位」，而是「一條不受信任的寫入路徑能寫這個欄位」。**
+當年 `full_access` 危險，危險在自助註冊（任何陌生人、無驗證）能把它寫成 1；
+不在於它是一列。分清這件事，下面 2026-08-03 的改動才讀得懂。
 
-    權限一律按需從配置計算，絕不讀 users 表的 is_admin / full_access 欄位。
+    **站務權限**（誰是 admin）一律按需從配置計算，絕不讀 users 表的 is_admin 欄位。
 
-`users.is_admin` / `users.full_access` 兩列**保留但已失效**（不做 migration，
-避免無謂風險）；任何代碼路徑——包括註冊、後台面板、將來新寫的功能——再怎麼往這兩列
-寫值，都不可能提權。要給誰 admin，只有一條路：改 `/opt/corpus/corpus.env` 的
-`CORPUS_ADMINS`，重啓 corpus-site。
+`users.is_admin` 這一列**永久失效**：任何代碼路徑——包括註冊、後台面板、將來新寫的
+功能——再怎麼往它寫值，都不可能拿到 admin。要給誰 admin，只有一條路：改
+`/opt/corpus/corpus.env` 的 `CORPUS_ADMINS`，重啓 corpus-site。
+
+2026-08-03：`full_access` 重新啓用為「**內容**授權」（讀這段再改 has_restricted_access）
+------------------------------------------------
+需求：把在版權內容開放給某位老師，但**不能**順帶給他站務能力。白名單做不到——
+`CORPUS_ADMINS` 是全有全無，進了名單就同時拿到 /admin、用戶管理、群發訊息。
+worker 專案分權也不合用：那是「幾項」，這裏要的是「全部受限內容」。
+
+故 `users.full_access` 恢復為一個**逐用戶的內容授權旗標**，且僅此而已：
+
+  能開什麼 → 版權硬鎖那一層（受限詞典／整書／資料檔）恒可見，等同 admin 的內容視野；
+              2026-08-03 晚起也包含 `/refs` 參考書語義檢索——那是**板塊級**的在版權
+              內容（Mayrhofer/Salomon/Renou 的正文片段），同屬「內容」而非站務。
+  開不到什麼 → `/admin`、`/reports/content`、用戶管理、邀請碼、群發訊息
+              全部仍走 `is_admin()`，一個字節都沒放寬（見 `_admin_gate`）。
+
+**為什麼這次安全（與 2026-08-01 的差別，逐條對照）：**
+
+  ①**寫入路徑**：當年是 `views_auth.register()`——匿名、開放註冊、無郵箱驗證。
+    現在全站只有一條寫入路徑：`views_admin.toggle_access`，掛 `@admin_required`。
+    註冊仍顯式寫 `full_access=0`（見 views_auth.py），且是唯一的 create_user 調用方。
+  ②**授權範圍**：當年 `is_full()` 一旗標通吃，等於站長權限。現在這個旗標只影響
+    內容可見性，站務面完全不通——即使旗標被誤寫，最壞後果是多看到內容，
+    不是拿到後台。
+  ③**歷史髒數據**：舊庫裏 `full_access=1` 的行有兩批來源（註冊寫死、以及
+    migrate() 曾把既有帳號一律 grandfather 成 1），全都不是任何人有意授的權。
+    重新啓用讀取的同時，`db.migrate()` 用 `PRAGMA user_version` 做了一次性清零，
+    並刪掉了那條 grandfather 語句。**若沒有這一步，本次改動等於當場給三個舊測試
+    帳號開放全部在版權內容**——這是本輪最容易漏的一環。
+
+⚠ 因此 `has_restricted_access()` 讀 `full_access` 是**刻意**的，不是舊 bug 復發。
+若將來要新增任何能寫這一列的路徑，先問一句：那條路徑的調用者是誰驗過身的？
+答不上來就別加。
 
 角色定義
 ------------------------------------------------
@@ -24,12 +57,18 @@
   「誰是 admin」的任免權。**任何人（含 admin）都不能修改／停用／刪除 creator 帳戶**，
   這是防鎖死的安全閥（見 `views_admin.py` 的 `_guard_creator`）。
 - **admin**：creator ∪ `CORPUS_ADMINS` 白名單（逗號分隔的 username 或 email，
-  大小寫不敏感）。能看**全部**受限內容，`/reports`、`/refs` 也是這一層。
+  大小寫不敏感）。能看**全部**受限內容，`/reports` 站務報表也是這一層。
+- **grantee**（2026-08-03 新增，不是新角色、是掛在 student/worker 上的一個旗標）：
+  後台被管理員按下「給完整」的帳號。內容視野等同 admin（含 `/refs`），
+  站務能力等同 student。
+  給／收＝`/admin` 裏那顆按鈕（寫 `users.full_access`），不必改 env、不必重啓。
 - **worker**（2026-08-01 第四輪新增）：`CORPUS_PROJECTS` 裏某個專案的成員。
   **不是 admin 的子集**，是介於 admin 與 student 之間、範圍受限的一層：
   只看得到「他所屬專案 ∩ 該項目 `projects` 標籤」有交集的那幾項受限內容，
   其餘受限內容與 student 一樣 404；也**拿不到** admin 的站務能力
-  （`/admin`、`/reports/content`、`/refs` 全走 `is_admin()`，worker 一律 404）。
+  （`/admin`、`/reports/content` 走 `is_admin()`，worker 一律 404）。
+  `/refs` 對 worker 同樣 404，但理由不同：那是板塊級的內容鎖，一次檢索跨十本書、
+  沒有 slug 可供逐項判斷，專案分權在那裏無從施力（見 `restricted_content_only`）。
   換句話說：worker ＝ student ＋ 他那幾項。
 - **student**：其餘所有登錄帳號（含現有的 `khan`）。看不到受限內容。
 - **anon**：未登錄。等同 student，另受各路由自身的 `login_required` 管。
@@ -45,11 +84,15 @@ worker 的兩把鑰匙（缺一不可，故意分兩處）
 **本輪交付的是空機制**：`inventory.py` 裏沒有任何一項填了 `projects`，
 `CORPUS_PROJECTS` 也沒設 → 判斷恒為空交集，行為與加這套之前逐字節一致。
 
-兩個 admin 裝飾器怎麼選
+三個裝飾器怎麼選（前兩個判 is_admin＝站務，第三個判 has_restricted_access＝內容）
 ------------------------------------------------
 - `admin_required`：站務頁（/admin）。匿名 → 跳登錄頁，student → 404。
-- `admin_only`：受版權管制的頁（/refs、/reports/content）。**匿名也 404**，
-  不泄露路徑存在性。
+- `admin_only`：站務性質但不該泄露存在性的頁（/reports/content 鎖定台賬）。
+  **匿名也 404**，不泄露路徑存在性。
+- `restricted_content_only`：整個板塊即在版權**內容**的頁（/refs）。判斷改用
+  `has_restricted_access()`，故被逐一授權的老師進得去、student 與 worker 一律 404。
+  匿名也 404。選錯的後果是實打實的：掛 `admin_only` 等於讓「給老師看書」對 /refs
+  失效；把它掛到 /admin 則等於把後台鑰匙一起發出去。
 
 在模板/邏輯裏判角色一律用 `roles.is_admin(user)`。**不要再開第二套白名單環境變量**
 ——一套 `CORPUS_ADMINS` 管到底，否則又會出現「兩套機制互不知情」的坑。
@@ -69,7 +112,8 @@ ROLE_CREATOR = "creator"
 
 # ============================================================
 #  受限內容清單（🔴RED：在版權、無許可）
-#  這裏列出的 slug：creator / admin 可訪問，其餘一律 **404**
+#  這裏列出的 slug：creator / admin（及 2026-08-03 起被逐一授予內容權限的帳號、
+#  以及標到自己專案的 worker）可訪問，其餘一律 **404**
 #  （不是 403、不是跳登錄頁——不讓 student 與匿名訪客知道它存在）。
 # ============================================================
 #
@@ -115,6 +159,36 @@ def _field(user, key):
     except (KeyError, IndexError, TypeError):
         return ""
     return (val or "").strip().lower() if isinstance(val, str) else ""
+
+
+def _flag(user, key) -> bool:
+    """安全取整數旗標欄（sqlite3.Row / dict 皆可）。缺欄、None、非數值一律 False。
+
+    與 _field() 分開是因為那個專治字串欄（會對非 str 回空串），拿來讀 0/1 會恆假。
+    """
+    if user is None:
+        return False
+    try:
+        val = user[key]
+    except (KeyError, IndexError, TypeError):
+        return False
+    try:
+        return bool(int(val))
+    except (TypeError, ValueError):
+        return False
+
+
+def has_content_grant(user) -> bool:
+    """該帳號是否被管理員**逐一授予**了「看全部受限內容」的權限（users.full_access）。
+
+    ⚠ 這是全站唯一讀 users.full_access 的地方。讀它是刻意的——寫入路徑只有
+    `views_admin.toggle_access`（@admin_required），與 2026-08-01 那條匿名註冊
+    寫入路徑不是同一回事，詳見本文件頂部的逐條對照。
+
+    **不要**在這裏 or 上 is_admin()：站務判斷與內容判斷要能分開看，
+    合流只發生在 has_restricted_access() 那一處。
+    """
+    return _flag(user, "full_access")
 
 
 def _identities(user) -> set:
@@ -184,10 +258,16 @@ def current_user():
 
 
 def has_restricted_access(user=None) -> bool:
-    """能否看受限（在版權）內容＝是否 admin 層以上。
+    """能否看受限（在版權）內容＝admin 層以上 **或** 被逐一授予內容權限。
 
     這是**全站唯一**的受限內容判斷函式：路由守衛、列表過濾、詞典釋義過濾、
     模板導航、將來的 /reports 全都走它，不要另寫第二個。
+
+    ⚠ 2026-08-03：加上 `or has_content_grant(user)`。這是「內容」判斷，**不是**
+    站務判斷——`_admin_gate`（/admin、/reports/content）仍然只認 is_admin()，
+    別把這一行複製過去。理由與安全論證見本文件頂部。
+    同日稍晚，/refs 從 `_admin_gate` 改掛 `restricted_content_only`，即改由本函式
+    判斷——那是內容不是站務，這一改正是上面那條分野的第一次實際應用。
 
     非請求上下文（構建腳本離線調用 content.py）不過濾——那裏沒有請求也沒有讀者，
     過濾只會讓腳本靜默丟數據。網頁請求恒有上下文，故不影響線上判斷。
@@ -196,7 +276,7 @@ def has_restricted_access(user=None) -> bool:
         if not has_request_context():
             return True
         user = current_user()
-    return is_admin(user)
+    return is_admin(user) or has_content_grant(user)
 
 
 def can_view_item(slug, kind, user=None) -> bool:
@@ -241,8 +321,12 @@ def _admin_gate(view, anon_404):
     """admin 判定的共用實現。兩個裝飾器只差「匿名訪客怎麼辦」。
 
     ⚠ worker **不**從這裏放行，這是刻意的：專案分權開放的是「幾項受限內容」，
-    不是站務能力。/admin、/reports/content、/refs 對 worker 與 student 一樣 404。
-    要給誰站務權限只有 CORPUS_ADMINS 一條路，別在這裏加 `or is_worker(user)`。"""
+    不是站務能力。/admin、/reports/content 對 worker 與 student 一樣 404。
+    要給誰站務權限只有 CORPUS_ADMINS 一條路，別在這裏加 `or is_worker(user)`。
+
+    ⚠ 2026-08-03 同理：`full_access` 授權的帳號（has_content_grant）也**不**從這裏
+    放行。那個旗標買的是內容視野，不是後台鑰匙；整套設計就靠這一條分野成立——
+    在這裏加 `or has_content_grant(user)` 會讓「給老師看書」變成「給老師改帳號」。"""
     @functools.wraps(view)
     def wrapped(*args, **kwargs):
         user = g.get("user")
@@ -266,7 +350,7 @@ def admin_required(view):
 
 
 def admin_only(view):
-    """admin 層專屬**受版權管制**的路由（/refs、內容狀態報表）。
+    """admin 層專屬**受版權管制**的路由（目前：內容狀態報表 /reports/content）。
 
     與 admin_required 的唯一區別：匿名訪客也吃 404，不跳登錄頁。
 
@@ -274,8 +358,44 @@ def admin_only(view):
     對站務頁（/admin）無所謂——誰都知道網站有後台；但對在版權材料，
     連存在性都不該泄露，這與 access.enforce_restricted_item() 選 404 而非 403
     是同一條理由。判斷邏輯仍是唯一的 is_admin()，沒有第二套身份系統。
+
+    ⚠ 2026-08-03 晚：/refs 已從這個裝飾器改掛下面的 `restricted_content_only`。
+    /reports/content 留在這裏是刻意的——它是**站務報表**（列出全站鎖了哪些東西、
+    依據是什麼），不是內容本身；被授權看書的老師沒有理由看到站點的鎖定台賬。
     """
     return _admin_gate(view, anon_404=True)
+
+
+def restricted_content_only(view):
+    """整個板塊本身即在版權**內容**的路由（目前：/refs 三條）。判斷＝has_restricted_access()。
+
+    與 `admin_only` 只差一處，而那一處正是本裝飾器存在的理由：`admin_only` 寫死
+    `is_admin()`，會把後台按下「給完整」的老師一併擋在門外——而那個旗標的全部
+    意義就是「這個人可以看在版權內容」。/refs 檢索命中的正是 Mayrhofer EWAia、
+    Salomon、Renou 這批在版權參考書的正文片段（逐本依據見 inventory.REFS_BOOKS），
+    屬於內容，故走內容判斷；掛 admin_only 會讓「授權老師」這件事對 /refs 失效。
+
+    反向也要守住：**不要**把這個裝飾器掛到 /admin 或 /reports/content 上。
+    「內容判斷用 has_restricted_access、站務判斷用 is_admin」是這整套設計唯一的
+    分界線（見 `_admin_gate` 的警告），掛錯裝飾器等於把分界線抹掉。
+
+    為什麼 /refs 是**板塊級**而非逐項（沒走 can_view_item）：檢索一次跨十本書返回
+    片段，請求裏沒有、也不可能有一個 slug 供逐項判斷；且十本中六本在版權，
+    另四本雖已 PD 也隨板塊一併鎖定。因此 worker 的專案分權在這裏無從施力——
+    worker 與 student 一樣 404，這是機制使然，不是漏掛。
+
+    匿名一律 404（不跳登錄頁），與 `admin_only` 同一理由：連存在性都不泄露。
+    這裏顯式判 `user is None`，不依賴 `has_restricted_access(None)` 的回退——
+    那個函式在**無請求上下文**時對 None 回 True（那是給離線構建腳本的語義）。
+    視圖裏永遠有上下文、跑不到那條分支，但安全判斷不該建立在「跑不到」上。
+    """
+    @functools.wraps(view)
+    def wrapped(*args, **kwargs):
+        user = g.get("user")
+        if user is None or not has_restricted_access(user):
+            abort(404)
+        return view(*args, **kwargs)
+    return wrapped
 
 
 def creator_required(view):

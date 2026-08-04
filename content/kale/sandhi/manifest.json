@@ -1,0 +1,32 @@
+{
+  "chapter": "II",
+  "title_en": "Rules of Sandhi",
+  "title_th": "กฎสนธิ",
+  "source": "M.R. Kale, A Higher Sanskrit Grammar, 7th ed. 1931, §18-§50",
+  "sections": [
+    {
+      "id": "svara",
+      "title_th": "สระสนธิ (สระ + สระ)",
+      "title_en": "Vowel Sandhi",
+      "file": "svara.json",
+      "kale_range": "§18-§27"
+    },
+    {
+      "id": "hal",
+      "title_th": "พยัญชนะสนธิ (พยัญชนะ + พยัญชนะ/สระ)",
+      "title_en": "Consonant Sandhi",
+      "file": "hal.json",
+      "kale_range": "§28-§44"
+    },
+    {
+      "id": "visarga",
+      "title_th": "วิสรรคสนธิ (วิสรรค + เสียงอื่น)",
+      "title_en": "Visarga Sandhi",
+      "file": "visarga.json",
+      "kale_range": "§45-§50"
+    }
+  ],
+  "terminology": "../terminology.json",
+  "total_points": 34,
+  "generated": "2026-07-12"
+}

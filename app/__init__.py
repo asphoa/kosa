@@ -14,6 +14,15 @@ def create_app():
         # 上線走 HTTPS 時由環境變量打開，本地 http 調試保持關閉
         SESSION_COOKIE_SECURE=bool(__import__("os").environ.get("CORPUS_HTTPS")),
         MAX_CONTENT_LENGTH=1 * 1024 * 1024,
+        # 2026-08-03 的教訓：debug=False 時 Jinja 的 auto_reload 預設是 False，
+        # 模板只在進程首次渲染時編譯一次、之後常駐記憶體。於是「rsync 新模板上線、
+        # 但 restart 排在 rsync 之前（或根本忘了 restart）」會產生一個極難查的狀態：
+        # 伺服器上 grep 得到新那行、curl 新路由回 200，可瀏覽器拿到的仍是舊導航——
+        # 磁碟是新的、進程記憶體是舊的，兩邊都「沒錯」。
+        # 打開 auto_reload 後 Jinja 每次渲染會 stat 一下模板檔（本站流量下開銷可忽略），
+        # 模板改動不再依賴 restart 的先後順序。⚠ 這是安全網，不是免死金牌：
+        # 改 .py 仍然必須 restart（Python 模組不會熱重載）。
+        TEMPLATES_AUTO_RELOAD=True,
     )
 
     db.init_db()
@@ -77,7 +86,13 @@ def create_app():
 
     @app.context_processor
     def _inject():
+        unread_msg_count = 0
+        if g.get("user"):
+            _c = db.get_db()
+            unread_msg_count = db.unread_message_count(_c, g.user["id"])
+            _c.close()
         return {
+            "unread_msg_count": unread_msg_count,
             "current_user": g.get("user"),
             "SITE_TITLE": config.SITE_TITLE,
             "SITE_SUBTITLE": config.SITE_SUBTITLE,
@@ -127,6 +142,9 @@ def create_app():
     from .views_contact import bp as contact_bp
     from .views_reports import bp as reports_bp
     from .views_vidyut import bp as vidyut_bp
+    from .views_messages import bp as messages_bp
+    from .views_ai_demo import bp as ai_demo_bp
+    from .views_translit import bp as translit_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
     app.register_blueprint(admin_bp)
@@ -143,6 +161,9 @@ def create_app():
     app.register_blueprint(contact_bp)
     app.register_blueprint(reports_bp)
     app.register_blueprint(vidyut_bp)
+    app.register_blueprint(messages_bp)
+    app.register_blueprint(ai_demo_bp)
+    app.register_blueprint(translit_bp)
 
     @app.template_filter("filesize")
     def _filesize_filter(size):

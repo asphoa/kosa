@@ -1,0 +1,562 @@
+[
+  {
+    "id": "derivation.taddhita.apatya_a",
+    "kale_ref": "§340",
+    "title_th": "บุตร/ผู้สืบเชื้อสาย ด้วย -a (พร้อมวฤทธิ)",
+    "title_en": "Patronymic -a (with Vṛddhi of the First Syllable)",
+    "rule_th": "ปัจจัย -a เติมเข้ากับชื่อบิดา/บรรพบุรุษ ทำให้พยางค์แรกของฐานเป็นวฤทธิ ได้ความหมายว่า 'บุตรของ...' หรือ 'ผู้สืบเชื้อสายจาก...' เป็นรูปแบบปิตฤนาม (patronymic) ที่พบบ่อยที่สุด",
+    "rule_en": "The suffix -a is added to the name of a father or ancestor, with vṛddhi substituted for the first vowel of the base, in the sense of 'the son of...' or 'the descendant of...'. This is the commonest type of patronymic (apatya) formation.",
+    "examples": [
+      {
+        "input": "upagu + a",
+        "output": "aupagavaḥ",
+        "th": "บุตรของอุปคุ",
+        "en": "son of Upagu"
+      },
+      {
+        "input": "vasudeva + a",
+        "output": "vāsudevaḥ",
+        "th": "บุตรของวสุเทพ คือ พระกฤษณะ",
+        "en": "son of Vasudeva (an epithet of Krishna)"
+      },
+      {
+        "input": "parvata + a + ī (เพศหญิง)",
+        "input_en": "parvata + a + ī (feminine)",
+        "output": "pārvatī",
+        "th": "ธิดาแห่งขุนเขา คือ พระนางปารวตี",
+        "en": "daughter of the mountain, i.e. Pārvatī"
+      },
+      {
+        "input": "manu + a",
+        "output": "mānavaḥ",
+        "th": "ผู้สืบเชื้อสายจากพระมนู — ใช้เป็นคำสามัญแปลว่า 'มนุษย์'",
+        "en": "descendant of Manu — used as the ordinary word for 'human being'"
+      },
+      {
+        "input": "utsa + a (มีเพศหญิง -ī: autsī)",
+        "input_en": "utsa + a (feminine -ī: autsī)",
+        "output": "autsaḥ / autsī",
+        "th": "ผู้สืบเชื้อสายของอุตสะ (ชาย/หญิง)",
+        "en": "descendant of Utsa (male/female)"
+      }
+    ],
+    "tags": [
+      "derivation",
+      "taddhita",
+      "apatya",
+      "patronymic"
+    ]
+  },
+  {
+    "id": "derivation.taddhita.apatya_i_eya_ayana",
+    "kale_ref": "§340",
+    "title_th": "บุตร/ผู้สืบเชื้อสายชั้นถัดไป ด้วย -i, -eya, -āyana",
+    "title_en": "Further Patronymic Suffixes: -i, -eya, -āyana (Grandson / Remoter Descendant)",
+    "rule_th": "นอกจาก -a แล้ว ยังมีปัจจัยปิตฤนามอีกหลายตัว: -i (इञ्) เติมกับชื่อบุคคล ได้ 'บุตรของ...'; -eya (ढक्/ढञ्) เติมกับคำที่ลงท้ายปัจจัยเพศหญิงแล้ว ได้ 'บุตรของมารดา/ป้า/น้าคนนั้น' (จึงมักหมายถึงหลานทางสายมารดา หรือหลานชาย/หลานสาว); -āyana (आयन/आयनि) เติมกับปิตฤนามที่สร้างด้วยปัจจัยตัทธิตอื่นแล้ว ได้ 'บุตรของผู้นั้น' คือขยับลงไปอีกชั้นหนึ่ง (เหลนของบรรพบุรุษเดิม)",
+    "rule_en": "Besides -a, several further patronymic suffixes exist. -i is added to a personal name in the sense of 'the son of...'. -eya is added to a base that already ends in a feminine affix, giving 'the son of' that mother or aunt figure — hence it usually denotes a nephew or niece on the mother's side. -āyana is added to a patronymic already formed with another taddhita affix, in the sense of 'the child of' that person, i.e. one generation further removed from the original ancestor.",
+    "examples": [
+      {
+        "input": "dakṣa + i",
+        "output": "dākṣiḥ",
+        "th": "บุตรของทักษะ",
+        "en": "son of Dakṣa"
+      },
+      {
+        "input": "vyāsa + aki",
+        "output": "vaiyāsakiḥ",
+        "th": "บุตรของพระวยาส",
+        "en": "son of Vyāsa"
+      },
+      {
+        "input": "vinatā + eya",
+        "output": "vainateyaḥ",
+        "th": "บุตรของนางวินตา คือ พญาครุฑ",
+        "en": "son of Vinatā, i.e. Garuda"
+      },
+      {
+        "input": "bhaginī + eya",
+        "output": "bhāgineyaḥ",
+        "th": "บุตรของพี่/น้องสาว คือ หลานชายทางสายมารดา",
+        "en": "son of a sister, i.e. a nephew on the mother's side"
+      },
+      {
+        "input": "dakṣa + āyana (ผ่านปิตฤนามชั้นแรกมาแล้ว)",
+        "input_en": "dakṣa + āyana (already formed via the first-generation patronymic)",
+        "output": "dākṣāyaṇaḥ",
+        "th": "ผู้สืบเชื้อสายของทักษะ (ชั้นถัดจาก dākṣiḥ)",
+        "en": "descendant of Dakṣa, one generation beyond dākṣiḥ"
+      },
+      {
+        "input": "droṇa + āyana / droṇa + i (วฤทธิ o→au)",
+        "input_en": "droṇa + āyana / droṇa + i (vṛddhi o→au)",
+        "output": "drauṇāyanaḥ / drauṇiḥ",
+        "th": "บุตรของโทรณาจารย์ คือ อัศวัตถามัน (มีสองรูปใช้แทนกันได้)",
+        "en": "son of Drona, i.e. Ashwatthama (two interchangeable forms)"
+      }
+    ],
+    "tags": [
+      "derivation",
+      "taddhita",
+      "apatya",
+      "patronymic"
+    ]
+  },
+  {
+    "id": "derivation.taddhita.abstract_tva_ta",
+    "kale_ref": "§340",
+    "title_th": "นามธรรม (abstract noun) ด้วย -tva และ -tā — ปัจจัยความถี่สูงที่สุดในบทนี้",
+    "title_en": "Abstract Nouns: -tva and -tā (Extremely High-Frequency)",
+    "rule_th": "ปัจจัย -tva และ -tā เติมเข้ากับคุณศัพท์หรือคำนามเกือบทุกคำได้อย่างสม่ำเสมอ (productive) เพื่อสร้างนามธรรมแปลว่า 'ความเป็น...' เทียบเท่า '-ness'/'-hood' ในภาษาอังกฤษ เป็นปัจจัยตัทธิตที่พบบ่อยที่สุดในร้อยแก้วสันสกฤตจริง (guṇa+tva/tā = คุณภาพ/คุณสมบัติ) นอกจากนี้ -tā (तल्) ยังใช้สร้างความหมาย 'กลุ่มของ' เมื่อเติมกับคำเช่น grāma, jana",
+    "rule_en": "The suffixes -tva and -tā are added with great regularity to almost any adjective or noun to form an abstract noun meaning 'the state of being...', equivalent to English '-ness'/'-hood' (guṇa+tva/tā = 'quality'). This pair is the most frequently occurring taddhita suffix in actual Sanskrit prose. -tā is additionally used to form the sense 'a group of' when added to words such as grāma or jana.",
+    "examples": [
+      {
+        "input": "guṇa + tva / guṇa + tā",
+        "output": "guṇatvam / guṇatā",
+        "th": "ความเป็นคุณสมบัติ, คุณภาพ (ตัวอย่างมาตรฐานที่สุดของปัจจัยคู่นี้)",
+        "en": "the state of being a quality, quality (the standard example of this pair)"
+      },
+      {
+        "input": "go + tva",
+        "output": "gotvam",
+        "th": "ความเป็นวัว (ตัวอย่างที่ต้นฉบับยกไว้)",
+        "en": "the state of being a cow (the example given in the source)"
+      },
+      {
+        "input": "sama + tā",
+        "output": "samatā",
+        "th": "ความเสมอภาค, ความเท่าเทียม",
+        "en": "equality, evenness"
+      },
+      {
+        "input": "jana + tā",
+        "output": "janatā",
+        "th": "กลุ่มชน, มหาชน (janatā ใช้เป็นความหมาย 'กลุ่มของ' ไม่ใช่นามธรรมล้วน)",
+        "en": "a body of people, the multitude (janatā here means 'a group of', not a pure abstraction)"
+      },
+      {
+        "input": "grāma + tā",
+        "output": "grāmatā",
+        "th": "กลุ่มหมู่บ้าน",
+        "en": "a group of villages"
+      }
+    ],
+    "tags": [
+      "derivation",
+      "taddhita",
+      "abstract",
+      "tva-ta",
+      "important"
+    ]
+  },
+  {
+    "id": "derivation.taddhita.abstract_iman",
+    "kale_ref": "§340",
+    "title_th": "นามธรรมจากคุณศัพท์ ด้วย -imān (इमनिच्)",
+    "title_en": "Abstract Nouns from Adjectives: -iman",
+    "rule_th": "ปัจจัย -iman (इमनिच्) เติมกับกลุ่มคุณศัพท์ที่กำหนดไว้ตายตัว (pṛthu, mṛdu, mahat, laghu, dṛḍha, kṛśa, jaḍa, śukla ฯลฯ) สร้างนามธรรมเพศชายเสมอ ก่อนปัจจัยนี้คำฐานเปลี่ยนรูปแบบเดียวกับก่อน -īyas ของขั้นกว่า (comparative) ความหมายเทียบเท่า -tā/-tva แต่ใช้กับคำกลุ่มนี้เป็นพิเศษ",
+    "rule_en": "The suffix -iman is added to a fixed list of adjectives (pṛthu, mṛdu, mahat, laghu, dṛḍha, kṛśa, jaḍa, śukla, etc.) to form an abstract noun, always masculine. Before this suffix the base undergoes the same changes as before the comparative -īyas. Its meaning is equivalent to -tā/-tva, but it is restricted to this particular group of words.",
+    "examples": [
+      {
+        "input": "pṛthu (กว้าง) + iman",
+        "input_en": "pṛthu ('broad') + iman",
+        "output": "prathimā",
+        "th": "ความกว้างใหญ่, ความยิ่งใหญ่",
+        "en": "greatness, width"
+      },
+      {
+        "input": "mṛdu (นุ่ม) + iman",
+        "input_en": "mṛdu ('soft') + iman",
+        "output": "mṛdimā",
+        "th": "ความนุ่มนวล, ความอ่อนโยน",
+        "en": "softness, gentleness"
+      },
+      {
+        "input": "paṭu (คล่องแคล่ว) + iman",
+        "input_en": "paṭu ('skilful') + iman",
+        "output": "paṭimā",
+        "th": "ความคล่องแคล่ว, ความเชี่ยวชาญ",
+        "en": "skill, dexterity"
+      },
+      {
+        "input": "pāka (สุก/อ่อน) + iman",
+        "input_en": "pāka ('young, tender') + iman",
+        "output": "pākimā",
+        "th": "ความเป็นเด็ก, วัยเยาว์",
+        "en": "childhood, youthfulness"
+      },
+      {
+        "input": "dṛḍha (มั่นคง) + iman",
+        "input_en": "dṛḍha ('firm') + iman",
+        "output": "dṛḍhimā",
+        "th": "ความมั่นคง, ความแข็งแรง",
+        "en": "firmness, strength"
+      },
+      {
+        "input": "jaḍa (โง่/ทื่อ) + iman",
+        "input_en": "jaḍa ('stupid/dull') + iman",
+        "output": "jaḍimā",
+        "th": "ความโง่เขลา, ความทื่อ",
+        "en": "dullness, stupidity"
+      },
+      {
+        "input": "śukla (ขาว) + iman",
+        "input_en": "śukla ('white') + iman",
+        "output": "śuklimā",
+        "th": "ความขาว",
+        "en": "whiteness"
+      }
+    ],
+    "tags": [
+      "derivation",
+      "taddhita",
+      "abstract",
+      "iman"
+    ]
+  },
+  {
+    "id": "derivation.taddhita.possession_vat_mat",
+    "kale_ref": "§341",
+    "title_th": "\"มี...\" ด้วย -vat / -mat (มัตวรรถีย ส่วนที่ 1)",
+    "title_en": "\"Possessing X\": -vat / -mat (Matvarthīya Affixes, Part 1)",
+    "rule_th": "ปัจจัย -vat และ -mat (เลือกใช้ตามเสียงท้ายของฐาน) เติมกับคำนามเพื่อสร้างคุณศัพท์แปลว่า 'มี...' หรือ 'ประกอบด้วย...' นอกจากความหมายพื้นฐานนี้ ต้นฉบับยังระบุความหมายย่อยได้แก่ ความยิ่งใหญ่/เด่น การตำหนิ การสรรเสริญ ความเกี่ยวข้องต่อเนื่อง ความเกินเลย และเพียงบอกว่า 'มีสิ่งนั้นอยู่' เฉยๆ",
+    "rule_en": "The suffixes -vat and -mat, chosen according to the final sound of the base, are added to a noun to form an adjective meaning 'possessing...' or 'endowed with...'. Besides this basic meaning, the source lists these further senses: greatness/eminence, blame, praise, constant connection, excess, and simply stating that the thing is present.",
+    "examples": [
+      {
+        "input": "rūpa (รูปงาม) + vat",
+        "input_en": "rūpa ('beauty') + vat",
+        "output": "rūpavān",
+        "th": "ผู้มีรูปงาม, หล่อ/สวย — คำที่ใช้บ่อยมากในบทละคร/กาพย์",
+        "en": "possessing beauty, handsome/beautiful — a very common word in drama and poetry"
+      },
+      {
+        "input": "kakud (โหนก) + mat",
+        "input_en": "kakud ('hump') + mat",
+        "output": "kakudmān",
+        "th": "มีโหนก (วัวกระทิง)",
+        "en": "having a hump (of a bull)"
+      },
+      {
+        "input": "yava (ข้าวบาร์เลย์) + mat",
+        "input_en": "yava ('barley') + mat",
+        "output": "yavamān",
+        "th": "มีข้าวบาร์เลย์อุดม",
+        "en": "abounding in barley"
+      }
+    ],
+    "tags": [
+      "derivation",
+      "taddhita",
+      "possession",
+      "matvarthiya",
+      "vat-mat"
+    ]
+  },
+  {
+    "id": "derivation.taddhita.possession_in_ika",
+    "kale_ref": "§341",
+    "title_th": "\"มี...\" ด้วย -in / -ika (มัตวรรถีย ส่วนที่ 2)",
+    "title_en": "\"Possessing X\": -in / -ika (Matvarthīya Affixes, Part 2)",
+    "rule_th": "ปัจจัย -in (इनि) และ -ika (ठक्) เติมกับคำนามลงท้ายด้วยสระ -a หรือกับคำในกลุ่มที่กำหนด (vrīhyādi) เพื่อสร้างคุณศัพท์แปลว่า 'มี...' เช่นเดียวกับ -vat/-mat บ่อยครั้งสองรูปใช้แทนกันได้กับฐานเดียวกัน (daṇḍī/daṇḍikaḥ) ปัจจัย -in ยังใช้สร้างคำนามเพศหญิงหมายถึง 'สถานที่ที่มีสิ่งนั้นชุกชุม' ได้ด้วย (puṣkariṇī)",
+    "rule_en": "The suffixes -in and -ika are added to a base ending in the vowel -a, or to a word in the vrīhyādi group, to form an adjective meaning 'possessing...', in the same way as -vat/-mat. The two forms are often interchangeable with the same base (daṇḍī/daṇḍikaḥ). -in is also used to form a feminine noun meaning 'a place abounding in that thing' (puṣkariṇī).",
+    "examples": [
+      {
+        "input": "daṇḍa (ไม้เท้า) + in / + ika",
+        "input_en": "daṇḍa ('staff') + in / + ika",
+        "output": "daṇḍī / daṇḍikaḥ",
+        "th": "ผู้ถือไม้เท้า (สองรูปใช้แทนกันได้)",
+        "en": "one who carries a staff (the two forms are interchangeable)"
+      },
+      {
+        "input": "dhana (ทรัพย์) + in",
+        "input_en": "dhana ('wealth') + in",
+        "output": "dhanī",
+        "th": "ผู้มีทรัพย์, คนรวย",
+        "en": "one who has wealth, a rich man"
+      },
+      {
+        "input": "sukha (ความสุข) + in",
+        "input_en": "sukha ('happiness') + in",
+        "output": "sukhī",
+        "th": "ผู้มีความสุข",
+        "en": "one who is happy"
+      },
+      {
+        "input": "puṣkara (ดอกบัว) + in (เพศหญิง)",
+        "input_en": "puṣkara ('lotus') + in (feminine)",
+        "output": "puṣkariṇī",
+        "th": "สถานที่ที่มีบัวชุกชุม คือ สระบัว/บึง",
+        "en": "a place abounding in lotuses, i.e. a lotus-pond"
+      },
+      {
+        "input": "artha (จุดประสงค์) + in",
+        "input_en": "artha ('purpose') + in",
+        "output": "arthī",
+        "th": "ผู้มีความประสงค์บางอย่าง, ผู้ร้องขอ",
+        "en": "one who has some object in view, a petitioner"
+      }
+    ],
+    "tags": [
+      "derivation",
+      "taddhita",
+      "possession",
+      "matvarthiya",
+      "in-ika"
+    ]
+  },
+  {
+    "id": "derivation.taddhita.belonging_iya_tya",
+    "kale_ref": "§340",
+    "title_th": "\"เป็นของ/เกี่ยวกับ\" ด้วย -īya และ -tya",
+    "title_en": "\"Belonging to / Relating to\": -īya and -tya",
+    "rule_th": "ปัจจัย -īya (छ) เติมกับคำนามเพศหญิงหรือชื่อสำนัก/สถาบัน แปลว่า 'เป็นของ/สังกัด...'; ปัจจัย -tya (त्यक्) เติมกับคำบอกทิศทางหรือตำแหน่ง (ทักษิณ ตะวันออก ก่อน หลัง ที่นี่ ฯลฯ) แปลว่า 'อยู่ที่/มาจากทิศนั้น' และยังเติมกับคำบุพบท ni ได้ความหมาย 'ถาวร/นิรันดร์'",
+    "rule_en": "The suffix -īya is added to a feminine noun or the name of a school/institution in the sense of 'belonging to...'. The suffix -tya is added to a word denoting a direction or position (south, east, before, after, here, etc.) in the sense of 'situated at/coming from that direction', and is also added to the preposition ni to give the sense of 'permanent, eternal'.",
+    "examples": [
+      {
+        "input": "śālā (โรงเรียน) + īya",
+        "input_en": "śālā ('school') + īya",
+        "output": "śālīyaḥ",
+        "th": "เป็นของโรงเรียน",
+        "en": "belonging to a school"
+      },
+      {
+        "input": "pāṇini + īya",
+        "output": "pāṇinīyaḥ",
+        "th": "เป็นของ/สังกัดสำนักปาณินี — ใช้เรียกไวยากรณ์ปาณินีเอง",
+        "en": "belonging to the school of Pāṇini — used to refer to Pāṇini's own grammar"
+      },
+      {
+        "input": "dakṣiṇā (ทิศใต้) + tya",
+        "input_en": "dakṣiṇā ('south') + tya",
+        "output": "dākṣiṇātyaḥ",
+        "th": "ชาวทักษิณ, ชาวใต้",
+        "en": "a southerner"
+      },
+      {
+        "input": "puras (ตะวันออก/ข้างหน้า) + tya",
+        "input_en": "puras ('east/in front') + tya",
+        "output": "paurastyaḥ",
+        "th": "ชาวตะวันออก",
+        "en": "an easterner"
+      },
+      {
+        "input": "amā (พร้อมกัน) + tya",
+        "input_en": "amā ('together') + tya",
+        "output": "amātyaḥ",
+        "th": "ผู้ติดตามพระราชา, อำมาตย์/รัฐมนตรี — คำสามัญที่ใช้บ่อยมาก",
+        "en": "one who accompanies the king, a minister — a very common word"
+      },
+      {
+        "input": "ni (บุพบท) + tya",
+        "input_en": "ni ('preposition') + tya",
+        "output": "nityaḥ",
+        "th": "ถาวร, นิรันดร์ — คำที่ใช้บ่อยมากในภาษาสันสกฤตทั่วไป",
+        "en": "permanent, eternal — a very common word in general Sanskrit"
+      }
+    ],
+    "tags": [
+      "derivation",
+      "taddhita",
+      "belonging",
+      "iya-tya",
+      "important"
+    ]
+  },
+  {
+    "id": "derivation.taddhita.race_ya",
+    "kale_ref": "§340",
+    "title_th": "\"เกิดในตระกูล/ชนชั้น\" ด้วย -ya",
+    "title_en": "\"Born of a Race or Class\": -ya",
+    "rule_th": "ปัจจัย -ya (ยัต/ยญ์/ณฺย) เติมกับชื่อชนชั้นหรือเผ่าพันธุ์ แปลว่า 'เกิดในตระกูล/ชนชั้นนั้น' และยังใช้สร้างนามธรรมเชิงหน้าที่/ตำแหน่ง (rājyam 'ราชอาณาจักร' จาก rājan) ได้ด้วย เป็นปัจจัยที่ผลิตคำสามัญจำนวนมากในภาษาสันสกฤตปัจจุบัน",
+    "rule_en": "The suffix -ya is added to the name of a class or tribe in the sense of 'born into that clan/class', and is also used to form abstract nouns of office or function (rājyam 'kingdom', from rājan). It is one of the most productive suffixes for ordinary vocabulary in Sanskrit.",
+    "examples": [
+      {
+        "input": "kṣatra (ชนชั้นนักรบ) + ya",
+        "input_en": "kṣatra ('warrior class') + ya",
+        "output": "kṣatriyaḥ",
+        "th": "ผู้เกิดในวรรณะกษัตริย์",
+        "en": "one born into the warrior (kṣatriya) class"
+      },
+      {
+        "input": "rājan (พระราชา) + ya",
+        "input_en": "rājan ('king') + ya",
+        "output": "rājanyaḥ",
+        "th": "ผู้เกิดในวรรณะกษัตริย์ (อีกรูปหนึ่ง)",
+        "en": "one born into the warrior class (an alternative form)"
+      },
+      {
+        "input": "manu + ya (แทรก ṣ)",
+        "input_en": "manu + ya (ṣ inserted)",
+        "output": "manuṣyaḥ",
+        "th": "มนุษย์ — คำสามัญที่พบบ่อยที่สุดสำหรับ 'คน'",
+        "en": "a human being — the commonest word for 'person'"
+      },
+      {
+        "input": "rājan + ya (นามธรรม)",
+        "input_en": "rājan + ya (abstract noun)",
+        "output": "rājyam",
+        "th": "ราชอาณาจักร, การเป็นพระราชา",
+        "en": "kingdom, kingship"
+      }
+    ],
+    "tags": [
+      "derivation",
+      "taddhita",
+      "race",
+      "ya"
+    ]
+  },
+  {
+    "id": "derivation.taddhita.material_maya",
+    "kale_ref": "§340",
+    "title_th": "\"ทำด้วย/ประกอบด้วย\" ด้วย -maya",
+    "title_en": "\"Made of / Consisting of\": -maya",
+    "rule_th": "ปัจจัย -maya (มยฏ์) เติมกับคำนามวัสดุเพื่อสร้างคุณศัพท์แปลว่า 'ทำด้วย...' และในความหมายที่สองคือ 'อุดมด้วย/มากมายด้วย' (ความล้นเหลือ)",
+    "rule_en": "The suffix -maya is added to a noun denoting a material to form an adjective meaning 'made of...', and in a second sense means 'abounding in, consisting mostly of'.",
+    "examples": [
+      {
+        "input": "mṛttikā-vikāra (ทำจากดิน) → mṛt",
+        "input_en": "mṛttikā-vikāra ('made of clay') → mṛt",
+        "output": "mṛnmayam",
+        "th": "ทำด้วยดิน",
+        "en": "made of clay/earth"
+      },
+      {
+        "input": "kāṣṭha (ไม้)",
+        "input_en": "kāṣṭha ('wood')",
+        "output": "kāṣṭhamayam",
+        "th": "ทำด้วยไม้",
+        "en": "made of wood"
+      },
+      {
+        "input": "ghṛta (เนยใส, ความหมายที่สอง 'ล้นเหลือ')",
+        "input_en": "ghṛta ('clarified butter'; second sense 'abundant')",
+        "output": "ghṛtamayam",
+        "th": "เนยใสที่มีอยู่อุดมสมบูรณ์",
+        "en": "consisting mostly of clarified butter"
+      }
+    ],
+    "tags": [
+      "derivation",
+      "taddhita",
+      "material",
+      "maya"
+    ]
+  },
+  {
+    "id": "derivation.taddhita.place_family_ka",
+    "kale_ref": "§340",
+    "title_th": "\"มาจากถิ่น/ตระกูล\" และรูปนามลดค่า ด้วย -ka (และ -īna)",
+    "title_en": "\"Native of a Place / Family\" and Diminutive/Depreciatory Sense: -ka (and -īna)",
+    "rule_th": "ปัจจัย -ka (अक) เป็นปัจจัยเบ็ดเตล็ดที่มีความหมายหลากหลายมากที่สุดในบทนี้ ที่พบบ่อย ได้แก่ (1) มาจาก/เกิดในสถานที่นั้น (2) ทำโดยผู้นั้น (3) ผู้อยู่อาศัยในถิ่นนั้น (4) เดินทาง/เกิดขึ้นบนเส้นทาง (5) เกิดในช่วงเวลานั้น (6) ผู้ศึกษาวิชานั้น และยังใช้แสดงความสงสาร/ลดค่า (putrakaḥ 'ลูกน่าสงสาร') เมื่อเติมกับคำแสดงถิ่นกำเนิดตระกูลอันสูงศักดิ์ มักใช้ -īna (ख) แทน ได้ความหมาย 'สืบเชื้อสายมาจากตระกูลดี'",
+    "rule_en": "The suffix -ka is the most versatile miscellaneous suffix in this section. Common senses include: (1) originating/born in a place, (2) made by that person, (3) resident of that region, (4) travelling on/occurring along a road, (5) occurring in that period of time, (6) one who studies that subject; it also expresses pity or diminution (putrakaḥ 'poor son'). When added to a word denoting descent from a noble family, -īna is often used instead, giving the sense 'descended from a good family'.",
+    "examples": [
+      {
+        "input": "kula (ตระกูล) + īna",
+        "input_en": "kula ('family') + īna",
+        "output": "kulīnaḥ",
+        "th": "ผู้มีตระกูลดี, สืบเชื้อสายมาจากตระกูลสูงศักดิ์",
+        "en": "one of good family, of noble descent"
+      },
+      {
+        "input": "kuru (แคว้นกุรุ) + jātaḥ",
+        "input_en": "kuru ('the Kuru country') + jātaḥ",
+        "output": "kauravakaḥ",
+        "th": "ชาวกุรุ, ผู้เกิดในแคว้นกุรุ",
+        "en": "a Kuru, one born in the Kuru country"
+      },
+      {
+        "input": "pathi (ทาง) + gacchati",
+        "input_en": "pathi ('road') + gacchati",
+        "output": "pathikaḥ",
+        "th": "ผู้เดินทาง, นักเดินทาง",
+        "en": "one who travels, a traveller"
+      },
+      {
+        "input": "araṇya (ป่า) + ka",
+        "input_en": "araṇya ('forest') + ka",
+        "output": "āraṇyakaḥ",
+        "th": "ชาวป่า, ฤๅษีป่า (ยังใช้เรียกคัมภีร์ประเภทอารัณยกะด้วย)",
+        "en": "a forest-dweller, forest sage (also used for the Āraṇyaka texts)"
+      },
+      {
+        "input": "pūrvāhṇa (ก่อนเที่ยง) + ika",
+        "input_en": "pūrvāhṇa ('forenoon') + ika",
+        "output": "pūrvāhṇikaḥ",
+        "th": "ที่เกิดขึ้นในตอนเช้า/ก่อนเที่ยง",
+        "en": "occurring in the forenoon"
+      }
+    ],
+    "tags": [
+      "derivation",
+      "taddhita",
+      "place",
+      "ka-ina"
+    ]
+  },
+  {
+    "id": "derivation.taddhita.adverbs",
+    "kale_ref": "§343",
+    "title_th": "ปัจจัยสร้างกริยาวิเศษณ์บอกลักษณะ — -tas, -ena, -nā, -vat (เทียบเท่า), -śas, cvi, sāt",
+    "title_en": "Section III: Affixes Forming Adverbs — -tas, -ena, -nā, -vat (Comparison), -śas, cvi, sāt",
+    "rule_th": "หมวดที่ 3 ของบทตัทธิตรวมปัจจัยที่แปลงคำนามให้เป็นกริยาวิเศษณ์: -tas (ตส) มีความหมายเทียบเท่าปัญจมี (ablative จาก) หรือบางครั้งฉัฏฐี (genitive); -ena (เอน) แสดงทิศทาง 'ไม่ไกลจาก'; -nā (นา) ปรากฏในคำสำเร็จรูป vinā/nānā; -vat (วต) เมื่อใช้ในความหมาย 'เท่ากับ/เหมือนกับ' (ต่างจาก -vat แสดงความมีใน §341) ใช้เปรียบเทียบการกระทำ; -śas (ศสฺ) แปลว่า 'ทีละน้อย/ซ้ำๆ'; ปัจจัย cvi และ sāt (สาต) แปลว่า 'กลายเป็นสิ่งที่ไม่ได้เป็นมาก่อน' โดย sāt ใช้เมื่อการเปลี่ยนแปลงนั้นสมบูรณ์เต็มที่",
+    "rule_en": "Section III of the taddhita chapter covers the suffixes that turn nouns into adverbs: -tas has the sense of the ablative ('from') or sometimes the genitive; -ena expresses the direction 'not far from'; -nā occurs in the fixed forms vinā and nānā; -vat, in the sense of 'equal to/like', is used to compare an action (distinct from the possessive -vat of the matvarthīya suffixes in §341); -śas means 'little by little'; the suffixes cvi and sāt mean 'becoming something one was not before', with sāt used when the change is complete.",
+    "examples": [
+      {
+        "input": "ādi (เริ่มต้น) + tas",
+        "input_en": "ādi ('beginning') + tas",
+        "output": "āditaḥ",
+        "th": "จากเริ่มต้น, ตั้งแต่แรก",
+        "en": "from the beginning"
+      },
+      {
+        "input": "pūrva (ตะวันออก/ก่อน) + ena",
+        "input_en": "pūrva ('east/before') + ena",
+        "output": "pūrveṇa grāmam",
+        "th": "ไปทางตะวันออกของหมู่บ้าน ไม่ไกลนัก",
+        "en": "to the east of the village, not far off"
+      },
+      {
+        "input": "vi + nā",
+        "output": "vinā",
+        "th": "ปราศจาก, ไม่มี",
+        "en": "without"
+      },
+      {
+        "input": "brāhmaṇa (พราหมณ์) + vat (เปรียบเทียบการกระทำ)",
+        "input_en": "brāhmaṇa ('brahmin') + vat (comparing the manner of action)",
+        "output": "brāhmaṇavat adhīte",
+        "th": "เขาศึกษาเหมือนกับพราหมณ์ (เปรียบเทียบวิธีการกระทำ)",
+        "en": "he studies as a brahmin does (comparing the manner of the action)"
+      },
+      {
+        "input": "alpa (น้อย) + śas",
+        "input_en": "alpa ('little') + śas",
+        "output": "alpaśaḥ",
+        "th": "ทีละน้อย",
+        "en": "little by little"
+      },
+      {
+        "input": "agni (ไฟ) + sāt + kṛ",
+        "input_en": "agni ('fire') + sāt + kṛ",
+        "output": "agnisātkaroti",
+        "th": "เผาจนกลายเป็นไฟหมดสิ้น (การเปลี่ยนแปลงที่สมบูรณ์)",
+        "en": "burns it completely to fire (a complete change)"
+      },
+      {
+        "input": "bhasman (เถ้า) + sāt + kṛ",
+        "input_en": "bhasman ('ash') + sāt + kṛ",
+        "output": "bhasmasātkaroti",
+        "th": "เผาจนกลายเป็นเถ้าถ่านหมดสิ้น",
+        "en": "burns it completely to ashes"
+      }
+    ],
+    "note_th": "ท้าย §343 ต้นฉบับยังให้รายการกริยาวิเศษณ์บอกเวลาที่สร้างแบบไม่สม่ำเสมอจากคำนาม เช่น sadyaḥ 'วันเดียวกันนั้นเอง', parut 'ปีที่แล้ว', parāri 'ปีก่อนปีที่แล้ว', paredyuḥ/paredyavi 'วันถัดไป', pūrvedyuḥ 'เมื่อวาน', anyedyuḥ 'วันถัดไปอีกวัน', ubhayadyuḥ 'ทั้งสองวัน' — ควรรู้ไว้เพราะพบได้ในร้อยแก้ว แม้จะไม่ได้มาจากปัจจัยกฎเกณฑ์ตรงไปตรงมา",
+    "note_en": "At the end of §343 the source also lists a number of irregularly formed adverbs of time: sadyaḥ 'on the very same day', parut 'last year', parāri 'the year before last', paredyuḥ/paredyavi 'the following day', pūrvedyuḥ 'yesterday', anyedyuḥ 'another/the following day', ubhayadyuḥ 'both days' — worth knowing since they occur in prose, even though they are not regular suffixal formations.",
+    "tags": [
+      "derivation",
+      "taddhita",
+      "adverbs",
+      "tas-ena-vat-sat"
+    ]
+  }
+]

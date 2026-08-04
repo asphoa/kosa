@@ -156,6 +156,17 @@ DICTS = {
         AI,
         "底本 MW-1899 為公有領域 → 我們的 AI 泰譯本由我們持版權（禮節上署名 Cologne）。"
         "19.16 萬條，Gemini 全量翻譯 ＋ 結構化 QC。"),
+    "boehtlingk_roth_grosses_1855_en": _e(
+        AI,
+        "底本 PW 1855–1875 為公有領域（Böhtlingk 歿 1904、Roth 歿 1895）→ 德→英全文為"
+        "我們自製的 AI 譯本，版權在我們。⚠ 與 MW 泰譯不同的是：本本派生自 CDSL "
+        "csl-orig v02 數字化層（CC BY-NC-SA 3.0），派生作品的署名／非商業／相同方式"
+        "共享三項義務是**實質義務而非禮節**——本站已署名 Cologne、非商業、原創層同採"
+        "BY-NC-SA，故已履行。"),
+    "boehtlingk_roth_grosses_1855_bi": _e(
+        AI,
+        "同上（德英對照版）。並排顯示的德語原文屬公有領域底本，英譯為我們自製；"
+        "CDSL 數字化層的 BY-NC-SA 3.0 義務同樣已履行。"),
     "huet_heritage_aligned_en": _e(
         AI, "Huet 詞條（LGPLLR）之上我們自製的英文對齊層；保留 Huet 署名與許可。"),
     "huet_heritage_aligned_th": _e(
@@ -288,13 +299,20 @@ HTML_BOOKS = {
 # ============================================================
 #  /refs 語義檢索語料（section 級，非 item 級）
 # ============================================================
-#  審計 R4：十本參考書的片段檢索。用戶拍板整個板塊鎖到 admin/creator，
-#  故 views_refs.py 三個路由全掛 roles.admin_only；此處僅供報表逐本說明。
+#  審計 R4：十本參考書的片段檢索。用戶拍板整個板塊鎖起來，故 views_refs.py 三個
+#  路由全掛 roles.restricted_content_only（＝admin **或**後台逐一授權的帳號，
+#  見 roles.has_restricted_access）；導航入口同步由 access.RESTRICTED_SECTIONS 隱藏。
+#  此處僅供報表逐本說明。
 #  （其中 4 本本身已 PD，但功能整體鎖定，故一併列在受限區並註明。）
+#
+#  ⚠ 260803 當天這裏一度與代碼脫節：白天有一次提交把三個路由改成 login_required
+#  （為 MoU 演示放開給所有登入帳號），本註釋卻沒跟着改，於是「文檔說鎖着、實際敞
+#  着」——正是 08-01 覆盤點名的那種漂移。當晚已收回並補上本段。改門檻請連這裏一起改。
 
 REFS_SECTION_BASIS = (
     "審計 R4：10 部二手參考書的語義檢索片段（13,954 塊）。多數為 all-rights-reserved "
-    "現代語法/詞源書，暴露程度取決於返回片段量；用戶拍板整個 /refs 板塊鎖到 admin/creator。")
+    "現代語法/詞源書，暴露程度取決於返回片段量（片段長度上限尚未實現在代碼裏）；"
+    "整個 /refs 板塊鎖到 admin／經後台逐一授予內容權限的帳號。")
 
 REFS_BOOKS = {
     "Mayrhofer_BandI": _e(RESTRICTED, "EWAia I 1992, Carl Winter；在版權（同 R1）。2,325 塊。"),

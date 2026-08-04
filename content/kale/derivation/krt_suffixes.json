@@ -1,0 +1,557 @@
+[
+  {
+    "id": "derivation.krt.overview",
+    "kale_ref": "§665-666 (เทียบ §337-338)",
+    "title_th": "ปัจจัยกฤต (kṛt) คืออะไร — และกลุ่มอุณาทิ (uṇādi)",
+    "title_en": "What Kṛt Affixes Are, and the Uṇādi Sub-class",
+    "rule_th": "ปัจจัยกฤตเติมเข้ากับธาตุ (ไม่ใช่นามศัพท์แบบตัทธิต — ดู taddhita_overview.json) สร้างปราติปทิกปฐมภูมิ (primary nominal base) บทที่ XIV นี้เรียกคำเหล่านี้ว่า 'Verbal Derivatives or Primary Nominal Bases' ครอบคลุมทั้งกริยาวิเศษณ์ (participles — ดู verbs/participles.json ซึ่งทำไปแล้ว 5 จุด: ปัจจุบันกาล, อดีตกรรมวาจก, ควรกระทำ, กริยาวิเศษณ์เชื่อมประโยค, อินฟินิทีฟ) และคำนามกฤตอื่นๆ นอกเหนือจากกริยาวิเศษณ์ (ไฟล์นี้) นอกจากปัจจัยกฤตแท้ๆ ยังมีกลุ่มปัจจัย 'อุณาทิ' (Uṇādi) ที่สร้างคำนามปฐมภูมิเช่นกัน แต่ไม่อาจอธิบายด้วยกฎที่แน่นอนเสมอไป (กึ่งศัพท์เฉพาะคำ)",
+    "rule_en": "Kṛt affixes attach directly to a verbal root (dhātu) — not to a nominal stem, as taddhita affixes do (see taddhita_overview.json) — to form a primary nominal base (pratipadika). Kale's Chapter XIV, 'Verbal Derivatives or Primary Nominal Bases,' covers both the declinable and indeclinable participles (treated separately in verbs/participles.json: present, past passive, gerundive, gerund, and infinitive) and the further kṛt nouns collected in this file. Alongside the regular kṛt affixes there is also a distinct sub-class called Uṇādi, which likewise forms primary nouns, but not always by a fixed, generally applicable rule (it is closer to semi-lexical formation).",
+    "examples": [
+      {
+        "input": "kṛ (ทำ) + Uṇādi affix",
+        "input_en": "kṛ ('to do') + Uṇādi affix",
+        "output": "kāruḥ",
+        "th": "ช่างฝีมือ, ศิลปิน (ตัวอย่างอุณาทิที่ต้นฉบับยกไว้ — สร้างขึ้นไม่ตรงกฎกฤตทั่วไป)",
+        "en": "artisan, craftsman (the source's own Uṇādi example — formed outside the regular kṛt rules)"
+      }
+    ],
+    "note_th": "ในต้นฉบับ คำนามกฤตที่ไม่ใช่กริยาวิเศษณ์ (agent noun, action noun, instrument noun ฯลฯ) ไม่ได้ถูกจัดเป็นหมวดแยกต่างหากในบทที่ XIV แต่ปรากฏรวมเป็นรายการปัจจัยยาวเรียงตามชื่อปัจจัยปาณินี (ac, aṇ, ap, ka, ṇvul, ini, ktin, tṛc, ṣṭran, ukañ ฯลฯ) ที่ §777 ซึ่งเป็นหมวดเดียวขนาดใหญ่มาก (ครอบคลุม 15 หน้าของต้นฉบับ) — ไฟล์นี้จัดกลุ่มใหม่ตามความหมาย (agent/action/instrument/adjective) เพื่อให้ใช้งานง่ายกว่า",
+    "note_en": "In the source, non-participial kṛt nouns (agent noun, action noun, instrument noun, etc.) are not given a separate section of their own in Chapter XIV; they appear together in one very long alphabetical list of affixes, named by their Pāṇinian designations (ac, aṇ, ap, ka, ṇvul, ini, ktin, tṛc, ṣṭran, ukañ, etc.) at §777, a single section spanning some 15 pages of the source. This file regroups the same material by meaning (agent/action/instrument/adjective) so it is easier to use.",
+    "tags": [
+      "derivation",
+      "krt",
+      "overview"
+    ]
+  },
+  {
+    "id": "derivation.krt.agent_tr",
+    "kale_ref": "§777",
+    "title_th": "ผู้กระทำ (agent noun) ด้วย -tṛ (तृच्) — kartṛ",
+    "title_en": "Agent Noun -tṛ (tṛc): kartṛ",
+    "rule_th": "ปัจจัย -tṛ (तृच्/तृन्) เติมกับธาตุแทบทุกตัวได้ แปลว่า 'ผู้กระทำ...' เป็นเสมือนคำนามที่ตรงข้ามกับกริยาวิเศษณ์อดีตกรรมวาจก (-ta) รูปนี้ผันแบบนามลงท้าย -ṛ (เหมือนที่ใช้ในลุฏ-อนาคตกาลแบบสมาส ซึ่งสร้างด้วยปัจจัยเดียวกันนี้ ดู verbs/past_and_future.json) ต่างกันตรงที่ -tṛ ในที่นี้เป็นคำนามธรรมดา ไม่ใช่กริยาจำกัดรูป",
+    "rule_en": "The affix -tṛ (tṛc) can be added to almost any root and means 'one who does...'. It functions as the nominal counterpart to the past passive participle in -ta, and its declension follows the same -ṛ stem pattern used by the periphrastic future (see verbs/past_and_future.json, formed with this same affix) — the difference being that -tṛ here is an ordinary noun, not a finite verb form.",
+    "examples": [
+      {
+        "input": "kṛ (ทำ) + tṛ",
+        "input_en": "kṛ ('to do') + tṛ",
+        "output": "kartṛ",
+        "th": "ผู้ทำ, ผู้กระทำ (ตัวอย่างมาตรฐานที่สุด — ยังเป็นศัพท์ไวยากรณ์แปลว่า 'ประธาน/ผู้กระทำ' ด้วย)",
+        "en": "doer, agent (the standard example — also the grammatical term for 'agent/subject')"
+      },
+      {
+        "input": "gam (ไป) + tṛ",
+        "input_en": "gam ('to go') + tṛ",
+        "output": "gantṛ",
+        "th": "ผู้ไป",
+        "en": "one who goes"
+      },
+      {
+        "input": "pac (หุง/ต้ม) + tṛ",
+        "input_en": "pac ('to cook/boil') + tṛ",
+        "output": "paktṛ",
+        "th": "ผู้หุงต้ม, พ่อครัว",
+        "en": "one who cooks, a cook"
+      },
+      {
+        "input": "hu (บูชายัญ) + tṛ",
+        "input_en": "hu ('to sacrifice') + tṛ",
+        "output": "hotṛ",
+        "th": "ผู้บูชายัญเป็นประจำ, พราหมณ์ผู้ทำพิธี (โหตา — ตำแหน่งพราหมณ์ในพิธีบูชายัญ)",
+        "en": "one who regularly performs sacrifice, an officiating priest (hotṛ — one of the priestly offices at a Vedic sacrifice)"
+      }
+    ],
+    "tags": [
+      "derivation",
+      "krt",
+      "agent",
+      "tr"
+    ]
+  },
+  {
+    "id": "derivation.krt.agent_aka",
+    "kale_ref": "§777",
+    "title_th": "ผู้กระทำ ด้วย -aka (ण्वुल्)",
+    "title_en": "Agent Noun -aka (ṇvul)",
+    "rule_th": "ปัจจัย -aka (ण्वुल्) เติมกับธาตุทุกตัวได้เช่นกัน แปลว่า 'ผู้กระทำ...' เป็นปัจจัยผู้กระทำที่ผลิตคำสามัญจำนวนมากในภาษาสันสกฤตและภาษาที่ยืมจากสันสกฤต (ไทยก็ยืมคำกลุ่มนี้มาใช้หลายคำ เช่น 'ผู้บรรยาย' ในบางบริบทเทียบเสียง)",
+    "rule_en": "The affix -aka (ṇvul) likewise attaches to almost any root and means 'one who does...'. It is one of the most productive agent-noun affixes in Sanskrit, giving a large number of everyday words.",
+    "examples": [
+      {
+        "input": "kṛ (ทำ) + aka",
+        "input_en": "kṛ ('to do') + aka",
+        "output": "kārakaḥ",
+        "th": "ผู้ทำ, ผู้ก่อ — ยังเป็นศัพท์ไวยากรณ์ 'การก' (ความสัมพันธ์เชิงบทบาทระหว่างนามกับกริยา)",
+        "en": "doer, maker — also the grammatical term kāraka (the role-relations between a noun and a verb)"
+      },
+      {
+        "input": "pac (หุง/ต้ม) + aka",
+        "input_en": "pac ('to cook/boil') + aka",
+        "output": "pācakaḥ",
+        "th": "พ่อครัว, ผู้ปรุงอาหาร",
+        "en": "cook, one who cooks"
+      },
+      {
+        "input": "dā (ให้) + aka",
+        "input_en": "dā ('to give') + aka",
+        "output": "dāyakaḥ",
+        "th": "ผู้ให้",
+        "en": "giver, donor"
+      },
+      {
+        "input": "han (ฆ่า) + aka",
+        "input_en": "han ('to kill') + aka",
+        "output": "ghātakaḥ",
+        "th": "ผู้ฆ่า, ฆาตกร",
+        "en": "killer, murderer"
+      }
+    ],
+    "tags": [
+      "derivation",
+      "krt",
+      "agent",
+      "aka"
+    ]
+  },
+  {
+    "id": "derivation.krt.agent_in",
+    "kale_ref": "§777",
+    "title_th": "ผู้ทำเป็นนิสัย/ผู้เชี่ยวชาญ ด้วย -in (इनि)",
+    "title_en": "Habitual Agent / \"One Who Habitually Does X\": -in",
+    "rule_th": "ปัจจัย -in (इनि และปัจจัยแปรผัน विष्णुण्/णिनि) เติมกับธาตุ (บ่อยครั้งมีอุปสรรคนำหน้า) แปลว่า 'ผู้ทำสิ่งนั้นเป็นนิสัย/เป็นอาชีพ' ต่างจาก -tṛ/-aka ตรงที่เน้นลักษณะที่ทำเป็นประจำหรือเป็นคุณสมบัติประจำตัว ไม่ใช่การกระทำครั้งเดียว เป็นปัจจัยที่พบมากในคำประสมท้ายสมาส (เช่น brahmavādin 'ผู้แถลงเรื่องพรหม')",
+    "rule_en": "The affix -in is added to a root, often with a prefixed upasarga, meaning 'one who habitually does X' or 'one characteristically given to X'. Unlike -tṛ/-aka, it marks a habitual or characteristic trait rather than a single act, and it is common as the final member of compounds (e.g. brahmavādī 'one who expounds the doctrine of brahman').",
+    "examples": [
+      {
+        "input": "ji (ชนะ) + pra + in",
+        "input_en": "ji ('to conquer') + pra + in",
+        "output": "prajayī / jayī",
+        "th": "ผู้ชนะเป็นนิสัย, ผู้พิชิต",
+        "en": "one who habitually conquers, a conqueror"
+      },
+      {
+        "input": "vad (พูด) + brahman + in",
+        "input_en": "vad ('to speak') + brahman + in",
+        "output": "brahmavādī",
+        "th": "ผู้แถลง/สอนเรื่องพรหม",
+        "en": "one who expounds/teaches the doctrine of brahman"
+      },
+      {
+        "input": "tyaj (สละ) + in",
+        "input_en": "tyaj ('to renounce') + in",
+        "output": "tyāgī",
+        "th": "ผู้สละ, ผู้เสียสละเป็นนิสัย",
+        "en": "one given to renouncing, a habitually self-sacrificing person"
+      },
+      {
+        "input": "dviṣ (เกลียด) + in",
+        "input_en": "dviṣ ('to hate') + in",
+        "output": "dveṣī",
+        "th": "ผู้เกลียดชัง, ศัตรู",
+        "en": "one who hates habitually, an enemy"
+      },
+      {
+        "input": "man (คิด) + paṇḍita + in",
+        "input_en": "man ('to think') + paṇḍita + in",
+        "output": "paṇḍitamānī",
+        "th": "ผู้ถือตัวว่าเป็นบัณฑิต (ทั้งที่อาจไม่ใช่) — ตัวอย่างที่ต้นฉบับยกเพื่อแสดงความหมายเชิงเสียดสี",
+        "en": "one who fancies himself a scholar, whether or not he is one — the source's own example of the ironic use of this affix"
+      }
+    ],
+    "tags": [
+      "derivation",
+      "krt",
+      "agent",
+      "in"
+    ]
+  },
+  {
+    "id": "derivation.krt.action_ana",
+    "kale_ref": "§777",
+    "title_th": "การกระทำ/สิ่งที่เกิดจากการกระทำ ด้วย -ana (ยุจ์/ล्यु/ल्युट्)",
+    "title_en": "Action Noun -ana (yuc / lyu / lyuṭ)",
+    "rule_th": "ปัจจัย -ana (จากรูปปาณินีหลายตัว: ण्युत्, युच्, ल्यु, ल्युट् ล้วนลงท้าย -ana เหมือนกัน) เติมกับธาตุ สร้างคำนามเพศชาย/กลาง แปลว่า 'การกระทำ' หรือ 'สิ่ง/ผู้ที่ทำหน้าที่นั้น' และเมื่อเติมปัจจัยเพศหญิง -ā ต่อท้าย (-anā) จะได้ความหมายนามธรรม 'การกระทำ...' อย่างเป็นทางการยิ่งขึ้น",
+    "rule_en": "The affix -ana (covering several Pāṇinian forms — yuc, lyu, lyuṭ — that all surface as -ana) attaches to a root to form a masculine or neuter noun meaning 'the act of doing X' or '[that/one] which serves that function'. Adding the further feminine affix -ā (giving -anā) yields a more formally abstract sense, 'the act of...'.",
+    "examples": [
+      {
+        "input": "gai (ร้องเพลง) + ana",
+        "input_en": "gai ('to sing') + ana",
+        "output": "gāyanaḥ",
+        "th": "นักร้อง",
+        "en": "singer"
+      },
+      {
+        "input": "cal (เคลื่อนไหว) + ana",
+        "input_en": "cal ('to move') + ana",
+        "output": "calanam",
+        "th": "การเคลื่อนไหว, ผู้ที่เคลื่อนไหว",
+        "en": "movement; also one who/that which moves"
+      },
+      {
+        "input": "bhūṣ (ประดับ) + ana",
+        "input_en": "bhūṣ ('to adorn') + ana",
+        "output": "bhūṣaṇam",
+        "th": "เครื่องประดับ (สิ่งที่ทำหน้าที่ประดับ)",
+        "en": "ornament (that which serves to adorn)"
+      },
+      {
+        "input": "krudh (โกรธ) + ana",
+        "input_en": "krudh ('to be angry') + ana",
+        "output": "krodhanaḥ",
+        "th": "ผู้มักโกรธ, ขี้โมโห",
+        "en": "one prone to anger, irritable"
+      },
+      {
+        "input": "kṛ (ทำ) + anā (เพศหญิง)",
+        "input_en": "kṛ ('to do') + anā (feminine)",
+        "output": "kāraṇā",
+        "th": "การกระทำ, การทำ (นามธรรมเพศหญิง)",
+        "en": "the act of doing, doing (feminine abstract)"
+      },
+      {
+        "input": "vand (ไหว้) + anā",
+        "input_en": "vand ('to bow/pay homage') + anā",
+        "output": "vandanā",
+        "th": "การไหว้, การกราบไหว้",
+        "en": "the act of bowing/paying homage, salutation"
+      }
+    ],
+    "tags": [
+      "derivation",
+      "krt",
+      "action",
+      "ana",
+      "important"
+    ]
+  },
+  {
+    "id": "derivation.krt.action_ti",
+    "kale_ref": "§777",
+    "title_th": "การกระทำ (นามธรรมเพศหญิง) ด้วย -ti (क्तिन्)",
+    "title_en": "Feminine Abstract Action Noun -ti (ktin)",
+    "rule_th": "ปัจจัย -ti (क्तिन्) เติมกับธาตุ สร้างนามธรรมเพศหญิงแปลว่า 'การกระทำ...' เป็นปัจจัยที่ผลิตคำนามธรรมเพศหญิงพื้นฐานที่สุดคำหนึ่งในภาษาสันสกฤต (คู่ขนานกับ -ana ที่มักเป็นเพศชาย/กลาง) และในบางกรณียังใช้ในความหมาย 'เครื่องมือของการกระทำ' ได้ด้วย",
+    "rule_en": "The affix -ti (ktin) attaches to a root to form one of the most basic feminine abstract nouns in Sanskrit, meaning 'the act of...' — the feminine counterpart to the largely masculine/neuter -ana. In some cases it can also carry the sense 'the instrument of the action'.",
+    "examples": [
+      {
+        "input": "kṛ (ทำ) + ti",
+        "input_en": "kṛ ('to do') + ti",
+        "output": "kṛtiḥ",
+        "th": "การกระทำ, ผลงาน",
+        "en": "act, deed, a work"
+      },
+      {
+        "input": "stu (สรรเสริญ) + ti",
+        "input_en": "stu ('to praise') + ti",
+        "output": "stutiḥ",
+        "th": "การสรรเสริญ, บทสวดสรรเสริญ",
+        "en": "praise, a hymn of praise"
+      },
+      {
+        "input": "gam (ไป) + ti",
+        "input_en": "gam ('to go') + ti",
+        "output": "gatiḥ",
+        "th": "การไป, ท่าเดิน, ชะตากรรม — คำที่ใช้บ่อยมากในความหมายหลากหลาย",
+        "en": "going, gait, one's lot/fate — an extremely common word used in varied senses"
+      },
+      {
+        "input": "ram (สนุก) + ti",
+        "input_en": "ram ('to delight/enjoy') + ti",
+        "output": "ratiḥ",
+        "th": "ความสนุกสนาน, ความรัก (ยังเป็นชื่อเทพีแห่งความรักด้วย)",
+        "en": "delight, love (also the name of the goddess of love)"
+      },
+      {
+        "input": "sthā (ยืน/ตั้งอยู่) + ti",
+        "input_en": "sthā ('to stand/remain') + ti",
+        "output": "sthitiḥ",
+        "th": "สถานะ, ภาวะที่ดำรงอยู่",
+        "en": "state, condition, the state of standing/remaining"
+      },
+      {
+        "input": "pac (หุง) + ti",
+        "input_en": "pac ('to cook') + ti",
+        "output": "paktiḥ",
+        "th": "การหุงต้ม",
+        "en": "cooking"
+      },
+      {
+        "input": "śru (ฟัง) + ti (ความหมาย 'เครื่องมือของ')",
+        "input_en": "śru ('to hear') + ti (meaning 'instrument of')",
+        "output": "śrutiḥ",
+        "th": "เครื่องมือของการได้ยิน คือ หู; และยังหมายถึงคัมภีร์ศรุติ (พระเวท) ด้วย",
+        "en": "the instrument of hearing, i.e. the ear; by extension also the revealed scripture (the Veda)"
+      }
+    ],
+    "tags": [
+      "derivation",
+      "krt",
+      "action",
+      "ti",
+      "important"
+    ]
+  },
+  {
+    "id": "derivation.krt.action_athu",
+    "kale_ref": "§777",
+    "title_th": "การกระทำที่ไม่พึงประสงค์/อาการทางกาย ด้วย -athu",
+    "title_en": "Action/Symptom Noun -athu",
+    "rule_th": "ปัจจัย -athu เป็นปัจจัยเฉพาะกลุ่มเล็กๆ ที่พบไม่บ่อยเท่า -ana/-ti แต่ควรรู้จักไว้เพราะปรากฏในคำศัพท์ทางการแพทย์/อาการร่างกายที่ใช้กันทั่วไปในวรรณคดี มักแปลว่าอาการหรือการกระทำที่เกิดขึ้นกับร่างกาย",
+    "rule_en": "The affix -athu forms a small, closed set of derivatives, less frequent than -ana or -ti but worth knowing since it turns up in words for bodily symptoms and involuntary states common in literature; it generally denotes an action or condition affecting the body.",
+    "examples": [
+      {
+        "input": "vip (สั่น) + athu",
+        "input_en": "vip ('to tremble') + athu",
+        "output": "vepathuḥ",
+        "th": "อาการตัวสั่น, ความสั่นสะท้าน",
+        "en": "trembling, tremor"
+      },
+      {
+        "input": "śvi/śū (บวม) + athu",
+        "input_en": "śvi/śū ('to swell') + athu",
+        "output": "śvayathuḥ",
+        "th": "อาการบวม, เนื้องอก",
+        "en": "swelling, a tumour"
+      }
+    ],
+    "tags": [
+      "derivation",
+      "krt",
+      "action",
+      "athu"
+    ]
+  },
+  {
+    "id": "derivation.krt.instrument_tra",
+    "kale_ref": "§777",
+    "title_th": "เครื่องมือ/อวัยวะ ด้วย -tra (ष्ट्रन्/इत्र)",
+    "title_en": "Instrument Noun -tra (ṣṭran / itra)",
+    "rule_th": "ปัจจัย -tra เติมกับธาตุ แปลว่า 'เครื่องมือที่ใช้ทำการกระทำนั้น' เป็นปัจจัยเครื่องมือ (instrument noun) ที่พบบ่อยที่สุดในภาษาสันสกฤต และยังขยายไปเป็นคำนามอวัยวะร่างกายหรือคำนามทั่วไปอื่นๆ ที่ไม่ใช่ 'เครื่องมือ' ตามตัวอักษรแล้วด้วย (เช่น ตา, ใบไม้)",
+    "rule_en": "The affix -tra attaches to a root and means 'the instrument used to perform that action'. It is the commonest instrument-noun affix in Sanskrit, and it has also extended to name body parts and other nouns that are no longer literally 'instruments'.",
+    "examples": [
+      {
+        "input": "nī (นำ) + tra",
+        "input_en": "nī ('to lead/guide') + tra",
+        "output": "netram",
+        "th": "เครื่องนำทาง คือ ตา — คำสามัญที่พบบ่อยมาก",
+        "en": "the instrument of guidance, i.e. the eye — a very common word"
+      },
+      {
+        "input": "śās (สั่งสอน/ปกครอง) + tra",
+        "input_en": "śās ('to instruct/rule') + tra",
+        "output": "śāstram",
+        "th": "อาวุธ; และขยายความหมายเป็น 'ตำรา/คัมภีร์' (เครื่องมือสั่งสอน) — คำสามัญมากในบริบทวิชาการ",
+        "en": "a weapon; by extension also 'a treatise/textbook' (an instrument of instruction) — very common in learned contexts"
+      },
+      {
+        "input": "pat (บิน/ตก) + tra",
+        "input_en": "pat ('to fly/fall') + tra",
+        "output": "patram",
+        "th": "ปีก (เครื่องมือในการบิน); ยังหมายถึง 'ใบไม้' และ 'จดหมาย' ในความหมายขยาย",
+        "en": "a wing (the instrument of flight); by extension also 'a leaf' and 'a letter'"
+      },
+      {
+        "input": "dā / dai (ตัด) + tra",
+        "input_en": "dā/dai ('to cut') + tra",
+        "output": "dātram",
+        "th": "เคียว (เครื่องมือตัด)",
+        "en": "a sickle (a cutting instrument)"
+      },
+      {
+        "input": "stu (สรรเสริญ) + tra",
+        "input_en": "stu ('to praise') + tra",
+        "output": "stotram",
+        "th": "บทสวดสรรเสริญ",
+        "en": "a hymn of praise"
+      },
+      {
+        "input": "car (เที่ยว/ประพฤติ) + itra",
+        "input_en": "car ('to wander/behave') + itra",
+        "output": "caritram",
+        "th": "ความประพฤติ, ประวัติ, ชีวประวัติ — คำสามัญมาก",
+        "en": "conduct, a life-story, a biography — a very common word"
+      },
+      {
+        "input": "khan (ขุด) + itra",
+        "input_en": "khan ('to dig') + itra",
+        "output": "khanitram",
+        "th": "พลั่ว, จอบ (เครื่องมือขุด)",
+        "en": "a spade, a digging tool"
+      }
+    ],
+    "tags": [
+      "derivation",
+      "krt",
+      "instrument",
+      "tra",
+      "important"
+    ]
+  },
+  {
+    "id": "derivation.krt.instrument_ya",
+    "kale_ref": "§777",
+    "title_th": "สถานที่/เครื่องมือ (นามธรรมเพศหญิง) ด้วย -ya (क्यप्)",
+    "title_en": "Place/Instrument Noun (Feminine) -ya (kyap)",
+    "rule_th": "ปัจจัย -ya (क्यप्) เมื่อเติมกับธาตุบางกลุ่มจะได้นามธรรมเพศหญิงในความหมาย 'สถานที่' หรือ 'เครื่องมือของการกระทำนั้น' เป็นปัจจัยเดียวกันในทางรูปกับ -ya ที่สร้างนามธรรมทั่วไป (§777) แต่ในกรณีเหล่านี้เน้นความหมายเชิงสถานที่/เครื่องมือมากกว่านามธรรมล้วน",
+    "rule_en": "The affix -ya (kyap), added to a limited set of roots, forms feminine abstract nouns meaning 'the place' or 'the instrument of that action'. It is formally the same affix as the -ya that forms ordinary abstract nouns (§777), but in these cases the sense leans toward place or instrument rather than pure abstraction.",
+    "examples": [
+      {
+        "input": "śī (นอน) + sam/i + ya",
+        "input_en": "śī ('to lie down') + sam/i + ya",
+        "output": "śayyā",
+        "th": "ที่นอน, เตียง — คำสามัญมาก",
+        "en": "a bed, a couch — a very common word"
+      },
+      {
+        "input": "bhṛ (เลี้ยงดู/จ้าง) + ya",
+        "input_en": "bhṛ ('to support/employ') + ya",
+        "output": "bhṛtyā / bhṛtyaḥ",
+        "th": "ค่าจ้าง; และในรูปเพศชาย bhṛtyaḥ หมายถึง 'คนรับใช้' (ผู้ที่ถูกเลี้ยงดู/จ้าง) — คำสามัญมาก",
+        "en": "wages; and, as the masculine bhṛtyaḥ, 'servant' (one who is maintained/employed)"
+      },
+      {
+        "input": "sam + añc + ya",
+        "output": "samajyā",
+        "th": "ที่ประชุม, สภา",
+        "en": "an assembly, a council"
+      },
+      {
+        "input": "ni + sad + ya",
+        "output": "niṣadyā",
+        "th": "ที่นั่ง, ตลาด, หอประชุม",
+        "en": "a seat, a market, an assembly hall"
+      }
+    ],
+    "tags": [
+      "derivation",
+      "krt",
+      "instrument",
+      "ya-kyap"
+    ]
+  },
+  {
+    "id": "derivation.krt.adjective_uka",
+    "kale_ref": "§777",
+    "title_th": "คุณศัพท์แสดงนิสัย/แนวโน้ม ด้วย -uka (उकञ्)",
+    "title_en": "Adjective of Habitual Tendency: -uka",
+    "rule_th": "ปัจจัย -uka (उकञ्) เติมกับธาตุ แปลว่า 'มีแนวโน้ม/นิสัยชอบทำสิ่งนั้น' เป็นคุณศัพท์เชิงลักษณะนิสัย (ต่างจาก -in ที่มักใช้ในคำประสม -uka มักยืนคำเดี่ยว) ผลิตคำสามัญหลายคำที่ใช้ในภาษาสันสกฤตทั่วไป",
+    "rule_en": "The affix -uka attaches to a root and means 'inclined to' or 'habitually given to' doing X. It forms an adjective of habitual disposition — unlike -in, which is common in compounds, -uka more often stands as an independent word — and it has produced many ordinary Sanskrit words.",
+    "examples": [
+      {
+        "input": "bhū (เป็น/กลายเป็น) + uka",
+        "input_en": "bhū ('to be/become') + uka",
+        "output": "bhāvukaḥ",
+        "th": "มีแนวโน้มจะกลายเป็น, อ่อนไหวง่าย",
+        "en": "inclined to become [something], impressionable"
+      },
+      {
+        "input": "kam (ปรารถนา) + uka",
+        "input_en": "kam ('to desire') + uka",
+        "output": "kāmukaḥ",
+        "th": "ผู้มีราคะจัด, คนเจ้าชู้ — คำสามัญมาก",
+        "en": "a lustful man, a lecher — a very common word"
+      },
+      {
+        "input": "han (ฆ่า) + uka",
+        "input_en": "han ('to kill') + uka",
+        "output": "ghātukaḥ",
+        "th": "ผู้มักทำร้าย/ฆ่า, โหดร้าย",
+        "en": "one given to harming/killing, cruel"
+      },
+      {
+        "input": "pat (ตก) + uka",
+        "input_en": "pat ('to fall') + uka",
+        "output": "pātukaḥ",
+        "th": "มักตก, ร่วงง่าย",
+        "en": "prone to falling, apt to drop"
+      }
+    ],
+    "tags": [
+      "derivation",
+      "krt",
+      "adjective",
+      "uka"
+    ]
+  },
+  {
+    "id": "derivation.krt.adjective_ura",
+    "kale_ref": "§777",
+    "title_th": "คุณศัพท์แสดงคุณสมบัติ ด้วย -ura (कुरच्)",
+    "title_en": "Adjective of Quality: -ura",
+    "rule_th": "ปัจจัย -ura เติมกับธาตุกลุ่มเล็ก (vid, bhid, chid ฯลฯ) แปลว่ามีคุณสมบัติของการกระทำนั้นอย่างเด่นชัด เป็นปัจจัยที่พบไม่บ่อยเท่า -uka แต่ให้กำเนิดคำที่มีชื่อเสียง (Vidura ในมหาภารตะ)",
+    "rule_en": "The affix -ura attaches to a small set of roots (vid, bhid, chid, and a few others) and denotes a quality strongly characteristic of the action — 'markedly so'. It is rarer than -uka, but one of its derivatives is well known as a proper name (see the example below).",
+    "examples": [
+      {
+        "input": "vid (รู้) + ura",
+        "input_en": "vid ('to know') + ura",
+        "output": "viduraḥ",
+        "th": "ผู้รู้, ปราดเปรื่อง — และเป็นชื่อวิทุระ อำมาตย์ผู้ปราดเปรื่องในมหาภารตะ",
+        "en": "knowing, wise — and the name of the wise minister Vidura in the Mahābhārata"
+      },
+      {
+        "input": "bhid (แตก/ทำลาย) + ura",
+        "input_en": "bhid ('to break/destroy') + ura",
+        "output": "bhiduraḥ",
+        "th": "เปราะ, แตกง่าย",
+        "en": "brittle, easily broken"
+      },
+      {
+        "input": "chid (ตัด) + ura",
+        "input_en": "chid ('to cut') + ura",
+        "output": "chiduraḥ",
+        "th": "มีคมตัด, ใช้ตัดได้ดี",
+        "en": "sharp, good at cutting"
+      }
+    ],
+    "tags": [
+      "derivation",
+      "krt",
+      "adjective",
+      "ura"
+    ]
+  },
+  {
+    "id": "derivation.krt.perfect_participle_vas",
+    "kale_ref": "§674-676",
+    "title_th": "กริยาวิเศษณ์สมบูรณ์กาล (Perfect Participle) — -vas/-vāṃs กับก้านซ้ำ (ร่องรอยเวท)",
+    "title_en": "Perfect Participle: -vas/-vāṃs on the Reduplicated Perfect Stem (Vedic Residue)",
+    "rule_th": "นอกจากกริยาวิเศษณ์ปัจจุบันกาลและอดีตกรรมวาจกที่ verbs/participles.json ทำไว้แล้ว ต้นฉบับยังมีกริยาวิเศษณ์สมบูรณ์กาล (Perfect Participle) สร้างจากก้านสมบูรณ์กาลแบบซ้ำ (reduplicated perfect stem จากรูปบุรุษที่ 3 พหูพจน์) บวกปัจจัย -vas (ปรัสไมบท) หรือ -āna (อาตมเนบท) รูปนี้พบน้อยมากในร้อยแก้วคลาสสิก ส่วนใหญ่เป็นร่องรอยจากภาษาเวท ควรรู้จักไว้เพื่ออ่านบทกวี/มหากาพย์ที่บางครั้งยังใช้อยู่",
+    "rule_en": "Besides the present participle and the past passive participle treated in verbs/participles.json, the source also gives a Perfect Participle, formed on the reduplicated perfect stem (built from the 3rd person plural perfect form) with the affix -vas (parasmaipada) or -āna (ātmanepada). This formation is very rare in classical prose; it is mostly a residue of the Vedic language, but it is worth recognizing because it still turns up in poetry and epic.",
+    "examples": [
+      {
+        "input": "kṛ (ทำ) → ก้านซ้ำ cakṛ + vas",
+        "input_en": "kṛ ('to do') → reduplicated stem cakṛ + vas",
+        "output": "cakṛvān",
+        "th": "ผู้ได้ทำแล้ว (เสมือนอดีตกาลสมบูรณ์)",
+        "en": "one who has done [it] (functioning like a pluperfect/perfect past)"
+      },
+      {
+        "input": "stu (สรรเสริญ) → ก้านซ้ำ tuṣṭu + vas",
+        "input_en": "stu ('to praise') → reduplicated stem tuṣṭu + vas",
+        "output": "tuṣṭuvān",
+        "th": "ผู้ได้สรรเสริญแล้ว",
+        "en": "one who has praised"
+      },
+      {
+        "input": "dā (ให้) → ก้านซ้ำ dad + vas",
+        "input_en": "dā ('to give') → reduplicated stem dad + vas",
+        "output": "dadivān",
+        "th": "ผู้ได้ให้แล้ว",
+        "en": "one who has given"
+      },
+      {
+        "input": "i (ไป) → ก้านซ้ำ īy + vas",
+        "input_en": "i ('to go') → reduplicated stem īy + vas",
+        "output": "īyivān",
+        "th": "ผู้ได้ไปแล้ว",
+        "en": "one who has gone"
+      }
+    ],
+    "note_th": "ต้นฉบับเน้นว่าปัจจัยนี้ (ต่างจาก -ta) ไม่ทำให้สระธาตุเป็นคุณ (guṇa) และนาสิกท้ายมักหลุดหายไปก่อนปัจจัยที่อ่อน (weak termination)",
+    "note_en": "The source stresses that, unlike -ta, this affix does not cause guṇa of the root vowel, and that a final nasal generally drops out before the weak grade of the termination.",
+    "tags": [
+      "derivation",
+      "krt",
+      "participle",
+      "perfect",
+      "vas-vaan",
+      "vedic-residue"
+    ]
+  }
+]

@@ -1,0 +1,206 @@
+[
+  {
+    "id": "verb.derived.passive",
+    "kale_ref": "§589-§592",
+    "title_th": "กรรมวาจก (Passive) — ปัจจัย -ย- บนธาตุรูปเบา + วิภักติอาตมเนบทคณะ 4",
+    "title_en": "Passive (Karmaṇi Prayoga): -ya- Formation",
+    "rule_th": "ธาตุใดก็ตามจากทั้ง 10 คณะสามารถสร้างก้านกรรมวาจกได้ โดยเติม -ya- เข้ากับธาตุรูปเบา (ไม่มีคุณ/วฤทธิ) แล้วผันแบบอาตมเนบทคณะ 4 เสมอ ไม่ว่าธาตุเดิมจะเป็นปรัสไมบทล้วนแค่ไหนก็ตาม (เช่น paṭh ที่เป็นปรัสไมบทล้วน กลายเป็น paṭhyate ในกรรมวาจก) มี 3 ชนิด: (1) กรรมวาจกแท้ — ธาตุกรรม กรรมเดิมเลื่อนขึ้นเป็นประธาน; (2) ภาววาจก — ธาตุอกรรม ไม่มีกรรมให้เลื่อน จึงใช้บุรุษที่ 3 เอกพจน์แบบไม่มีประธานแท้จริง; (3) กรรมกรรตุวาจก — ประธานรับผลของการกระทำ 'ด้วยตัวมันเอง' โดยธรรมชาติ",
+    "rule_en": "Any root from any of the ten classes can form a passive stem by adding -ya- to the weak grade of the root (no guṇa/vṛddhi), always conjugated as an ātmanepada verb of class 4, regardless of how purely parasmaipada the root itself may be (e.g. paṭh, which is exclusively parasmaipada, becomes paṭhyate in the passive). There are three kinds: (1) the true passive — with a transitive root, the original object is promoted to subject; (2) the impersonal passive — with an intransitive root there is no object to promote, so the verb stands in the third person singular with no true subject; (3) the reflexive passive — the subject undergoes the action 'by itself', by its own nature.",
+    "examples": [
+      {
+        "input": "paṭh (อ่าน, ปรัสไมบทล้วน)",
+        "input_en": "paṭh ('read', purely parasmaipada)",
+        "output": "paṭhyate",
+        "th": "ถูกอ่าน (กรรมวาจกใช้อาตมเนบทเสมอ แม้ธาตุเดิมจะไม่ใช่)",
+        "en": "is read (the passive is always ātmanepada, even though the root itself is not)"
+      },
+      {
+        "input": "kṛ (ทำ)",
+        "input_en": "kṛ ('do/make')",
+        "output": "kriyate",
+        "th": "ถูกทำ (kṛ→kriya ตามกฎเสียงพิเศษ)",
+        "en": "is done (kṛ→kriya by a special sound rule)"
+      },
+      {
+        "input": "gam (ไป, อกรรม)",
+        "input_en": "gam ('go', intransitive)",
+        "output": "gamyate",
+        "th": "มีการไป (ภาววาจก — gam ไม่มีกรรม)",
+        "en": "there is a going (impersonal passive — gam has no object)"
+      },
+      {
+        "input": "pac (หุง)",
+        "input_en": "pac ('cook')",
+        "output": "pacyate",
+        "th": "สุกเอง (กรรมกรรตุวาจก — ข้าวหุงสุกด้วยตัวมันเอง)",
+        "en": "cooks by itself (reflexive passive — the rice cooks of its own accord)"
+      }
+    ],
+    "tags": [
+      "verb",
+      "derived",
+      "passive",
+      "karmani",
+      "ya-formation",
+      "important"
+    ]
+  },
+  {
+    "id": "verb.derived.causative",
+    "kale_ref": "§600-§604",
+    "title_th": "ณิชันตะ/การิต (Causative) — ปัจจัย -อย- และการเปลี่ยนความหมาย",
+    "title_en": "Causative (Ṇijanta): -aya- Formation and Meaning Shift",
+    "rule_th": "เติม -aya- (เรียกทางเทคนิคว่า ณิจ/ṇic) เข้ากับธาตุ (มักเป็นรูปคุณ/วฤทธิ) แล้วผันเหมือนธาตุคณะ 10 ทุกประการ (รูปร่างเหมือนกันจนแยกไม่ออกถ้าไม่ดูบริบท/พจนานุกรม) ความหมาย = 'สั่งให้/ทำให้ [ผู้อื่น] กระทำ X' หรือเปลี่ยนธาตุอกรรมให้เป็นสกรรม ธาตุที่ลงท้าย ā (และธาตุอื่นอีกไม่กี่ตัว เช่น ṛ, hrī) แทรก -p- เพิ่มก่อน -aya-",
+    "rule_en": "Add -aya- (technically called ṇic) to the root (usually in the guṇa/vṛddhi grade), then conjugate exactly like a class-10 root (identical in shape, distinguishable only from context/dictionary). The meaning is 'to cause/make [someone] do X', or it converts an intransitive root into a transitive one. Roots ending in ā (and a few others, e.g. ṛ, hrī) insert an additional -p- before -aya-.",
+    "examples": [
+      {
+        "input": "kṛ (ทำ)",
+        "input_en": "kṛ ('do/make')",
+        "output": "kārayati",
+        "th": "เขาสั่งให้ทำ / ทำให้เกิดขึ้น",
+        "en": "he causes to do / makes it happen"
+      },
+      {
+        "input": "budh (รู้)",
+        "input_en": "budh ('know')",
+        "output": "bodhayati",
+        "th": "เขาทำให้รู้ / แจ้งให้ทราบ (รากศัพท์ของคำว่า 'พุทธ')",
+        "en": "he causes to know / informs (the root behind the word 'Buddha')"
+      },
+      {
+        "input": "gam (ไป)",
+        "input_en": "gam ('go')",
+        "output": "gamayati",
+        "th": "เขาทำให้ไป / ส่งไป",
+        "en": "he causes to go / sends"
+      },
+      {
+        "input": "dā (ให้, ลงท้าย ā)",
+        "input_en": "dā ('give', ending in ā)",
+        "output": "dāpayati",
+        "th": "เขาทำให้ให้ / สั่งให้มอบ (แทรก -ป- ก่อน -aya-)",
+        "en": "he causes to give / orders to hand over (-p- inserted before -aya-)"
+      },
+      {
+        "input": "sthā (ยืน, ลงท้าย ā)",
+        "input_en": "sthā ('stand', ending in ā)",
+        "output": "sthāpayati",
+        "th": "เขาทำให้ยืน / สถาปนา",
+        "en": "he causes to stand / establishes"
+      }
+    ],
+    "tags": [
+      "verb",
+      "derived",
+      "causative",
+      "nijanta",
+      "aya-formation",
+      "important"
+    ]
+  },
+  {
+    "id": "verb.derived.desiderative",
+    "kale_ref": "§613-§617",
+    "title_th": "สันนันตะ (Desiderative) — ซ้อนพยางค์ + -ส-/-อิษ- แปลว่า 'อยาก...'",
+    "title_en": "Desiderative (Sannanta): Reduplication + -sa-, Meaning",
+    "rule_th": "ซ้อนพยางค์ต้นของธาตุ (สระในพยางค์ที่ซ้อนมักลดเป็น i) แล้วเติม -sa- (หรือ -iṣa- สำหรับธาตุเสฏ) แล้วผันตามปกติ ความหมาย = 'อยาก/ต้องการ/กำลังจะทำ X' — อัดความหมาย 'ต้องการทำ' ทั้งหมวดไว้ในกริยารูปเดียว ต่างจากภาษาอังกฤษที่ต้องใช้กริยาช่วยแยกต่างหาก ('want to')",
+    "rule_en": "Reduplicate the root's first syllable (the vowel of the reduplicated syllable is usually reduced to i), then add -sa- (or -iṣa- for seṭ roots), then conjugate as usual. The meaning is 'wants/wishes/is about to do X' — packing the whole sense of 'wanting to do' into a single verb form, unlike English, which needs a separate auxiliary ('want to').",
+    "examples": [
+      {
+        "input": "kṛ (ทำ, ซ้อน ci-kṛ)",
+        "input_en": "kṛ ('do/make', reduplicated ci-kṛ)",
+        "output": "cikīrṣati",
+        "th": "เขาต้องการทำ (มีคุณ/วฤทธิในธาตุ)",
+        "en": "he wants to do (guṇa/vṛddhi in the root)"
+      },
+      {
+        "input": "han (ฆ่า, ซ้อน ji-han)",
+        "input_en": "han ('kill', reduplicated ji-han)",
+        "output": "jighāṃsati",
+        "th": "เขาต้องการฆ่า (มีนาสิกแทรก -āṃs-)",
+        "en": "he wants to kill (nasal infix -āṃs-)"
+      },
+      {
+        "input": "paṭh (อ่าน, ธาตุเสฏ)",
+        "input_en": "paṭh ('read', a seṭ root)",
+        "output": "pipaṭhiṣati",
+        "th": "เขาต้องการอ่าน/ท่อง (-iṣa- เพราะเป็นธาตุเสฏ)",
+        "en": "he wants to read/recite (-iṣa- because it is a seṭ root)"
+      },
+      {
+        "input": "bhū (เป็น/มี)",
+        "input_en": "bhū ('be/become')",
+        "output": "bubhūṣati",
+        "th": "เขาต้องการเป็น/มี",
+        "en": "he wants to be/become"
+      }
+    ],
+    "note_th": "ธาตุบางตัวมีรูปร่างเหมือนสันนันตะแต่ไม่ได้แปลว่า 'อยาก' อีกต่อไป กลายเป็นธาตุอิสระของตัวเอง เช่น cikitsati 'รักษา(คนไข้)' ไม่ใช่ 'อยากรู้' — พบเจอเมื่อไรควรเช็คพจนานุกรม",
+    "note_en": "A few roots have the shape of a desiderative but no longer carry a desiderative sense, having become independent roots of their own — e.g. cikitsati 'treats (a patient)', not 'wants to know'. Check the dictionary whenever you meet one.",
+    "tags": [
+      "verb",
+      "derived",
+      "desiderative",
+      "sannanta",
+      "reduplication"
+    ]
+  },
+  {
+    "id": "verb.derived.intensive_frequentative",
+    "kale_ref": "§625-§628",
+    "title_th": "ยงันตะ (Intensive/Frequentative) — ซ้อนพยางค์หนัก, พบน้อยในร้อยแก้ว",
+    "title_en": "Intensive/Frequentative (Yaṅanta): Pattern and Rarity",
+    "rule_th": "สร้างได้เฉพาะจากธาตุพยางค์เดียวที่ขึ้นต้นด้วยพยัญชนะเป็นหลัก ซ้อนพยางค์หนักกว่าสันนันตะ (พยางค์ที่ซ้อนมักมีสระเสียงยาว/คุณ) มี 2 ชนิดย่อย: (ก) แบบมี -ya- ผันอาตมเนบทอย่างเดียว ('ยงันตะ' แท้); (ข) แบบตัด -ya- ทิ้ง ('ยงลุก') ผันปรัสไมบท ความหมาย = ทำซ้ำๆ/ทำอย่างเข้มข้น หรือ (กับธาตุแสดงการเคลื่อนที่) เคลื่อนไปมาอย่างไม่มีทิศทาง พบน้อยมากนอกตำราไวยากรณ์ ผู้อ่านทั่วไปจะเจอเป็นครั้งคราวเท่านั้น",
+    "rule_en": "Formed only from monosyllabic roots beginning with a consonant. It reduplicates more heavily than the desiderative (the reduplicated syllable usually has a long or guṇa vowel). There are two subtypes: (a) the type with -ya-, conjugated only in ātmanepada (the true yaṅanta); (b) the type with -ya- dropped (yaṅluk), conjugated in parasmaipada. The meaning is repeated or intensive action, or (with roots of motion) moving about aimlessly. It is quite rare outside grammatical treatises — an ordinary reader will meet it only occasionally.",
+    "examples": [
+      {
+        "input": "nī (นำ) — แบบมี -ya-",
+        "input_en": "nī ('lead') — the -ya- type",
+        "output": "nenīyate",
+        "th": "เขานำ/ปกครองอย่างมีอำนาจเบ็ดเสร็จซ้ำๆ",
+        "en": "he leads/rules with repeated, absolute authority"
+      }
+    ],
+    "note_th": "เพราะรูปนี้หายากมาก เมื่อเจอกริยาที่มีพยางค์ซ้อนหนักผิดปกติ (ไม่ตรงกับแบบคณะ 3 หรือลิฏหรือสันนันตะ) ควรเปิดพจนานุกรมเช็คว่าเป็นยงันตะแทนที่จะพยายามเดากฎเอง",
+    "note_en": "Because this form is so rare, when a verb shows an unusually heavy reduplicated syllable (not matching the pattern of class 3, or liṭ, or the desiderative), check the dictionary for a frequentative/intensive rather than trying to guess the rule yourself.",
+    "tags": [
+      "verb",
+      "derived",
+      "intensive",
+      "frequentative",
+      "yanganta",
+      "rare"
+    ]
+  },
+  {
+    "id": "verb.derived.denominative",
+    "kale_ref": "§640-§641",
+    "title_th": "นามธาตุ (Denominative) — นาม/คุณศัพท์ กลายเป็นกริยา",
+    "title_en": "Denominative (Nāmadhātu): Noun/Adjective Becoming a Verb",
+    "rule_th": "นำก้านนามหรือคุณศัพท์มาเติมปัจจัยสร้างกริยา (ที่พบบ่อยที่สุดคือ -ya-) แล้วผัน (มักเฉพาะในระบบปัจจุบัน) เป็นกริยาตัวใหม่ของตัวเอง ความหมายรวมกลุ่มอยู่ 2-3 แบบหลัก: (1) ปรารถนา/อยากได้สิ่งที่นามนั้นระบุ (เช่น putra 'บุตร' → putrīyati 'ปรารถนาบุตร'); (2) ทำอย่าง/ต่อสิ่งที่นามนั้นระบุ (เช่น namas 'ความเคารพ' → namasyati 'น้อมไหว้ แสดงความเคารพ') รูปร่างที่ควรสังเกต: ก้านนามธรรมดาที่มีปัจจัยกริยา -ī-/-ya- ต่อท้ายตรงๆ",
+    "rule_en": "Take a nominal or adjectival stem and add a verb-forming affix (the commonest being -ya-), then conjugate it (usually only in the present system) as a new verb in its own right. The meanings cluster into two or three main types: (1) wishing/desiring what the noun denotes (e.g. putra 'son' → putrīyati 'wishes for a son'); (2) acting toward, or treating something as, what the noun denotes (e.g. namas 'homage' → namasyati 'pays homage/adores'). A shape worth noticing: an ordinary nominal stem with the verbal affix -ī-/-ya- attached directly at the end.",
+    "examples": [
+      {
+        "input": "putra (บุตร)",
+        "input_en": "putra ('son')",
+        "output": "putrīyati",
+        "th": "เขาปรารถนาบุตร",
+        "en": "he wishes for a son"
+      },
+      {
+        "input": "namas (ความเคารพ, นมัสการ)",
+        "input_en": "namas ('reverence/homage')",
+        "output": "namasyati",
+        "th": "เขาน้อมไหว้ / แสดงความเคารพ",
+        "en": "he pays homage / adores"
+      }
+    ],
+    "tags": [
+      "verb",
+      "derived",
+      "denominative",
+      "namadhatu",
+      "noun-to-verb"
+    ]
+  }
+]

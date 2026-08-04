@@ -1,0 +1,249 @@
+[
+  {
+    "id": "declension.pronouns.personal_asmad_yusmad",
+    "kale_ref": "§133-§134",
+    "title_th": "สรรพนามบุรุษที่ 1-2 (aham, tvam) — รูปเต็มกับรูปสั้น",
+    "title_en": "Personal Pronouns: Full and Enclitic Forms",
+    "rule_th": "อสฺมทฺ (asmad, 'ข้าพเจ้า') และ ยุษฺมทฺ (yuṣmad, 'ท่าน') เป็นสรรพนามบุรุษที่ 1 และ 2 มีรูปเดียวกันทุกเพศ (ไม่แยกปุงลิงค์/สตรีลิงค์/นปุงสกลิงค์เหมือนสรรพนามบุรุษที่ 3) และในเกือบทุกการก (ยกเว้นปฐมา) จะมีสองรูปคู่ขนาน: รูปเต็ม (มีน้ำหนักเสียง เน้นความ) กับรูปสั้น (enclitic ไม่มีน้ำหนักเสียง เกาะติดคำอื่น) รูปสั้นมีข้อจำกัดการใช้: ห้ามขึ้นต้นประโยคหรือขึ้นต้นบาทฉันท์ ห้ามอยู่หน้าคำเชื่อม ca, vā, ha, aha, eva ทันที และห้ามตามหลังสัมโพธนทันที (เว้นแต่มีคำขยายคั่นอยู่)",
+    "rule_en": "asmad ('I') and yuṣmad ('you') are the first- and second-person pronouns. They have the same form in all genders (unlike the third-person pronouns) and, in almost every case except the nominative, have two parallel forms: a full form (stressed, emphatic) and a short enclitic form (unstressed, leaning on a neighbouring word). The enclitic form has firm restrictions: it cannot begin a sentence or a metrical foot, cannot stand immediately before the particles ca, vā, ha, aha, or eva, and cannot immediately follow a vocative (unless a qualifying word intervenes).",
+    "examples": [
+      {
+        "input": "asmad ทุติยาเอกพจน์ (รูปเต็ม/รูปสั้น)",
+        "input_en": "asmad, accusative singular (full/enclitic)",
+        "output": "mām / mā",
+        "th": "ซึ่งข้าพเจ้า — รูปสั้น mā ห้ามขึ้นต้นประโยค",
+        "en": "asmad, accusative singular (full/enclitic) → mām / mā, 'me' — the enclitic mā cannot begin a sentence"
+      },
+      {
+        "input": "asmad จตุตถีเอกพจน์ (รูปเต็ม/รูปสั้น)",
+        "input_en": "asmad, dative singular (full/enclitic)",
+        "output": "mahyam / me",
+        "th": "แก่ข้าพเจ้า",
+        "en": "asmad, dative singular (full/enclitic) → mahyam / me, 'to me'"
+      },
+      {
+        "input": "asmad ฉัฏฐีเอกพจน์ (รูปเต็ม/รูปสั้น)",
+        "input_en": "asmad, genitive singular (full/enclitic)",
+        "output": "mama / me",
+        "th": "ของข้าพเจ้า — 'mama gṛham' (บ้านของข้า) ใช้ต้นประโยคได้ แต่ '*me gṛham' ใช้ไม่ได้",
+        "en": "asmad, genitive singular (full/enclitic) → mama / me, 'my' — 'mama gṛham' ('my house') may open a sentence, but '*me gṛham' may not"
+      },
+      {
+        "input": "yuṣmad ทุติยาเอกพจน์ (รูปเต็ม/รูปสั้น)",
+        "input_en": "yuṣmad, accusative singular (full/enclitic)",
+        "output": "tvām / tvā",
+        "th": "ซึ่งท่าน",
+        "en": "yuṣmad, accusative singular (full/enclitic) → tvām / tvā, 'you'"
+      },
+      {
+        "input": "yuṣmad ฉัฏฐีพหูพจน์ (รูปเต็ม/รูปสั้น)",
+        "input_en": "yuṣmad, genitive plural (full/enclitic)",
+        "output": "yuṣmākam / vaḥ",
+        "th": "ของท่านทั้งหลาย",
+        "en": "yuṣmad, genitive plural (full/enclitic) → yuṣmākam / vaḥ, 'your (pl.)'"
+      }
+    ],
+    "note_th": "ข้อยกเว้น: ถ้าประโยคมีการอ้างอิงย้อนถึงสิ่งที่กล่าวไปแล้ว (anvadeśa) ต้องใช้รูปสั้นเสมอ เช่น tasmai te namaḥ 'ขอนอบน้อมแด่ท่าน (ที่กล่าวถึงแล้ว)' นั้นเท่านั้น",
+    "note_en": "Exception: when there is anvadeśa — a subsequent reference back to something already mentioned — the short form must be used, as in tasmai te namaḥ, 'homage to you [already spoken of]'.",
+    "tags": [
+      "declension",
+      "pronouns",
+      "personal",
+      "asmad",
+      "yusmad",
+      "enclitic"
+    ]
+  },
+  {
+    "id": "declension.pronouns.demonstrative_tad_etad_idam_adas",
+    "kale_ref": "§135-§136",
+    "title_th": "สรรพนามชี้เฉพาะ (tad, etad, idam, adas) และวิภักติพิเศษ 5 ตัว",
+    "title_en": "Demonstrative Pronouns and the Five Special Pronominal Endings",
+    "rule_th": "ตทฺ (tad, 'เขา/สิ่งนั้น') เป็นแม่แบบของสรรพนามทั้งชุด ผันคล้าย a-stem/ā-stem แต่มีวิภักติพิเศษ 5 ตำแหน่งที่ต่างจากนามธรรมดา คือ ปฐมาพหูพจน์ปุงลิงค์ -e (te ไม่ใช่ *tāḥ), จตุตถีเอกพจน์ -smai, ปัญจมีเอกพจน์ -smāt, ฉัฏฐีพหูพจน์ -sām/-ṣām, และสัตตมีเอกพจน์ -smin — ห้าตำแหน่งนี้เป็นเครื่องหมายบ่งบอกว่าคำนั้นอยู่ในกลุ่ม 'สรรพนาม' (สรรพนามทุกคำที่จะเรียนต่อไปใช้ห้าตำแหน่งนี้เหมือนกันหมด) เอตทฺ (etad, 'นี้'), อิทมฺ (idam, 'นี้'), และ อทสฺ (adas, 'นั้น/โน้น') เป็นสรรพนามชี้เฉพาะอีกสามคำ โดย idam และ adas มีฐานสลับซับซ้อนกว่ามาก (ต้องจำเป็นพิเศษ)",
+    "rule_en": "tad ('he/she/it, that') is the model for the whole class of pronouns. It declines much like an a-/ā-stem, but with five special endings that mark a word as grammatically a 'pronoun': nominative plural masculine -e (te, not *tāḥ), dative singular -smai, ablative singular -smāt, genitive plural -sām/-ṣām, and locative singular -smin — every pronoun taught hereafter shares exactly these five positions. etad ('this'), idam ('this'), and adas ('that, yonder') are three further demonstratives; idam and adas have considerably more irregular stems that must simply be memorised.",
+    "examples": [
+      {
+        "input": "tad ปุงลิงค์ ปฐมาเอกพจน์/ทวิพจน์/พหูพจน์",
+        "input_en": "tad, masculine nominative singular/dual/plural",
+        "output": "saḥ, tau, te",
+        "th": "สังเกต te ไม่ใช่ *tāḥ — วิภักติพิเศษของกลุ่มสรรพนาม",
+        "en": "tad, masculine nominative singular/dual/plural → saḥ, tau, te — note te, not *tāḥ: the special pronominal ending"
+      },
+      {
+        "input": "tad จตุตถีเอกพจน์ / สัตตมีเอกพจน์",
+        "input_en": "tad, dative singular / locative singular",
+        "output": "tasmai / tasmin",
+        "th": "ลงท้าย -smai/-smin แทน -āya/-e ที่นามธรรมดาใช้",
+        "en": "tad, dative singular / locative singular → tasmai / tasmin — endings -smai/-smin in place of the -āya/-e an ordinary noun would take"
+      },
+      {
+        "input": "idam ('นี้') ปฐมาเอกพจน์ 3 เพศ",
+        "input_en": "idam ('this'), nominative singular, three genders",
+        "output": "ayam (ปุงลิงค์), iyam (สตรีลิงค์), idam (นปุงสกลิงค์)",
+        "output_en": "ayam (masculine), iyam (feminine), idam (neuter)",
+        "th": "รูปต่างกันมากในสามเพศ ต้องท่องจำเฉพาะ ไม่ได้ไล่ตามกฎทั่วไป",
+        "en": "idam ('this'), nominative singular, three genders → ayam (masc.), iyam (fem.), idam (neut.) — the forms differ sharply across the three genders and must be memorised individually, rather than derived from a general rule"
+      },
+      {
+        "input": "adas ('นั้น/โน้น') ปฐมาเอกพจน์",
+        "input_en": "adas ('that, yonder'), nominative singular",
+        "output": "asau (ทั้งปุงลิงค์และสตรีลิงค์ใช้รูปเดียวกัน)",
+        "output_en": "asau (masculine and feminine share the same form)",
+        "th": "โน้น — รูปพ้องกันระหว่างสองเพศ ซึ่งพบน้อยมากในระบบผันสันสกฤต",
+        "en": "adas ('that, yonder'), nominative singular → asau (masculine and feminine share the same form) — a rare instance of two genders coinciding in the Sanskrit declension system"
+      }
+    ],
+    "note_th": "โศลกช่วยจำการใช้ทั้งสี่คำ (Kale §136): 'idamastu sannikṛṣṭaṃ samīpataravarti caitado rūpam, adasastu viprakṛṣṭaṃ tāditi parokṣe vijānīyāt' — idam ใช้กับสิ่งใกล้ตัวผู้พูด, etad ใกล้ยิ่งกว่านั้น (สิ่งนี้เอง), adas ใช้กับสิ่งที่อยู่ไกลออกไป (แต่ยังมองเห็น), ส่วน tad ใช้กับสิ่งที่ไม่อยู่ต่อหน้า/เคยกล่าวถึงไปแล้ว (parokṣa)",
+    "note_en": "A well-known couplet sums up the choice among the four: idam is used of something close at hand, etad of something closer still; adas is used of something at a distance (but visible), while tad is used of something not present, or already mentioned (parokṣa).",
+    "tags": [
+      "declension",
+      "pronouns",
+      "demonstrative",
+      "tad",
+      "sarvanama-endings",
+      "important"
+    ]
+  },
+  {
+    "id": "declension.pronouns.relative_yad_interrogative_kim",
+    "kale_ref": "§138-§139",
+    "title_th": "สรรพนามสัมพันธ์ yad และปฤจฉา kim — โครงเดียวกับ tad",
+    "title_en": "Relative yad and Interrogative kim: Same Skeleton as tad",
+    "rule_th": "ยทฺ (yad, 'ผู้ซึ่ง/สิ่งซึ่ง' — สรรพนามสัมพันธ์) ผันเหมือน tad ทุกกระเบียดนิ้ว เพียงเปลี่ยน t เป็น y (yaḥ, yau, ye; yasmai, yasmāt, yasmin ฯลฯ) กิมฺ (kim, 'ใคร/อะไร' — สรรพนามปฤจฉา) ก็ใช้โครงเดียวกันนี้ด้วยฐาน ka- (ปุงลิงค์) และ kā- (สตรีลิงค์) พร้อมวิภักติพิเศษ 5 ตัวเดียวกัน มีจุดผิดปกติเฉพาะจุดเดียวคือ นปุงสกลิงค์ปฐมา/ทุติยาเอกพจน์เป็น kim (ไม่ใช่ *kat ตามที่คาดหวังจากฐาน ka-)",
+    "rule_en": "yad ('who/which', the relative pronoun) declines exactly like tad in every detail, simply replacing t with y (yaḥ, yau, ye; yasmai, yasmāt, yasmin, etc.). kim ('who/what', the interrogative pronoun) follows the same skeleton, on the bases ka- (masculine) and kā- (feminine), with the same five special endings. It has just one irregularity: the neuter nominative/accusative singular is kim (not *kat, as the ka- base would predict).",
+    "examples": [
+      {
+        "input": "yad ปุงลิงค์ ปฐมาเอกพจน์/ทวิพจน์/พหูพจน์",
+        "input_en": "yad, masculine nominative singular/dual/plural",
+        "output": "yaḥ, yau, ye",
+        "th": "โครงเดียวกับ tad ทุกอย่าง เพียงเปลี่ยน t→y",
+        "en": "yad, masculine nominative singular/dual/plural → yaḥ, yau, ye — exactly the tad skeleton, only t→y"
+      },
+      {
+        "input": "kim ปุงลิงค์ปฐมาเอกพจน์",
+        "input_en": "kim, masculine nominative singular",
+        "output": "kaḥ",
+        "th": "ใคร (ฐาน ka- ตามโครง ta-)",
+        "en": "kim, masculine nominative singular → kaḥ, 'who' (base ka-, on the ta- skeleton)"
+      },
+      {
+        "input": "kim นปุงสกลิงค์ปฐมา/ทุติยาเอกพจน์",
+        "input_en": "kim, neuter nominative/accusative singular",
+        "output": "kim",
+        "th": "อะไร — จุดผิดปกติเฉพาะตัวเดียวในทั้งระบบ (ไม่ใช่ *kat)",
+        "en": "kim, neuter nominative/accusative singular → kim, 'what' — the one irregularity in the whole system (not *kat)"
+      },
+      {
+        "input": "kim ฉัฏฐีเอกพจน์ (ปุงลิงค์/นปุงสกลิงค์)",
+        "input_en": "kim, genitive singular (masculine/neuter)",
+        "output": "kasya",
+        "th": "ของใคร/ของอะไร",
+        "en": "kim, genitive singular (masculine/neuter) → kasya, 'whose/of what'"
+      }
+    ],
+    "note_th": "ข้อคิดสำคัญที่สุดของบทสรรพนามทั้งบท: เมื่อจำโครงของ tad ได้แม่นแล้ว yad, kim, sarva, eka และคำสรรพนามอื่นอีกกว่า 30 คำที่จะพบต่อไป ล้วนเป็น 'โครงเดียวกัน เปลี่ยนแค่พยางค์แรก' แทบทั้งสิ้น",
+    "note_en": "The single most important takeaway of the whole chapter on pronouns: once the skeleton of tad is memorised, yad, kim, sarva, eka, and the thirty-odd other pronouns still to come are, almost without exception, 'the same skeleton with a different first syllable'.",
+    "tags": [
+      "declension",
+      "pronouns",
+      "relative",
+      "interrogative",
+      "yad",
+      "kim",
+      "important"
+    ]
+  },
+  {
+    "id": "declension.pronouns.sarvanama_class",
+    "kale_ref": "§132, §147-§153",
+    "title_th": "กลุ่มสรรพนาม 35 คำ — และคำที่ผันสองแบบตามความหมาย",
+    "title_en": "The Closed Class of ~35 'Pronouns' — Meaning-dependent Declension",
+    "rule_th": "Kale ระบุคำ 35 คำที่นับเป็น 'สรรพนาม' ทางไวยากรณ์ (แม้ความหมายจะเป็นคุณศัพท์ธรรมดา) จึงผันด้วยวิภักติพิเศษ 5 ตัวแบบ tad ทั้งหมด — ตัวอย่างสำคัญ: sarva 'ทั้งปวง', viśva 'ทั้งหมด', ubha/ubhaya 'ทั้งสอง', anya 'อื่น', itara 'อื่น', eka 'หนึ่ง', pūrva 'ก่อน/ตะวันออก', para 'หลัง/อื่น', dakṣiṇa 'ใต้', uttara 'เหนือ/ต่อมา', sva 'ของตน', antara 'ภายใน/อื่น' จุดที่ต้องระวังมากที่สุดคือ: บางคำในกลุ่มนี้ผันแบบสรรพนาม ต่อเมื่อ ใช้ในความหมายเชิงสัมพัทธ์/บอกทิศทางเท่านั้น — ถ้าใช้เป็นชื่อเฉพาะหรือความหมายอื่น จะกลับไปผันแบบ a-stem ธรรมดา (แบบ rāma) ทันที",
+    "rule_en": "Kale lists 35 words that count grammatically as 'pronouns' (even though many mean ordinary adjectives), and so take all five special tad-type endings — key examples: sarva 'all', viśva 'whole', ubha/ubhaya 'both', anya 'other', itara 'other', eka 'one', pūrva 'prior/eastern', para 'later/other', dakṣiṇa 'southern', uttara 'higher/northern/later', sva 'one's own', antara 'inner/other'. The trap to watch for: several of these words decline as pronouns only when used in a relative or directional sense — used as a proper name or in another sense, they fall straight back to ordinary a-stem declension (as in rāma).",
+    "examples": [
+      {
+        "input": "sarva ('ทั้งปวง') ปุงลิงค์ปฐมาพหูพจน์",
+        "input_en": "sarva ('all'), masculine nominative plural",
+        "output": "sarve",
+        "th": "ไม่ใช่ *sarvāḥ — ผันแบบสรรพนามเสมอไม่มีข้อยกเว้น",
+        "en": "sarva ('all'), masculine nominative plural → sarve — not *sarvāḥ: sarva always declines as a pronoun, without exception"
+      },
+      {
+        "input": "sama เมื่อแปลว่า 'อย่างเดียวกัน, เหมือนกันเชิงอัตลักษณ์'",
+        "input_en": "sama meaning 'the very same, identical'",
+        "output": "samaḥ, same, samāḥ",
+        "th": "ในความหมายนี้ผันแบบสรรพนาม (same ไม่ใช่ samāḥ)",
+        "en": "sama meaning 'the very same, identical' → samaḥ, same, samāḥ — in this sense it declines as a pronoun (same, not the a-stem samau)"
+      },
+      {
+        "input": "sama เมื่อแปลว่า 'เท่ากัน, พอดี' (เชิงปริมาณ)",
+        "input_en": "sama meaning 'equal, even' (in quantity)",
+        "output": "samaḥ, samau, samāḥ",
+        "th": "คำเดียวกัน ความหมายต่าง ผันต่าง! ในความหมายนี้เป็น a-stem ธรรมดา ไม่ใช่สรรพนาม",
+        "en": "sama meaning 'equal, even' (in quantity) → samaḥ, samau, samāḥ — same word, different sense, different declension! In this sense it is an ordinary a-stem, not a pronoun"
+      },
+      {
+        "input": "uttara ('เหนือ, ต่อมา') เชิงสัมพัทธ์ ปฐมาพหูพจน์",
+        "input_en": "uttara ('northern, later') in a relative sense, nominative plural",
+        "output": "uttare",
+        "th": "ผันแบบสรรพนาม เมื่อบอกทิศ/ลำดับสัมพัทธ์กับสิ่งอื่น",
+        "en": "uttara ('northern, later') in a relative sense, nominative plural → uttare — declines as a pronoun when expressing direction or sequence relative to something else"
+      },
+      {
+        "input": "uttara ในชื่อเฉพาะ 'อุตตรกุรุ' (ชนเผ่าเหนือ)",
+        "input_en": "uttara in the proper name 'Uttara-Kurus' (the northern tribe)",
+        "output": "uttarāḥ kuravaḥ",
+        "th": "ที่นี่ uttara เป็นชื่อเฉพาะ ไม่ใช่การบอกทิศสัมพัทธ์ จึงผันแบบ rāma ธรรมดา (-āḥ ไม่ใช่ -e)",
+        "en": "uttara in the proper name 'Uttara-Kurus' (the northern tribe) → uttarāḥ kuravaḥ — here uttara is a name, not a relative direction, and so declines as an ordinary a-stem (-āḥ, not -e)"
+      }
+    ],
+    "note_th": "อีกจุดที่ควรรู้ (เชื่อมกับบทสมาส): เมื่อคำสรรพนามเหล่านี้เป็นบทหน้าของสมาส หรือเป็นบทท้ายของตติยาตัตปุรุษะ หรือบทท้ายของทวันทวะ จะเลิกผันแบบสรรพนามและกลับไปผันแบบ a-stem ธรรมดาทันที เช่น atisarvam (ไม่ใช่ atisarvasmai)",
+    "note_en": "One more point that links forward to the compounds chapter: when these pronoun-words stand as the prior member of a compound, or as the final member of an instrumental tatpuruṣa, or the final member of a dvandva, they stop declining as pronouns and revert to ordinary a-stem declension — e.g. atisarvam (not atisarvasmai).",
+    "tags": [
+      "declension",
+      "pronouns",
+      "sarvanama",
+      "sarva",
+      "context-dependent",
+      "important"
+    ]
+  },
+  {
+    "id": "declension.pronouns.atman_reflexive",
+    "kale_ref": "§140",
+    "title_th": "อาตมัน (ātman) กับ สฺวยมฺ (svayam) — สรรพนามสะท้อน",
+    "title_en": "ātman and svayam: Reflexive Pronouns",
+    "rule_th": "สันสกฤตไม่มีสรรพนามสะท้อนที่ผันตามเพศ/พจน์ของผู้ถูกอ้างถึงเหมือนภาษาไทย/อังกฤษ แต่ใช้คำว่า อาตฺมนฺ (ātman, 'ตัวตน') ซึ่ง เป็นปุงลิงค์เอกพจน์เสมอ ไม่ว่าผู้ถูกอ้างถึงจะเป็นเพศใดหรือพจน์ใดก็ตาม อีกทางเลือกหนึ่งคือ สฺวยมฺ (svayam, 'ด้วยตนเอง') ซึ่งเป็นกริยาวิเศษณ์ไม่ผันรูป จึงใช้ได้กับทุกบุรุษ เพศ และพจน์โดยไม่ต้องปรับรูป",
+    "rule_en": "Sanskrit has no reflexive pronoun that agrees in gender and number with the person referred to, the way English or Thai does. Instead it uses ātman ('self'), which is invariably masculine singular no matter the gender or number of the person referred to, or alternatively the indeclinable reflexive adverb svayam ('by oneself'), which needs no adjustment for person, gender, or number at all.",
+    "examples": [
+      {
+        "input": "sā ātmānam apaśyat",
+        "output": "นางเห็นตนเอง",
+        "output_en": "she saw herself",
+        "th": "ātmānam เป็นปุงลิงค์เอกพจน์เสมอ แม้ประธาน 'นาง' จะเป็นสตรีลิงค์",
+        "en": "sā ātmānam apaśyat, 'she saw herself' — ātmānam is always masculine singular, even though the subject 'she' is feminine"
+      },
+      {
+        "input": "te ātmānaṃ jayanti",
+        "output": "พวกเขาชนะตนเอง",
+        "output_en": "they conquer themselves",
+        "th": "ātmānam ยังคงเอกพจน์ปุงลิงค์ แม้ประธานเป็นพหูพจน์",
+        "en": "te ātmānaṃ jayanti, 'they conquer themselves' — ātmānam remains masculine singular even though the subject is plural"
+      },
+      {
+        "input": "rājā svayam āgacchati",
+        "output": "พระราชาเสด็จมาด้วยพระองค์เอง",
+        "output_en": "the king comes himself",
+        "th": "svayam ไม่ผันรูปเลย ใช้ได้กับทุกบุรุษ/เพศ/พจน์",
+        "en": "rājā svayam āgacchati, 'the king comes himself' — svayam never inflects and is usable with any person, gender, or number"
+      }
+    ],
+    "tags": [
+      "declension",
+      "pronouns",
+      "reflexive",
+      "atman",
+      "svayam"
+    ]
+  }
+]

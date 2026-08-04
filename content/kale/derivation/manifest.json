@@ -1,0 +1,33 @@
+{
+  "chapter": "IX + XIV",
+  "title_en": "Taddhita Affixes and Kṛt Affixes (Word Formation)",
+  "title_th": "การสร้างคำด้วยปัจจัยตัทธิตและปัจจัยกฤต",
+  "source": "M.R. Kale, A Higher Sanskrit Grammar, 7th ed. 1931, §337-§343 (Ch. IX, Taddhita Affixes) and §665-§666, §674-§676, §777 (Ch. XIV, Kṛt Affixes, excluding participles/infinitive already covered in verbs/participles.json under §667-§776)",
+  "sections": [
+    {
+      "id": "taddhita_overview",
+      "title_th": "ภาพรวมตัทธิต: กฤตกับตัทธิต, กฎวฤทธิ, โครงสร้าง 3 หมวด",
+      "title_en": "Taddhita Overview: Kṛt vs. Taddhita, the Vṛddhi Rule, the Three Sections",
+      "file": "taddhita_overview.json",
+      "kale_range": "§337-§343"
+    },
+    {
+      "id": "taddhita_types",
+      "title_th": "ปัจจัยตัทธิตตามความหมาย: ปิตฤนาม นามธรรม ความมี เป็นของ ทำด้วย กริยาวิเศษณ์",
+      "title_en": "Taddhita Affixes by Meaning: Patronymic, Abstract, Possession, Belonging, Material, Adverbial",
+      "file": "taddhita_types.json",
+      "kale_range": "§340-§343"
+    },
+    {
+      "id": "krt_suffixes",
+      "title_th": "ปัจจัยกฤตนอกเหนือจากกริยาวิเศษณ์: ผู้กระทำ การกระทำ เครื่องมือ คุณศัพท์นิสัย",
+      "title_en": "Kṛt Affixes Besides Participles: Agent, Action, Instrument, Habitual Adjective",
+      "file": "krt_suffixes.json",
+      "kale_range": "§665-§666, §674-§676, §777"
+    }
+  ],
+  "terminology": "../terminology.json",
+  "note_th": "บทที่ IX ในต้นฉบับ (หน้า 194-216) ครอบคลุมเฉพาะ §337-343 — 'Gender' (บทที่ X, เริ่ม §344, หน้า 217+) ไม่ใช่เนื้อหาการสร้างคำด้วยปัจจัยแล้ว จึงไม่รวมในงานชุดนี้ (ดู qa/write_derivation.md) บทที่ XIV: กริยาวิเศษณ์ 5 ชนิด (ปัจจุบันกาล, อดีตกรรมวาจก, ควรกระทำ, กริยาวิเศษณ์เชื่อมประโยค, อินฟินิทีฟ) ทำไว้แล้วใน verbs/participles.json — ไฟล์ krt_suffixes.json ในนี้ครอบคลุมเฉพาะกริยาวิเศษณ์สมบูรณ์กาล (-vas, ยังไม่มีที่ไหนทำ) และคำนามกฤตอื่นที่ไม่ใช่กริยาวิเศษณ์เลย (agent/action/instrument/adjective nouns จาก §777)",
+  "total_points": 26,
+  "generated": "2026-07-26"
+}

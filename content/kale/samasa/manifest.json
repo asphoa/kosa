@@ -1,0 +1,24 @@
+{
+  "chapter": "VII",
+  "title_en": "Compounds (Samāsa)",
+  "title_th": "สมาส (คำประสม)",
+  "source": "M.R. Kale, A Higher Sanskrit Grammar, 7th ed. 1931, §179-§304",
+  "sections": [
+    {
+      "id": "overview",
+      "title_th": "นิยามและการวิเคราะห์",
+      "title_en": "Definition and Dissolution",
+      "file": "overview.json"
+    },
+    {
+      "id": "types",
+      "title_th": "ประเภทสมาส",
+      "title_en": "Compound Types",
+      "file": "types.json"
+    }
+  ],
+  "terminology": "../terminology.json",
+  "total_points": 12,
+  "generated": "2026-07-12",
+  "_ref_verified": "2026-07-25：引用號經原書頁眉 OCR 索引 + 印本頁眉逐處核對；同日內容逐點對印本圖複核，新增 samasa.pradi_gati，詳見 qa/verify_samasa.md"
+}

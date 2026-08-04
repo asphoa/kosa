@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ t('mycontent_h') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <div class="page-head">
+    <h1>{{ t('mycontent_h') }}</h1>
+    <p class="lede">{{ t('mycontent_lede') }}</p>
+  </div>
+
+  <div class="stat-grid">
+    <a class="stat" href="/learn/{% if lang != 'zh' %}{{ lang }}/{% endif %}">
+      <div class="v">{{ lessons_done }}<span class="u">{% if lessons_total %} / {{ lessons_total }}{% endif %}</span></div>
+      <div class="l">{{ t('mycontent_lessons') }}</div>
+      <div class="n">{% if week %}{{ t('mycontent_week').replace('{n}', week|string) }}{% endif %}</div>
+    </a>
+    <a class="stat" href="/static/reader/srs.html">
+      <div class="v">{{ vocab_saved }}</div>
+      <div class="l">{{ t('mycontent_vocab') }}</div>
+      <div class="n">{{ t('mycontent_vocab_note') }}</div>
+    </a>
+    <a class="stat" href="/static/reader/drill.html">
+      <div class="v">{{ drill_practiced }}</div>
+      <div class="l">{{ t('mycontent_drill') }}</div>
+      <div class="n">{{ t('mycontent_drill_note') }}</div>
+    </a>
+  </div>
+</div>
+{% endblock %}

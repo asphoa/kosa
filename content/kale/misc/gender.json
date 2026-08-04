@@ -1,0 +1,142 @@
+[
+  {
+    "id": "gender.suffix_hints_masculine",
+    "kale_ref": "§344-§346",
+    "title_th": "เพศไม่มีกฎตายตัว แต่มีข้อสังเกตปลายคำช่วยเดา (ปุงลิงค์)",
+    "title_en": "No fixed rule for gender, but suffix/penultimate-consonant hints for masculine",
+    "rule_th": "Kale ระบุไว้ตรง ๆ ว่าเพศในภาษาสันสกฤตไม่มีกฎตายตัว ต้องอาศัยพจนานุกรมหรือการใช้จริงเป็นหลักในกรณีส่วนใหญ่ แต่มีข้อสังเกตปลายคำสองข้อที่ช่วยเดาได้บ่อยครั้ง: (1) §345 — คำที่มาจากรากศัพท์ด้วยปัจจัย -อ และ -น (ปัจจัยทั่วไป ไม่เจาะจงราก) กับปัจจัย -อิ (เจาะจงเติมกับธาตุ दा และ धा เท่านั้น) ส่วนใหญ่เป็นปุงลิงค์; (2) §346 — คำลงท้าย -उ (ที่ไม่ใช่ปัจจัยอื่นซ้อนอยู่) และคำที่มีพยัญชนะบางกลุ่ม (क्, द्, प्, थ्, ध्, न्, र्, स्) อยู่ในตำแหน่งก่อนตัวสุดท้าย ก็มักเป็นปุงลิงค์เช่นกัน ทั้งสองข้อนี้มีข้อยกเว้นจำนวนมาก จึงเป็นเพียง 'แนวโน้ม' ไม่ใช่กฎเด็ดขาด",
+    "rule_en": "Kale states outright that Sanskrit gender has no fixed rules and must generally be learned from the dictionary or from usage. He does, however, give two hints that often help with masculine nouns: (1) §345 — words formed with the general affixes -a and -na (not tied to any particular root), and with -i (added only to the roots dā and dhā), are usually masculine; (2) §346 — words ending in -u (not already accounted for by another affix), and words with certain consonants in the syllable before the last, are also usually masculine. Both hints admit numerous exceptions, so they indicate a tendency rather than a strict rule.",
+    "examples": [
+      {
+        "input": "kara (จาก √kṛ + अ)",
+        "input_en": "kara (from √kṛ + -a)",
+        "output": "kara (m.)",
+        "th": "มือ, รังสี, ผู้ทำ",
+        "en": "kara, from √kṛ + -a"
+      },
+      {
+        "input": "yajña (จาก √yaj + न)",
+        "input_en": "yajña (from √yaj + -na)",
+        "output": "yajña (m.)",
+        "th": "การบูชายัญ",
+        "en": "yajña, from √yaj + -na"
+      },
+      {
+        "input": "nidhi (จาก √dhā + इ)",
+        "input_en": "nidhi (from √dhā + -i)",
+        "output": "nidhi (m.)",
+        "th": "ขุมทรัพย์",
+        "en": "nidhi, from √dhā + -i"
+      },
+      {
+        "input": "prabhu (ลงท้าย -उ)",
+        "input_en": "prabhu (ending in -u)",
+        "output": "prabhu (m.)",
+        "th": "เจ้านาย, ผู้เป็นใหญ่",
+        "en": "prabhu, ending in -u"
+      },
+      {
+        "input": "bhānu (ลงท้าย -उ)",
+        "input_en": "bhānu (ending in -u)",
+        "output": "bhānu (m.)",
+        "th": "ดวงอาทิตย์",
+        "en": "bhānu, ending in -u"
+      }
+    ],
+    "exceptions": [
+      {
+        "rule_th": "ข้อยกเว้นของ §345: yātrā เป็นสตรีลิงค์; maya, liṅga, bhaga เป็นนปุงสกลิงค์ทั้งหมด แม้จะมาจากปัจจัยกลุ่มเดียวกัน",
+        "rule_en": "Exceptions to §345: yātrā is feminine; maya, liṅga, and bhaga are all neuter, even though they belong to the same affix groups.",
+        "example": {
+          "input": "yātrā / bhaga",
+          "output": "yātrā (f.) / bhaga (n.)",
+          "th": "การเดินทาง (หญิง) / ส่วนแบ่ง,โชค (กลาง)",
+          "en": "yātrā (f.) 'journey' / bhaga (n.) 'share, portion, fortune'"
+        }
+      }
+    ],
+    "tags": [
+      "gender",
+      "masculine",
+      "morphology"
+    ]
+  },
+  {
+    "id": "gender.dvilinga_common",
+    "kale_ref": "§359-§360",
+    "title_th": "คำสองเพศ (dvilinga) ที่พบบ่อย",
+    "title_en": "Common words with ambivalent gender (masc./fem. or masc./neu.)",
+    "rule_th": "Kale แจกแจงคำจำนวนหนึ่งที่ใช้ได้สองเพศพร้อมกันโดยไม่เปลี่ยนรูปคำเลย (เปลี่ยนแค่ปัจจัยวิภักติตามเพศที่เลือกใช้) แบ่งเป็นกลุ่ม 'ปุงลิงค์-สตรีลิงค์' (§359) และกลุ่ม 'ปุงลิงค์-นปุงสกลิงค์' (§360) คำเหล่านี้พบได้บ่อยพอสมควรในบทอ่าน ผู้เรียนควรจำไว้เป็นรายคำและเช็คพจนานุกรมเมื่อพบในบริบทที่ไม่คุ้นเคย เพราะไม่มีข้อสังเกตปลายคำใดที่ทำนายกลุ่มนี้ได้แน่นอน",
+    "rule_en": "Kale lists a number of words that are used in two genders at once, without any change of form (only the case endings change accordingly): a masculine-feminine group (§359) and a masculine-neuter group (§360). These words occur often enough in reading passages that students should simply memorise them individually and check the dictionary when meeting them in an unfamiliar context, since no ending-based hint reliably predicts this group.",
+    "examples": [
+      {
+        "input": "sindhu",
+        "output": "sindhu (m./f.)",
+        "th": "แม่น้ำ, มหาสมุทร (§359)",
+        "en": "sindhu — river, ocean (§359)"
+      },
+      {
+        "input": "bāhu",
+        "output": "bāhu (m./f.)",
+        "th": "แขน (§359)",
+        "en": "bāhu — arm (§359)"
+      },
+      {
+        "input": "yoni",
+        "output": "yoni (m./f.)",
+        "th": "แหล่งกำเนิด, ครรภ์ (§359)",
+        "en": "yoni — source, womb (§359)"
+      },
+      {
+        "input": "pustaka",
+        "output": "pustaka (m./n.)",
+        "th": "หนังสือ (§360)",
+        "en": "pustaka — book (§360)"
+      },
+      {
+        "input": "daṇḍa",
+        "output": "daṇḍa (m./n.)",
+        "th": "ไม้เท้า, การลงโทษ (§360)",
+        "en": "daṇḍa — staff, punishment (§360)"
+      }
+    ],
+    "tags": [
+      "gender",
+      "dvilinga",
+      "exception"
+    ]
+  },
+  {
+    "id": "gender.compound_gender",
+    "kale_ref": "§180 ff.",
+    "title_th": "เพศของคำประสม (เฉพาะแง่มุมเรื่องเพศ)",
+    "title_en": "How compound gender is determined (gender aspect only, cf. samasa module)",
+    "rule_th": "เพศของคำประสมสันสกฤตแยกกฎตามชนิดสมาส: ตัตปุรุษะ กรรมธารยะ และทวิคุ ปกติตามเพศของบทหลัง (คำสุดท้ายของสมาส) เหมือนคำเดี่ยวทั่วไป; พหุวรีหิ กลับไม่ตามบทหลัง แต่ตามเพศของคำนามภายนอกที่สมาสทั้งก้อนไปขยายอยู่ (เพราะพหุวรีหิทำหน้าที่เป็นคุณศัพท์ ไม่ใช่คำนามที่ยืนคำเดียว) ทำให้สมาสรูปเดียวกันอาจมีสามเพศต่างกันได้ตามนามที่ขยาย; อัพยยีภาวะเป็นนปุงสกลิงค์เอกพจน์เสมอไม่ว่าบทหลังจะเป็นเพศใดในตอนแยกคำ — รายละเอียดครบทุกชนิดสมาสดูที่ samasa/types.json (samasa.general_rules) ข้อนี้เขียนซ้ำเฉพาะแง่มุม 'เพศ' เท่านั้น ไม่ทวนกฎการแบ่งชนิดสมาสทั้งหมด",
+    "rule_en": "For gender purposes, compounds fall into two patterns: Tatpuruṣa, Karmadhāraya and Dvigu compounds normally take the gender of their last member, just as an ordinary single word would; Bahuvrīhi compounds do the opposite — instead of following the last member, they take the gender of the external noun that the whole compound qualifies, because a bahuvrīhi functions as an adjective rather than as a noun in its own right. The same compound form can therefore appear in three different genders, depending on what it modifies. Avyayībhāva compounds are always neuter singular, regardless of what gender the last member had before compounding. Full details for each compound type are given in samasa/types.json (samasa.general_rules); this entry restates only the gender aspect.",
+    "examples": [
+      {
+        "input": "nīla + kaṇṭha เป็นกรรมธารยะ",
+        "input_en": "nīla + kaṇṭha as a karmadhāraya",
+        "output": "nīlakaṇṭhaḥ (m., ตามบทหลัง kaṇṭha ปุงลิงค์)",
+        "output_en": "nīlakaṇṭhaḥ (m., agreeing with the last member kaṇṭha, masculine)",
+        "th": "คอสีน้ำเงิน (คำนามชี้เฉพาะที่คอ)",
+        "en": "nīla + kaṇṭha as a karmadhāraya → nīlakaṇṭhaḥ (m., agreeing with the last member kaṇṭha, which is masculine) — 'blue neck', a noun naming the throat itself"
+      },
+      {
+        "input": "nīla + kaṇṭha เป็นพหุวรีหิ ขยายนามหญิง",
+        "input_en": "nīla + kaṇṭha as a bahuvrīhi qualifying a feminine noun",
+        "output": "nīlakaṇṭhā (f., ตามนามภายนอกที่ขยาย)",
+        "output_en": "nīlakaṇṭhā (f., agreeing with the external noun modified)",
+        "th": "(นาง)ผู้มีคอสีน้ำเงิน — รูปเปลี่ยนเพศตามนามที่ขยาย ไม่ใช่ตามบทหลัง",
+        "en": "nīla + kaṇṭha as a bahuvrīhi qualifying a feminine noun → nīlakaṇṭhā (f., agreeing with the external noun modified) — '(she) who has a blue neck' — the gender changes to match the noun modified, not the last member"
+      }
+    ],
+    "tags": [
+      "gender",
+      "compound",
+      "samasa"
+    ],
+    "note_th": "อ้างอิงคร่าว ๆ ถึงบทสมาส (เริ่ม §180); รายละเอียดเต็มของกฎเพศตามชนิดสมาสอยู่ที่ samasa/types.json (samasa.general_rules) — ข้อนี้เขียนซ้ำเฉพาะแง่มุม \"เพศ\" เท่านั้น",
+    "note_en": "Loosely cross-referenced to the Compounds chapter (starting at §180); the full gender rules by compound type are given in samasa/types.json (samasa.general_rules) — this entry restates only the \"gender\" aspect."
+  }
+]

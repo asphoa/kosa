@@ -1,0 +1,570 @@
+[
+  {
+    "id": "declension.stems.a_masc_neut",
+    "kale_ref": "§61-§62",
+    "title_th": "ฐาน -a ปุงลิงค์และนปุงสกลิงค์ (rāma / jñāna)",
+    "title_en": "a-stem Masculine and Neuter",
+    "rule_th": "ฐาน -a เป็นฐานที่พบมากที่สุดในภาษาสันสกฤต ปุงลิงค์ (แบบ rāma) กับนปุงสกลิงค์ (แบบ jñāna) ผันเหมือนกันทุกประการ ยกเว้นปฐมา สัมโพธน ทุติยา (ตามกฎนปุงสกลิงค์สากลที่กล่าวในบทภาพรวม) ตั้งแต่ตติยาเป็นต้นไปทั้งสองเพศใช้วิภักติชุดเดียวกันทุกตัวอักษร",
+    "rule_en": "The -a stem is the commonest in Sanskrit. The masculine (type rāma) and the neuter (type jñāna) decline identically in every case except the nominative, vocative, and accusative — where the universal neuter rule from the overview chapter applies. From the instrumental onward, both genders use exactly the same set of endings, letter for letter.",
+    "examples": [
+      {
+        "input": "rāma (ปุงลิงค์) ปฐมาเอกพจน์",
+        "input_en": "rāma (masculine) nominative singular",
+        "output": "rāmaḥ",
+        "th": "พระราม (ประธาน)",
+        "en": "rāma (masculine), nominative singular → rāmaḥ, 'Rāma' (as subject)"
+      },
+      {
+        "input": "jñāna (นปุงสกลิงค์) ปฐมาเอกพจน์",
+        "input_en": "jñāna (neuter) nominative singular",
+        "output": "jñānam",
+        "th": "ความรู้ (ประธาน) — ลงท้าย -am ไม่ใช่ -aḥ",
+        "en": "jñāna (neuter), nominative singular → jñānam, 'knowledge' (as subject) — ends in -am, not -aḥ"
+      },
+      {
+        "input": "jñāna ทุติยาเอกพจน์",
+        "input_en": "jñāna accusative singular",
+        "output": "jñānam",
+        "th": "ซึ่งความรู้ (กรรม) — รูปเดียวกับปฐมาเป๊ะ ตามกฎนปุงสกลิงค์",
+        "en": "jñāna, accusative singular → jñānam, 'knowledge' (as object) — identical to the nominative, per the neuter rule"
+      },
+      {
+        "input": "rāma / jñāna ตติยาเอกพจน์",
+        "input_en": "rāma / jñāna instrumental singular",
+        "output": "rāmeṇa / jñānena",
+        "th": "โดยพระราม / ด้วยความรู้ — ตติยาเป็นต้นไปเหมือนกันทุกตัว",
+        "en": "rāma / jñāna, instrumental singular → rāmeṇa / jñānena, 'by Rāma' / 'by knowledge' — from the instrumental onward the two genders are identical"
+      },
+      {
+        "input": "rāma / jñāna ฉัฏฐีพหูพจน์",
+        "input_en": "rāma / jñāna genitive plural",
+        "output": "rāmāṇām / jñānānām",
+        "th": "ของพระรามทั้งหลาย / ของความรู้ทั้งหลาย",
+        "en": "rāma / jñāna, genitive plural → rāmāṇām / jñānānām, 'of the Rāmas' / 'of the [pieces of] knowledge'"
+      }
+    ],
+    "note_th": "คุณศัพท์ทุกคำที่ลงท้าย -a เมื่อไปขยายนามนปุงสกลิงค์ ก็ผันตามแบบ jñāna เช่นกัน (ดู declension.stem_division_adjectives ในบทภาพรวม)",
+    "note_en": "Every adjective ending in -a, when qualifying a neuter noun, likewise follows the jñāna pattern (see declension.stem_division_adjectives in the overview chapter).",
+    "tags": [
+      "declension",
+      "a-stem",
+      "masculine",
+      "neuter"
+    ]
+  },
+  {
+    "id": "declension.stems.a_fem_and_masc_a",
+    "kale_ref": "§63-§67",
+    "title_th": "ฐาน -ā สตรีลิงค์ (ramā) + วิภักติสัมโพธนที่ผิดปกติ",
+    "title_en": "ā-stem Feminine and Irregular Vocatives",
+    "rule_th": "นามสตรีลิงค์ที่ลงท้าย -ā (แบบ ramā 'พระลักษมี, เทพีแห่งทรัพย์') มีชุดวิภักติของตนเอง ต่างจาก a-stem ปุงลิงค์ในตติยา จตุตถี ปัญจมี ฉัฏฐี สัตตมี เอกพจน์ (ใช้ -ayā, -āyai, -āyāḥ, -āyāḥ, -āyām ตามลำดับ แทน -eṇa, -āya ฯลฯ)",
+    "rule_en": "Feminine nouns ending in -ā (type ramā, 'Lakṣmī, goddess of wealth') have their own set of endings, distinct from the masculine a-stem in the instrumental, dative, ablative, genitive, and locative singular (-ayā, -āyai, -āyāḥ, -āyāḥ, -āyām respectively, in place of the masculine -eṇa, -āya, etc.).",
+    "examples": [
+      {
+        "input": "ramā ตติยาเอกพจน์",
+        "input_en": "ramā instrumental singular",
+        "output": "ramayā",
+        "th": "โดยพระลักษมี (ต่างจากปุงลิงค์ -eṇa)",
+        "en": "ramā, instrumental singular → ramayā, 'by Lakṣmī' (contrast the masculine -eṇa)"
+      },
+      {
+        "input": "ramā สัตตมีเอกพจน์",
+        "input_en": "ramā locative singular",
+        "output": "ramāyām",
+        "th": "ในพระลักษมี",
+        "en": "ramā, locative singular → ramāyām, 'in Lakṣmī'"
+      },
+      {
+        "input": "ambā ('มารดา') สัมโพธนเอกพจน์",
+        "input_en": "ambā ('mother') vocative singular",
+        "output": "amba",
+        "th": "แม่จ๋า! — ผิดกฎทั่วไป (ควรเป็น *ambe) เพราะเป็นคำยกเว้นเฉพาะตัว",
+        "en": "ambā ('mother'), vocative singular → amba, 'O mother!' — irregular (the general rule would predict *ambe), an individually listed exception"
+      },
+      {
+        "input": "ambikā ('มารดา') สัมโพธนเอกพจน์",
+        "input_en": "ambikā ('mother') vocative singular",
+        "output": "ambike",
+        "th": "แม่จ๋า! — ชื่อพระมารดาองค์หนึ่งในมหาภารตะ (คู่กับ Ambā, Ambālikā)",
+        "en": "ambikā ('mother'), vocative singular → ambike, 'O mother!' — the name of one of the queen-mothers in the Mahābhārata"
+      },
+      {
+        "input": "gopā (ปุงลิงค์ 'คนเลี้ยงวัว' ฐาน -ā จากธาตุ) ปฐมาเอกพจน์/พหูพจน์",
+        "input_en": "gopā (masculine 'cowherd', an -ā stem derived from a verb root) nominative singular/plural",
+        "output": "gopāḥ, gopāḥ",
+        "th": "นามประกอบที่มาจากธาตุลงท้าย -ā (เช่น go+pā 'ดื่ม/รักษา') เป็นปุงลิงค์ได้ แม้ฐานจะเป็น -ā",
+        "en": "gopā (masculine 'cowherd', an -ā stem derived from a verb root), nominative singular/plural → gopāḥ, gopāḥ — a compound built on a root ending in -ā (go+pā 'to protect/tend') can be masculine even though its stem ends in -ā"
+      }
+    ],
+    "note_th": "อัมพา อัมพิกา และอัมพาลิกา ทั้งสามคำแปลว่า 'มารดา' และเป็นชื่อสามพระมารดาในมหาภารตะพอดี — จำสามชื่อนี้เป็นชุดจะช่วยจำข้อยกเว้นได้ง่ายขึ้น",
+    "note_en": "Ambā and Ambikā both mean 'mother' and are the names of two of the queen-mothers in the Mahābhārata — worth remembering together, since one keeps the general rule (ambike) and the other breaks it (amba, not *ambe).",
+    "tags": [
+      "declension",
+      "a-stem",
+      "feminine",
+      "irregular",
+      "vocative"
+    ]
+  },
+  {
+    "id": "declension.stems.i_u_general",
+    "kale_ref": "§69-§71",
+    "title_th": "ฐาน -i/-u ทั่วไป (hari, mati, guru, madhu)",
+    "title_en": "General i- and u-stem Declension",
+    "sutra": "iko 'ci vibhaktau (A. 7.1.78)",
+    "rule_th": "ฐาน -i (แบบ hari ปุงลิงค์, mati สตรีลิงค์) และฐาน -u (แบบ guru ปุงลิงค์, madhu นปุงสกลิงค์) ผันคล้ายกันมาก โดยเสียง i/u จะกลายเป็นคุณ (guṇa: e/o) ก่อนวิภักติที่ขึ้นต้นด้วยสระบางตัว เช่น จตุตถีเอกพจน์ (haraye, gurave) นอกจากนี้ฐานนปุงสกลิงค์ -i/-u/-ṛ จะมีการแทรก n ก่อนวิภักติที่ขึ้นต้นด้วยสระเสมอ ไม่ว่าเอกพจน์ (มธุเน madhune, มธุนา madhunā) ทวิพจน์ หรือพหูพจน์ — ยกเว้นปฐมา/ทุติยา/สัมโพธนเอกพจน์ที่ไม่มีวิภักติสระต่อท้ายจึงไม่มี n ส่วนฐานสตรีลิงค์ -i (เช่น mati) มีลักษณะพิเศษ: การกจตุตถี ปัญจมี ฉัฏฐี สัตตมี เอกพจน์ มีได้สองรูปคู่ขนาน (แบบหนึ่งเหมือนปุงลิงค์ hari อีกแบบหนึ่งเหมือน nadī)",
+    "rule_en": "The -i stem (type hari masculine, mati feminine) and the -u stem (type guru masculine, madhu neuter) decline very much alike: i/u undergoes guṇa (strengthening to e/o) before certain vowel-initial endings, as in the dative singular (haraye, gurave). In addition, neuter -i/-u/-ṛ stems always insert n before a vowel-initial ending — in the singular (madhune, madhunā), dual, and plural alike — except in the nominative/accusative/vocative singular, which take no vowel ending and so show no n. The feminine -i stem (e.g. mati) has a further peculiarity: the dative, ablative, genitive, and locative singular each admit two parallel forms, one on the pattern of masculine hari, the other on the pattern of nadī.",
+    "examples": [
+      {
+        "input": "hari (ปุงลิงค์) ปฐมาพหูพจน์",
+        "input_en": "hari (masculine) nominative plural",
+        "output": "harayaḥ",
+        "th": "สังเกต guṇa: i กลายเป็น ay ก่อนสระ",
+        "en": "hari (masculine), nominative plural → harayaḥ — note the guṇa: i becomes ay before a vowel"
+      },
+      {
+        "input": "hari จตุตถีเอกพจน์",
+        "input_en": "hari dative singular",
+        "output": "haraye",
+        "th": "แก่พระหริ (guṇa: i+e → aye)",
+        "en": "hari, dative singular → haraye, 'to Hari' (guṇa: i + e → aye)"
+      },
+      {
+        "input": "mati (สตรีลิงค์ 'ปัญญา') ปัญจมี/ฉัฏฐีเอกพจน์",
+        "input_en": "mati (feminine 'intellect') ablative/genitive singular",
+        "output": "mateḥ หรือ matyāḥ",
+        "output_en": "mateḥ or matyāḥ",
+        "th": "มีสองรูปคู่ขนาน — รูปหนึ่งตามแบบ hari อีกรูปตามแบบ nadī",
+        "en": "mati (feminine 'intellect'), ablative/genitive singular → mateḥ or matyāḥ — two parallel forms, one following the hari pattern, the other the nadī pattern"
+      },
+      {
+        "input": "guru (ปุงลิงค์ 'ครู') จตุตถีเอกพจน์",
+        "input_en": "guru (masculine 'teacher') dative singular",
+        "output": "gurave",
+        "th": "แด่ครู (guṇa: u+e → ave ขนานกับ hari)",
+        "en": "guru (masculine 'teacher'), dative singular → gurave, 'to the teacher' (guṇa: u + e → ave, parallel to hari)"
+      },
+      {
+        "input": "madhu (นปุงสกลิงค์ 'น้ำผึ้ง') ปฐมาทวิพจน์/พหูพจน์",
+        "input_en": "madhu (neuter 'honey') nominative dual/plural",
+        "output": "madhunī, madhūni",
+        "th": "แทรก n ก่อนวิภักติสระเสมอในนปุงสกลิงค์ฐาน u (และเช่นกันในฐาน i, ṛ)",
+        "en": "madhu (neuter 'honey'), nominative dual/plural → madhunī, madhūni — n is always inserted before a vowel ending in neuter u-stems (and likewise in i- and ṛ-stems)"
+      }
+    ],
+    "tags": [
+      "declension",
+      "i-stem",
+      "u-stem",
+      "guna"
+    ]
+  },
+  {
+    "id": "declension.stems.i_irregular_sakhi",
+    "kale_ref": "§72-73",
+    "title_th": "สขิ (sakhi) — นามผิดปกติที่ต้องจำเป็นพิเศษ",
+    "title_en": "Irregular Declension of sakhi 'Friend'",
+    "rule_th": "สขิ (sakhi, ปุงลิงค์ 'เพื่อน') เป็นหนึ่งในนามที่ผิดกฎมากที่สุดในภาษาสันสกฤต มีฐานสลับกันถึงสามชั้น: ฐานยาว sakhāy- (ในปฐมา/สัมโพธน/ทุติยา เอกพจน์และทวิพจน์ และปฐมา/สัมโพธนพหูพจน์) ฐานสั้น sakhi (ในทุติยาพหูพจน์) และฐานสั้นที่สุด sakhy- (ในตติยา จตุตถี ปัญจมี ฉัฏฐี สัตตมี เอกพจน์)",
+    "rule_en": "sakhi (masculine 'friend') is one of the most irregular nouns in Sanskrit, alternating among three grades of stem: the long grade sakhāy- (in the nominative/vocative/accusative singular and dual, and the nominative/vocative plural), the short grade sakhi (in the accusative plural), and the shortest grade sakhy- (in the instrumental, dative, ablative, genitive, and locative singular).",
+    "examples": [
+      {
+        "input": "sakhi ปฐมาเอกพจน์",
+        "input_en": "sakhi nominative singular",
+        "output": "sakhā",
+        "th": "เพื่อน (ประธาน) — ไม่ใช่ *sakhiḥ ตามกฎ i-stem ทั่วไป",
+        "en": "sakhi, nominative singular → sakhā, 'friend' (as subject) — not *sakhiḥ, as the general i-stem rule would predict"
+      },
+      {
+        "input": "sakhi สัมโพธนเอกพจน์",
+        "input_en": "sakhi vocative singular",
+        "output": "sakhe",
+        "th": "เพื่อนเอ่ย! — คำเรียกที่พบบ่อยมากในบทสนทนา",
+        "en": "sakhi, vocative singular → sakhe, 'O friend!' — a very common form of address in dialogue"
+      },
+      {
+        "input": "sakhi ทุติยาเอกพจน์",
+        "input_en": "sakhi accusative singular",
+        "output": "sakhāyam",
+        "th": "ซึ่งเพื่อน (ฐานยาว -āy- ปรากฏ)",
+        "en": "sakhi, accusative singular → sakhāyam, 'friend' (as object) — the long grade -āy- appears"
+      },
+      {
+        "input": "sakhi ตติยาเอกพจน์",
+        "input_en": "sakhi instrumental singular",
+        "output": "sakhyā",
+        "th": "โดยเพื่อน (ฐานสั้นที่สุด -y-)",
+        "en": "sakhi, instrumental singular → sakhyā, 'by [my] friend' — the shortest grade -y-"
+      },
+      {
+        "input": "sakhi ทุติยาพหูพจน์",
+        "input_en": "sakhi accusative plural",
+        "output": "sakhīn",
+        "th": "ซึ่งเพื่อนทั้งหลาย — กลับไปใช้ฐาน i ธรรมดา",
+        "en": "sakhi, accusative plural → sakhīn, 'friends' (as object) — reverts to the ordinary short i-grade"
+      }
+    ],
+    "note_th": "สขี (sakhī, สตรีลิงค์ 'เพื่อนหญิง') ไม่ใช่รูปเดียวกันนี้ แต่ผันแบบ nadī ตามปกติ ส่วนสมาสที่ลงท้าย -pati (เช่น bhūpati 'พระราชา') ผันแบบ hari ธรรมดา ไม่ผิดปกติ",
+    "note_en": "sakhī (feminine 'female friend') is not the feminine of this word — it declines regularly as a nadī-type stem. Compounds ending in -pati (e.g. bhūpati, 'king') decline like an ordinary hari-stem, without any irregularity.",
+    "tags": [
+      "declension",
+      "i-stem",
+      "irregular",
+      "sakhi",
+      "important"
+    ]
+  },
+  {
+    "id": "declension.stems.fem_i_u_nadi_vadhu",
+    "kale_ref": "§75-§76",
+    "title_th": "ฐาน -ī/-ū สตรีลิงค์แท้ (nadī, vadhū)",
+    "title_en": "Long ī/ū Feminine Stems",
+    "rule_th": "นามสตรีลิงค์ที่ลงท้ายด้วยสระเสียงยาว ī หรือ ū แท้ๆ (ไม่ได้มาจากธาตุโดยตรง) เช่น nadī 'แม่น้ำ' และ vadhū 'เจ้าสาว' ก่อนวิภักติที่ขึ้นต้นด้วยสระ ī/ū จะกลายเป็นกึ่งสระ y/v โดยตรง (ไม่มีสระแทรกระหว่างกลาง) นี่คือรูปแบบหลักที่ใช้ได้กับนามสตรีลิงค์ ī/ū ส่วนใหญ่ในภาษา",
+    "rule_en": "Feminine nouns ending in a genuine long ī or ū (not derived directly from a verb root), such as nadī 'river' and vadhū 'bride', turn that ī/ū directly into the semivowel y/v before a vowel-initial ending, with no vowel inserted in between. This is the main pattern followed by most feminine ī/ū stems in the language.",
+    "examples": [
+      {
+        "input": "nadī ('แม่น้ำ') ปฐมาทวิพจน์/พหูพจน์",
+        "input_en": "nadī ('river') nominative dual/plural",
+        "output": "nadyau, nadyaḥ",
+        "th": "ī → y โดยตรงก่อนสระ",
+        "en": "nadī ('river'), nominative dual/plural → nadyau, nadyaḥ — ī becomes y directly before a vowel"
+      },
+      {
+        "input": "nadī ตติยาเอกพจน์",
+        "input_en": "nadī instrumental singular",
+        "output": "nadyā",
+        "th": "โดยแม่น้ำ",
+        "en": "nadī, instrumental singular → nadyā, 'by the river'"
+      },
+      {
+        "input": "vadhū ('เจ้าสาว') ปฐมาทวิพจน์/พหูพจน์",
+        "input_en": "vadhū ('bride') nominative dual/plural",
+        "output": "vadhvau, vadhvaḥ",
+        "th": "ū → v โดยตรง ขนานกับ nadī",
+        "en": "vadhū ('bride'), nominative dual/plural → vadhvau, vadhvaḥ — ū becomes v directly, parallel to nadī"
+      },
+      {
+        "input": "vadhū ทุติยาพหูพจน์",
+        "input_en": "vadhū accusative plural",
+        "output": "vadhūḥ",
+        "th": "ซึ่งเจ้าสาวทั้งหลาย — สระเสียงยาวคงเดิม (ไม่ตามด้วยสระจึงไม่เกิด glide)",
+        "en": "vadhū, accusative plural → vadhūḥ, 'brides' (as object) — the long vowel stays put, since it is not followed by a vowel, so no glide arises"
+      }
+    ],
+    "note_th": "คำสตรีลิงค์ ī บางคำที่พบบ่อยมาก (เช่น strī 'ผู้หญิง', lakṣmī 'สิริมงคล/ทรัพย์') มีจุดผิดปกติเล็กน้อยเป็นของตัวเอง — เจอรูปที่ดูแปลกให้เช็คกับพจนานุกรมเสมอ",
+    "note_en": "A few very common feminine ī-words (e.g. strī 'woman', lakṣmī 'good fortune/wealth') carry small irregularities of their own — always check an unfamiliar-looking form against a dictionary.",
+    "tags": [
+      "declension",
+      "i-stem",
+      "u-stem",
+      "feminine",
+      "nadi",
+      "vadhu"
+    ]
+  },
+  {
+    "id": "declension.stems.root_nouns_i_u",
+    "kale_ref": "§77-§78",
+    "title_th": "นามรากศัพท์ ī/ū (dhī, bhrū) — ต่างจาก nadī/vadhū อย่างไร",
+    "title_en": "Root-derived ī/ū Nouns: dhī and bhrū",
+    "sutra": "aci śnudhātubhruvāṃ yvor iyaṅuvaṅau (A. 6.4.77)",
+    "rule_th": "นามที่มาจากธาตุโดยตรงด้วยปัจจัยศูนย์ (มักเป็นพยางค์เดียว) เช่น dhī 'ความคิด/ปัญญา' และ bhrū 'คิ้ว' ก่อนวิภักติสระ จะไม่กลายเป็น y/v เฉยๆ แบบ nadī/vadhū แต่จะแทรกสระเสียงสั้นก่อนกึ่งสระ (ī → iy, ū → uv) — เป็นจุดสังเกตสำคัญที่แยกนามรากศัพท์ออกจากนามทั่วไปที่ลงท้ายด้วยสระเดียวกัน",
+    "rule_en": "Nouns derived directly from a verb root by a zero suffix (usually monosyllables), such as dhī 'thought/intellect' and bhrū 'eyebrow', do not simply turn into y/v before a vowel ending the way nadī/vadhū do — instead they insert a short vowel before the semivowel (ī → iy, ū → uv). This is the key mark that separates root-derived nouns from ordinary nouns ending in the same vowel.",
+    "examples": [
+      {
+        "input": "dhī ('ความคิด') ปฐมาทวิพจน์/พหูพจน์",
+        "input_en": "dhī ('thought') nominative dual/plural",
+        "output": "dhiyau, dhiyaḥ",
+        "th": "ī → iy (ไม่ใช่ y เฉยๆ)",
+        "en": "dhī ('thought'), nominative dual/plural → dhiyau, dhiyaḥ — ī becomes iy, not bare y"
+      },
+      {
+        "input": "dhī ตติยาเอกพจน์",
+        "input_en": "dhī instrumental singular",
+        "output": "dhiyā",
+        "th": "เทียบ nadyā ของ nadī — dhī แทรกสระเสียงสั้น i เพิ่มมา",
+        "en": "dhī, instrumental singular → dhiyā — compare nadyā from nadī: dhī inserts an extra short i"
+      },
+      {
+        "input": "bhrū ('คิ้ว') ปฐมาทวิพจน์/พหูพจน์",
+        "input_en": "bhrū ('eyebrow') nominative dual/plural",
+        "output": "bhruvau, bhruvaḥ",
+        "th": "ū → uv ขนานกับ dhī",
+        "en": "bhrū ('eyebrow'), nominative dual/plural → bhruvau, bhruvaḥ — ū becomes uv, parallel to dhī"
+      },
+      {
+        "input": "sudhī ('ผู้มีปัญญาดี', สมาสพหุวรีหิลงท้าย -dhī) ตติยาเอกพจน์",
+        "input_en": "sudhī ('of good intellect', a bahuvrīhi compound ending in the root-noun -dhī) instrumental singular",
+        "output": "sudhiyā",
+        "th": "คำประสมท้ายด้วยรากศัพท์ dhī ก็ผันแบบเดียวกัน",
+        "en": "sudhī ('of good intellect', a bahuvrīhi compound ending in the root-noun -dhī), instrumental singular → sudhiyā — a compound ending in the root-noun dhī declines the same way"
+      }
+    ],
+    "tags": [
+      "declension",
+      "i-stem",
+      "u-stem",
+      "root-noun",
+      "dhi-bhru"
+    ]
+  },
+  {
+    "id": "declension.stems.r_agent_nouns",
+    "kale_ref": "§81",
+    "title_th": "ฐาน -ṛ นามผู้กระทำ (kartṛ, dātṛ)",
+    "title_en": "ṛ-stem Agent Nouns",
+    "rule_th": "นามที่สร้างด้วยปัจจัย -tṛ แปลว่า 'ผู้กระทำ...' (kartṛ 'ผู้สร้าง', dātṛ 'ผู้ให้', netṛ 'ผู้นำ', jñātṛ 'ผู้รู้' ฯลฯ) ในปฐมาเอกพจน์ ṛ ยาวกลายเป็น ā (kartā) ส่วนในกลุ่มการกที่เป็น 'ฐานแข็ง' (ปฐมา/ทุติยา/สัมโพธน เอกพจน์และทวิพจน์) ฐานจะยาวเป็น -ār- ในการกฐานอ่อน (ตติยาเป็นต้นไป) ยังคง ṛ ไว้",
+    "rule_en": "Nouns formed with the agent suffix -tṛ, meaning 'one who does...' (kartṛ 'maker', dātṛ 'giver', netṛ 'leader', jñātṛ 'knower', etc.), lengthen ṛ to ā in the nominative singular (kartā). In the 'strong' cases — nominative, accusative, and vocative, singular and dual — the stem lengthens to -ār-; in the 'weak' cases (instrumental onward) ṛ is retained.",
+    "examples": [
+      {
+        "input": "kartṛ ('ผู้กระทำ') ปฐมาเอกพจน์",
+        "input_en": "kartṛ ('doer') nominative singular",
+        "output": "kartā",
+        "th": "ผู้กระทำ (ประธาน) — ṛ ยาวเป็น ā",
+        "en": "kartṛ ('doer'), nominative singular → kartā, 'the doer' (as subject) — ṛ lengthens to ā"
+      },
+      {
+        "input": "kartṛ ปฐมาพหูพจน์ / ทุติยาเอกพจน์",
+        "input_en": "kartṛ nominative plural / accusative singular",
+        "output": "kartāraḥ / kartāram",
+        "th": "ฐานแข็ง -ār- ปรากฏ (สังเกต ā ยาว)",
+        "en": "kartṛ, nominative plural / accusative singular → kartāraḥ / kartāram — the strong stem -ār- appears (note the long ā)"
+      },
+      {
+        "input": "kartṛ ตติยาเอกพจน์",
+        "input_en": "kartṛ instrumental singular",
+        "output": "kartrā",
+        "th": "โดยผู้กระทำ — ฐานอ่อน คง ṛ ไว้",
+        "en": "kartṛ, instrumental singular → kartrā, 'by the doer' — a weak case, ṛ retained"
+      },
+      {
+        "input": "kartṛ สัตตมีเอกพจน์",
+        "input_en": "kartṛ locative singular",
+        "output": "kartari",
+        "th": "ในผู้กระทำ",
+        "en": "kartṛ, locative singular → kartari, 'in the doer'"
+      }
+    ],
+    "tags": [
+      "declension",
+      "r-stem",
+      "agent-noun",
+      "kartr"
+    ]
+  },
+  {
+    "id": "declension.stems.r_kinship",
+    "kale_ref": "§82",
+    "title_th": "ฐาน -ṛ คำเครือญาติ (pitṛ, mātṛ, bhrātṛ) — สั้นกว่านามผู้กระทำ",
+    "title_en": "ṛ-stem Kinship Terms",
+    "rule_th": "คำเครือญาติที่ลงท้าย -ṛ (pitṛ 'บิดา', mātṛ 'มารดา', bhrātṛ 'พี่/น้องชาย', duhitṛ 'ธิดา', svasṛ 'พี่/น้องสาว' ฯลฯ) หน้าตาคล้ายนามผู้กระทำมาก แต่ในตำแหน่ง 'ฐานแข็ง' เดียวกัน (ปฐมา/ทุติยาพหูพจน์และเอกพจน์) กลับใช้ -ar- สั้น แทนที่จะเป็น -ār- ยาวแบบ kartṛ — จุดนี้คือกับดักที่ทำให้ผู้เรียนสับสนบ่อยที่สุดในฐาน ṛ ทั้งหมด",
+    "rule_en": "Kinship terms ending in -ṛ (pitṛ 'father', mātṛ 'mother', bhrātṛ 'brother', duhitṛ 'daughter', svasṛ 'sister', etc.) look much like the -tṛ agent nouns, but in the same 'strong' positions (nominative and accusative, singular and plural) they take the short -ar-, not the long -ār- of kartṛ — the single point that trips learners up most often in the whole ṛ-stem system.",
+    "examples": [
+      {
+        "input": "pitṛ ('บิดา') ปฐมาเอกพจน์",
+        "input_en": "pitṛ ('father') nominative singular",
+        "output": "pitā",
+        "th": "บิดา (ประธาน) — เหมือน kartā",
+        "en": "pitṛ ('father'), nominative singular → pitā, 'the father' (as subject) — like kartā"
+      },
+      {
+        "input": "pitṛ ปฐมาพหูพจน์ / ทุติยาเอกพจน์",
+        "input_en": "pitṛ nominative plural / accusative singular",
+        "output": "pitaraḥ / pitaram",
+        "th": "ฐาน -ar- สั้น! ต่างจาก kartāraḥ/kartāram ของ kartṛ ที่ยาว -ār-",
+        "en": "pitṛ, nominative plural / accusative singular → pitaraḥ / pitaram — the short -ar- stem! Contrast kartṛ's long -ār- in kartāraḥ/kartāram"
+      },
+      {
+        "input": "mātṛ ('มารดา') ปฐมาพหูพจน์",
+        "input_en": "mātṛ ('mother') nominative plural",
+        "output": "mātaraḥ",
+        "th": "มารดาทั้งหลาย (สั้น -ar- เหมือน pitṛ)",
+        "en": "mātṛ ('mother'), nominative plural → mātaraḥ, 'mothers' — short -ar-, like pitṛ"
+      },
+      {
+        "input": "bhrātṛ ('พี่/น้องชาย') ทุติยาเอกพจน์",
+        "input_en": "bhrātṛ ('brother') accusative singular",
+        "output": "bhrātaram",
+        "th": "ซึ่งพี่/น้องชาย",
+        "en": "bhrātṛ ('brother'), accusative singular → bhrātaram, 'brother' (as object)"
+      },
+      {
+        "input": "naptṛ ('หลานชาย') ปฐมาเอกพจน์",
+        "input_en": "naptṛ ('grandson') nominative singular",
+        "output": "naptā",
+        "th": "ข้อยกเว้นในข้อยกเว้น: naptṛ แม้เป็นคำเครือญาติ กลับผันแบบ kartṛ (ยาว -ār-) ไม่ใช่แบบ pitṛ",
+        "en": "naptṛ ('grandson'), nominative singular → naptā — an exception to the exception: although a kinship term, naptṛ declines like kartṛ (long -ār-), not like pitṛ"
+      }
+    ],
+    "tags": [
+      "declension",
+      "r-stem",
+      "kinship",
+      "pitr-matr",
+      "important"
+    ]
+  },
+  {
+    "id": "declension.stems.consonant_overview",
+    "kale_ref": "§90-§122",
+    "title_th": "ฐานพยัญชนะ — ภาพรวมและกฎร่วม",
+    "title_en": "Consonant Stems: General Rules and Survey",
+    "rule_th": "ฐานพยัญชนะมีความหลากหลายมาก แต่มีกฎร่วมที่ใช้ได้ทั่วไป: (1) วิภักติต่อเข้ากับฐานโดยใช้กฎสนธิแบบเดียวกับที่เรียนในบทสนธิ (2) ในปฐมาเอกพจน์ ถ้าฐานลงท้ายด้วยพยัญชนะควบ จะเหลือแค่ตัวแรกของกลุ่มควบ (3) พยัญชนะท้ายฐานจะแปลงเป็นตัวที่ 1 หรือ 3 ของวรรคตามพยัญชนะที่ตามมา (หลักการเดียวกับ 'พยัญชนะหยุดท้ายคำ' ในบทสนธิ) (4) ในนปุงสกลิงค์ ปฐมา/ทุติยาพหูพจน์ มักมีเสียงนาสิกแทรกก่อนวิภักติ (ยกเว้นฐานที่ลงท้ายด้วยนาสิกหรือกึ่งสระอยู่แล้ว)",
+    "rule_en": "Consonant stems are highly varied, but a few rules apply across the board: (1) case-endings attach to the stem by the same sandhi rules taught in the chapter on sandhi; (2) if the stem ends in a consonant cluster, the nominative singular retains only the first member of the cluster; (3) the stem-final consonant converts to the first or third letter of its class depending on the letter that follows, exactly as with a word-final stop in sandhi; (4) in the neuter, the nominative/accusative plural usually inserts a nasal before the ending, except when the stem already ends in a nasal or a semivowel.",
+    "cases": [
+      {
+        "family_th": "ฐาน -as (นปุงสกลิงค์)",
+        "example": {
+          "input": "manas ('ใจ') ปฐมาเอกพจน์/พหูพจน์",
+          "output": "manaḥ, manāṃsi",
+          "th": "สังเกตสระเสียงยาวขึ้นก่อน -āṃsi ในพหูพจน์",
+          "en": "manas ('mind'), nominative singular/plural → manaḥ, manāṃsi — note the vowel lengthens before -āṃsi in the plural"
+        }
+      },
+      {
+        "family_th": "ฐาน -in (คุณศัพท์ 'มี...')",
+        "example": {
+          "input": "dhanin ('ผู้มั่งมี') ปฐมาเอกพจน์",
+          "output": "dhanī",
+          "th": "ผู้มั่งมี",
+          "en": "dhanin ('wealthy man'), nominative singular → dhanī, 'the wealthy man'"
+        }
+      },
+      {
+        "family_th": "ฐาน -mat/-vat (คุณศัพท์แสดงความมี)",
+        "example": {
+          "input": "dhīmat ('ผู้มีปัญญา') ปฐมาเอกพจน์",
+          "output": "dhīmān",
+          "th": "ผู้มีปัญญา — ที่มาของคำว่า 'ธีมันต์'",
+          "en": "dhīmat ('possessing wisdom'), nominative singular → dhīmān, 'the wise one'"
+        }
+      },
+      {
+        "family_th": "ฐาน -at (กริยาวิเศษณ์ปัจจุบันกาล)",
+        "example": {
+          "input": "bhavat ('กำลังเป็นอยู่') ปฐมาเอกพจน์",
+          "output": "bhavan",
+          "th": "กำลังเป็นอยู่ (ก็เป็นที่มาของคำสุภาพ 'ภวานฺ' ท่าน)",
+          "en": "bhavat ('being'), nominative singular → bhavan, 'being' — also the etymological source of a common polite form of address"
+        }
+      },
+      {
+        "family_th": "ฐานพยัญชนะหยุด (c, j, ฯลฯ)",
+        "example": {
+          "input": "vāc ('วาจา') ปฐมาเอกพจน์",
+          "output": "vāk",
+          "th": "c → k ท้ายคำ ตามกฎเดียวกับบทสนธิ (ดู sandhi.hal.final_stop_simplification)",
+          "en": "vāc ('speech'), nominative singular → vāk — c becomes k word-finally, by the same rule as in sandhi"
+        }
+      }
+    ],
+    "tags": [
+      "declension",
+      "consonant-stem",
+      "overview",
+      "as-stem",
+      "in-stem"
+    ]
+  },
+  {
+    "id": "declension.stems.an_stem_rajan_naman_atman",
+    "kale_ref": "§117-§120",
+    "title_th": "ฐาน -an (rājan, nāman, karman, ātman) และ ณตฺว ที่โผล่มาอีกครั้ง",
+    "title_en": "an-stem Nouns and the Return of ṇatva",
+    "sutra": "raṣābhyāṃ no ṇaḥ samānapade (A. 8.4.1-2)",
+    "rule_th": "ฐาน -an แยกเป็นสองแบบ: (1) คำพยางค์เดียวอย่าง rājan 'พระราชา' ฐานอ่อนจะเปลี่ยน n เป็น ñ (rājñā, rājñe) (2) คำหลายพยางค์อย่าง nāman 'ชื่อ', karman 'การกระทำ', ātman 'อาตมัน/ตัวตน' ฐานอ่อนจะตัดสระกลางออก (syncope) แทน (nāma → nāmnā) ที่น่าสนใจคือ karman มี r อยู่ในคำ ทำให้ n ในวิภักติกลายเป็น ṇ ควบกล้ำ (ณตฺว จากบทสนธิ) ขณะที่ ātman ไม่มี r/ṛ/ṣ นำหน้า จึงยังเป็น n ธรรมดา — เทียบคู่กันชัดเจนมาก",
+    "rule_en": "The -an stem splits into two patterns: (1) monosyllabic words like rājan 'king' change n to ñ in the weak stem (rājñā, rājñe); (2) polysyllabic words like nāman 'name', karman 'action', and ātman 'self' instead drop the medial vowel in the weak stem (syncope: nāma → nāmnā). karman also contains an r, which turns the n of the case-ending into the retroflex ṇ (ṇatva, from the sandhi rules), whereas ātman has no r/ṛ/ṣ before the n and so keeps a plain n — the two words form a clean minimal pair.",
+    "examples": [
+      {
+        "input": "rājan ('พระราชา') ปฐมาเอกพจน์ / ตติยาเอกพจน์",
+        "input_en": "rājan ('king') nominative singular / instrumental singular",
+        "output": "rājā / rājñā",
+        "th": "ฐานอ่อน n→ñ (คำพยางค์เดียว)",
+        "en": "rājan ('king'), nominative singular / instrumental singular → rājā / rājñā — the weak stem shows n→ñ (a monosyllabic word)"
+      },
+      {
+        "input": "nāman ('ชื่อ') ปฐมาเอกพจน์ / ตติยาเอกพจน์",
+        "input_en": "nāman ('name') nominative singular / instrumental singular",
+        "output": "nāma / nāmnā",
+        "th": "ฐานอ่อนตัดสระกลางออก ไม่ใช่ n→ñ",
+        "en": "nāman ('name'), nominative singular / instrumental singular → nāma / nāmnā — the weak stem drops the medial vowel instead of n→ñ"
+      },
+      {
+        "input": "karman ('การกระทำ') ตติยาเอกพจน์",
+        "input_en": "karman ('action') instrumental singular",
+        "output": "karmaṇā",
+        "th": "ณ ควบกล้ำ! เพราะมี r อยู่ก่อนหน้าในคำ (ณตฺว — ดูบทสนธิ sandhi.hal.nattva)",
+        "en": "karman ('action'), instrumental singular → karmaṇā — retroflex ṇ! Because there is an r earlier in the word (ṇatva, a sandhi rule)"
+      },
+      {
+        "input": "ātman ('อาตมัน') ตติยาเอกพจน์",
+        "input_en": "ātman ('self') instrumental singular",
+        "output": "ātmanā",
+        "th": "น ธรรมดา เพราะไม่มี r/ṛ/ṣ อยู่ข้างหน้าในคำ — เทียบกับ karmaṇā ข้างบนให้เห็นความต่าง",
+        "en": "ātman ('self'), instrumental singular → ātmanā — a plain n, since there is no r/ṛ/ṣ earlier in the word; contrast karmaṇā above"
+      }
+    ],
+    "tags": [
+      "declension",
+      "an-stem",
+      "rajan",
+      "atman",
+      "nattva",
+      "important"
+    ]
+  },
+  {
+    "id": "declension.stems.irregular_body_words",
+    "kale_ref": "§126-§129",
+    "title_th": "คำอวัยวะที่พบบ่อยแต่ผันผิดปกติ (asthi, akṣi, pad, hṛd)",
+    "title_en": "Common Irregular Body-part Words",
+    "rule_th": "มีนามนปุงสกลิงค์ธรรมดาสี่คำที่ใช้บ่อยมาก — asthi 'กระดูก', dadhi 'นมส้ม', sakthi 'ต้นขา', akṣi 'ตา' — ที่ในฐานแข็ง (ปฐมา/ทุติยา/สัมโพธน) ผันแบบ i-stem นปุงสกลิงค์ธรรมดา แต่พอถึงการกฐานอ่อนเอกพจน์ (ตติยา จตุตถี ปัญจมี ฉัฏฐี สัตตมี) กลับกระโดดไปใช้ฐาน -an แทนอย่างไม่คาดคิด นอกจากนี้ยังมีคำนามทั่วไปอีกกลุ่มหนึ่ง (pāda 'เท้า', hṛdaya 'หัวใจ' ฯลฯ) ที่มีฐานพยัญชนะโบราณ (pad-, hṛd-) หลงเหลืออยู่ โดยเฉพาะเมื่อเป็นคำท้ายสมาสหรือในสำนวนคงที่บางแบบ",
+    "rule_en": "Four common neuter nouns — asthi 'bone', dadhi 'curds', sakthi 'thigh', and akṣi 'eye' — decline as ordinary neuter i-stems in the strong cases (nominative/accusative/vocative), but from the instrumental singular onward unexpectedly jump to an -an stem instead. Separately, some very common nouns (pāda 'foot', hṛdaya 'heart', etc.) retain an old consonant stem (pad-, hṛd-) that surfaces mainly at the end of a compound, or in certain fixed idioms.",
+    "examples": [
+      {
+        "input": "akṣi ('ตา') ปฐมาทวิพจน์/พหูพจน์",
+        "input_en": "akṣi ('eye') nominative dual/plural",
+        "output": "akṣiṇī, akṣīṇi",
+        "th": "ฐานแข็ง — ผันแบบ i-stem นปุงสกลิงค์ปกติ (มี ṇ ควบกล้ำจาก kṣ ข้างหน้าแล้ว)",
+        "en": "akṣi ('eye'), nominative dual/plural → akṣiṇī, akṣīṇi — the strong stem, an ordinary neuter i-stem (the ṇ is already retroflexed by the preceding kṣ)"
+      },
+      {
+        "input": "akṣi ตติยาเอกพจน์",
+        "input_en": "akṣi instrumental singular",
+        "output": "akṣṇā",
+        "th": "ฐานอ่อนกระโดดไปเป็น an-stem! (ไม่ใช่ *akṣiṇā ตามที่คาดจากฐานแข็ง)",
+        "en": "akṣi, instrumental singular → akṣṇā — the weak stem jumps to an an-stem! (not *akṣiṇā, as the strong stem would suggest)"
+      },
+      {
+        "input": "dadhi ('นมส้ม') ตติยาเอกพจน์",
+        "input_en": "dadhi ('curds') instrumental singular",
+        "output": "dadhnā",
+        "th": "ขนานกับ akṣṇā แต่ไม่มี r/ṣ นำหน้า จึงเป็น น ธรรมดา",
+        "en": "dadhi ('curds'), instrumental singular → dadhnā — parallel to akṣṇā, but with no r/ṣ preceding, so a plain n"
+      },
+      {
+        "input": "pāda 'เท้า' ท้ายสมาสพหุวรีหิ (คำว่า 'สี่เท้า')",
+        "input_en": "pāda 'foot', at the end of a bahuvrīhi compound ('four-footed')",
+        "output": "catuṣpad-, ปฐมาเอกพจน์ catuṣpāt",
+        "output_en": "catuṣpad-, nominative singular catuṣpāt",
+        "th": "ฐาน pad- โบราณโผล่มาเฉพาะท้ายสมาส แม้คำอิสระ pāda จะผันแบบ a-stem ปกติ",
+        "en": "pāda 'foot', at the end of a bahuvrīhi compound ('four-footed') → catuṣpad-, nominative singular catuṣpāt — the archaic stem pad- surfaces only at the end of a compound, even though the free-standing word pāda declines as an ordinary a-stem"
+      },
+      {
+        "input": "hṛdaya 'หัวใจ' สัตตมีเอกพจน์แบบย่อ",
+        "input_en": "hṛdaya 'heart', abbreviated locative singular",
+        "output": "hṛdi",
+        "th": "ในหัวใจ — ฐาน hṛd- โบราณ พบบ่อยมากในบทสวดและคัมภีร์ปรัชญา",
+        "en": "hṛdaya 'heart', abbreviated locative singular → hṛdi, 'in the heart' — the archaic stem hṛd-, very common in hymns and philosophical texts"
+      }
+    ],
+    "note_th": "เจอคำอวัยวะ/คำใกล้ตัวที่รูปดูสั้นหรือแปลกกว่าที่คาด (โดยเฉพาะท้ายสมาส) ให้นึกถึงกลุ่มนี้ไว้ก่อน แล้วเช็คกับพจนานุกรม",
+    "note_en": "When an everyday body-part word looks shorter or stranger than expected — especially at the end of a compound — think of this group first, then check a dictionary.",
+    "tags": [
+      "declension",
+      "irregular",
+      "consonant-stem",
+      "body-parts",
+      "common-words"
+    ]
+  }
+]
