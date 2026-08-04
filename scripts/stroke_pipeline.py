@@ -23,7 +23,7 @@ Usage:
   python3 stroke_pipeline.py extract --work DIR [--only ka,ṅa]
   python3 stroke_pipeline.py qa      --work DIR [--only ka]
   python3 stroke_pipeline.py build   --work DIR --font PATH/NotoSansDevanagari-Regular.ttf \
-         --out corpus-site/static/learn/assets/data/stroke-order.js
+         --out kosa-site/static/learn/assets/data/stroke-order.js
 
 Requires: Pillow, numpy, scikit-image, scipy, fontTools  (build-time only;
 nothing here ships to the site except the generated data file).

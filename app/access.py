@@ -24,7 +24,7 @@
 
 **② 板塊粗分級（section 級，可選）** — enforce() / can_see()
     把 14 個導航板塊分成 public 與 members，由 /admin/visibility 設置，
-    受 CORPUS_CONTENT_GATING 開關管，默認關。與版權無關，供將來按班級收緊。
+    受 KOSA_CONTENT_GATING 開關管，默認關。與版權無關，供將來按班級收緊。
 
 兩層共用同一個權限判斷 `roles.has_restricted_access()`，不存在第二套身份系統。
 """

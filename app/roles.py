@@ -6,7 +6,7 @@
 
 1. `views_auth.register()` 對每個自助註冊者寫死 `full_access=1`。站點開放註冊、
    無郵箱驗證 → 任何陌生人 10 秒就能拿到與站長相同的權限。
-2. `access.enforce()` 受 `CORPUS_CONTENT_GATING` 開關管，而生產機 `corpus.env`
+2. `access.enforce()` 受 `KOSA_CONTENT_GATING` 開關管，而生產機 `kosa.env`
    裏根本沒設這個變量 → 守衛第一行直接 return，一個請求都不攔。
 
 **根因不是「資料庫裏有這個欄位」，而是「一條不受信任的寫入路徑能寫這個欄位」。**
@@ -17,12 +17,12 @@
 
 `users.is_admin` 這一列**永久失效**：任何代碼路徑——包括註冊、後台面板、將來新寫的
 功能——再怎麼往它寫值，都不可能拿到 admin。要給誰 admin，只有一條路：改
-`/opt/corpus/corpus.env` 的 `CORPUS_ADMINS`，重啓 corpus-site。
+`/opt/kosa/kosa.env` 的 `KOSA_ADMINS`，重啓 kosa-site。
 
 2026-08-03：`full_access` 重新啓用為「**內容**授權」（讀這段再改 has_restricted_access）
 ------------------------------------------------
 需求：把在版權內容開放給某位老師，但**不能**順帶給他站務能力。白名單做不到——
-`CORPUS_ADMINS` 是全有全無，進了名單就同時拿到 /admin、用戶管理、群發訊息。
+`KOSA_ADMINS` 是全有全無，進了名單就同時拿到 /admin、用戶管理、群發訊息。
 worker 專案分權也不合用：那是「幾項」，這裏要的是「全部受限內容」。
 
 故 `users.full_access` 恢復為一個**逐用戶的內容授權旗標**，且僅此而已：
@@ -53,16 +53,16 @@ worker 專案分權也不合用：那是「幾項」，這裏要的是「全部�
 
 角色定義
 ------------------------------------------------
-- **creator**：`CORPUS_CREATOR`（默認 `asphodelus`）。擁有 admin 全部權限，外加
+- **creator**：`KOSA_CREATOR`（默認 `asphodelus`）。擁有 admin 全部權限，外加
   「誰是 admin」的任免權。**任何人（含 admin）都不能修改／停用／刪除 creator 帳戶**，
   這是防鎖死的安全閥（見 `views_admin.py` 的 `_guard_creator`）。
-- **admin**：creator ∪ `CORPUS_ADMINS` 白名單（逗號分隔的 username 或 email，
+- **admin**：creator ∪ `KOSA_ADMINS` 白名單（逗號分隔的 username 或 email，
   大小寫不敏感）。能看**全部**受限內容，`/reports` 站務報表也是這一層。
 - **grantee**（2026-08-03 新增，不是新角色、是掛在 student/worker 上的一個旗標）：
   後台被管理員按下「給完整」的帳號。內容視野等同 admin（含 `/refs`），
   站務能力等同 student。
   給／收＝`/admin` 裏那顆按鈕（寫 `users.full_access`），不必改 env、不必重啓。
-- **worker**（2026-08-01 第四輪新增）：`CORPUS_PROJECTS` 裏某個專案的成員。
+- **worker**（2026-08-01 第四輪新增）：`KOSA_PROJECTS` 裏某個專案的成員。
   **不是 admin 的子集**，是介於 admin 與 student 之間、範圍受限的一層：
   只看得到「他所屬專案 ∩ 該項目 `projects` 標籤」有交集的那幾項受限內容，
   其餘受限內容與 student 一樣 404；也**拿不到** admin 的站務能力
@@ -75,14 +75,14 @@ worker 專案分權也不合用：那是「幾項」，這裏要的是「全部�
 
 worker 的兩把鑰匙（缺一不可，故意分兩處）
 ------------------------------------------------
-① **人事**在 `CORPUS_PROJECTS`（部署配置，改 env + restart，不動代碼）；
+① **人事**在 `KOSA_PROJECTS`（部署配置，改 env + restart，不動代碼）；
 ② **內容**在 `inventory.py` 每項的 `projects=[…]`（內容側事實，屬代碼庫）。
 判斷＝兩者取交集。分開放是因為這兩件事的變更節奏與審核標準不同：
 換個人幫忙不該要求改代碼；而「哪份在版權材料對外多開一道口子」是版權決定，
 必須留在代碼庫裏有 diff、有 review，不能靠改一個環境變量悄悄放行。
 
 **本輪交付的是空機制**：`inventory.py` 裏沒有任何一項填了 `projects`，
-`CORPUS_PROJECTS` 也沒設 → 判斷恒為空交集，行為與加這套之前逐字節一致。
+`KOSA_PROJECTS` 也沒設 → 判斷恒為空交集，行為與加這套之前逐字節一致。
 
 三個裝飾器怎麼選（前兩個判 is_admin＝站務，第三個判 has_restricted_access＝內容）
 ------------------------------------------------
@@ -95,7 +95,7 @@ worker 的兩把鑰匙（缺一不可，故意分兩處）
   失效；把它掛到 /admin 則等於把後台鑰匙一起發出去。
 
 在模板/邏輯裏判角色一律用 `roles.is_admin(user)`。**不要再開第二套白名單環境變量**
-——一套 `CORPUS_ADMINS` 管到底，否則又會出現「兩套機制互不知情」的坑。
+——一套 `KOSA_ADMINS` 管到底，否則又會出現「兩套機制互不知情」的坑。
 """
 import functools
 
@@ -205,7 +205,7 @@ def is_creator(user) -> bool:
 
 
 def is_admin(user) -> bool:
-    """creator ∪ CORPUS_ADMINS 白名單（username 或 email 命中皆可）。
+    """creator ∪ KOSA_ADMINS 白名單（username 或 email 命中皆可）。
 
     ⚠ 刻意**不**看 users.is_admin 欄位——那正是這次漏洞的形狀。
     """
@@ -322,7 +322,7 @@ def _admin_gate(view, anon_404):
 
     ⚠ worker **不**從這裏放行，這是刻意的：專案分權開放的是「幾項受限內容」，
     不是站務能力。/admin、/reports/content 對 worker 與 student 一樣 404。
-    要給誰站務權限只有 CORPUS_ADMINS 一條路，別在這裏加 `or is_worker(user)`。
+    要給誰站務權限只有 KOSA_ADMINS 一條路，別在這裏加 `or is_worker(user)`。
 
     ⚠ 2026-08-03 同理：`full_access` 授權的帳號（has_content_grant）也**不**從這裏
     放行。那個旗標買的是內容視野，不是後台鑰匙；整套設計就靠這一條分野成立——

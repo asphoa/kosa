@@ -3,7 +3,7 @@
 
 這是 ~/Claude/tts-test/iast2ipa.py 的核心表格 + 純函數子集（僅 iast2ipa，不含
 deva2ipa/symbol_inventory/CLI/單元測試），去掉了 aksharamukha 依賴，方便直接
-隨 corpus-site 部署到服務器。規則本體/理據見原始腳本的模組 docstring；此檔
+隨 kosa-site 部署到服務器。規則本體/理據見原始腳本的模組 docstring；此檔
 只搬函數，不改邏輯。
 """
 import re

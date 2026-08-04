@@ -4,11 +4,11 @@
 260803 補：功能上線當天每次點擊都重新呼叫 Modal GPU（花錢+每次都要等冷啟動/生成延遲），
 即使同一句五分鐘前才生成過。這裡加一層「先查快取，沒有才打 Modal，打完立刻存」。
 
-⚠ 刻意不寫進 app/db.py 共用的 corpus.db／不改 app/db.py 的 SCHEMA：
+⚠ 刻意不寫進 app/db.py 共用的 kosa.db／不改 app/db.py 的 SCHEMA：
 同一時段另一個 session 正在改 db.py（訊息功能，見 git status，尚未 commit），
 兩邊都改同一個檔案的 SCHEMA 字串太容易互相踩。這裡開一個獨立小 SQLite
 （data/ai_cache.db，同樣被 deploy/sync.sh 的 --exclude '/data/' 排除，
-不隨代碼同步，只活在伺服器本機，行為和 corpus.db 完全一致）。
+不隨代碼同步，只活在伺服器本機，行為和 kosa.db 完全一致）。
 
 存儲設計依內容形態分兩種（不是同一個表硬套兩種形狀）：
   - 翻譯是短文字 → 直接進 SQLite 一欄文字。

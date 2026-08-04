@@ -3,73 +3,73 @@ import os
 import secrets
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent.parent          # corpus-site/
+BASE_DIR = Path(__file__).resolve().parent.parent          # kosa-site/
 DATA_DIR = BASE_DIR / "data"
 CONTENT_DIR = BASE_DIR / "content"
 
 # OCR 成品所在目錄。本地指向 ~/Claude/ocr/06_completed；
-# VPS 上由 sync 腳本同步後用 CORPUS_CONTENT_ROOT 覆蓋。
+# VPS 上由 sync 腳本同步後用 KOSA_CONTENT_ROOT 覆蓋。
 CONTENT_ROOT = Path(
-    os.environ.get("CORPUS_CONTENT_ROOT", str(Path.home() / "Claude/ocr/06_completed"))
+    os.environ.get("KOSA_CONTENT_ROOT", str(Path.home() / "Claude/ocr/06_completed"))
 )
 
-DB_PATH = Path(os.environ.get("CORPUS_DB", str(DATA_DIR / "corpus.db")))
+DB_PATH = Path(os.environ.get("KOSA_DB", str(DATA_DIR / "kosa.db")))
 PROJECT_JSON = CONTENT_DIR / "project.json"
 ABOUT_DIR = CONTENT_DIR / "about"   # 對外理念/方法五篇（zh 為 .md，en/th 為 .en.md/.th.md）
 CAPSULE_DIR = CONTENT_DIR / "capsule"   # 膠囊庫教材（三語，每 doc <slug>.{md,en.md,th.md}）
 
 # 泰-梵借詞表（隨 content/ 同步）
 LOANWORDS_CSV = Path(
-    os.environ.get("CORPUS_LOANWORDS_CSV",
+    os.environ.get("KOSA_LOANWORDS_CSV",
                    str(CONTENT_DIR / "datasets" / "thai_sanskrit_loanwords.csv"))
 )
 
-# MDX 詞典目錄。本地指向 ~/Claude/Dictionaries/mdx；VPS 上由 CORPUS_DICT_ROOT 覆蓋。
+# MDX 詞典目錄。本地指向 ~/Claude/Dictionaries/mdx；VPS 上由 KOSA_DICT_ROOT 覆蓋。
 DICT_ROOT = Path(
-    os.environ.get("CORPUS_DICT_ROOT", str(Path.home() / "Claude/Dictionaries/mdx"))
+    os.environ.get("KOSA_DICT_ROOT", str(Path.home() / "Claude/Dictionaries/mdx"))
 )
 
 # 字體源目錄（MDX 打包時用的那份，每個 dict 的 _mdd_resources 內容相同，取其中一份）。
 FONT_ROOT = Path(
-    os.environ.get("CORPUS_FONT_ROOT",
+    os.environ.get("KOSA_FONT_ROOT",
         str(Path.home() / "Claude/Dictionaries/mdx_source/abhidhanacintamani/_mdd_resources"))
 )
 
 # MDX 源碼目錄（每個子目錄包含 source.txt 和 _mdd_resources/）。
 DICT_SOURCE_ROOT = Path(
-    os.environ.get("CORPUS_DICT_SOURCE_ROOT",
+    os.environ.get("KOSA_DICT_SOURCE_ROOT",
         str(Path.home() / "Claude/Dictionaries/mdx_source"))
 )
 
 # Reader 用的兩個只讀 SQLite 庫。
 # heritage_grammar：屈折形→詞幹的變格/變位表（Heritage 平台 batch_extract.py 產出）。
 HERITAGE_GRAMMAR_DB = Path(
-    os.environ.get("CORPUS_HERITAGE_DB",
+    os.environ.get("KOSA_HERITAGE_DB",
         str(Path.home() / "Claude/Heritage_Platform/output/heritage_grammar.sqlite"))
 )
 # dict.sqlite：149 萬條目、47 本詞典的統一全文庫（canonical_key 爲 IAST）。
 DICT_SQLITE = Path(
-    os.environ.get("CORPUS_DICT_SQLITE",
+    os.environ.get("KOSA_DICT_SQLITE",
         str(Path.home() / "Claude/Dictionaries/data/dict.sqlite"))
 )
 # Vidyut（ambuda-org，Rust 梵語 NLP 工具）語言資料目錄，`vidyut.download_data()` 產出。
 # 260802 引入，跟 Heritage.py 並存（不是替代）——cheda/chandas 官方標「experimental」，
 # 見 [[reference_vidyut_vs_heritage]]。
 VIDYUT_DATA_DIR = Path(
-    os.environ.get("CORPUS_VIDYUT_DATA",
+    os.environ.get("KOSA_VIDYUT_DATA",
         str(Path.home() / "Claude/.cache/vidyut-data"))
 )
 # 詞根引用統一擴鍵表（零級→guṇa 單向）：{零級 IAST: [guṇa 詞頭 IAST,…]}，
 # 使查零級根 kṛ 時亦命中德系詞典的 guṇa 詞頭 kar。缺失則不擴（graceful）。
 # 隨代碼同步:放 app/ 下(BASE_DIR/app);源在 Dictionaries/concordance/,由 gen 腳本複製過來。
 ROOT_EXPANSION = Path(
-    os.environ.get("CORPUS_ROOT_EXPANSION",
+    os.environ.get("KOSA_ROOT_EXPANSION",
         str(BASE_DIR / "app" / "reader_expansion.json"))
 )
 
 # 註冊模式：默認要求「班級邀請碼」自助註冊（每班一碼，可多次兌換、可設過期、帶班級標籤）。
-# 設環境變量 CORPUS_OPEN_REG=1 則切回完全開放註冊（無需碼，僅蜜罐 + 每 IP 限流防濫用）。
-OPEN_REGISTRATION = bool(os.environ.get("CORPUS_OPEN_REG"))
+# 設環境變量 KOSA_OPEN_REG=1 則切回完全開放註冊（無需碼，僅蜜罐 + 每 IP 限流防濫用）。
+OPEN_REGISTRATION = bool(os.environ.get("KOSA_OPEN_REG"))
 
 # ============================================================
 #  存取控制（四層角色：creator / admin / worker / student）
@@ -78,22 +78,22 @@ OPEN_REGISTRATION = bool(os.environ.get("CORPUS_OPEN_REG"))
 
 # creator：唯一固定帳號，擁有 admin 全部權限＋「誰是 admin」的任免權，
 # 且任何人（含 admin）都不能修改／停用／刪除它——防鎖死的安全閥。
-CREATOR_USERNAME = (os.environ.get("CORPUS_CREATOR") or "asphodelus").strip().lower()
+CREATOR_USERNAME = (os.environ.get("KOSA_CREATOR") or "asphodelus").strip().lower()
 
 
 def _parse_admins(raw: str) -> frozenset:
-    """CORPUS_ADMINS：逗號分隔的 username 或 email，大小寫不敏感、忽略空項。"""
+    """KOSA_ADMINS：逗號分隔的 username 或 email，大小寫不敏感、忽略空項。"""
     return frozenset(p.strip().lower() for p in (raw or "").split(",") if p.strip())
 
 
 # admin 白名單。**目前刻意為空**——導師、投資方都還沒註冊帳號。
-# 加人＝改 /opt/corpus/corpus.env 的 CORPUS_ADMINS，然後 systemctl restart corpus-site。
+# 加人＝改 /opt/kosa/kosa.env 的 KOSA_ADMINS，然後 systemctl restart kosa-site。
 # ⚠ 絕不要改成「讀資料庫裏某個旗標」：那正是 2026-08-01 漏洞的形狀（註冊流程
 #   對每個自助註冊者寫死 full_access=1）。**站務**權限按需從本配置計算，不落庫。
 # 註：2026-08-03 起 users.full_access 重新生效，但它只授**內容**可見性、且只能由
 #   後台 @admin_required 的路由寫。這條「admin 不落庫」的鐵律未鬆動，
 #   兩者的分野與安全論證見 app/roles.py 頂部。
-ADMIN_WHITELIST = _parse_admins(os.environ.get("CORPUS_ADMINS", ""))
+ADMIN_WHITELIST = _parse_admins(os.environ.get("KOSA_ADMINS", ""))
 
 
 # ─── worker（工作人員）專案分權，2026-08-01 第四輪 ────────────────────────
@@ -104,14 +104,14 @@ ADMIN_WHITELIST = _parse_admins(os.environ.get("CORPUS_ADMINS", ""))
 #
 # 格式（一個變量放多個專案，專案之間 `|`，專案內 `專案id:成員,成員`）：
 #
-#     CORPUS_PROJECTS="thai-etym:somchai,nid@example.com|kale:alice"
+#     KOSA_PROJECTS="thai-etym:somchai,nid@example.com|kale:alice"
 #
 # - 專案 id：小寫、無空白，自取；要與 inventory.py 裏項目的 `projects=[…]` 對得上。
 # - 成員：username **或** email，大小寫不敏感，逗號分隔。
 # - 默認空 → 機制在位但不生效，一個人都不多看到任何東西。
 #
-# 加一個專案／加一個人＝改 /opt/corpus/corpus.env 的 CORPUS_PROJECTS，
-# 再 `systemctl restart corpus-site`；**要開放哪幾項**則是改 app/inventory.py
+# 加一個專案／加一個人＝改 /opt/kosa/kosa.env 的 KOSA_PROJECTS，
+# 再 `systemctl restart kosa-site`；**要開放哪幾項**則是改 app/inventory.py
 # 對應項目的 `projects=[...]`（那是內容側的事實，屬於代碼庫，不放環境變量）。
 # 兩者取交集才可見——人在名單、且項目標了同一個 id。
 #
@@ -137,7 +137,7 @@ def _parse_projects(raw: str) -> dict:
     return out
 
 
-PROJECT_MEMBERS = _parse_projects(os.environ.get("CORPUS_PROJECTS", ""))
+PROJECT_MEMBERS = _parse_projects(os.environ.get("KOSA_PROJECTS", ""))
 
 # ─── 兩層門控的分工，別搞混（這是上次踩坑的地方）────────────────────────
 # ① **版權硬鎖（item 級，無開關、恒生效）**：roles.RESTRICTED_* 裏列名的
@@ -149,16 +149,16 @@ PROJECT_MEMBERS = _parse_projects(os.environ.get("CORPUS_PROJECTS", ""))
 #    與版權無關。默認關＝所有登錄用戶看到全部板塊。
 #    它與 ① 共用同一個權限判斷（roles.has_restricted_access），不是兩套並行的
 #    身份系統；唯一區別是 ① 恒開、② 靠這個開關。
-CONTENT_GATING = bool(os.environ.get("CORPUS_CONTENT_GATING"))
+CONTENT_GATING = bool(os.environ.get("KOSA_CONTENT_GATING"))
 
 # 站點標識
-SITE_TITLE = os.environ.get("CORPUS_SITE_TITLE", "Sanskrit Corpus")
+SITE_TITLE = os.environ.get("KOSA_SITE_TITLE", "Kosa")
 SITE_SUBTITLE = "वाणी · 梵典語料庫"
 
 # 署名 / 版權 / 許可（頁腳、致謝頁、作者元數據共用）
-SITE_AUTHOR = os.environ.get("CORPUS_AUTHOR", "Khan")
-SITE_YEAR = os.environ.get("CORPUS_YEAR", "2026")
-SITE_URL = os.environ.get("CORPUS_URL", "https://kosa.asphodelus.me")
+SITE_AUTHOR = os.environ.get("KOSA_AUTHOR", "Khan")
+SITE_YEAR = os.environ.get("KOSA_YEAR", "2026")
+SITE_URL = os.environ.get("KOSA_URL", "https://kosa.asphodelus.me")
 # ⚠ 許可範圍：SITE_LICENSE 只適用於本站的【原創部分】——網站代碼、OCR 校理文本、
 # 教學膠囊、多語翻譯與編排。第三方材料（CDSL 詞典、DCS 語法分析、Héritage、MITRA、
 # CBETA、Batchelor/BodhiSvara、字體等）各依其自身許可，不被此聲明重新許可；
@@ -171,7 +171,7 @@ SITE_LICENSE_SCOPE_URL = "/credits"       # 第三方材料的逐項許可清單
 
 def _load_secret_key() -> str:
     """從環境變量讀；沒有就在 data/ 下生成一個持久化的，避免每次重啓登錄失效。"""
-    env = os.environ.get("CORPUS_SECRET_KEY")
+    env = os.environ.get("KOSA_SECRET_KEY")
     if env:
         return env
     key_file = DATA_DIR / "secret_key"

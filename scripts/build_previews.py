@@ -6,8 +6,8 @@
   - 打開 mdx_source/<slug>/source.txt（MDict 文本格式，塊以單獨一行 `</>` 分隔）
   - 找 headword 行 == 'nara' 且含 <div class="entry"> 的眞·條目塊（homonym 合並）
   - 找不到時 fallback：取文件裡第一個眞·條目塊，並記錄它的 headword
-  - 抽出的 HTML 片段（去掉 <link dict.css> 行）存到 corpus-site/static/preview/<slug>.html
-  - 輸出 corpus-site/static/preview/_manifest.json（每本：word / is_nara / found）
+  - 抽出的 HTML 片段（去掉 <link dict.css> 行）存到 kosa-site/static/preview/<slug>.html
+  - 輸出 kosa-site/static/preview/_manifest.json（每本：word / is_nara / found）
 
 用法：python3 scripts/build_previews.py
 """
@@ -16,7 +16,7 @@ import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-BASE = HERE.parent                       # corpus-site/
+BASE = HERE.parent                       # kosa-site/
 CATALOG = BASE / "content" / "dict_catalog.json"
 SRC_ROOT = Path.home() / "Claude/Dictionaries/mdx_source"
 OUT_DIR = BASE / "static" / "preview"

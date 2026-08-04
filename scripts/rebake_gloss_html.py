@@ -11,7 +11,7 @@ dict.sqlite 的 body 列完整保留原始標籤，故無需重建數據庫。
 """
 import json, glob, os, re, sqlite3, sys, shutil
 
-RD = "/Users/asphodelus/Claude/corpus-site/static/reader/data"
+RD = "/Users/asphodelus/Claude/kosa-site/static/reader/data"
 DB = "/Users/asphodelus/Claude/Dictionaries/data/dict.sqlite"
 
 # 短鍵 → dict.sqlite 的 dict 全名（與 build_corpus.py / read.html 的 DICTS 完全一致）

@@ -39,7 +39,7 @@ import re
 import sys
 import unicodedata
 
-READER_DIR = "/Users/asphodelus/Claude/corpus-site/static/reader"
+READER_DIR = "/Users/asphodelus/Claude/kosa-site/static/reader"
 DATA_DIR = os.path.join(READER_DIR, "data")
 CATALOG_PATH = os.path.join(DATA_DIR, "catalog.json")
 DCS_FILES = "/Volumes/Zeit/Claude/corpora/sanskrit/dcs-oliverhellwig/dcs/data/conllu/files"

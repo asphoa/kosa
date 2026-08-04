@@ -9,7 +9,7 @@ read.html 加載時 fetch 此清單；某 verse index 有對應 wav → 顯示 �
 import json
 from pathlib import Path
 
-READER_ROOT = Path("/Users/asphodelus/Claude/corpus-site/static/reader")
+READER_ROOT = Path("/Users/asphodelus/Claude/kosa-site/static/reader")
 
 def build_bg_chapter2():
     """從 gita_reader.json 推 BhG 第 2 章 index→wav 映射。"""

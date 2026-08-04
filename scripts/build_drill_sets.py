@@ -4,7 +4,7 @@
 從 gita_reader.json 取 a 詞幹陽/中性名詞 → 用 heritage_grammar 生成整套範式 →
 附 Gītā 內的眞實出現（連音前形 f + 詩節）+ 短釋義 → 輸出靜態 JSON。
 
-從 corpus-site 根目錄運行：  ./.venv/bin/python scripts/build_drill_sets.py
+從 kosa-site 根目錄運行：  ./.venv/bin/python scripts/build_drill_sets.py
 """
 import json
 import re
@@ -12,7 +12,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # 把 corpus-site/ 放上 sys.path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # 把 kosa-site/ 放上 sys.path
 from app import sanskrit as s
 from app import config
 

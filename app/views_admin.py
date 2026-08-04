@@ -219,12 +219,12 @@ def toggle_access(uid):
         conn.close()
         flash("用戶不存在。", "error")
         return redirect(url_for("admin.index"))
-    # admin（含 creator）的內容權限來自 CORPUS_ADMINS，與這一列無關。允許在這裏
+    # admin（含 creator）的內容權限來自 KOSA_ADMINS，與這一列無關。允許在這裏
     # 翻他們的旗標只會製造兩個問題：後台顯示與實際授權不符；以及日後把某人移出
     # 白名單時，殘留的 full_access=1 讓他悄悄保住版權內容。故直接拒絕。
     if roles.is_admin(row):
         conn.close()
-        flash("管理員的權限由 CORPUS_ADMINS 白名單決定，此開關對其無效。", "error")
+        flash("管理員的權限由 KOSA_ADMINS 白名單決定，此開關對其無效。", "error")
         return redirect(url_for("admin.index"))
     with conn:
         db.toggle_full_access(conn, uid)

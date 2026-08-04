@@ -16,8 +16,8 @@ Python 3.10+ 環境單獨運行。
     invites.txt         邀請碼清單（想自選用戶名的人走註冊頁）
 
 服務器套用（在有 ssh 權限的終端跑）：
-    scp <outdir>/students.sql oracle-sanskrit:/tmp/
-    ssh oracle-sanskrit "sudo sqlite3 /opt/corpus/data/corpus.db < /tmp/students.sql && sudo rm /tmp/students.sql"
+    scp <outdir>/students.sql ovh-rise1:/tmp/
+    ssh ovh-rise1 "sudo sqlite3 /opt/kosa/appdata/kosa.db < /tmp/students.sql && sudo rm /tmp/students.sql"
 """
 import argparse
 import csv
@@ -103,7 +103,7 @@ def main():
         (outdir / "invites.txt").write_text("\n".join(invite_codes) + "\n")
 
     print(f"✓ {len(rows)} 個賬號、{len(invite_codes)} 枚邀請碼 → {outdir}/")
-    print("  套用：scp students.sql 到服務器後 sudo sqlite3 /opt/corpus/data/corpus.db < students.sql")
+    print("  套用：scp students.sql 到服務器後 sudo sqlite3 /opt/kosa/appdata/kosa.db < students.sql")
 
 
 if __name__ == "__main__":

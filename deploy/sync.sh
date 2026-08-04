@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# 把本地代碼 + 數據同步到 VPS 的 /opt/corpus/。可重複跑（增量、可斷點續傳）。
+# 把本地代碼 + 數據同步到 VPS 的 /opt/kosa/。可重複跑（增量、可斷點續傳）。
 # 用法：bash deploy/sync.sh [code|data|ocr|homepage|all] [ovh|do|oracle]   默認 all ovh
 #
 # ⚠ 260803：首頁（kosa.asphodelus.me 根路徑）不歸這個 Flask app 管，Caddy 把它單獨
-# 指到 /var/www/kosa-homepage/（見 corpus.env 所在機器的 /etc/caddy/Caddyfile），
+# 指到 /var/www/kosa-homepage/（見 kosa.env 所在機器的 /etc/caddy/Caddyfile），
 # 這個位置以前完全沒有同步腳本管，導致 homepage/ 目錄裡改過的東西一直沒真的上線過。
 # 現在補上 sync_homepage()，來源固定是 homepage/index.html（唯一真實來源，改首頁
 # 內容都改這個檔案；index_new.html/build_homepage.py 是另一版尚未採用的重新設計草稿，
@@ -11,7 +11,7 @@
 # favicon.png/apple-touch-icon.png/fonts_embed.css，免得誤刪。
 #
 # 依賴：本地 ~/.ssh/config 裡的 ovh-rise1 / do-vps / oracle-sanskrit 別名；
-# VPS 上 /opt/corpus/{app,data,content} 路徑完全一致。
+# VPS 上 /opt/kosa/{app,data,content} 路徑完全一致。
 #
 # ⚠ 260731：do-vps、oracle-sanskrit 兩台已被刪除，僅存歷史參考；
 # ovh-rise1（Tailscale IP 100.97.2.43）是目前唯一在用的伺服器，見記憶
@@ -25,13 +25,13 @@ set -euo pipefail
 ACTION="${1:-all}"
 TARGET="${2:-ovh}"
 LOCAL_ROOT="$HOME/Claude"
-APP_DIR="$LOCAL_ROOT/corpus-site"
+APP_DIR="$LOCAL_ROOT/kosa-site"
 RSYNC=(rsync -a --info=progress2 --partial --human-readable)
 
 case "$TARGET" in
   ovh)
     REMOTE=ovh-rise1
-    # 登錄用戶 ubuntu 對 corpus:corpus 名下的 /opt/corpus 無直接寫權，遠端側用 sudo rsync 落盤
+    # 登錄用戶 ubuntu 對 kosa:kosa 名下的 /opt/kosa 無直接寫權，遠端側用 sudo rsync 落盤
     RSYNC+=(--rsync-path="sudo rsync")
     ;;
   do)
@@ -39,7 +39,7 @@ case "$TARGET" in
     ;;
   oracle)
     REMOTE=oracle-sanskrit
-    # Oracle 登錄用戶 ubuntu 對 /opt/corpus 無直接寫權，遠端側用 sudo rsync 落盤
+    # Oracle 登錄用戶 ubuntu 對 /opt/kosa 無直接寫權，遠端側用 sudo rsync 落盤
     RSYNC+=(--rsync-path="sudo rsync")
     ;;
   *)
@@ -48,38 +48,38 @@ case "$TARGET" in
 esac
 
 sync_code() {
-  echo "▶ 同步應用代碼 → /opt/corpus/app/"
-  # 注意：'/data/' 前導斜線錨定到倉庫根，只排除 corpus-site/data/（賬號庫、憑證，絕不上傳）。
+  echo "▶ 同步應用代碼 → /opt/kosa/app/"
+  # 注意：'/data/' 前導斜線錨定到倉庫根，只排除 kosa-site/data/（賬號庫、憑證，絕不上傳）。
   # 舊寫法 'data/' 無錨定，會連 static/learn/assets/data/（借詞 JSON 等）一併吞掉 → 線上 404。
   "${RSYNC[@]}" \
     --exclude '.venv/' --exclude '.git/' --exclude '__pycache__/' \
     --exclude '/data/' --exclude '.DS_Store' --exclude '.claude/' \
     --exclude 'static/reader/data' \
-    --exclude 'deploy/.secret_key.txt' --exclude 'deploy/corpus.env' \
-    "$APP_DIR/" "$REMOTE:/opt/corpus/app/"
+    --exclude 'deploy/.secret_key.txt' --exclude 'deploy/kosa.env' \
+    "$APP_DIR/" "$REMOTE:/opt/kosa/app/"
 
   # ⚠ 2026-08-03：chown + restart 以前只是最後印一行「記得手動執行」的提示，
   # 於是 restart 有機會排在 rsync 之前（或被忘掉）。後果不是報錯，而是靜默不一致：
   # 磁碟上 grep 得到新代碼，跑着的進程卻還是舊的（Jinja 模板編譯後常駐記憶體）。
   # 現在把三步綁死成一個原子順序：rsync → chown → restart，落盤完才重啓。
   echo "▶ 校正屬主並重啓服務（rsync → chown → restart，順序不能顛倒）"
-  ssh "$REMOTE" "sudo chown -R corpus:corpus /opt/corpus/app && sudo systemctl restart corpus-site"
-  ssh "$REMOTE" "systemctl is-active corpus-site"
+  ssh "$REMOTE" "sudo chown -R kosa:kosa /opt/kosa/app && sudo systemctl restart kosa-site"
+  ssh "$REMOTE" "systemctl is-active kosa-site"
 }
 
 sync_data() {
-  echo "▶ 同步詞典/語法數據 → /opt/corpus/data/"
-  "${RSYNC[@]}" "$LOCAL_ROOT/Dictionaries/data/dict.sqlite" "$REMOTE:/opt/corpus/data/"
-  "${RSYNC[@]}" "$LOCAL_ROOT/Heritage_Platform/output/heritage_grammar.sqlite" "$REMOTE:/opt/corpus/data/"
-  "${RSYNC[@]}" --exclude '.DS_Store' "$LOCAL_ROOT/Dictionaries/mdx/" "$REMOTE:/opt/corpus/data/mdx/"
+  echo "▶ 同步詞典/語法數據 → /opt/kosa/data/"
+  "${RSYNC[@]}" "$LOCAL_ROOT/Dictionaries/data/dict.sqlite" "$REMOTE:/opt/kosa/data/"
+  "${RSYNC[@]}" "$LOCAL_ROOT/Heritage_Platform/output/heritage_grammar.sqlite" "$REMOTE:/opt/kosa/data/"
+  "${RSYNC[@]}" --exclude '.DS_Store' "$LOCAL_ROOT/Dictionaries/mdx/" "$REMOTE:/opt/kosa/data/mdx/"
   # mdx_source 瘦身：每本詞典只要 source.txt（源碼下載）+ dict.css（下載打包附帶）
   "${RSYNC[@]}" --delete --delete-excluded --prune-empty-dirs \
     --include='*/' --include='source.txt' --include='dict.css' --exclude='*' \
-    "$LOCAL_ROOT/Dictionaries/mdx_source/" "$REMOTE:/opt/corpus/data/mdx_source/"
+    "$LOCAL_ROOT/Dictionaries/mdx_source/" "$REMOTE:/opt/kosa/data/mdx_source/"
   # FONT_ROOT 用的那一份完整字體資源單獨補全（字體下載/詞典預覽 css 都取這裡）
   "${RSYNC[@]}" \
     "$LOCAL_ROOT/Dictionaries/mdx_source/abhidhanacintamani/_mdd_resources/" \
-    "$REMOTE:/opt/corpus/data/mdx_source/abhidhanacintamani/_mdd_resources/"
+    "$REMOTE:/opt/kosa/data/mdx_source/abhidhanacintamani/_mdd_resources/"
 }
 
 sync_homepage() {
@@ -91,14 +91,14 @@ sync_homepage() {
 }
 
 sync_ocr() {
-  echo "▶ 同步 OCR 文獻庫（僅成品 md + provenance，約 33M）→ /opt/corpus/content/06_completed/"
+  echo "▶ 同步 OCR 文獻庫（僅成品 md + provenance，約 33M）→ /opt/kosa/content/06_completed/"
   "${RSYNC[@]}" --delete --delete-excluded --prune-empty-dirs \
     --include='*/' \
     --include='Higher_Sanskrit_Grammar_MR_Kale' \
     --include='*_complete.md' \
     --include='provenance.json' \
     --exclude='*' \
-    "$LOCAL_ROOT/ocr/06_completed/" "$REMOTE:/opt/corpus/content/06_completed/"
+    "$LOCAL_ROOT/ocr/06_completed/" "$REMOTE:/opt/kosa/content/06_completed/"
 }
 
 case "$ACTION" in

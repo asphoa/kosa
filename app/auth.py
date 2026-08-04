@@ -63,7 +63,7 @@ def login_required(view):
     return wrapped
 
 
-# admin 判定的權威實現在 roles.py（creator + CORPUS_ADMINS 白名單，不讀資料庫欄位）。
+# admin 判定的權威實現在 roles.py（creator + KOSA_ADMINS 白名單，不讀資料庫欄位）。
 # 這裏只作轉出口，讓既有的 `from .auth import admin_required` 無需改動。
 # ⚠ 舊實現是 `if not g.user["is_admin"]: abort(403)`——讀資料庫旗標，正是這次
 #   漏洞的同一形狀；不要改回去。

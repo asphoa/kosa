@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把膠囊庫中/泰/英三版（+ 說明/術語表）轉成 corpus-site capsule 板塊內容 + catalog。
+"""把膠囊庫中/泰/英三版（+ 說明/術語表）轉成 kosa-site capsule 板塊內容 + catalog。
 源：Obsidian 000_Claude/30_梵語教學法/{膠囊庫,膠囊庫_TH,膠囊庫_EN}/
-出：corpus-site/content/capsule/<slug>.{md,en.md,th.md} + content/capsule_catalog.json
+出：kosa-site/content/capsule/<slug>.{md,en.md,th.md} + content/capsule_catalog.json
 """
 import json, re
 from pathlib import Path

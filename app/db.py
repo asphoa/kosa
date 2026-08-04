@@ -132,7 +132,7 @@ def now() -> str:
 
 
 def get_db() -> sqlite3.Connection:
-    # 賬號庫的目錄（CORPUS_DB 可覆蓋路徑）；不假設一定在 app/data 下，
+    # 賬號庫的目錄（KOSA_DB 可覆蓋路徑）；不假設一定在 app/data 下，
     # 以便生產環境把賬號庫放到獨立的可寫目錄、保持 app 目錄只讀。
     config.DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(config.DB_PATH)

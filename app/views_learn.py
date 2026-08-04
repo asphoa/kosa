@@ -3,7 +3,7 @@
 服務由 `眞假/paatha/build.py --into static/learn` 烤出的靜態學生站
 （四角教學法課頁、結晶課命名儀式、學生版 reader 三色濾鏡、帶走頁）。
 
-增量、不破壞既有路由；與 corpus 學者前台同機同棧、共用部署。
+增量、不破壞既有路由；與 kosa 學者前台同機同棧、共用部署。
 源碼與設計：眞假/paatha/、40_網站與平台/260625-學生學習網站-設計提案.md。
 """
 from pathlib import Path

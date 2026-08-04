@@ -54,7 +54,7 @@ def entry(status, basis, caveat=None, projects=()):
 
     要讓某項對某專案的工作人員可見，需要**兩邊都改、取交集**：
       ① 這裏填 ``projects=["專案id"]``（內容側的事實，屬代碼庫）；
-      ② `/opt/corpus/corpus.env` 的 `CORPUS_PROJECTS` 把人加進同一個專案 id
+      ② `/opt/kosa/kosa.env` 的 `KOSA_PROJECTS` 把人加進同一個專案 id
          （人事，屬部署配置，改完 restart 即可，不用改代碼）。
     只做 ① 沒人看得到；只做 ② 那人一項也看不到。詳見 config.py 的說明。
     """
@@ -449,7 +449,7 @@ def projects_for(kind, slug):
 def all_project_ids():
     """清冊裏出現過的全部專案 id——啓動日誌與配置自檢用。
 
-    目的是抓「配置寫了 CORPUS_PROJECTS 但清冊裏沒有任何項目標這個 id」
+    目的是抓「配置寫了 KOSA_PROJECTS 但清冊裏沒有任何項目標這個 id」
     （＝加了人卻沒開放內容，人登進來一項也看不到）這類靜默失配。
     """
     ids = set()

@@ -5,7 +5,7 @@
 ⚠ 2026-08-01 安全修復：本文件曾對每個自助註冊者寫死 `full_access=1`
 （外加「首個註冊者自動成為管理員」）。站點開放註冊、無郵箱驗證，等於任何陌生人
 10 秒就能拿到與站長相同的完整存取權。**現在註冊一律不寫任何權限位**——新帳號
-就是 student。站務權限（admin）改由 app/roles.py 按 creator 帳號名＋CORPUS_ADMINS
+就是 student。站務權限（admin）改由 app/roles.py 按 creator 帳號名＋KOSA_ADMINS
 白名單按需計算，users.is_admin 那一列對授權永久無效，寫什麼都不提權。
 開放註冊本身按用戶要求保留不變。
 
@@ -125,8 +125,8 @@ def register():
 
         # 新帳號一律 student：不寫 is_admin、不寫 full_access（顯式傳 0，別依賴默認）。
         # ⚠ full_access=0 這個參數在 2026-08-03 之後是**承重**的，不是裝飾——
-        # 它現在真的決定看不看得到在版權內容。要提站務權限只有一條路：改 corpus.env
-        # 的 CORPUS_ADMINS 並重啓；要提內容權限只有一條路：後台由管理員逐一授予。
+        # 它現在真的決定看不看得到在版權內容。要提站務權限只有一條路：改 kosa.env
+        # 的 KOSA_ADMINS 並重啓；要提內容權限只有一條路：後台由管理員逐一授予。
         uid = db.create_user(conn, username, auth.hash_password(password), email=email,
                              is_admin=0, full_access=0)
         db.create_message(conn, uid, _WELCOME_SUBJECT, _WELCOME_BODY)

@@ -1,4 +1,4 @@
-# Sanskrit Corpus 網站
+# Kosa 網站
 
 梵語 OCR 語料庫 + 詞典項目的私有展示站。登錄後可見進度儀表盤與文獻庫。
 
@@ -14,7 +14,7 @@
 ## 目錄結構
 
 ```
-corpus-site/
+kosa-site/
 ├── app/
 │   ├── config.py          # 配置（路徑、密鑰，可用環境變量覆蓋）
 │   ├── db.py              # SQLite 建表與讀寫
@@ -53,11 +53,11 @@ bash run.sh                      # 打開 http://localhost:8000
 
 | 變量 | 默認 | 說明 |
 |---|---|---|
-| `CORPUS_CONTENT_ROOT` | `~/Claude/ocr/06_completed` | OCR 成品目錄 |
-| `CORPUS_DB` | `data/corpus.db` | SQLite 路徑 |
-| `CORPUS_SECRET_KEY` | 自動生成存 `data/secret_key` | 會話簽名密鑰 |
-| `CORPUS_HTTPS` | 空 | 設爲非空則 cookie 僅走 HTTPS（上線時開）|
-| `CORPUS_SITE_TITLE` | `Sanskrit Corpus` | 站名 |
+| `KOSA_CONTENT_ROOT` | `~/Claude/ocr/06_completed` | OCR 成品目錄 |
+| `KOSA_DB` | `data/kosa.db` | SQLite 路徑 |
+| `KOSA_SECRET_KEY` | 自動生成存 `data/secret_key` | 會話簽名密鑰 |
+| `KOSA_HTTPS` | 空 | 設爲非空則 cookie 僅走 HTTPS（上線時開）|
+| `KOSA_SITE_TITLE` | `Kosa` | 站名 |
 
 ## 待辦（後續階段）
 

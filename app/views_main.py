@@ -363,7 +363,7 @@ def font_download_all():
                     zf.write(fp, fname)
     buf.seek(0)
     return send_file(buf, as_attachment=True,
-                     download_name="sanskrit_corpus_fonts.zip", mimetype="application/zip")
+                     download_name="kosa_fonts.zip", mimetype="application/zip")
 
 
 

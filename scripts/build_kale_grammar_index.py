@@ -30,7 +30,7 @@ import unicodedata as ud
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path("/Users/asphodelus/Claude/corpus-site")
+ROOT = Path("/Users/asphodelus/Claude/kosa-site")
 CONTENT_DIR = ROOT / "content/kale"
 READER_PATH = ROOT / "static/reader/data/Bhagavadgītā.json"
 OUT_GRAMMAR = ROOT / "static/reader/data/Bhagavadgītā.grammar.json"

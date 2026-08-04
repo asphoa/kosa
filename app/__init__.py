@@ -12,7 +12,7 @@ def create_app():
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         # 上線走 HTTPS 時由環境變量打開，本地 http 調試保持關閉
-        SESSION_COOKIE_SECURE=bool(__import__("os").environ.get("CORPUS_HTTPS")),
+        SESSION_COOKIE_SECURE=bool(__import__("os").environ.get("KOSA_HTTPS")),
         MAX_CONTENT_LENGTH=1 * 1024 * 1024,
         # 2026-08-03 的教訓：debug=False 時 Jinja 的 auto_reload 預設是 False，
         # 模板只在進程首次渲染時編譯一次、之後常駐記憶體。於是「rsync 新模板上線、
@@ -29,7 +29,7 @@ def create_app():
 
     # 啓動時把兩層門控的**實際**狀態寫進日誌。2026-08-01 的教訓：代碼裏有個
     # CONTENT_GATING 開關、生產 env 裏沒設，於是守衛一直是空轉的，而沒人看得出來。
-    # 現在 journalctl -u corpus-site 一眼能核對線上到底攔沒攔。
+    # 現在 journalctl -u kosa-site 一眼能核對線上到底攔沒攔。
     log = logging.getLogger(__name__)
     log.warning(
         "[access] 版權硬鎖=恒開（%d 詞典 / %d 整書 / %d HTML書 / %d 資源）· creator=%s · "
@@ -56,7 +56,7 @@ def create_app():
         log.warning("[access] ⚠ 專案 %s 有成員，但 inventory.py 裏沒有任何項目標了它"
                     "——該成員登入後一項也看不到。", _pid)
     for _pid in sorted(_inv_ids - _cfg_ids):
-        log.warning("[access] ⚠ 專案 %s 在 inventory.py 標了項目，但 CORPUS_PROJECTS "
+        log.warning("[access] ⚠ 專案 %s 在 inventory.py 標了項目，但 KOSA_PROJECTS "
                     "裏沒有任何成員——該標籤目前不放行任何人。", _pid)
 
     @app.before_request

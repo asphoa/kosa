@@ -77,7 +77,7 @@
 
 ## 六、待 kale-thai 上線 kosa 時，把下面這條加進 credits colophon
 
-放在 `corpus-site/templates/credits.html` 的語法／參考書組（若尚無該組，
+放在 `kosa-site/templates/credits.html` 的語法／參考書組（若尚無該組，
 可新建，i18n 鍵仿 `credits_grp_*` 命名）：
 
 ```html

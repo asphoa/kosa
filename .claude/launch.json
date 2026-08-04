@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "corpus",
+      "name": "kosa",
       "runtimeExecutable": "bash",
       "runtimeArgs": ["run.sh"],
       "port": 8000
