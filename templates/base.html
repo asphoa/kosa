@@ -68,12 +68,11 @@
           </div></div>
         </div>
 
-        {% set _about_active = request.endpoint in ['main.achievements','main.cost','main.roadmap','main.about','main.about_doc','contact.board','ai_demo.page'] %}
+        {% set _about_active = request.endpoint in ['main.achievements','main.roadmap','main.about','main.about_doc','contact.board','ai_demo.page'] %}
         <div class="nav-group">
           <button type="button" class="nav-group-toggle{{ ' active' if _about_active }}">{{ t('nav_grp_about') }}</button>
           <div class="nav-dropdown"><div class="nav-dropdown-inner">
             <a href="{{ url_for('main.achievements') }}" class="{{ 'active' if request.endpoint=='main.achievements' }}">{{ t('nav_achievements') }}</a>
-            <a href="{{ url_for('main.cost') }}" class="{{ 'active' if request.endpoint=='main.cost' }}">{{ t('nav_cost') }}</a>
             <a href="{{ url_for('main.roadmap') }}" class="{{ 'active' if request.endpoint=='main.roadmap' }}">{{ t('nav_roadmap') }}</a>
             <a href="{{ url_for('main.about') }}" class="{{ 'active' if request.endpoint in ['main.about','main.about_doc'] }}">{{ t('nav_about') }}</a>
             <a href="{{ url_for('contact.board') }}" class="{{ 'active' if request.endpoint=='contact.board' }}">{{ t('nav_contact') }}</a>
@@ -85,13 +84,16 @@
            路由本身有 admin_required 擋着所以沒被提權，但導航會對 DB 裏 is_admin=1 的人
            亮出後台入口，與 roles.py 的判斷不一致。改用 context 注入的 is_admin。#}
         {% if is_admin %}
-        {% set _admin_active = request.endpoint and (request.endpoint.startswith('admin.') or request.endpoint.startswith('reports.')) %}
+        {% set _cost_active = request.endpoint and (request.endpoint=='main.cost' or request.endpoint=='main.cost_vendor') %}
+        {% set _admin_active = (request.endpoint and (request.endpoint.startswith('admin.') or request.endpoint.startswith('reports.'))) or _cost_active %}
         <div class="nav-group">
           <button type="button" class="nav-group-toggle{{ ' active' if _admin_active }}">{{ t('nav_admin') }}</button>
           <div class="nav-dropdown"><div class="nav-dropdown-inner">
             <a href="{{ url_for('admin.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin.') }}">{{ t('nav_admin') }}</a>
             <a href="{{ url_for('admin.inbox') }}" class="{{ 'active' if request.endpoint=='admin.inbox' }}">{{ t('nav_inbox') }}{% if unread_feedback_count %}<span class="badge review nav-badge">{{ unread_feedback_count }}</span>{% endif %}</a>
             <a href="{{ url_for('reports.content_status') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('reports.') }}">{{ t('nav_reports') }}</a>
+            {# 成本頁 2026-08-04 起搬進管理選單——不只是限制可見性，導航位置本身也歸在 admin 底下。#}
+            <a href="{{ url_for('main.cost') }}" class="{{ 'active' if _cost_active }}">{{ t('nav_cost') }}</a>
           </div></div>
         </div>
         {% endif %}

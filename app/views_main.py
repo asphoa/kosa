@@ -5,7 +5,7 @@ import json
 import zipfile
 from flask import Blueprint, render_template, redirect, url_for, abort, g, send_file, send_from_directory, Response
 from flask import request, jsonify
-from . import config, content, markdown_render, sanskrit, roles, db
+from . import config, content, markdown_render, sanskrit, roles, db, cost_data
 from .auth import login_required
 
 bp = Blueprint("main", __name__)
@@ -133,7 +133,7 @@ def achievements():
 
 
 @bp.route("/cost")
-@login_required
+@roles.admin_only
 def cost():
     """AI 使用成本報告（每任務一份）。content/cost/<slug>.md（+ .en.md/.th.md），按界面語言挑、新在前。"""
     lang = g.get("lang", "zh")
@@ -151,7 +151,47 @@ def cost():
             body = _strip_frontmatter(path.read_text(encoding="utf-8"))
             html, _ = markdown_render.render(body)
             docs.append({"slug": base.stem, "html": html})
-    return render_template("cost.html", docs=docs)
+    vendor_rows = cost_data.vendor_summary()
+    return render_template(
+        "cost.html", docs=docs,
+        vendor_rows=vendor_rows,
+        grand_total=cost_data.grand_total_usd(),
+        is_admin=roles.is_admin(g.get("user")),
+    )
+
+
+@bp.route("/cost/spend/<vendor>")
+@roles.admin_only
+def cost_vendor(vendor):
+    """單一供應商的逐筆發票明細。金額/日期任何登錄用戶可見；下載 PDF 另走 admin_required。"""
+    v = cost_data.VENDORS.get(vendor)
+    if v is None:
+        abort(404)
+    lang = g.get("lang", "zh")
+    invoices = sorted(v["invoices"], key=lambda inv: inv["date"])
+    return render_template(
+        "cost_vendor.html", vendor_key=vendor, vendor=v, invoices=invoices,
+        total_native=round(sum(inv["amount"] for inv in invoices), 2),
+        total_usd=cost_data.vendor_total_usd(vendor),
+        is_admin=roles.is_admin(g.get("user")),
+    )
+
+
+@bp.route("/cost/spend/<vendor>/<invoice_id>/download")
+@roles.admin_only
+def cost_invoice_download(vendor, invoice_id):
+    """原始發票 PDF——含個人帳單地址，僅 admin/creator 可下載。"""
+    v = cost_data.VENDORS.get(vendor)
+    if v is None:
+        abort(404)
+    inv = next((i for i in v["invoices"] if i["id"] == invoice_id), None)
+    if inv is None:
+        abort(404)
+    path = config.CONTENT_DIR / "invoices" / vendor / inv["file"]
+    if not path.exists():
+        abort(404)
+    return send_file(path, as_attachment=True, download_name=inv["file"],
+                      mimetype="application/pdf")
 
 
 @bp.route("/roadmap")

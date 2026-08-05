@@ -1,7 +1,103 @@
 {% extends "base.html" %}
 {% block title %}{{ t('nav_cost') }} · {{ SITE_TITLE }}{% endblock %}
 {% block body %}
-<div class="wrap">
+<style>
+  .cost-viz { --spent: #e34948; --avoided: #4a3aa7; }
+  .cost-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem; }
+  @media (max-width: 720px) { .cost-hero { grid-template-columns: 1fr; } }
+  .cost-stat {
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 1.3rem 1.4rem; box-shadow: var(--shadow); border-left: 4px solid var(--c);
+  }
+  .cost-stat .v { font-size: 2.4rem; font-weight: 700; color: var(--c); line-height: 1;
+                  font-variant-numeric: tabular-nums; }
+  .cost-stat .v .u { font-size: 1.1rem; color: var(--ink-soft); font-weight: 400; margin-left: .3rem; }
+  .cost-stat .l { margin-top: .5rem; font-size: 1rem; color: var(--ink); font-weight: 600; }
+  .cost-stat .n { margin-top: .25rem; font-size: .85rem; color: var(--muted); }
+  .cost-bars { margin: 1.6rem 0 2.2rem; }
+  .cost-bar-row { display: flex; align-items: center; gap: .8rem; margin-bottom: .6rem; }
+  .cost-bar-row .name { width: 8.5rem; flex: none; font-size: .92rem; color: var(--ink-soft); }
+  .cost-bar-track { flex: 1; background: var(--line-soft); border-radius: 4px; height: 26px; position: relative; }
+  .cost-bar-fill { background: var(--spent); border-radius: 4px; height: 100%;
+                   display: flex; align-items: center; min-width: 2px; }
+  .cost-bar-fill .amt { color: #fff; font-size: .82rem; font-weight: 600; padding: 0 .55rem;
+                        white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .cost-bar-fill.small .amt { color: var(--ink); position: absolute; left: calc(100% + .5rem); }
+  table.cost-table { width: 100%; border-collapse: collapse; margin: 1rem 0 2.5rem; font-size: .95rem; }
+  table.cost-table th, table.cost-table td { padding: .6rem .8rem; text-align: left; border-bottom: 1px solid var(--line); }
+  table.cost-table th { color: var(--muted); font-weight: 600; font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; }
+  table.cost-table td.num, table.cost-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table.cost-table tr.total-row td { font-weight: 700; border-top: 2px solid var(--ink-soft); border-bottom: none; }
+  table.cost-table tr:hover td { background: var(--surface-2); }
+</style>
+<div class="wrap cost-viz">
+  <div class="page-head">
+    <h1>{{ t('nav_cost') }}</h1>
+  </div>
+
+  <div class="cost-hero">
+    <div class="cost-stat" style="--c: var(--spent)">
+      <div class="v">${{ "%.0f"|format(grand_total) }}<span class="u">USD</span></div>
+      <div class="l">{{ t('cost_spent_h') }}</div>
+      <div class="n">{{ t('cost_spent_lede') }}</div>
+    </div>
+    <div class="cost-stat" style="--c: var(--avoided)">
+      <div class="v">≈$650–700<span class="u">USD</span></div>
+      <div class="l">{{ t('cost_avoided_h') }}</div>
+      <div class="n">{{ t('cost_avoided_lede') }}</div>
+    </div>
+  </div>
+
+  <div class="cost-bars">
+    {% set max_total = vendor_rows[0].total_usd if vendor_rows else 1 %}
+    {% for row in vendor_rows %}
+    {% set pct = (row.total_usd / max_total * 100) if max_total else 0 %}
+    <div class="cost-bar-row">
+      <div class="name">{{ row.name }}</div>
+      <div class="cost-bar-track">
+        <div class="cost-bar-fill{{ ' small' if pct < 18 else '' }}" style="width: {{ pct }}%">
+          <span class="amt">${{ "%.2f"|format(row.total_usd) }}</span>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <table class="cost-table">
+    <thead>
+      <tr>
+        <th>{{ t('cost_col_vendor') }}</th>
+        <th>{{ t('cost_col_note') }}</th>
+        <th class="num">{{ t('cost_col_invoices') }}</th>
+        <th class="num">{{ t('cost_col_total') }}</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in vendor_rows %}
+      <tr>
+        <td>{{ row.name }}</td>
+        <td style="color:var(--muted)">{{ row.note[lang] if row.note[lang] else row.note.en }}</td>
+        <td class="num">{{ row.n_invoices }}</td>
+        <td class="num">
+          {% if row.currency != 'USD' %}
+          {{ row.native_total }} {{ row.currency }}<br><span style="color:var(--muted);font-size:.85em">≈ ${{ "%.2f"|format(row.total_usd) }}</span>
+          {% else %}
+          ${{ "%.2f"|format(row.total_usd) }}
+          {% endif %}
+        </td>
+        <td><a href="{{ url_for('main.cost_vendor', vendor=row.key) }}">{{ t('cost_view_detail') }}</a></td>
+      </tr>
+      {% endfor %}
+      <tr class="total-row">
+        <td colspan="3">{{ t('cost_grand_total') }}</td>
+        <td class="num">${{ "%.2f"|format(grand_total) }}</td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 style="font-size:1.3rem;margin:2rem 0 1rem;">{{ t('cost_reports_h') }}</h2>
   {% for d in docs %}
   <article class="doc about-doc">
     <div class="prose">

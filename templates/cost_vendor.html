@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ vendor.name }} · {{ t('nav_cost') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <div class="page-head">
+    <p class="kicker"><a href="{{ url_for('main.cost') }}">{{ t('cost_vendor_back') }}</a></p>
+    <h1>{{ vendor.name }}</h1>
+    <p class="lede">{{ vendor.note[lang] if vendor.note[lang] else vendor.note.en }}</p>
+  </div>
+
+  <table class="cost-table" style="width:100%;border-collapse:collapse;margin:1rem 0 1rem;font-size:.95rem;">
+    <thead>
+      <tr>
+        <th style="text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--line);color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;">{{ t('cost_col_date') }}</th>
+        <th style="text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--line);color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;">{{ t('cost_col_desc') }}</th>
+        <th style="text-align:right;padding:.6rem .8rem;border-bottom:1px solid var(--line);color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;">{{ t('cost_col_amount') }}</th>
+        <th style="text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--line);color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;">{{ t('cost_col_download') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for inv in invoices %}
+      <tr>
+        <td style="padding:.6rem .8rem;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;">{{ inv.date }}</td>
+        <td style="padding:.6rem .8rem;border-bottom:1px solid var(--line);">{{ inv.desc[lang] if inv.desc[lang] else inv.desc.en }}<br><span style="color:var(--muted);font-size:.85em">{{ inv.id }}</span></td>
+        <td style="padding:.6rem .8rem;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;">{{ "%.2f"|format(inv.amount) }} {{ vendor.currency }}</td>
+        <td style="padding:.6rem .8rem;border-bottom:1px solid var(--line);">
+          {% if is_admin %}
+          <a href="{{ url_for('main.cost_invoice_download', vendor=vendor_key, invoice_id=inv.id) }}">{{ t('cost_download_btn') }}</a>
+          {% else %}
+          <span style="color:var(--muted);font-size:.85em">{{ t('cost_download_admin_only') }}</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      <tr>
+        <td colspan="2" style="padding:.6rem .8rem;font-weight:700;">{{ t('cost_grand_total') }}</td>
+        <td style="padding:.6rem .8rem;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;">
+          {{ total_native }} {{ vendor.currency }}
+          {% if vendor.currency != 'USD' %}<br><span style="color:var(--muted);font-size:.85em;font-weight:400">≈ ${{ "%.2f"|format(total_usd) }}</span>{% endif %}
+        </td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  {% if not is_admin %}
+  <p style="color:var(--muted);font-size:.9rem">{{ t('cost_download_admin_only') }}</p>
+  {% endif %}
+</div>
+{% endblock %}
