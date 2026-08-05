@@ -16,6 +16,42 @@
     <select id="prefLangSel" class="pref-sel"></select>
   </section>
 
+  <section class="pref-card">
+    <h2 class="pref-sec-h" id="wcmH"></h2>
+    <p class="pref-hint" id="wcmHint"></p>
+    <div id="wcmList"></div>
+  </section>
+
+  <section class="pref-card">
+    <h2 class="pref-sec-h" id="orH"></h2>
+    <p class="pref-hint" id="orHint"></p>
+    <div id="orStatus"></div>
+    <p class="or-err" id="orErr" style="display:none"></p>
+  </section>
+
+  <section class="pref-card">
+    <h2 class="pref-sec-h" id="actH"></h2>
+    <p class="pref-hint" id="actHint"></p>
+    <div id="actList"></div>
+    <button type="button" class="btn ghost" id="actAddBtn" style="margin-top:.6rem"></button>
+    <div id="actForm" style="display:none;margin-top:.8rem;padding:.8rem;border:1px solid var(--line,#e3dccd);border-radius:10px">
+      <div style="display:flex;flex-direction:column;gap:.5rem">
+        <input type="text" id="actName" maxlength="24">
+        <textarea id="actPrompt" rows="4" maxlength="8000"></textarea>
+        <label><input type="checkbox" id="actAttachContext" checked> <span id="actAttachContextLbl"></span></label>
+        <label><input type="checkbox" id="actAttachCite" checked> <span id="actAttachCiteLbl"></span></label>
+        <label style="display:flex;align-items:center;gap:.4rem">
+          <span id="actEngineLabelEl" style="white-space:nowrap"></span>
+          <select id="actEngine" style="flex:1"></select>
+        </label>
+        <div>
+          <button type="button" class="btn" id="actSaveBtn"></button>
+          <button type="button" class="btn ghost" id="actCancelBtn"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <div class="pref-actions">
     <button class="pref-save" id="prefSave" type="button"></button>
     <span class="pref-ok" id="prefOk" style="display:none"></span>
@@ -44,10 +80,76 @@
 .pref-save{background:var(--accent,#7a5230);color:#fff;border:0;border-radius:8px;padding:.55rem 1.5rem;font-size:.9rem;cursor:pointer;font-family:inherit;font-weight:600}
 .pref-save:hover{opacity:.88}
 .pref-ok{color:var(--gold,#0F6E56);font-size:.88rem;font-weight:600}
+.or-connect{background:var(--accent,#7a5230);color:#fff;border:0;border-radius:8px;padding:.55rem 1.3rem;font-size:.88rem;cursor:pointer;font-family:inherit;font-weight:600}
+.or-connect:hover{opacity:.88}
+.or-connected{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.or-badge{display:inline-flex;align-items:center;gap:.4em;font-size:.84rem;color:var(--gold,#0F6E56);background:var(--goldbg,#E1F5EE);border-radius:99px;padding:.3rem .8rem}
+.or-badge .dot{width:.5em;height:.5em;border-radius:99px;background:currentColor}
+.or-disconnect{background:none;border:1px solid var(--line,#e3dccd);color:var(--muted,#8a8175);border-radius:8px;padding:.4rem .9rem;font-size:.82rem;cursor:pointer;font-family:inherit}
+.or-disconnect:hover{border-color:var(--hi,#c8442b);color:var(--hi,#c8442b)}
+.or-test{background:none;border:1px solid var(--accent,#7a5230);color:var(--accent,#7a5230);border-radius:8px;padding:.4rem .9rem;font-size:.82rem;cursor:pointer;font-family:inherit}
+.or-test:hover{background:var(--accent,#7a5230);color:#fff}
+.or-test:disabled{opacity:.5;cursor:wait}
+.or-testresult{margin-top:.7rem;padding:.6rem .8rem;border-radius:8px;background:#F6F5FD;border:1px solid #E0DEF7;font-size:.84rem;line-height:1.5}
+.or-err{color:var(--hi,#c8442b);font-size:.8rem;margin-top:.6rem}
+/* 260804f §2：三層選擇器——未連接態的兩個單選項 */
+.or-tier{border:1px solid var(--line,#e3dccd);border-radius:10px;padding:.7rem .9rem;margin-bottom:.6rem}
+.or-tier label{display:flex;align-items:flex-start;gap:.5em;cursor:pointer;font-size:.88rem}
+.or-tier input[type=radio]{margin-top:.25em;accent-color:var(--accent,#7a5230)}
+.or-tier-sub{font-size:.76rem;color:var(--muted,#8a8175);font-weight:400}
+.or-tier-byok .or-tier-body{margin-top:.55rem;margin-left:1.5em}
+/* 已連接：推薦卡 */
+.or-primary-status{font-size:.8rem;color:var(--accent,#7a5230);margin-top:.7rem;padding:.4rem .6rem;background:var(--soft,#f0e6d6);border-radius:8px}
+.or-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.6rem;margin-top:.9rem}
+.or-card{text-align:left;background:#faf7f0;border:1.5px solid var(--line,#e3dccd);border-radius:10px;
+     padding:.6rem .7rem;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;gap:.15rem}
+.or-card:hover{border-color:var(--accent,#7a5230)}
+.or-card.sel{border-color:var(--gold,#0F6E56);background:var(--goldbg,#E1F5EE)}
+.or-card-label{font-size:.68rem;color:var(--muted,#8a8175);text-transform:uppercase;letter-spacing:.03em}
+.or-card-name{font-size:.88rem;font-weight:600;color:var(--ink,#2b2722)}
+.or-card-cost{font-size:.76rem;color:var(--accent,#7a5230)}
+.or-card-note{font-size:.72rem;color:var(--muted,#8a8175);line-height:1.4;margin-top:.15rem}
+.or-loading{font-size:.8rem;color:var(--muted,#8a8175)}
+/* 全列表 */
+.or-more{margin-top:.8rem;font-size:.85rem}
+.or-more summary{cursor:pointer;color:var(--accent,#7a5230);font-weight:600}
+.or-filter{display:flex;gap:.7rem;align-items:center;margin:.6rem 0}
+.or-filter input[type=text]{flex:1;padding:.35rem .6rem;border:1px solid var(--line,#e3dccd);border-radius:7px;font-size:.85rem}
+.or-freeonly{display:flex;align-items:center;gap:.3em;font-size:.78rem;color:var(--muted,#8a8175);white-space:nowrap}
+.or-list{max-height:260px;overflow-y:auto;border:1px solid var(--line,#e3dccd);border-radius:8px}
+.or-list-item{display:flex;align-items:center;gap:.6rem;padding:.4rem .7rem;cursor:pointer;font-size:.82rem;border-bottom:1px solid var(--line,#e3dccd)}
+.or-list-item:last-child{border-bottom:0}
+.or-list-item:hover{background:#faf7f0}
+.or-list-item.sel{background:var(--goldbg,#E1F5EE)}
+.or-li-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.or-li-cost{color:var(--accent,#7a5230);font-size:.78rem;white-space:nowrap}
+.or-li-caution{flex-basis:100%;color:var(--hi,#c8442b);font-size:.7rem}
+/* 260804f §3：按功能分別指定模型 */
+.or-perfn-hint{font-size:.76rem;color:var(--muted,#8a8175);margin:.5rem 0}
+.or-perfn-table{width:100%;border-collapse:collapse;font-size:.83rem}
+.or-perfn-table td{padding:.35rem .3rem;border-bottom:1px solid var(--line,#e3dccd)}
+.or-perfn-label{white-space:nowrap;color:var(--ink,#2b2722)}
+.or-perfn-table select{width:100%;padding:.3rem .5rem;border:1px solid var(--line,#e3dccd);border-radius:6px;font-size:.82rem;background:#faf7f0;font-family:inherit}
+.or-perfn-hint2{font-size:.72rem;color:var(--accent,#7a5230);white-space:nowrap}
+/* 260804：詞卡模組排序/開關 */
+.wcm-row{display:flex;align-items:center;gap:.7rem;padding:.45rem 0;border-bottom:1px solid var(--line,#e3dccd)}
+.wcm-row:last-child{border-bottom:0}
+.wcm-arrows{display:flex;flex-direction:column;gap:.1rem}
+.wcm-arrows button{border:1px solid var(--line,#e3dccd);background:#faf7f0;border-radius:5px;width:1.5em;height:1.1em;
+     font-size:.6rem;line-height:1;cursor:pointer;padding:0;color:var(--accent,#7a5230)}
+.wcm-arrows button:hover:not(:disabled){background:var(--soft,#f0e6d6)}
+.wcm-arrows button:disabled{opacity:.25;cursor:default}
+.wcm-name{flex:1;font-size:.88rem}
+.wcm-toggle{display:inline-flex;align-items:center;cursor:pointer}
+.wcm-toggle input{width:2.2em;height:1.2em;accent-color:var(--gold,#0F6E56);cursor:pointer}
 @media(max-width:640px){.pref-page{padding:0 1rem 3rem}.pref-card{padding:1rem}}
 </style>
 
 <script>
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 const PREF_KEY = 'rdPref';
 let pref = {};
 try { pref = JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch(e) {}
@@ -66,6 +168,61 @@ const STRINGS = {
               th:'เมื่อกางโศลก กล่องแปลจะเลือกภาษานี้ล่วงหน้า'},
   save:      {zh:'保存', en:'Save', th:'บันทึก'},
   saved:     {zh:'✓ 已保存', en:'✓ Saved', th:'✓ บันทึกแล้ว'},
+  wcmH:      {zh:'詞卡模組：顯示與順序', en:'Word-card modules: visibility & order', th:'โมดูลบัตรคำ: การแสดงผลและลำดับ'},
+  wcmHint:   {zh:'點詞展開的卡片裡有這幾塊——語法解說（Kale）、詞典釋義（含 Heritage）、Vidyut 獨立分析。用上下箭頭調整順序，用開關決定要不要顯示；閱讀器那邊點詞的卡片會照這裡的設定排列。',
+              en:'These are the blocks shown when you click a word — Kale grammar notes, dictionary entries (incl. Heritage), and Vidyut’s independent analysis. Use the arrows to reorder and the switch to show/hide each; the word card in the Reader follows this order.',
+              th:'นี่คือส่วนต่าง ๆ ที่แสดงเมื่อคลิกคำ — หมายเหตุไวยากรณ์ Kale, รายการพจนานุกรม (รวม Heritage), และการวิเคราะห์อิสระของ Vidyut ใช้ลูกศรเพื่อจัดลำดับและสวิตช์เพื่อแสดง/ซ่อนแต่ละส่วน'},
+  wcmGrammar:{zh:'語法解說（Kale）', en:'Grammar notes (Kale)', th:'หมายเหตุไวยากรณ์ (Kale)'},
+  wcmDict:   {zh:'詞典釋義（含 Heritage）', en:'Dictionary entries (incl. Heritage)', th:'รายการพจนานุกรม (รวม Heritage)'},
+  wcmVidyut: {zh:'Vidyut 獨立分析', en:'Vidyut independent analysis', th:'การวิเคราะห์อิสระของ Vidyut'},
+  orH:       {zh:'AI 引擎（自帶金鑰）', en:'AI Engine (Bring Your Own Key)', th:'เอนจิน AI (นำกุญแจของคุณเอง)'},
+  orHint:    {zh:'連接你自己的 OpenRouter 帳號後，翻譯/AI 討論會用你自己的額度，不再受站方每日配額限制。金鑰只存在你的瀏覽器裡，我們的伺服器完全不會看到、也不會儲存它——連接時會直接跳轉到 OpenRouter 官方頁面授權，不用手動複製貼上。',
+              en:'Connect your own OpenRouter account and translations/AI discussion will use your own quota, not the site’s daily limit. Your key stays only in your browser — our server never sees or stores it. Connecting takes you to OpenRouter’s official page to authorize; no copy-pasting.',
+              th:'เชื่อมต่อบัญชี OpenRouter ของคุณเอง การแปล/สนทนา AI จะใช้โควตาของคุณเอง ไม่ใช่โควตารายวันของเว็บไซต์ กุญแจจะอยู่ในเบราว์เซอร์ของคุณเท่านั้น เซิร์ฟเวอร์ของเราจะไม่เห็นหรือเก็บมันเลย'},
+  orConnect: {zh:'連接 OpenRouter', en:'Connect OpenRouter', th:'เชื่อมต่อ OpenRouter'},
+  orConnected:{zh:'已連接', en:'Connected', th:'เชื่อมต่อแล้ว'},
+  orDisconnect:{zh:'中斷連接', en:'Disconnect', th:'ยกเลิกการเชื่อมต่อ'},
+  orTest:    {zh:'測試翻譯', en:'Test translate', th:'ทดสอบแปล'},
+  orTesting: {zh:'測試中…', en:'Testing…', th:'กำลังทดสอบ…'},
+  orTestOk:  {zh:'✓ 連線成功，模型回覆：', en:'✓ Connected. Model replied:', th:'✓ เชื่อมต่อสำเร็จ คำตอบจากโมเดล:'},
+  orErrLost: {zh:'連接流程遺失驗證碼，請重新連接一次。', en:'Lost the verification code mid-flow — please connect again.', th:'รหัสยืนยันหายไประหว่างขั้นตอน กรุณาเชื่อมต่อใหม่'},
+  orErrFail: {zh:'連接失敗：', en:'Connection failed: ', th:'การเชื่อมต่อล้มเหลว: '},
+  orFreeTier: {zh:'站方免費引擎（預設）', en:'Site free engine (default)', th:'เอนจินฟรีของเว็บไซต์ (ค่าเริ่มต้น)'},
+  orFreeTierSub: {zh:'Gemini Flash Lite · 站方請客的試用額度', en:'Gemini Flash Lite — a free trial quota on us', th:'Gemini Flash Lite — โควตาทดลองฟรีจากเรา'},
+  orByokTier: {zh:'使用自己的 AI 帳戶（解除每日條數限制）', en:'Use your own AI account (removes the daily limit)', th:'ใช้บัญชี AI ของคุณเอง (ไม่มีขีดจำกัดรายวัน)'},
+  orLoadingModels: {zh:'模型清單載入中…', en:'Loading model list…', th:'กำลังโหลดรายชื่อโมเดล…'},
+  orNoModels: {zh:'目前解析不到推薦模型（目錄可能還在同步）', en:'No recommended models resolved yet (catalog may still be syncing)', th:'ยังไม่พบโมเดลแนะนำ (แคตตาล็อกอาจกำลังซิงค์)'},
+  orMoreModels: {zh:'更多模型…（搜尋全部）', en:'More models… (search all)', th:'โมเดลเพิ่มเติม… (ค้นหาทั้งหมด)'},
+  orSearchPh: {zh:'搜尋 id / 名稱', en:'Search id / name', th:'ค้นหา id / ชื่อ'},
+  orFreeOnly: {zh:'僅顯示免費模型', en:'Free models only', th:'เฉพาะโมเดลฟรี'},
+  orFree: {zh:'免費', en:'Free', th:'ฟรี'},
+  orNoMatch: {zh:'沒有符合的模型', en:'No matching models', th:'ไม่พบโมเดลที่ตรงกัน'},
+  orPerFnH: {zh:'各功能分別指定模型', en:'Per-function model assignment', th:'กำหนดโมเดลตามฟังก์ชัน'},
+  orPerFnHint: {zh:'沒特別設定的功能會跟隨上面選的主力模型。', en:'Functions left unset follow the primary model chosen above.', th:'ฟังก์ชันที่ไม่ได้ตั้งค่าจะใช้โมเดลหลักที่เลือกไว้ด้านบน'},
+  orFollowDefault: {zh:'跟隨主力模型', en:'Follow primary model', th:'ตามโมเดลหลัก'},
+  orSiteFree: {zh:'站方免費 Gemini', en:'Site free Gemini', th:'Gemini ฟรีของเว็บไซต์'},
+  orPrimaryLabel: {zh:'主力模型：', en:'Primary model: ', th:'โมเดลหลัก: '},
+  orPrimaryNone: {zh:'尚未選擇主力模型——目前跟隨站方免費引擎', en:'No primary model chosen yet — currently following the site free engine', th:'ยังไม่ได้เลือกโมเดลหลัก — ใช้เอนจินฟรีของเว็บไซต์อยู่'},
+  actH: {zh:'我的自訂 AI 動作', en:'My custom AI actions', th:'การกระทำ AI ที่กำหนดเอง'},
+  actHint: {zh:'用自己寫的指令建一個「點一下就對當前頌文執行」的動作，例如「分析這句話裡面的哲學含義」。可指定要用哪個模型執行——不指定則跟隨上面的主力模型；執行結果會進 Reader 的 AI 討論面板。',
+            en:'Build a "click to run on the current verse" action from your own instruction, e.g. "analyse the philosophical meaning of this line." You can pin it to a specific model — unset follows your primary model above; results land in the Reader\'s discussion panel.',
+            th:'สร้างการกระทำ "คลิกเพื่อรันกับโศลกปัจจุบัน" จากคำสั่งของคุณเอง เช่น "วิเคราะห์ความหมายเชิงปรัชญาของบรรทัดนี้" กำหนดโมเดลเฉพาะได้ ไม่ตั้งค่าจะตามโมเดลหลักด้านบน'},
+  actEngineLabel: {zh:'使用模型', en:'Model', th:'โมเดล'},
+  actEngineFollow: {zh:'跟隨主力模型', en:'Follow primary model', th:'ตามโมเดลหลัก'},
+  actAdd: {zh:'＋ 新增動作', en:'＋ New action', th:'＋ เพิ่มการกระทำ'},
+  actNamePh: {zh:'動作名稱（如：哲學含義分析）', en:'Action name (e.g. Philosophical analysis)', th:'ชื่อการกระทำ'},
+  actPromptPh: {zh:'指令核心——只寫「對這段文本做什麼」，原文/金標/上下文由站方自動附上，不用自己組裝',
+                en:'The instruction core — just say what to do with the text; the original/gold analysis/context are attached automatically',
+                th:'คำสั่งหลัก — บอกแค่ว่าต้องทำอะไรกับข้อความ ต้นฉบับ/การวิเคราะห์/บริบทจะแนบให้อัตโนมัติ'},
+  actAttachContextLbl: {zh:'附掛原文與語法標註', en:'Attach original text & grammar analysis', th:'แนบต้นฉบับและการวิเคราะห์ไวยากรณ์'},
+  actAttachCiteLbl: {zh:'附加引用誠實條款（防止 AI 編造精確引用）', en:'Attach citation-honesty clause (guards against fabricated citations)', th:'แนบเงื่อนไขความซื่อสัตย์ในการอ้างอิง'},
+  actSave: {zh:'保存', en:'Save', th:'บันทึก'},
+  actCancel: {zh:'取消', en:'Cancel', th:'ยกเลิก'},
+  actDelete: {zh:'刪除', en:'Delete', th:'ลบ'},
+  actPin: {zh:'釘選', en:'Pin', th:'ปักหมุด'},
+  actUnpin: {zh:'取消釘選', en:'Unpin', th:'เลิกปักหมุด'},
+  actEmpty: {zh:'還沒有任何自訂動作。', en:'No custom actions yet.', th:'ยังไม่มีการกระทำที่กำหนดเอง'},
+  actPinnedNote: {zh:'（已釘選，會出現在討論面板 chips 列，最多 3 個）', en:'(pinned — shows in the discussion panel chip row, max 3)', th:'(ปักหมุดแล้ว — แสดงในแถบชิปของแผงสนทนา สูงสุด 3 อัน)'},
 };
 const SCRIPT_GROUPS = [
   {label:{zh:'標準',en:'Standard',th:'มาตรฐาน'},scripts:[
@@ -102,7 +259,8 @@ const SCRIPT_GROUPS = [
     {id:'mn_t',display:'ᠮ',name:{zh:'蒙古文（傳統）',en:'Mongolian',th:'มองโกล'},type:'aksha',aksha:'Mongolian'},
   ]},
 ];
-const TR_LANGS=[['zh-CN','中文（简）'],['zh-TW','中文（繁）'],['th','ภาษาไทย'],['ja','日本語'],['ko','한국어'],
+const TR_LANGS=[['en-GB','English (UK)'],['en-US','English (US)'],
+  ['zh-CN','中文（简）'],['zh-TW','中文（繁）'],['th','ภาษาไทย'],['ja','日本語'],['ko','한국어'],
   ['fr','Français'],['de','Deutsch'],['es','Español'],['ar','العربية'],['fa','فارسی'],
   ['ru','Русский'],['mn','Монгол'],['bo','བོད་སྐད།'],['tr','Türkçe'],
   ['vi','Tiếng Việt'],['hi','हिन्दी'],['pt','Português'],['it','Italiano'],['id','Indonesia']];
@@ -134,6 +292,66 @@ document.getElementById('prefScriptGroups').innerHTML = SCRIPT_GROUPS.map(g => `
 
 const langSel = document.getElementById('prefLangSel');
 langSel.innerHTML = TR_LANGS.map(([c,n]) => `<option value="${c}"${c===curLang?' selected':''}>${n}</option>`).join('');
+
+// ── 詞卡模組：顯示與順序（260804）──────────────────────────────────────
+// 跟 static/reader/read.html 共用同一個 pref 鍵 wordCardModules，格式
+// [{k,on}]，陣列順序＝顯示順序。這裡只負責編輯這份設定並存回 /api/prefs，
+// 實際套用（flex order + 開關）在 read.html 的 applyModuleOrder()。
+const WCM_DEFAULT = [
+  {k:'grammar', on:true}, {k:'dict', on:true}, {k:'vidyut', on:true},
+];
+const WCM_LABEL = {grammar: STRINGS.wcmGrammar, dict: STRINGS.wcmDict, vidyut: STRINGS.wcmVidyut};
+document.getElementById('wcmH').textContent = STRINGS.wcmH[L];
+document.getElementById('wcmHint').textContent = STRINGS.wcmHint[L];
+
+function wcmCurrent() {
+  const v = pref.wordCardModules;
+  if (Array.isArray(v) && v.length === 3 && v.every(m => m && WCM_LABEL[m.k])) return v;
+  return WCM_DEFAULT.map(m => ({...m}));
+}
+function renderWcmList() {
+  const list = wcmCurrent();
+  const box = document.getElementById('wcmList');
+  box.innerHTML = list.map((m, i) => `
+    <div class="wcm-row" data-k="${m.k}">
+      <span class="wcm-arrows">
+        <button type="button" class="wcm-up" ${i===0?'disabled':''} aria-label="up">▲</button>
+        <button type="button" class="wcm-down" ${i===list.length-1?'disabled':''} aria-label="down">▼</button>
+      </span>
+      <span class="wcm-name">${esc(WCM_LABEL[m.k][L])}</span>
+      <label class="wcm-toggle"><input type="checkbox" ${m.on?'checked':''}></label>
+    </div>`).join('');
+  box.querySelectorAll('.wcm-up').forEach(btn => btn.addEventListener('click', () => wcmMove(btn.closest('.wcm-row').dataset.k, -1)));
+  box.querySelectorAll('.wcm-down').forEach(btn => btn.addEventListener('click', () => wcmMove(btn.closest('.wcm-row').dataset.k, 1)));
+  box.querySelectorAll('.wcm-toggle input').forEach(inp => inp.addEventListener('change', e => {
+    const k = e.target.closest('.wcm-row').dataset.k;
+    const cur = wcmCurrent();
+    const m = cur.find(x => x.k === k); if (m) m.on = e.target.checked;
+    wcmSave(cur);
+  }));
+}
+function wcmMove(k, dir) {
+  const cur = wcmCurrent();
+  const i = cur.findIndex(x => x.k === k);
+  const j = i + dir;
+  if (j < 0 || j >= cur.length) return;
+  [cur[i], cur[j]] = [cur[j], cur[i]];
+  wcmSave(cur);
+}
+async function wcmSave(list) {
+  pref.wordCardModules = list;
+  localStorage.setItem(PREF_KEY, JSON.stringify(pref));
+  renderWcmList();
+  try {
+    const r = await fetch('/api/prefs', {headers: {Accept: 'application/json'}});
+    const d = r.ok ? await r.json() : null;
+    const data = (d && d.data) || {};
+    data.wordCardModules = list;
+    await fetch('/api/prefs', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({data, updated: Date.now()})});
+  } catch (e) { /* 本機已存，伺服器同步失敗不影響當次使用 */ }
+}
+renderWcmList();
 
 // Live preview: update sel class on radio change
 document.getElementById('prefScriptGroups').addEventListener('change', e => {
@@ -175,6 +393,537 @@ function pushPrefs(){   // 先讀回再併入，避免覆蓋學生站寫的 lear
         body: JSON.stringify({data: data, updated: Date.now()})}).catch(() => {});
     }).catch(() => {});
 }
+
+// ── AI 引擎（OpenRouter OAuth PKCE，260804 晚間安全裁決：金鑰只進瀏覽器）───────
+// 官方流程見 https://openrouter.ai/docs/use-cases/oauth-pkce ——授權頁
+// https://openrouter.ai/auth 帶 callback_url+code_challenge，用戶授權完
+// 帶著 ?code= 跳回本頁，本頁直接（不經我們的伺服器）拿 code+verifier 去換金鑰。
+const OR_KEY = 'kosa_or_key';        // localStorage：金鑰本體，絕不送後端
+const OR_VERIFIER = 'kosa_or_pkce_verifier';  // sessionStorage：只活過這一輪跳轉
+
+function b64url(buf) {
+  let bin = ''; new Uint8Array(buf).forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function randVerifier() {
+  const arr = new Uint8Array(48);
+  crypto.getRandomValues(arr);
+  return b64url(arr.buffer);
+}
+async function pkceChallenge(verifier) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+  return b64url(digest);
+}
+
+document.getElementById('orH').textContent = STRINGS.orH[L];
+document.getElementById('orHint').textContent = STRINGS.orHint[L];
+
+function orShowErr(msg) {
+  const e = document.getElementById('orErr');
+  e.textContent = msg; e.style.display = '';
+}
+function orClearErr() {
+  document.getElementById('orErr').style.display = 'none';
+}
+
+// 260804 補：三層模型選擇器（260804f §2 線框）。未連接態＝單選項呈現站方免費層
+// vs 連接 OpenRouter，不是只有一顆孤零零的連接按鈕；已連接態＝推薦卡＋全列表，
+// 選中的模型存進 user_prefs 的 ai_engines.default（260804f §3.2 的存儲約定，
+// 為之後「按功能分別選引擎」預留同一把鑰匙，這裡先只寫 default 這一格）。
+const RECOMMENDED_CARDS = [
+  {key:'cheap', prefix:'deepseek/deepseek-v4',
+   label:{zh:'省錢主力',en:'Cheapest',th:'ประหยัดสุด'},
+   note:{zh:'最便宜，日常問答首選',en:'Cheapest — good for everyday use',th:'ถูกที่สุด เหมาะกับการใช้งานทั่วไป'}},
+  {key:'steady', prefix:'anthropic/claude-sonnet',
+   label:{zh:'穩健主力',en:'Reliable',th:'มั่นคง'},
+   note:{zh:'答得穩，會標明沒把握的引用',en:'Steady — flags uncertain citations',th:'มั่นคง แจ้งเมื่อไม่มั่นใจในการอ้างอิง'}},
+  {key:'reason', prefix:'openai/gpt-5',
+   label:{zh:'論述最強',en:'Best reasoning',th:'ให้เหตุผลดีที่สุด'},
+   note:{zh:'哲學／思想史論述最強',en:'Strongest for philosophical discussion',th:'ให้เหตุผลเชิงปรัชญาดีที่สุด'}},
+  {key:'balanced', prefix:'google/gemini',
+   label:{zh:'均衡便宜',en:'Balanced & cheap',th:'สมดุลและถูก'},
+   note:{zh:'便宜均衡',en:'Good balance of cost and quality',th:'สมดุลระหว่างราคาและคุณภาพ'}},
+];
+// 260804b 實測依據的場景警示——選中對應模型時提醒，不是禁用（見 260804c §1.2）。
+const MODEL_CAUTIONS = [
+  {prefix:'perplexity/', msg:{zh:'⚠ 此模型在精確經文編號上實測不可靠，查出處請換模型',
+    en:'⚠ Unreliable for precise citation numbers in testing — use another model for citations',
+    th:'⚠ ไม่น่าเชื่อถือสำหรับเลขอ้างอิงที่แม่นยำ ควรใช้โมเดลอื่นสำหรับการอ้างอิง'}},
+  {prefix:'qwen/', msg:{zh:'⚠ 此模型在精確經文編號上實測不可靠，查出處請換模型',
+    en:'⚠ Unreliable for precise citation numbers in testing — use another model for citations',
+    th:'⚠ ไม่น่าเชื่อถือสำหรับเลขอ้างอิงที่แม่นยำ ควรใช้โมเดลอื่นสำหรับการอ้างอิง'}},
+];
+
+let MODEL_CATALOG = null;   // {models:[...], sync:{...}}，懶載入一次
+
+async function loadModelCatalog() {
+  if (MODEL_CATALOG) return MODEL_CATALOG;
+  const r = await fetch('/ai-demo/api/models', {headers: {Accept: 'application/json'}});
+  MODEL_CATALOG = r.ok ? await r.json() : {models: [], sync: {}};
+  return MODEL_CATALOG;
+}
+
+function resolvePrefix(models, prefix) {
+  const matches = models.filter(m => m.id.startsWith(prefix) && !m.id.startsWith('~'));
+  if (!matches.length) return null;
+  matches.sort((a, b) => a.id.localeCompare(b.id));
+  return matches[matches.length - 1];
+}
+
+function estCost(m) {
+  // 260804c §1.1：典型輪次用量常數估計（輸入1.5K/輸出0.6K token），折算成「每次約 $X」。
+  if (m.prompt_price == null || m.completion_price == null) return null;
+  return m.prompt_price * 1500 + m.completion_price * 600;
+}
+function fmtCost(c) {
+  if (c == null) return '';
+  return '≈$' + (c < 0.01 ? c.toFixed(4) : c.toFixed(3));
+}
+
+function getAiEngines() {
+  try { return (JSON.parse(localStorage.getItem(PREF_KEY)) || {}).aiEngines || {}; } catch (e) { return {}; }
+}
+async function setDefaultEngine(modelId) {
+  pref.aiEngines = Object.assign({}, pref.aiEngines, {default: 'or:' + modelId});
+  localStorage.setItem(PREF_KEY, JSON.stringify(pref));
+  // 併入既有 /api/prefs 讀-改-寫模式（跟 pushPrefs 一致，避免覆蓋其他欄位）。
+  try {
+    const r = await fetch('/api/prefs', {headers: {Accept: 'application/json'}});
+    const d = r.ok ? await r.json() : null;
+    const data = (d && d.data) || {};
+    data.aiEngines = pref.aiEngines;
+    await fetch('/api/prefs', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({data, updated: Date.now()})});
+  } catch (e) { /* 靜默——本機已經存了，伺服器同步失敗不影響當次使用 */ }
+}
+
+function cautionFor(modelId) {
+  const c = MODEL_CAUTIONS.find(c => modelId.startsWith(c.prefix));
+  return c ? c.msg[L] : '';
+}
+
+async function renderOrStatus() {
+  const box = document.getElementById('orStatus');
+  const key = localStorage.getItem(OR_KEY);
+  if (!key) {
+    box.innerHTML = `
+      <div class="or-tier or-tier-free">
+        <div class="or-tier-radio">
+          <label><input type="radio" name="orTier" checked disabled>
+            <b>${STRINGS.orFreeTier[L]}</b><br>
+            <span class="or-tier-sub">${STRINGS.orFreeTierSub[L]}</span>
+          </label>
+        </div>
+      </div>
+      <div class="or-tier or-tier-byok">
+        <label><input type="radio" name="orTier" id="orTierByokRadio">
+          <b>${STRINGS.orByokTier[L]}</b></label>
+        <div class="or-tier-body">
+          <button class="or-connect" id="orConnectBtn" type="button">${STRINGS.orConnect[L]}</button>
+        </div>
+      </div>`;
+    document.getElementById('orConnectBtn').addEventListener('click', connectOpenRouter);
+    document.getElementById('orTierByokRadio').addEventListener('change', connectOpenRouter);
+    return;
+  }
+  const last4 = key.slice(-4);
+  box.innerHTML = `
+    <div class="or-connected">
+      <span class="or-badge"><span class="dot"></span>${STRINGS.orConnected[L]} · OpenRouter ···${last4}</span>
+      <button class="or-test" id="orTestBtn" type="button">${STRINGS.orTest[L]}</button>
+      <button class="or-disconnect" id="orDiscBtn" type="button">${STRINGS.orDisconnect[L]}</button>
+    </div>
+    <div id="orTestResult"></div>
+    <div class="or-cards" id="orCards"><span class="or-loading">${STRINGS.orLoadingModels[L]}</span></div>
+    <details class="or-more">
+      <summary>${STRINGS.orMoreModels[L]}</summary>
+      <div class="or-filter">
+        <input type="text" id="orSearch" placeholder="${STRINGS.orSearchPh[L]}">
+        <label class="or-freeonly"><input type="checkbox" id="orFreeOnly">${STRINGS.orFreeOnly[L]}</label>
+      </div>
+      <div class="or-list" id="orList"></div>
+    </details>
+    <details class="or-more">
+      <summary>${STRINGS.orPerFnH[L]}</summary>
+      <p class="or-perfn-hint">${STRINGS.orPerFnHint[L]}</p>
+      <table class="or-perfn-table" id="orPerFnTable"></table>
+    </details>`;
+  document.getElementById('orDiscBtn').addEventListener('click', disconnectOpenRouter);
+  document.getElementById('orTestBtn').addEventListener('click', testOpenRouter);
+  renderModelPicker();
+  renderPerFunctionTable();
+}
+
+// 260804f §3：按功能分別綁定引擎。hintPrefix 只在該功能有 260804b 實測依據時給，
+// 不是每個功能都要湊一個推薦——沒有實測依據的功能就老實留空，不瞎推薦。
+const AI_FUNCTIONS = [
+  {key:'translate', label:{zh:'翻譯',en:'Translation',th:'การแปล'}, hintPrefix:'google/gemini', hintLabel:{zh:'💡 Gemini 系',en:'💡 Gemini family',th:'💡 ตระกูล Gemini'}},
+  {key:'grammar', label:{zh:'語法解說',en:'Grammar',th:'ไวยากรณ์'}},
+  {key:'background', label:{zh:'背景與典故',en:'Background & context',th:'บริบทและที่มา'}},
+  {key:'doctrine', label:{zh:'義理與注疏',en:'Doctrine & commentary',th:'หลักธรรมและอรรถกถา'}, hintPrefix:'openai/gpt-5', hintLabel:{zh:'💡 GPT 系',en:'💡 GPT family',th:'💡 ตระกูล GPT'}},
+  {key:'wordsense', label:{zh:'詞義辨析',en:'Word sense',th:'ความหมายคำ'}},
+  {key:'sources', label:{zh:'互見／查出處',en:'Cross-references',th:'การอ้างอิง'}},
+  {key:'general', label:{zh:'自由問答',en:'Free Q&A',th:'ถามตอบอิสระ'}},
+];
+
+// 解析鏈：功能專屬 → 用戶主力模型 → null（呼叫端自行決定要不要落到站方免費層）。
+// 260804f §3.2：BYOK 路徑下伺服器只組裝請求體，這條解析邏輯天然該在前端——
+// 是瀏覽器決定要帶哪把金鑰打哪個模型，伺服器管不到、也不該管。
+function resolveEngineForFunction(fn) {
+  const engines = getAiEngines();
+  return engines[fn] || engines.default || null;
+}
+
+async function renderPerFunctionTable() {
+  const table = document.getElementById('orPerFnTable');
+  if (!table) return;
+  const {models} = await loadModelCatalog();
+  if (!document.getElementById('orPerFnTable')) return;  // 競態：用戶可能已經切走
+  const engines = getAiEngines();
+  table.innerHTML = AI_FUNCTIONS.map(fn => {
+    const cur = engines[fn.key] || '';
+    const hint = fn.hintPrefix ? resolvePrefix(models, fn.hintPrefix) : null;
+    const opts = [`<option value=""${cur===''?' selected':''}>${esc(STRINGS.orFollowDefault[L])}</option>`,
+      `<option value="site:gemini"${cur==='site:gemini'?' selected':''}>${esc(STRINGS.orSiteFree[L])}</option>`]
+      .concat(RECOMMENDED_CARDS.map(c => {
+        const m = resolvePrefix(models, c.prefix);
+        if (!m) return '';
+        const v = 'or:' + m.id;
+        return `<option value="${esc(v)}"${cur===v?' selected':''}>${esc(c.label[L])} · ${esc(m.name.replace(/^[^:]+:\s*/, ''))}</option>`;
+      }).filter(Boolean));
+    return `<tr data-fn="${fn.key}">
+      <td class="or-perfn-label">${esc(fn.label[L])}</td>
+      <td><select class="or-perfn-sel">${opts.join('')}</select></td>
+      <td class="or-perfn-hint2">${hint && cur==='' ? esc(fn.hintLabel[L]) : ''}</td>
+    </tr>`;
+  }).join('');
+  table.querySelectorAll('.or-perfn-sel').forEach(sel => {
+    sel.addEventListener('change', async () => {
+      const fnKey = sel.closest('tr').dataset.fn;
+      const engines = Object.assign({}, getAiEngines());
+      if (sel.value) engines[fnKey] = sel.value; else delete engines[fnKey];
+      pref.aiEngines = engines;
+      localStorage.setItem(PREF_KEY, JSON.stringify(pref));
+      try {
+        const r = await fetch('/api/prefs', {headers: {Accept: 'application/json'}});
+        const d = r.ok ? await r.json() : null;
+        const data = (d && d.data) || {};
+        data.aiEngines = engines;
+        await fetch('/api/prefs', {method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({data, updated: Date.now()})});
+      } catch (e) { /* 本機已存，伺服器同步失敗不影響當次使用 */ }
+    });
+  });
+}
+
+async function renderModelPicker() {
+  const {models} = await loadModelCatalog();
+  const cardsBox = document.getElementById('orCards');
+  if (!cardsBox) return;  // 使用者可能已經切換走了（連接/中斷之間的競態）
+
+  // 260805 補（260805a §6 第 3 點）：重載頁面後，若選的模型不在推薦卡／未過濾
+  // 前 80 條列表裡，介面上完全沒地方顯示「你現在的主力模型是什麼」——加一行
+  // 常駐狀態行，從 aiEngines.default 直接解析目錄渲染，不依賴卡片/列表有沒有
+  // 命中這個 id。
+  const statusBox = document.createElement('div');
+  statusBox.className = 'or-primary-status';
+  const curId0 = (getAiEngines().default || '').replace(/^or:/, '');
+  const curModel0 = curId0 ? models.find(m => m.id === curId0) : null;
+  statusBox.textContent = curModel0
+    ? `${STRINGS.orPrimaryLabel[L]}${curModel0.name}（${fmtCost(estCost(curModel0))}）`
+    : (curId0 ? `${STRINGS.orPrimaryLabel[L]}${curId0}` : STRINGS.orPrimaryNone[L]);
+  cardsBox.parentNode.insertBefore(statusBox, cardsBox);
+
+  cardsBox.innerHTML = RECOMMENDED_CARDS.map(c => {
+    const m = resolvePrefix(models, c.prefix);
+    if (!m) return '';  // 260804c §1.2：解析不到就整卡隱藏（模型下架），不是空卡
+    const cost = fmtCost(estCost(m));
+    const sel = m.id === curId0 ? ' sel' : '';
+    return `<button type="button" class="or-card${sel}" data-model="${esc(m.id)}">
+      <span class="or-card-label">${esc(c.label[L])}</span>
+      <span class="or-card-name">${esc(m.name.replace(/^[^:]+:\s*/, ''))}</span>
+      <span class="or-card-cost">${cost}</span>
+      <span class="or-card-note">${esc(c.note[L])}</span>
+    </button>`;
+  }).join('') || `<span class="or-loading">${STRINGS.orNoModels[L]}</span>`;
+  function refreshPrimaryStatus() {
+    const curId = (getAiEngines().default || '').replace(/^or:/, '');
+    const m = curId ? models.find(x => x.id === curId) : null;
+    statusBox.textContent = m
+      ? `${STRINGS.orPrimaryLabel[L]}${m.name}（${fmtCost(estCost(m))}）`
+      : (curId ? `${STRINGS.orPrimaryLabel[L]}${curId}` : STRINGS.orPrimaryNone[L]);
+  }
+  cardsBox.querySelectorAll('.or-card').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setDefaultEngine(btn.dataset.model);
+      cardsBox.querySelectorAll('.or-card').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      refreshPrimaryStatus();
+      if (typeof renderList === 'function') renderList();
+    });
+  });
+
+  const listBox = document.getElementById('orList');
+  const searchEl = document.getElementById('orSearch');
+  const freeEl = document.getElementById('orFreeOnly');
+  function renderList() {
+    // 260805 修（260805a §6 第 2 點）：cur 原本是外層一次性算好的舊值——點選後
+    // 再打字過濾一次，高亮就用這個過期值重畫，選中狀態憑空消失。改成每次
+    // renderList() 執行都重讀 getAiEngines()，跟畫面上的即時選擇狀態同步。
+    const cur = (getAiEngines().default || '').replace(/^or:/, '');
+    const q = (searchEl.value || '').toLowerCase().trim();
+    const freeOnly = freeEl.checked;
+    const filtered = models.filter(m => {
+      if (freeOnly && !m.is_free) return false;
+      if (q && !m.id.toLowerCase().includes(q) && !m.name.toLowerCase().includes(q)) return false;
+      return true;
+    }).slice(0, 80);  // 本地過濾即打即篩，80 條足夠一屏瀏覽，避免長列表卡頓
+    listBox.innerHTML = filtered.map(m => {
+      const cost = m.is_free ? STRINGS.orFree[L] : fmtCost(estCost(m));
+      const sel = m.id === cur ? ' sel' : '';
+      const caution = cautionFor(m.id);
+      return `<div class="or-list-item${sel}" data-model="${esc(m.id)}">
+        <span class="or-li-name">${esc(m.name)}</span>
+        <span class="or-li-cost">${cost}</span>
+        ${caution ? `<span class="or-li-caution">${esc(caution)}</span>` : ''}
+      </div>`;
+    }).join('') || `<span class="or-loading">${STRINGS.orNoMatch[L]}</span>`;
+    listBox.querySelectorAll('.or-list-item').forEach(el => {
+      el.addEventListener('click', () => {
+        setDefaultEngine(el.dataset.model);
+        listBox.querySelectorAll('.or-list-item').forEach(x => x.classList.remove('sel'));
+        el.classList.add('sel');
+        cardsBox.querySelectorAll('.or-card').forEach(b =>
+          b.classList.toggle('sel', b.dataset.model === el.dataset.model));
+        refreshPrimaryStatus();
+      });
+    });
+  }
+  searchEl.addEventListener('input', renderList);
+  freeEl.addEventListener('change', renderList);
+  renderList();
+}
+
+async function connectOpenRouter() {
+  orClearErr();
+  const verifier = randVerifier();
+  sessionStorage.setItem(OR_VERIFIER, verifier);
+  const challenge = await pkceChallenge(verifier);
+  const callbackUrl = location.origin + location.pathname;
+  location.href = 'https://openrouter.ai/auth?callback_url=' + encodeURIComponent(callbackUrl)
+    + '&code_challenge=' + challenge + '&code_challenge_method=S256';
+}
+
+function disconnectOpenRouter() {
+  localStorage.removeItem(OR_KEY);
+  syncKeyMetadata(null);
+  renderOrStatus();
+}
+
+// 只把「末四位/供應商/連接時間」這種無害的顯示用 metadata 併進既有 /api/prefs
+// blob（跟 script/trLang 同一份，見上面 pushPrefs 的合併寫法）——金鑰本體
+// 絕對不出現在送給伺服器的任何請求裡，這是整個設計唯一不能破的紅線。
+async function syncKeyMetadata(key) {
+  try {
+    const r = await fetch('/api/prefs', {headers: {Accept: 'application/json'}});
+    const d = r.ok ? await r.json() : null;
+    const data = (d && d.data) || {};
+    if (key) {
+      data.aiKeyProvider = 'openrouter';
+      data.aiKeyLast4 = key.slice(-4);
+      data.aiKeyConnectedAt = Date.now();
+    } else {
+      delete data.aiKeyProvider; delete data.aiKeyLast4; delete data.aiKeyConnectedAt;
+    }
+    await fetch('/api/prefs', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({data, updated: Date.now()})});
+  } catch (e) { /* 顯示用 metadata 同步失敗不影響金鑰本身已經存在瀏覽器裡，靜默即可 */ }
+}
+
+async function handleOAuthCallback() {
+  const params = new URLSearchParams(location.search);
+  const code = params.get('code');
+  if (!code) return;
+  const verifier = sessionStorage.getItem(OR_VERIFIER);
+  sessionStorage.removeItem(OR_VERIFIER);
+  history.replaceState(null, '', location.pathname);  // 用完即清，code 不留在網址列/瀏覽紀錄
+  if (!verifier) { orShowErr(STRINGS.orErrLost[L]); return; }
+  try {
+    const r = await fetch('https://openrouter.ai/api/v1/auth/keys', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({code, code_verifier: verifier, code_challenge_method: 'S256'}),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok || !data.key) {
+      // OpenRouter 錯誤回應是 {error:{message,code}} 巢狀物件，不是純字串——
+      // 260804 瀏覽器實測直接打 /auth/keys 送假 code 才發現，原本這裡會把整個
+      // error 物件塞進 Error()，顯示成沒意義的 "[object Object]"。
+      const msg = (data.error && (data.error.message || JSON.stringify(data.error))) || ('HTTP ' + r.status);
+      throw new Error(msg);
+    }
+    localStorage.setItem(OR_KEY, data.key);
+    await syncKeyMetadata(data.key);
+    renderOrStatus();
+  } catch (e) {
+    orShowErr(STRINGS.orErrFail[L] + e.message);
+  }
+}
+
+// 這個函式是「用戶自帶金鑰」翻譯路徑的核心：先向本站要「組好的請求」（見
+// app/views_ai_demo.py 的 /ai-demo/api/prepare_or_translate，伺服器只組裝
+// prompt，不碰金鑰），再由瀏覽器自己帶著 localStorage 裡的金鑰直接打
+// OpenRouter——整段路徑伺服器只出現在第一步，且完全看不到金鑰。read.html
+// 的翻譯按鈕之後會呼叫同一個函式（見 260804c 的落地待辦），這裡先用一個
+// 獨立的「測試翻譯」按鈕驗證整條鏈路真的通。
+async function translateWithOwnKey(text, targetLang, context) {
+  const key = localStorage.getItem(OR_KEY);
+  if (!key) throw new Error('not connected');
+  // 260805 修：這裡漏了 model 欄位——不管用戶在下面選了哪張推薦卡或全列表哪個
+  // 模型，永遠沒告訴後端要用哪個,後端於是每次都落到 _DEFAULT_MODEL_PREFIX
+  // (deepseek)。「選了模型沒反應」不是錯覺，這行漏傳就是根因（260805a §1.2）。
+  const chosenModel = (getAiEngines().default || '').replace(/^or:/, '') || undefined;
+  const prepRes = await fetch('/ai-demo/api/prepare_or_translate', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({text, target_lang: targetLang, context, model: chosenModel}),
+  });
+  // 260804 補：這一段跟下面呼叫 OpenRouter 那段一樣，原本直接 .json() 在本站自己
+  // 回傳非 JSON（CSRF/登入牆 400、Flask 500 錯誤頁都是 HTML）時，一樣會拋出沒有
+  // 診斷價值的 "Unexpected token '<'"，而且更難查——因為看起來像是打 OpenRouter
+  // 失敗，實際上請求根本沒送到 OpenRouter，是卡在自己伺服器這一關。第一輪只修了
+  // 下面那段，漏了這裡，是這次沒抓到真正錯誤原因的根因。
+  const prepRaw = await prepRes.text();
+  let prep;
+  try { prep = JSON.parse(prepRaw); }
+  catch (e) { throw new Error(`站內請求失敗 HTTP ${prepRes.status}：${prepRaw.slice(0, 150)}`); }
+  if (prep.error) throw new Error(prep.error);
+  const res = await fetch(prep.url, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key},
+    body: JSON.stringify(prep.body),
+  });
+  // 260804 生產環境實測抓到一次「Unexpected token '<'」——直接 res.json() 在非 JSON
+  // 回應（Cloudflare 攔截頁、代理層錯誤頁都是 HTML）上會拋出這種沒有診斷價值的錯誤，
+  // 看不到伺服器實際回了什麼。改成先讀文字，parse 失敗時把原始內容片段一起帶出來。
+  const raw = await res.text();
+  let data;
+  try { data = JSON.parse(raw); }
+  catch (e) { throw new Error(`HTTP ${res.status}，回應不是 JSON：${raw.slice(0, 150)}`); }
+  if (!res.ok) throw new Error((data.error && (data.error.message || data.error)) || ('HTTP ' + res.status));
+  const reply = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+  if (!reply) throw new Error('回應沒有可用內容');
+  return {text: reply.trim(), model: prep.model, usage: data.usage};
+}
+
+async function testOpenRouter() {
+  const btn = document.getElementById('orTestBtn');
+  const out = document.getElementById('orTestResult');
+  btn.disabled = true; btn.textContent = STRINGS.orTesting[L];
+  out.innerHTML = '';
+  try {
+    const r = await translateWithOwnKey('dharmakṣetre kurukṣetre samavetā yuyutsavaḥ',
+      L === 'zh' ? 'zh-TW' : L === 'th' ? 'th' : 'en', 'Bhagavad Gītā 1.1');
+    out.innerHTML = `<div class="or-testresult">${STRINGS.orTestOk[L]}<br>“${r.text.replace(/</g,'&lt;')}”<br>
+      <span style="opacity:.6">(${r.model}${r.usage ? ' · ' + r.usage.prompt_tokens + '+' + r.usage.completion_tokens + ' tokens' : ''})</span></div>`;
+  } catch (e) {
+    out.innerHTML = `<div class="or-testresult" style="color:var(--hi,#c8442b);background:#fdf0ee;border-color:#f3d5d0">${STRINGS.orErrFail[L]}${e.message}</div>`;
+  } finally {
+    btn.disabled = false; btn.textContent = STRINGS.orTest[L];
+  }
+}
+
+handleOAuthCallback().then(renderOrStatus);
+
+// ── 我的自訂 AI 動作（260804f §4）──────────────────────────────────────
+document.getElementById('actH').textContent = STRINGS.actH[L];
+document.getElementById('actHint').textContent = STRINGS.actHint[L];
+document.getElementById('actAddBtn').textContent = STRINGS.actAdd[L];
+document.getElementById('actName').placeholder = STRINGS.actNamePh[L];
+document.getElementById('actPrompt').placeholder = STRINGS.actPromptPh[L];
+document.getElementById('actAttachContextLbl').textContent = STRINGS.actAttachContextLbl[L];
+document.getElementById('actAttachCiteLbl').textContent = STRINGS.actAttachCiteLbl[L];
+document.getElementById('actSaveBtn').textContent = STRINGS.actSave[L];
+document.getElementById('actCancelBtn').textContent = STRINGS.actCancel[L];
+
+async function fetchActions() {
+  const r = await fetch('/api/ai-actions', {headers:{Accept:'application/json'}});
+  if (!r.ok) return [];
+  const d = await r.json();
+  return d.actions || [];
+}
+async function renderActionsList() {
+  const box = document.getElementById('actList');
+  const actions = await fetchActions();
+  if (!actions.length) { box.innerHTML = `<p class="pref-hint">${esc(STRINGS.actEmpty[L])}</p>`; return; }
+  box.innerHTML = actions.map(a => `
+    <div class="wcm-row" data-id="${a.id}">
+      <span class="wcm-name">${esc(a.name)}${a.pinned ? ' <span style="opacity:.55;font-size:.72rem">'+esc(STRINGS.actPinnedNote[L])+'</span>' : ''}</span>
+      <button type="button" class="btn ghost act-pin" style="font-size:.72rem">${esc(a.pinned ? STRINGS.actUnpin[L] : STRINGS.actPin[L])}</button>
+      <button type="button" class="btn ghost act-del" style="font-size:.72rem;color:var(--hi,#c8442b)">${esc(STRINGS.actDelete[L])}</button>
+    </div>`).join('');
+}
+document.getElementById('actList').addEventListener('click', async (e) => {
+  const row = e.target.closest('.wcm-row'); if (!row) return;
+  const id = row.dataset.id;
+  if (e.target.closest('.act-del')) {
+    await fetch('/api/ai-actions/' + id, {method:'DELETE'});
+    renderActionsList();
+  } else if (e.target.closest('.act-pin')) {
+    const actions = await fetchActions();
+    const cur = actions.find(a => String(a.id) === id);
+    await fetch('/api/ai-actions/' + id, {
+      method:'PUT', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({pinned: cur ? !cur.pinned : true}),
+    });
+    renderActionsList();
+  }
+});
+async function fillActEngineSelect() {
+  const sel = document.getElementById('actEngine');
+  document.getElementById('actEngineLabelEl').textContent = STRINGS.actEngineLabel[L];
+  const {models} = await loadModelCatalog().catch(() => ({models: []}));
+  const opts = [`<option value="">${esc(STRINGS.actEngineFollow[L])}</option>`,
+    `<option value="site:gemini">${esc(STRINGS.orSiteFree[L])}</option>`]
+    .concat(RECOMMENDED_CARDS.map(c => {
+      const m = resolvePrefix(models, c.prefix);
+      if (!m) return '';
+      return `<option value="or:${esc(m.id)}">${esc(c.label[L])} · ${esc(m.name.replace(/^[^:]+:\s*/, ''))}</option>`;
+    }).filter(Boolean));
+  sel.innerHTML = opts.join('');
+}
+document.getElementById('actAddBtn').addEventListener('click', () => {
+  document.getElementById('actForm').style.display = '';
+  document.getElementById('actName').value = '';
+  document.getElementById('actPrompt').value = '';
+  document.getElementById('actAttachContext').checked = true;
+  document.getElementById('actAttachCite').checked = true;
+  fillActEngineSelect();
+});
+document.getElementById('actCancelBtn').addEventListener('click', () => {
+  document.getElementById('actForm').style.display = 'none';
+});
+document.getElementById('actSaveBtn').addEventListener('click', async () => {
+  const name = document.getElementById('actName').value.trim();
+  const prompt_text = document.getElementById('actPrompt').value.trim();
+  if (!name || !prompt_text) return;
+  const btn = document.getElementById('actSaveBtn');
+  btn.disabled = true;
+  try {
+    const r = await fetch('/api/ai-actions', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        name, prompt_text,
+        attach_context: document.getElementById('actAttachContext').checked,
+        attach_cite: document.getElementById('actAttachCite').checked,
+        engine_spec: document.getElementById('actEngine').value || null,
+      }),
+    });
+    const d = await r.json();
+    if (!r.ok) { alert(d.error || 'error'); return; }
+    document.getElementById('actForm').style.display = 'none';
+    renderActionsList();
+  } finally { btn.disabled = false; }
+});
+renderActionsList();
 
 // Save
 document.getElementById('prefSave').addEventListener('click', () => {

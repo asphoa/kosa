@@ -54,7 +54,7 @@ sync_code() {
   "${RSYNC[@]}" \
     --exclude '.venv/' --exclude '.git/' --exclude '__pycache__/' \
     --exclude '/data/' --exclude '.DS_Store' --exclude '.claude/' \
-    --exclude 'static/reader/data' \
+    --exclude 'static/reader/data' --exclude 'static/reader/audio_cache' \
     --exclude 'deploy/.secret_key.txt' --exclude 'deploy/kosa.env' \
     "$APP_DIR/" "$REMOTE:/opt/kosa/app/"
 
@@ -83,11 +83,15 @@ sync_data() {
 }
 
 sync_homepage() {
-  echo "▶ 同步首頁 → /var/www/kosa-homepage/index.html"
-  # 目錄下其餘檔案（favicon.png 等）都是 www-data:www-data；rsync -a 從本機同步
-  # 只會帶本機的 uid/gid 過去，要靠遠端 sudo 明確 chown 回來，不然跟鄰居檔案對不上。
-  "${RSYNC[@]}" "$APP_DIR/homepage/index.html" "$REMOTE:/var/www/kosa-homepage/index.html"
-  ssh "$REMOTE" "sudo chown www-data:www-data /var/www/kosa-homepage/index.html"
+  echo "▶ 同步首頁 → /var/www/kosa-homepage/"
+  # 目錄下其餘檔案都是 www-data:www-data；rsync -a 從本機同步只會帶本機的 uid/gid
+  # 過去，要靠遠端 sudo 明確 chown 回來，不然跟鄰居檔案對不上。
+  # 260804：favicon.png/apple-touch-icon.png 之前一直沒真的部署過（Caddy 有 handle
+  # 塊但檔案從沒同步上去，兩個都 404）——現已用 static/img/favicon.svg 這份既有設計
+  # 透過 rsvg-convert 產出兩個 PNG，一併加進同步範圍。
+  "${RSYNC[@]}" "$APP_DIR/homepage/index.html" "$APP_DIR/homepage/favicon.png" \
+    "$APP_DIR/homepage/apple-touch-icon.png" "$REMOTE:/var/www/kosa-homepage/"
+  ssh "$REMOTE" "sudo chown www-data:www-data /var/www/kosa-homepage/index.html /var/www/kosa-homepage/favicon.png /var/www/kosa-homepage/apple-touch-icon.png"
 }
 
 sync_ocr() {

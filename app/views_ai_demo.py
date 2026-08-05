@@ -25,6 +25,9 @@ from .auth import login_required
 from .iast2ipa import iast2ipa
 from . import ai_cache
 from . import typhoon_client
+from . import gemini_client
+from . import openai_compat
+from . import model_catalog
 
 bp = Blueprint("ai_demo", __name__)
 
@@ -206,6 +209,97 @@ def api_translate_th():
     return jsonify({"translation": translation, "cached": False})
 
 
+@bp.route("/ai-demo/api/translate_gemini", methods=["POST"])
+@login_required
+def api_translate_gemini():
+    """Gemini 翻譯——260804 用戶實測比較後要求接入，取代/補充 Typhoon 在古典文本上
+    偏生硬的問題。一個端點服務全部語言方向（en/th/zh），target_lang 決定輸出語言。
+
+    text 可以是梵語原文（IAST），也可以是 MITRA/書本身已有的英譯再轉譯——跟
+    api_translate_th 一樣不管來源，只管「翻成 target_lang」。context 可選，
+    傳書名/章節資訊給 gemini_client 調語域用（見該檔案 SYSTEM_PROMPT 的說明）。
+
+    快取鍵沿用 (book, i)，engine=f"gemini_{target_lang}"，跟 mitra_en/typhoon_th
+    互不覆蓋（見 ai_cache.py 的 (book_id, sent_i, engine) 主鍵設計）。"""
+    data = request.get_json(silent=True) or {}
+    text = (data.get("text") or "").strip()[:2000]
+    if not text:
+        return jsonify({"error": "請提供要翻譯的文字"}), 400
+    # 語言代碼跟 read.html 的 TR_LANGS 一致（大小寫敏感，如 zh-CN/zh-TW），
+    # 不能像 target_lang.lower() 那樣統一轉小寫，否則 zh-CN/zh-TW 會撞在一起。
+    target_lang = (data.get("target_lang") or "en").strip()
+    if target_lang not in gemini_client.LANG_NAMES:
+        return jsonify({"error": f"不支援的目標語言：{target_lang}"}), 400
+    context = (data.get("context") or "").strip()[:200]
+    book = (data.get("book") or "").strip()[:200]
+    try:
+        sent_i = int(data.get("i"))
+    except (TypeError, ValueError):
+        sent_i = None
+    force = bool(data.get("force"))
+    engine = f"gemini_{target_lang}"
+    cacheable = bool(book and sent_i is not None)
+
+    if cacheable and not force:
+        cached = ai_cache.get_translation(book, sent_i, text, engine=engine)
+        if cached is not None:
+            return jsonify({"translation": cached, "cached": True})
+
+    try:
+        translation = gemini_client.translate(text, target_lang, context=context)
+    except Exception as e:
+        return jsonify({"error": f"Gemini 呼叫失敗：{e.__class__.__name__}: {e}"}), 502
+
+    if cacheable:
+        ai_cache.put_translation(book, sent_i, text, translation, engine=engine)
+    return jsonify({"translation": translation, "cached": False})
+
+
+@bp.route("/ai-demo/api/prepare_or_translate", methods=["POST"])
+@login_required
+def api_prepare_or_translate():
+    """「用戶自帶 OpenRouter 金鑰」翻譯路徑的第一步——只組裝請求，不呼叫任何 AI。
+    260804 晚間安全裁決（見 Obsidian 40_網站與平台/260804c §5）：金鑰只存瀏覽器
+    （OAuth PKCE 換回來的），伺服器完全不經手金鑰明文，所以這裡**不可能**代打
+    OpenRouter API——回傳的是給前端 fetch() 直接用的 {url, model, body}，
+    Authorization header 由前端自己用 localStorage 裡的金鑰加上去。
+
+    不走 ai_cache（那是站方共享翻譯的快取，用戶自己的金鑰、自己的模型選擇，
+    每次都是這個用戶自己付錢，快取與否是前端的事，不是伺服器該管的）。"""
+    data = request.get_json(silent=True) or {}
+    text = (data.get("text") or "").strip()[:2000]
+    if not text:
+        return jsonify({"error": "請提供要翻譯的文字"}), 400
+    target_lang = (data.get("target_lang") or "en").strip()
+    if target_lang not in gemini_client.LANG_NAMES:
+        return jsonify({"error": f"不支援的目標語言：{target_lang}"}), 400
+    context = (data.get("context") or "").strip()[:200]
+    model_id = (data.get("model") or "").strip()[:200] or None
+    try:
+        spec = openai_compat.prepare_translate_request(
+            text, target_lang, context=context, model_id=model_id)
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    return jsonify(spec)
+
+
+@bp.route("/ai-demo/api/models", methods=["GET"])
+@login_required
+def api_models():
+    """給 /preferences 三層模型選擇器用的模型目錄——瘦身版（不含 raw JSON 那些
+    benchmark/description 大欄位，前端本地過濾用不到）。260804f §2 線框設計。"""
+    models = model_catalog.list_models()
+    slim = [
+        {
+            "id": m["id"], "name": m["name"], "context_length": m["context_length"],
+            "prompt_price": m["prompt_price"], "completion_price": m["completion_price"],
+            "is_free": bool(m["is_free"]),
+        }
+        for m in models
+    ]
+    return jsonify({"models": slim, "sync": model_catalog.sync_status()})
+
+
 @bp.route("/ai-demo/api/iast2ipa", methods=["POST"])
 @login_required
 def api_iast2ipa():
@@ -218,6 +312,25 @@ def api_iast2ipa():
         return jsonify({"ipa": iast2ipa(text)})
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
+
+
+@bp.route("/ai-demo/api/tts_cloud", methods=["POST"])
+@login_required
+def api_tts_cloud():
+    """260805 補：AI 討論面板的進階朗讀——瀏覽器 speechSynthesis 唸起來生硬，
+    用戶要求換雲端 TTS。用站方自己的 Gemini 免費金鑰（零計費，不是新服務、
+    不用另申請）。不快取：每則 AI 回覆文字都不同，沒有重用意義（跟 Vāgdhenu/
+    MITRA 那種「同一頌重複播放」的快取場景不同）。"""
+    data = request.get_json(silent=True) or {}
+    text = (data.get("text") or "").strip()[:2000]
+    if not text:
+        return jsonify({"error": "請提供要朗讀的文字"}), 400
+    try:
+        wav_bytes = gemini_client.synthesize_speech(text)
+        b64 = base64.b64encode(wav_bytes).decode("ascii")
+        return jsonify({"audio_wav_base64": b64})
+    except Exception as e:
+        return jsonify({"error": f"雲端朗讀失敗：{e.__class__.__name__}: {e}"}), 502
 
 
 @bp.route("/ai-demo/api/matcha", methods=["POST"])

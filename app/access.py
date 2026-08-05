@@ -1,4 +1,4 @@
-"""門控守衛。兩層，分工見 config.py 的說明，這裏是實現。
+"""門控守衛。三層，分工見 config.py 的說明，這裏是實現。
 
 **① 版權硬鎖（item 級，恒生效、無開關）** — enforce_restricted_item()
     roles.RESTRICTED_{DICTS,BOOKS,HTML_BOOKS,RESOURCES} 裏列名的在版權內容，
@@ -26,9 +26,24 @@
     把 14 個導航板塊分成 public 與 members，由 /admin/visibility 設置，
     受 KOSA_CONTENT_GATING 開關管，默認關。與版權無關，供將來按班級收緊。
 
-兩層共用同一個權限判斷 `roles.has_restricted_access()`，不存在第二套身份系統。
+①②兩層共用同一個權限判斷 `roles.has_restricted_access()`，不存在第二套身份系統。
+
+**③ 全站登入牆（2026-08-04）** — enforce_login_wall()
+    用戶明確要求：**除白名單外，未登錄一律看不到任何東西**——這是比①②更基礎的一層，
+    問的是「有沒有登錄」，不是「登錄後看得到哪一層」，故獨立於上面兩層、且排在最前面
+    （g.user 一旦是 None，後面兩層的差異對他毫無意義）。
+    白名單只有：登入/註冊/登出三個路由、渲染任何頁面都需要的共用靜態資源
+    （/static/css /static/js /static/img）、`/api/whoami`（登錄態探測，本來就设計成
+    給未登錄者呼叫）。首頁 `/` 不必列入白名單——Caddy 的 `@omhome` 直接在反代到 Flask
+    之前就地服務落地頁，這個路徑從未真正抵達這裏。
+    ⚠ 這一層修的是 2026-08-04 稽核發現的真實漏洞：/static/reader/ 下的閱讀器（含
+    272 本書的逐詞語法/詞典數據）、/learn/、/tools、/grammar 等一大片內容完全沒有
+    `@login_required`，是純靜態檔案或未掛裝飾器的路由，未登錄訪客能直接讀取——
+    含部分在版權詞典數據（見①層修復記錄）。以前的做法是逐路由掛裝飾器，這正是
+    「忘掛一個就裸奔」的形狀；這層改用白名單反著來：除非明確列出，否則一律要求登錄，
+    以後新增路由不會被漏掉。
 """
-from flask import g, request, abort
+from flask import g, request, abort, redirect, url_for
 from . import db, config, roles
 
 # 板塊目錄：(key, i18n_label)。順序＝管理頁與導航顯示順序。
@@ -274,3 +289,31 @@ def enforce_restricted_item():
         key = _RESTRICTED_STATIC_KEYS.get(path.rsplit("/", 1)[-1])
         if key and not roles.can_view_item(key, "resource", user):
             abort(404)
+
+
+# ============================================================
+#  ③ 全站登入牆（2026-08-04）：白名單以外，未登錄一律導向登錄頁
+# ============================================================
+
+# 精確 endpoint 白名單：登入/註冊/登出本身，以及登錄態探測（未登錄者本就要能呼叫）。
+_LOGIN_WALL_ENDPOINTS = frozenset({"auth.login", "auth.register", "auth.logout", "srs.whoami"})
+
+# 路徑前綴白名單：渲染**任何**頁面（含登錄/註冊頁本身）都需要的共用靜態資源。
+# 不含 /static/reader/、/static/learn/ 等內容目錄——那些正是這層要攔的東西。
+_LOGIN_WALL_PATH_PREFIXES = ("/static/css/", "/static/js/", "/static/img/")
+
+
+def enforce_login_wall():
+    """未登錄訪客除白名單外一律導向登錄頁。是比①②更基礎的一層，判斷只有
+    「有沒有登錄」，跟①②「登錄後看哪一層」無關，故獨立判斷、排在最前面。
+
+    對已登錄用戶（含 student，非僅 admin/full）永遠放行——這層不做任何
+    版權/分級判斷，那是①②的事；這裏只擋純匿名訪客。"""
+    if g.get("user") is not None:
+        return None
+    if request.endpoint in _LOGIN_WALL_ENDPOINTS:
+        return None
+    path = request.path or ""
+    if path.startswith(_LOGIN_WALL_PATH_PREFIXES):
+        return None
+    return redirect(url_for("auth.login", next=request.path))

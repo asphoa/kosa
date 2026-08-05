@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ t('inbox_title') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <div class="page-head">
+    <p class="kicker">{{ t('admin_only_kicker') }}</p>
+    <h1>{{ t('inbox_title') }}</h1>
+  </div>
+
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}
+    <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <div style="margin:.6rem 0 1rem">
+    {% for s in ['open','read','resolved','all'] %}
+    <a href="{{ url_for('admin.inbox', status=s) }}"
+       class="btn{{ '' if status==s else ' ghost' }}" style="margin-right:.4rem">{{ t('inbox_status_' + s) }}</a>
+    {% endfor %}
+  </div>
+
+  {% if not items %}
+  <p class="meta">{{ t('inbox_empty') }}</p>
+  {% endif %}
+
+  {% for item in items %}
+  {% set r = item.row %}
+  <section class="block" style="margin-bottom:.9rem">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.4rem">
+      <div>
+        <span class="badge" style="background:{{ '#3C3489' if item.kind=='feedback' else '#7a5230' }};color:#fff">
+          {{ t('inbox_src_feedback') if item.kind=='feedback' else t('inbox_src_contact') }}
+        </span>
+        <strong style="margin-left:.4rem">{{ r['username'] }}</strong>
+        <span class="meta">{{ r['created_at'] }}</span>
+      </div>
+      <span class="meta">{{ r['status'] or 'open' }}</span>
+    </div>
+    {% if item.kind == 'feedback' and r['page_path'] %}
+    <p class="meta" style="margin:.3rem 0"><a href="{{ r['page_path'] }}" target="_blank" rel="noopener">{{ r['page_title'] or r['page_path'] }} ↗</a></p>
+    {% endif %}
+    <p style="white-space:pre-wrap;margin:.5rem 0">{{ r['body'] }}</p>
+    {% if item.kind == 'feedback' and r['screenshot'] %}
+    <details style="margin:.4rem 0">
+      <summary class="meta" style="cursor:pointer">{{ t('inbox_screenshot') }}</summary>
+      <a href="{{ r['screenshot'] }}" target="_blank" rel="noopener">
+        <img src="{{ r['screenshot'] }}" alt="" style="max-width:320px;border:1px solid var(--line,#e3dccd);border-radius:8px;margin-top:.3rem">
+      </a>
+    </details>
+    {% endif %}
+
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem">
+      {% if (r['status'] or 'open') != 'resolved' %}
+      <form method="post" action="{{ url_for('admin.inbox_status', fb_id=r['id'], status=status) }}" style="display:inline">
+        {{ csrf_field() }}
+        <input type="hidden" name="status" value="read">
+        <input type="hidden" name="source" value="{{ item.kind }}">
+        <button class="btn ghost" type="submit">{{ t('inbox_mark_read') }}</button>
+      </form>
+      <form method="post" action="{{ url_for('admin.inbox_status', fb_id=r['id'], status=status) }}" style="display:inline">
+        {{ csrf_field() }}
+        <input type="hidden" name="status" value="resolved">
+        <input type="hidden" name="source" value="{{ item.kind }}">
+        <button class="btn ghost" type="submit">{{ t('inbox_mark_resolved') }}</button>
+      </form>
+      {% endif %}
+    </div>
+
+    {% if item.kind == 'feedback' and r['user_id'] %}
+    <details style="margin-top:.6rem">
+      <summary class="meta" style="cursor:pointer">{{ t('inbox_reply') }}</summary>
+      <form method="post" action="{{ url_for('admin.inbox_reply', fb_id=r['id']) }}" style="margin-top:.4rem">
+        {{ csrf_field() }}
+        <textarea name="body" rows="3" style="width:100%;max-width:520px" placeholder="{{ t('inbox_reply_placeholder') }}"></textarea><br>
+        <button class="btn" type="submit" style="margin-top:.4rem">{{ t('inbox_send_reply') }}</button>
+      </form>
+    </details>
+    {% endif %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

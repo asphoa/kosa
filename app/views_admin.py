@@ -3,19 +3,69 @@
 ⚠ creator 帳戶（config.CREATOR_USERNAME）在本後台**不可被任何人操作**——
 不能刪除、不能停用、不能重置密碼。這是防鎖死的安全閥：admin 白名單是環境變量驅動的，
 萬一某個 admin 誤操作或被盜，creator 仍能登錄進來收拾。見 app/roles.py。
+
+2026-08-04（第二輪）：admin **這一層之間互不干涉**
+------------------------------------------------
+創始者定的規矩：admin 這個角色要能做的是三件事——看得到站內全部內容、調動
+worker/student 的權限、邀請新用戶；**不包含**「動另一個 admin 的帳號」。
+
+所以帳號管理類操作（刪除／停用／重置密碼／任免 admin）一旦**操作目標本身是
+admin**，就只有 creator 能做；admin 對 student/worker 目標的操作完全不變。
+
+這與上一輪 `toggle_admin` 收給 creator 是同一條論證的延伸。當時堵的是「兩個
+admin 互相授權、繞開 creator 擴權」的**共謀鏈**；但只堵授權是不夠的——若
+admin A 能重置 admin B 的密碼，A 就能直接接管 B 的帳號，「不能互授」形同虛設；
+能停用／刪除 B，則是單方面把對方踢出這一層。**能毀掉同層的人，和能任命同層的
+人，是同一種權力**，兩者要一起收才自洽。收完之後 admin 之間真正做到了互不影響，
+creator 是唯一能管 admin 帳號本身的人。
+
+實現：五條路由（刪除／停用／重置密碼／任免 admin／改資料）共用 `_guard_target()`，
+不各寫各的——各寫各的必然出現「改一次要改五遍、漏一處就是一個洞」，而漏掉的
+那處不會有任何症狀。`update_profile` 為什麼也算在內（email 是身份串、不是純
+資料），見那個函式自己的說明。
 """
 from datetime import datetime, timezone, timedelta
 from flask import Blueprint, render_template, redirect, url_for, request, flash, g
-from . import db, access, roles
+from . import db, access, config, roles
 from .auth import admin_required, hash_password, valid_email
+from .roles import creator_required
 from .i18n import t
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
 
 
-def _is_creator_uid(conn, uid) -> bool:
-    row = db.get_user_by_id(conn, uid)
-    return row is not None and roles.is_creator(row)
+def _guard_target(row, verb: str):
+    """帳號管理類操作的統一目標檢查。可以動 → 回 None；不可以 → 回一個 redirect。
+
+    四條路由（delete_user / toggle_active / reset_password / toggle_admin）共用
+    這一個函式，理由見本文件頂部：判斷散在四處遲早會漏，而漏掉的那處不報錯。
+
+    兩條規則，順序不可調換：
+
+      ① **目標是 creator → 任何人都不能動**（含 creator 本人走這條路徑）。
+         這是既有的防鎖死安全閥，原樣保留。
+      ② **目標是 admin → 只有 creator 能動**（2026-08-04 第二輪新增）。
+         admin 對 admin 的帳號操作一律拒絕：能重置對方密碼＝能接管對方帳號，
+         能停用／刪除＝能單方面把對方踢出這一層，兩者都等於「在 admin 這一層
+         上互相影響」。目標是 student／worker 時本函式不攔，行為與加它之前
+         逐字節一致。
+
+    ⚠ 判 admin 用 `roles.is_admin()`，即 creator ∪ env 白名單 ∪ 資料庫任命
+    三源合流的結果——**不要**改成只看資料庫那一列。env 白名單裏的 admin 同樣
+    受這條保護；只看一列會讓「配置鎖定」的那批人反而可以被別的 admin 刪掉。
+
+    `verb` 只用於提示文案（「刪除」「停用」…），不參與判斷。
+    """
+    if row is None:
+        flash("用戶不存在。", "error")
+        return redirect(url_for("admin.index"))
+    if roles.is_creator(row):
+        flash(f"creator 帳戶受保護，不可{verb}。", "error")
+        return redirect(url_for("admin.index"))
+    if roles.is_admin(row) and not roles.is_creator(g.user):
+        flash(f"對方是管理員，只有創始者能{verb}管理員的帳戶。", "error")
+        return redirect(url_for("admin.index"))
+    return None
 
 
 @bp.route("/")
@@ -24,11 +74,13 @@ def index():
     conn = db.get_db()
     users_raw = db.list_users(conn)
     # 用**實際生效**的判斷覆蓋資料庫旗標，免得後台顯示與真實授權不符。
-    #  - is_admin：一律取 roles.is_admin()（白名單算出來的），users.is_admin 那一列
-    #    對授權永久無效，照它畫會騙人。
+    #  - is_admin：一律取 roles.is_admin()——2026-08-04 起＝creator ∪ env 白名單
+    #    ∪ 資料庫任命三源合流，照單一欄位畫都會騙人，必須取合流後的結果。
     #  - full_access：2026-08-03 起這一列真的有作用了，所以**不能**再照抄 is_admin
     #    （舊寫法 d["full_access"] = d["is_admin"] 會把管理員逐一授予的權限藏起來，
     #    後台就看不出到底授了誰）。取 has_restricted_access＝admin ∪ 逐一授權。
+    #  - is_env_admin / is_db_admin：任免按鈕要用——env 白名單的 admin 資格
+    #    「配置鎖定」，按鈕對其無效，模板須據此改渲染 badge 而非按鈕。
     users = []
     for u in users_raw:
         d = dict(u)
@@ -36,6 +88,8 @@ def index():
         d["is_admin"] = 1 if roles.is_admin(u) else 0
         d["full_access"] = 1 if roles.has_restricted_access(u) else 0
         d["is_creator"] = roles.is_creator(u)
+        d["is_env_admin"] = roles.is_env_admin(u)
+        d["is_db_admin"] = roles.is_db_admin(u)
         users.append(d)
     invites_raw = db.list_invites(conn)
     user_map = {u["id"]: u["username"] for u in users}
@@ -163,14 +217,10 @@ def delete_user(uid):
         return redirect(url_for("admin.index"))
     conn = db.get_db()
     row = db.get_user_by_id(conn, uid)
-    if row is None:
+    bad = _guard_target(row, "刪除")
+    if bad is not None:
         conn.close()
-        flash("用戶不存在。", "error")
-        return redirect(url_for("admin.index"))
-    if roles.is_creator(row):
-        conn.close()
-        flash("creator 帳戶受保護，不可刪除。", "error")
-        return redirect(url_for("admin.index"))
+        return bad
     username = row["username"]
     with conn:
         db.delete_user(conn, uid)
@@ -186,10 +236,10 @@ def toggle_active(uid):
         flash("不能停用自己的帳號。", "error")
         return redirect(url_for("admin.index"))
     conn = db.get_db()
-    if _is_creator_uid(conn, uid):
+    bad = _guard_target(db.get_user_by_id(conn, uid), "停用")
+    if bad is not None:
         conn.close()
-        flash("creator 帳戶受保護，不可停用。", "error")
-        return redirect(url_for("admin.index"))
+        return bad
     with conn:
         db.toggle_active(conn, uid)
     conn.close()
@@ -235,6 +285,52 @@ def toggle_access(uid):
     return redirect(url_for("admin.index"))
 
 
+@bp.route("/user/<int:uid>/toggle-admin", methods=["POST"])
+@creator_required
+def toggle_admin(uid):
+    """任免 admin（寫 users.is_admin）。全站唯一的該列寫入路徑，**僅 creator** 可按。
+
+    這是 2026-08-04 重新啓用 users.is_admin 的那條「單一受保護寫入路徑」——
+    完整安全論證（與 2026-08-01 匿名註冊寫權限位那個漏洞的逐條差別）見
+    app/roles.py 頂部同日一節，改本函式前先讀完那五條。
+
+    為什麼掛 @creator_required 而不是比照 toggle_access 掛 @admin_required：
+    full_access 只發內容鑰匙，admin 發的是後台鑰匙（用戶管理、密碼重置、群發），
+    若 admin 也能任免 admin，兩個 admin 即可互相授權、繞開 creator 擴權；
+    收在 creator 一人手裏，權責根保持單一。要放寬只需換掉本行裝飾器（單點），
+    但先過一遍 roles.py 頂部第②條的共謀鏈論證。
+
+    三類對象直接拒絕（前兩類走共用的 `_guard_target`，第三類是本路由特有）：
+      ① 不存在的 uid、以及 creator 自己——creator 是絕對保護，與
+        delete_user/toggle_active/reset_password 一脈相承：任何人（本路由裏即
+        creator 本人）都不能動 creator 的權限位，也防止 creator 誤把自己寫進
+        一個無意義的狀態。`_guard_target` 的第②條規則（目標是 admin 則只有
+        creator 能動）在這裏恒滿足——本路由已掛 @creator_required，操作者必是
+        creator；把降級一個現任 admin 這件事放行正是本路由的用途。
+      ② env 白名單（KOSA_ADMINS）命中者——其資格「配置鎖定」在服務器 env，
+        資料庫這一列對他無效；靜默翻列會造成「後台看着像收回了、實際還是 admin」
+        的假象，必須明着拒絕並告知去改 env。
+    """
+    conn = db.get_db()
+    row = db.get_user_by_id(conn, uid)
+    bad = _guard_target(row, "任免")
+    if bad is not None:
+        conn.close()
+        return bad
+    if roles.is_env_admin(row):
+        conn.close()
+        flash(f"用戶 {row['username']} 在 KOSA_ADMINS 配置白名單裏（配置鎖定），"
+              f"此開關對其無效；要除名請改服務器 kosa.env 並重啓。", "error")
+        return redirect(url_for("admin.index"))
+    with conn:
+        db.toggle_admin(conn, uid)
+    granted = not roles.is_db_admin(row)   # row 是改動前的快照
+    conn.close()
+    flash(f"已{'任命' if granted else '免去'}用戶 {row['username']} 的管理員身分"
+          f"（{'即時生效，含後台全部站務能力' if granted else '即時生效，其內容授權（full_access）不受影響'}）。", "info")
+    return redirect(url_for("admin.index"))
+
+
 @bp.route("/user/<int:uid>/reset-password", methods=["POST"])
 @admin_required
 def reset_password(uid):
@@ -244,13 +340,18 @@ def reset_password(uid):
         return redirect(url_for("admin.index"))
     conn = db.get_db()
     row = db.get_user_by_id(conn, uid)
-    if row is None:
+    # 改自己的密碼永遠允許——`_guard_target` 攔的是「動別人的帳號」，
+    # 而 creator／admin 給自己改密碼是自助行為，不是互相影響。這條特例本來
+    # 就在（原寫法是 `is_creator(row) and uid != g.user["id"]`），這裏只是把它
+    # 提前成一個明確的分支，好讓下面統一走共用守衛。
+    if uid != g.user["id"]:
+        bad = _guard_target(row, "重置密碼")
+        if bad is not None:
+            conn.close()
+            return bad
+    elif row is None:
         conn.close()
         flash("用戶不存在。", "error")
-        return redirect(url_for("admin.index"))
-    if roles.is_creator(row) and uid != g.user["id"]:
-        conn.close()
-        flash("creator 帳戶受保護，其他人不可重置其密碼。", "error")
         return redirect(url_for("admin.index"))
     with conn:
         db.set_password(conn, uid, hash_password(new_pw))
@@ -262,13 +363,33 @@ def reset_password(uid):
 @bp.route("/user/<int:uid>/update-profile", methods=["POST"])
 @admin_required
 def update_profile(uid):
-    """改 email／cohort。這兩個是純資料欄位，不涉及權限判定（is_admin/full_access
-    另有各自的專用寫入路徑），故沒有 creator 保護：任何 admin 都能改任何人（含 creator
-    自己）的這兩欄，改壞了也頂多是聯絡方式或班級標籤錯，不會動到誰能登進後台。
+    """改 email／cohort。
+
+    ⚠ 2026-08-04 第二輪：本路由**一併收進** admin 互不干涉的範圍（`_guard_target`）。
+
+    原本的註釋說這兩欄「是純資料欄位、不涉及權限判定」——**這句話是錯的**，
+    而且錯得不明顯，所以寫下來：`roles.is_admin()` 比對 KOSA_ADMINS 白名單時
+    認 username **或 email**。於是 email 根本不是純資料，它是一個身份串：
+
+      · 往上：把某人的 email 改成白名單裏的地址 → 對方當場變成 admin。
+        （這個方向上一輪已經堵了，見下面的白名單校驗。）
+      · 往下：某個 admin 的資格若來自白名單命中他的 **email**，那麼另一個 admin
+        只要把他的 email 改掉，就**靜默地把他降級了**——一條看起來只是在改
+        聯絡方式的路由，實際效果等同「停用對方的管理員身分」。
+
+    第二個方向正是創始者說的「在 admin 這一層上互相影響」，且比刪號更隱蔽
+    （後台列表上對方仍在，只是角色欄悄悄從管理員變成了 —）。所以標準與
+    刪號／改密碼一致：**目標是 admin 就只有 creator 能改**；改自己不受限
+    （自助行為）；目標是 student／worker 完全照舊。
     """
     conn = db.get_db()
     row = db.get_user_by_id(conn, uid)
-    if row is None:
+    if uid != g.user["id"]:
+        bad = _guard_target(row, "修改")
+        if bad is not None:
+            conn.close()
+            return bad
+    elif row is None:
         conn.close()
         flash("用戶不存在。", "error")
         return redirect(url_for("admin.index"))
@@ -279,6 +400,16 @@ def update_profile(uid):
     if email is not None and not valid_email(email):
         conn.close()
         flash("Email 格式不對。", "error")
+        return redirect(url_for("admin.index"))
+    # ⚠ 2026-08-04 安全體檢補的口子：roles.is_admin() 按 username **或 email** 比對
+    # KOSA_ADMINS 白名單，而 email 是本路由可寫的「純資料」欄——把任何用戶的 email
+    # 改成白名單裏的地址，等於當場把他變成 admin。任免 admin 是本輪剛決定只留給
+    # creator 的能力（見 toggle_admin），不能讓任何 admin 從這條「改資料」路徑繞回來。
+    # 對 creator 也一樣攔：這條路徑就不該碰得到 admin 資格，creator 要任免請走正門。
+    if email is not None and email.lower() in config.ADMIN_WHITELIST:
+        conn.close()
+        flash(f"Email {email} 在 KOSA_ADMINS 管理員白名單裏，改上去等於授予後台權限，"
+              f"已拒絕。任免管理員請用專門的任免按鈕。", "error")
         return redirect(url_for("admin.index"))
     if email is not None:
         existing = db.get_user_by_email(conn, email)
@@ -292,3 +423,61 @@ def update_profile(uid):
     conn.close()
     flash(f"用戶 {row['username']} 的資料已更新。", "info")
     return redirect(url_for("admin.index"))
+
+
+# ---- 收件匣（260804d S1）：匯流私密反饋（feedback）與公開板（contact_messages）----
+
+@bp.route("/inbox")
+@admin_required
+def inbox():
+    status = request.args.get("status", "open")
+    conn = db.get_db()
+    fb_rows = db.list_feedback(conn, status=status)
+    # 公開板沒有獨立的「按狀態篩選」查詢（量小，應用層濾）；status 欄位由
+    # migrate() 冪等 ALTER 補上，預設 'open'。
+    cm_rows = [r for r in db.list_contact_messages(conn)
+               if status == "all" or (r["status"] or "open") == status]
+    conn.close()
+    items = (
+        [{"kind": "feedback", "row": r} for r in fb_rows] +
+        [{"kind": "contact", "row": r} for r in cm_rows]
+    )
+    items.sort(key=lambda x: x["row"]["created_at"] if x["kind"] == "feedback" else x["row"]["created_at"], reverse=True)
+    return render_template("admin_inbox.html", items=items, status=status)
+
+
+@bp.route("/inbox/<int:fb_id>/status", methods=["POST"])
+@admin_required
+def inbox_status(fb_id):
+    new_status = request.form.get("status", "read")
+    source = request.form.get("source", "feedback")
+    conn = db.get_db()
+    with conn:
+        if source == "contact":
+            db.mark_contact_message_status(conn, fb_id, new_status)
+        else:
+            db.mark_feedback_status(conn, fb_id, new_status, g.user["id"])
+    conn.close()
+    return redirect(url_for("admin.inbox", status=request.args.get("status", "open")))
+
+
+@bp.route("/inbox/<int:fb_id>/reply", methods=["POST"])
+@admin_required
+def inbox_reply(fb_id):
+    """回覆橋（260804d §3.3）：寫一條既有站內信給原發件用戶，原反饋標 resolved。"""
+    body = (request.form.get("body") or "").strip()
+    conn = db.get_db()
+    fb = db.get_feedback(conn, fb_id)
+    if not fb or not fb["user_id"] or not body:
+        conn.close()
+        flash("回覆失敗：找不到原反饋或收件人已註銷帳號。", "error")
+        return redirect(url_for("admin.inbox"))
+    excerpt = (fb["body"] or "")[:80]
+    subject = f"Re: {excerpt}"
+    reply_body = f"> {excerpt}\n\n{body}"
+    with conn:
+        db.create_message(conn, fb["user_id"], subject, reply_body)
+        db.reply_feedback(conn, fb_id, g.user["id"], None)
+    conn.close()
+    flash("已回覆，對方會在站內信看到。", "info")
+    return redirect(url_for("admin.inbox"))

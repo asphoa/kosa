@@ -191,6 +191,22 @@ STRINGS = {
     "nav_drill":        {"zh": "詞形操練", "en": "Drill", "th": "ฝึกผันรูป"},
     "nav_admin":        {"zh": "管理", "en": "Admin", "th": "จัดการ"},
     "nav_reports":      {"zh": "內容狀態", "en": "Content status", "th": "สถานะเนื้อหา"},
+    "nav_inbox":        {"zh": "收件匣", "en": "Inbox", "th": "กล่องข้อความ"},
+
+    "inbox_title":            {"zh": "收件匣", "en": "Inbox", "th": "กล่องข้อความ"},
+    "inbox_status_open":      {"zh": "未處理", "en": "Open", "th": "ยังไม่จัดการ"},
+    "inbox_status_read":      {"zh": "已讀", "en": "Read", "th": "อ่านแล้ว"},
+    "inbox_status_resolved":  {"zh": "已解決", "en": "Resolved", "th": "แก้ไขแล้ว"},
+    "inbox_status_all":       {"zh": "全部", "en": "All", "th": "ทั้งหมด"},
+    "inbox_empty":            {"zh": "這個篩選條件下沒有項目。", "en": "Nothing under this filter.", "th": "ไม่มีรายการ"},
+    "inbox_src_feedback":     {"zh": "反饋", "en": "Feedback", "th": "ความคิดเห็น"},
+    "inbox_src_contact":      {"zh": "公開板", "en": "Public board", "th": "กระดานสาธารณะ"},
+    "inbox_mark_read":        {"zh": "標為已讀", "en": "Mark read", "th": "ทำเครื่องหมายว่าอ่านแล้ว"},
+    "inbox_mark_resolved":    {"zh": "標為已解決", "en": "Mark resolved", "th": "ทำเครื่องหมายว่าแก้ไขแล้ว"},
+    "inbox_reply":            {"zh": "回覆（會寫進對方的站內信）", "en": "Reply (goes to their inbox)", "th": "ตอบกลับ (ส่งเข้ากล่องข้อความ)"},
+    "inbox_reply_placeholder": {"zh": "回覆內容…", "en": "Your reply…", "th": "ข้อความตอบกลับ…"},
+    "inbox_send_reply":       {"zh": "送出回覆", "en": "Send reply", "th": "ส่งคำตอบ"},
+    "inbox_screenshot":       {"zh": "查看使用者當時的畫面（近似截圖）", "en": "View the user's screen at the time (approximate screenshot)", "th": "ดูภาพหน้าจอของผู้ใช้ ณ ขณะนั้น (โดยประมาณ)"},
 
     # ---- 導航分組標籤(260803 導航重構:26個平鋪連結收進幾個下拉群組)----
     "nav_grp_learn":    {"zh": "學習練習", "en": "Learn & Practice", "th": "เรียนและฝึกฝน"},
@@ -296,6 +312,13 @@ STRINGS = {
     "admin_th_actions":          {"zh": "操作", "en": "Actions", "th": "การดำเนินการ"},
     "admin_badge_me":            {"zh": "我", "en": "Me", "th": "ฉัน"},
     "admin_badge_admin":         {"zh": "管理員", "en": "Admin", "th": "ผู้ดูแลระบบ"},
+    "admin_badge_creator":       {"zh": "創始者", "en": "Creator", "th": "ผู้ก่อตั้ง"},
+    "admin_badge_env_admin":     {"zh": "配置鎖定", "en": "Config-locked", "th": "ล็อกโดยการตั้งค่า"},
+    "admin_env_admin_title":     {"zh": "此管理員由服務器 KOSA_ADMINS 白名單指定，後台按鈕改不了；要除名請改 kosa.env 並重啓。", "en": "This admin is designated by the server-side KOSA_ADMINS whitelist; the toggle here has no effect. To remove, edit kosa.env and restart.", "th": "ผู้ดูแลระบบรายนี้กำหนดโดยรายชื่อ KOSA_ADMINS ฝั่งเซิร์ฟเวอร์ ปุ่มในหน้านี้ไม่มีผล หากต้องการถอดถอนให้แก้ kosa.env แล้วรีสตาร์ต"},
+    "admin_btn_make_admin":      {"zh": "設為管理員", "en": "Make admin", "th": "ตั้งเป็นผู้ดูแลระบบ"},
+    "admin_btn_unmake_admin":    {"zh": "免去管理員", "en": "Remove admin", "th": "ถอดผู้ดูแลระบบ"},
+    "admin_confirm_make_admin":  {"zh": "確定任命「{name}」為管理員？他將立即獲得後台全部站務能力（用戶管理、密碼重置、邀請碼、群發訊息）。", "en": "Make “{name}” an admin? They will immediately gain full admin abilities (user management, password resets, invite codes, broadcasts).", "th": "ยืนยันตั้ง “{name}” เป็นผู้ดูแลระบบ? เขาจะได้สิทธิ์ผู้ดูแลระบบทั้งหมดทันที (จัดการผู้ใช้ รีเซ็ตรหัสผ่าน รหัสเชิญ ส่งข้อความ)"},
+    "admin_confirm_unmake_admin": {"zh": "確定免去「{name}」的管理員身分？其內容授權（如有）不受影響。", "en": "Remove “{name}” as admin? Their content grant (if any) is unaffected.", "th": "ยืนยันถอด “{name}” จากผู้ดูแลระบบ? สิทธิ์เนื้อหา (ถ้ามี) จะไม่ได้รับผลกระทบ"},
     "admin_badge_full":          {"zh": "完整", "en": "Full", "th": "เต็มรูปแบบ"},
     "admin_badge_restricted":    {"zh": "受限", "en": "Restricted", "th": "จำกัด"},
     "admin_badge_active":        {"zh": "正常", "en": "Active", "th": "ใช้งานได้"},
@@ -642,9 +665,14 @@ STRINGS = {
     "credits_pagetitle": {"zh": "引用與致謝", "en": "Cite & Credits", "th": "การอ้างอิงและกิตติกรรม"},
     "credits_h": {"zh": "引用與致謝", "en": "Citation & Credits", "th": "การอ้างอิงและกิตติกรรม"},
     "credits_intro": {
-        "zh": "本資源由 {a} 選編、數字化與翻譯，匯集公有領域梵語辭書、OCR 校理的文獻、開放語料與語法分析（DCS、Héritage、MITRA、CBETA、SuttaCentral 等），以及自製教學膠囊與合成音頻。下方 colophon 逐項列出每個第三方來源及其許可。",
-        "en": "This resource is compiled, digitised and translated by {a}, bringing together public-domain Sanskrit lexica, OCR-edited texts, open corpora and grammatical analysis (DCS, Héritage, MITRA, CBETA, SuttaCentral, etc.), and original teaching capsules and synthesised audio. The colophon below itemises every third-party source and its licence.",
-        "th": "ทรัพยากรนี้เรียบเรียง แปลงเป็นดิจิทัล และแปลโดย {a} รวบรวมพจนานุกรมสันสกฤตสาธารณสมบัติ ข้อความที่ปรับแก้ด้วย OCR คลังข้อความและการวิเคราะห์ไวยากรณ์แบบเปิด (DCS, Héritage, MITRA, CBETA, SuttaCentral ฯลฯ) รวมถึงแคปซูลการสอนและเสียงสังเคราะห์ที่จัดทำเอง โดยรายการด้านล่างระบุแหล่งที่มาภายนอกแต่ละรายการพร้อมสัญญาอนุญาต"},
+        # 260804 修：原本這句把「MITRA」列進語法分析來源，但 MITRA（gemma-2-mitra）
+        # 只做梵→英翻譯，完全沒有語法分析能力；真正做語法分析的是 ByT5
+        # （dharmamitra/byt5-sanskrit-analyzers）。兩者同屬上游 Dharmamitra 研究
+        # 專案（UC Berkeley BALab），這正是混淆的來源——站方文案不該延續這個混淆，
+        # MITRA 移去下面翻譯那句，語法分析這句改列 ByT5。
+        "zh": "本資源由 {a} 選編、數字化與翻譯，匯集公有領域梵語辭書、OCR 校理的文獻、開放語料與語法分析（DCS、Héritage、ByT5、CBETA、SuttaCentral 等），輔以 MITRA 機器翻譯、以及自製教學膠囊與合成音頻。下方 colophon 逐項列出每個第三方來源及其許可。",
+        "en": "This resource is compiled, digitised and translated by {a}, bringing together public-domain Sanskrit lexica, OCR-edited texts, open corpora and grammatical analysis (DCS, Héritage, ByT5, CBETA, SuttaCentral, etc.), MITRA machine translation, and original teaching capsules and synthesised audio. The colophon below itemises every third-party source and its licence.",
+        "th": "ทรัพยากรนี้เรียบเรียง แปลงเป็นดิจิทัล และแปลโดย {a} รวบรวมพจนานุกรมสันสกฤตสาธารณสมบัติ ข้อความที่ปรับแก้ด้วย OCR คลังข้อความและการวิเคราะห์ไวยากรณ์แบบเปิด (DCS, Héritage, ByT5, CBETA, SuttaCentral ฯลฯ) ร่วมกับการแปลด้วยเครื่อง MITRA และแคปซูลการสอนและเสียงสังเคราะห์ที่จัดทำเอง โดยรายการด้านล่างระบุแหล่งที่มาภายนอกแต่ละรายการพร้อมสัญญาอนุญาต"},
     "credits_cite_h": {"zh": "如何引用本資源", "en": "How to cite this resource", "th": "วิธีอ้างอิงทรัพยากรนี้"},
     "credits_cite_note": {
         "zh": "若您在研究或教學中使用了本站，敬請按下列格式引用：",

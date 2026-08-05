@@ -1,3 +1,40 @@
+/* ── CSRF token 自動附加（2026-08-04 加）──────────────────────────────
+ * 與 static/js/csrf.js 同一段邏輯，內置在此是因為本檔被靜態頁直接引用、
+ * 那些頁不經 Jinja 模板（base.html 那一行 <script src> 蓋不到它們），而
+ * learn 板塊約 140 個靜態頁共用本檔，逐頁加 script 標籤既不現實也會被
+ * 下次構建覆蓋。服務端校驗邏輯與完整論證見 app/csrf.py。
+ * ⚠ 若本檔是構建產物、被重新生成，記得把這一段帶上——掉了的話該頁所有
+ *   寫入型 fetch 會收到 400（fail closed，不會靜默失去防護）。
+ * ────────────────────────────────────────────────────────────────── */
+(function () {
+  if (typeof window === 'undefined' || !window.fetch || window.__csrfPatched) return;
+  window.__csrfPatched = true;
+  var SAFE = { GET: 1, HEAD: 1, OPTIONS: 1, TRACE: 1 };
+  function token() {
+    var m = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]*)/);
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+  function sameOrigin(url) {
+    try { return new URL(url, window.location.href).origin === window.location.origin; }
+    catch (e) { return false; }
+  }
+  var origFetch = window.fetch;
+  window.fetch = function (input, init) {
+    init = init || {};
+    var url = (typeof input === 'string') ? input : (input && input.url) || '';
+    var method = (init.method || (input && input.method) || 'GET').toUpperCase();
+    if (!SAFE[method] && sameOrigin(url)) {
+      var tok = token();
+      if (tok) {
+        var h = new Headers(init.headers || (input && input.headers) || {});
+        if (!h.has('X-CSRF-Token')) h.set('X-CSRF-Token', tok);
+        init = Object.assign({}, init, { headers: h });
+      }
+    }
+    return origFetch.call(this, input, init);
+  };
+})();
+
 /* srs-core.js — 生詞本 / FSRS 復習 / 服務器同步 / .apkg 導出 的共享模塊。
    依賴（按需）：ts-fsrs.umd.js（僅評分排期時）、sql-wasm.js + jszip + FileSaver（僅導出時）。
    存儲：localStorage（匿名單機）+ /api/srs 全量 blob 同步（登錄用戶，最後寫入勝 + 逐項合併）。 */
@@ -355,7 +392,7 @@
     var brand = document.createElement('a');
     brand.href = '/dashboard';
     brand.className = 'snv-brand';
-    brand.innerHTML = '<span class="snv-logo">Sanskrit Corpus</span><span class="snv-sub">वाणी · 梵典語料庫</span>';
+    brand.innerHTML = '<span class="snv-logo">Kosa</span><span class="snv-sub">वाणी · 梵典語料庫</span>';
     bar.appendChild(brand);
     bar.appendChild(lb);
     var nav = document.createElement('nav');

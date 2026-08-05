@@ -9,6 +9,7 @@
       {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
     {% endwith %}
     <form method="post">
+      {{ csrf_field() }}
       <div class="field">
         <label for="username">{{ t('f_username') }}</label>
         <input id="username" name="username" autocomplete="username" autofocus required>

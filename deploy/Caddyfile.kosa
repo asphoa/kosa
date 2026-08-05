@@ -5,10 +5,14 @@ kosa.asphodelus.me {
     encode zstd gzip
 
     # 根路徑：Caddy 直接服務 om 藝術落地頁（不經 Flask）
+    # 260804：加 Cache-Control——之前完全沒設，瀏覽器/爬蟲會憑經驗法則長期快取這個
+    # URL 不重新驗證，改名後有些訪客/link unfurler 一直吃到改名前「Sanskrit Corpus」
+    # 的舊快取版本。
     @omhome path /
     handle @omhome {
         root * /var/www/kosa-homepage
         rewrite * /index.html
+        header Cache-Control "no-cache, must-revalidate"
         file_server
     }
 

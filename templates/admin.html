@@ -18,6 +18,7 @@
     <h2>{{ t('vis_h') }} <span class="meta">{{ sections|length }} {{ t('admin_vis_unit') }}</span></h2>
     <p class="meta" style="margin:.2rem 0 .8rem">{{ t('vis_lede') }}</p>
     <form method="post" action="{{ url_for('admin.save_visibility') }}">
+      {{ csrf_field() }}
       <table class="admin-table">
         <thead>
           <tr><th>{{ t('vis_section') }}</th><th>{{ t('vis_who') }}</th></tr>
@@ -43,6 +44,7 @@
     <h2>{{ t('admin_msg_h') }}</h2>
     <p class="meta" style="margin:.2rem 0 .8rem">{{ t('admin_msg_lede') }}</p>
     <form method="post" action="{{ url_for('admin.new_message') }}" class="admin-msg-form">
+      {{ csrf_field() }}
       <div class="admin-msg-target">
         <label><input type="radio" name="target" value="user" checked class="msg-target-radio" data-show="msg-field-user"> {{ t('admin_msg_target_user') }}</label>
         <label><input type="radio" name="target" value="cohort" class="msg-target-radio" data-show="msg-field-cohort"> {{ t('admin_msg_target_cohort') }}</label>
@@ -112,7 +114,11 @@
           </td>
           <td class="muted">{{ u.email or '—' }}</td>
           <td>
-            {% if u.is_admin %}<span class="badge final">{{ t('admin_badge_admin') }}</span>{% else %}<span class="muted">—</span>{% endif %}
+            {# 角色欄三態：創始者 / 管理員（env 白名單者加「配置鎖定」，表明後台按鈕
+               改不了他——資格寫在服務器 kosa.env 裏）/ 一般用戶 #}
+            {% if u.is_creator %}<span class="badge final">{{ t('admin_badge_creator') }}</span>
+            {% elif u.is_admin %}<span class="badge final">{{ t('admin_badge_admin') }}</span>{% if u.is_env_admin %} <span class="badge review" title="{{ t('admin_env_admin_title') }}">{{ t('admin_badge_env_admin') }}</span>{% endif %}
+            {% else %}<span class="muted">—</span>{% endif %}
           </td>
           <td>
             {% if u.is_admin or u.full_access %}<span class="badge final">{{ t('admin_badge_full') }}</span>
@@ -125,21 +131,44 @@
           </td>
           <td class="muted">{{ u.created_at[:10] }}</td>
           <td class="action-cell">
-            {% if u.id != current_uid %}
+            {# 帳號管理類操作（停用／改資料／改密碼／刪除）對「另一個管理員」只有
+               creator 能做——admin 這一層之間互不干涉，論證見 views_admin.py 頂部。
+               `can_manage` 把這條規則在模板裏算一次，供下面四處共用：真正的守衛是
+               路由端的 `_guard_target()`，這裏只是不渲染一顆按下去必被拒的按鈕。
+               自己那一行不受此限（自助改密碼／改資料仍可用）。 #}
+            {% set can_manage = is_creator or not u.is_admin or u.id == current_uid %}
+            {% if u.id != current_uid and can_manage %}
             <form method="post" action="{{ url_for('admin.toggle_active', uid=u.id) }}" class="inline-form">
+              {{ csrf_field() }}
               <button type="submit" class="btn-xs">{{ t('admin_btn_enable') if not u.is_active else t('admin_btn_disable') }}</button>
             </form>
             {% endif %}
 
             {% if not u.is_admin %}
             <form method="post" action="{{ url_for('admin.toggle_access', uid=u.id) }}" class="inline-form">
+              {{ csrf_field() }}
               <button type="submit" class="btn-xs">{{ t('admin_btn_set_restricted') if u.full_access else t('admin_btn_set_full') }}</button>
             </form>
             {% endif %}
 
+            {# 任免 admin：只有 creator 看得到這顆按鈕（is_creator＝當前登入者是
+               creator；路由端 @creator_required 才是真守衛，這裏只是不給 admin
+               看一顆點了必 404 的按鈕）。creator 自己與 env 白名單 admin 不渲染
+               按鈕——前者絕對保護、後者「配置鎖定」（角色欄的 badge 已說明），
+               渲染一顆點了沒用的按鈕只會誤導。高權限操作，帶確認對話框。 #}
+            {% if is_creator and not u.is_creator and not u.is_env_admin %}
+            <form method="post" action="{{ url_for('admin.toggle_admin', uid=u.id) }}" class="inline-form"
+                  onsubmit="return confirm('{{ (t('admin_confirm_unmake_admin') if u.is_db_admin else t('admin_confirm_make_admin')).replace('{name}', u.username) }}')">
+              {{ csrf_field() }}
+              <button type="submit" class="btn-xs danger">{{ t('admin_btn_unmake_admin') if u.is_db_admin else t('admin_btn_make_admin') }}</button>
+            </form>
+            {% endif %}
+
+            {% if can_manage %}
             <details class="pw-details">
               <summary class="btn-xs">{{ t('admin_btn_edit_profile') }}</summary>
               <form method="post" action="{{ url_for('admin.update_profile', uid=u.id) }}" class="pw-form">
+                {{ csrf_field() }}
                 <input type="email" name="email" value="{{ u.email or '' }}" placeholder="{{ t('admin_email_placeholder') }}">
                 <input type="text" name="cohort" value="{{ u.cohort or '' }}" placeholder="{{ t('admin_cohort_placeholder') }}">
                 <button type="submit" class="btn-xs">{{ t('admin_btn_confirm') }}</button>
@@ -149,14 +178,17 @@
             <details class="pw-details">
               <summary class="btn-xs">{{ t('admin_btn_change_pw') }}</summary>
               <form method="post" action="{{ url_for('admin.reset_password', uid=u.id) }}" class="pw-form">
+                {{ csrf_field() }}
                 <input type="password" name="new_password" placeholder="{{ t('admin_pw_placeholder') }}" required minlength="8">
                 <button type="submit" class="btn-xs danger">{{ t('admin_btn_confirm') }}</button>
               </form>
             </details>
+            {% endif %}
 
-            {% if u.id != current_uid %}
+            {% if u.id != current_uid and can_manage %}
             <form method="post" action="{{ url_for('admin.delete_user', uid=u.id) }}" class="inline-form"
                   onsubmit="return confirm('{{ t('admin_confirm_delete_user').replace('{name}', u.username) }}')">
+              {{ csrf_field() }}
               <button type="submit" class="btn-xs danger">{{ t('admin_btn_delete') }}</button>
             </form>
             {% endif %}
@@ -172,6 +204,7 @@
     <h2>{{ t('admin_invites_h') }} <span class="meta">{{ invites|length }} {{ t('admin_unit_codes') }}</span></h2>
 
     <form method="post" action="{{ url_for('admin.new_invite') }}" class="invite-gen">
+      {{ csrf_field() }}
       <label>{{ t('admin_generate') }}
         <input type="number" name="count" value="1" min="1" max="20" class="count-input">
         {{ t('admin_unit_codes') }}
@@ -209,6 +242,7 @@
             {% if not inv.uses %}
             <form method="post" action="{{ url_for('admin.revoke_invite', code=inv.code) }}" class="inline-form"
                   onsubmit="return confirm('{{ t('admin_confirm_revoke_invite').replace('{code}', inv.code) }}')">
+              {{ csrf_field() }}
               <button type="submit" class="btn-xs danger">{{ t('admin_btn_revoke') }}</button>
             </form>
             {% endif %}

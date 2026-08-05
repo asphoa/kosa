@@ -78,10 +78,28 @@
     <div id="focus" style="margin:.1rem 0 .8rem;font-size:.85rem;color:var(--muted)"></div>
     <div id="area"></div>
   </div>
+  <!-- 260804 補：動詞詞形生成（Vidyut prakriya）——本頁原本只有名詞變格的
+       FSRS 卡片操練，沒有任何動詞內容。完整的動詞 SRS 操練是另一個獨立量級的
+       功能（要新的卡片結構、新的作答判分邏輯），這裡先做一個獨立的查詢小工具：
+       給詞根＋想要的時態/人稱/數/態，生成表面形——不進 FSRS 卡池，純查詢。 -->
+  <div id="vgenBox" style="display:none;margin-top:2rem;padding-top:1.4rem;border-top:1px solid var(--line)">
+    <h2 id="vgenH" style="font-family:var(--iast);font-size:1.05rem;margin:0 0 .3rem"></h2>
+    <p id="vgenSub" style="font-size:.8rem;color:var(--muted);margin:0 0 .8rem"></p>
+    <div class="selrow">
+      <input type="text" id="vgenRoot" placeholder="gam / BU / kf…" style="max-width:9rem;font-size:1.1rem">
+      <select id="vgenLakara"></select>
+      <select id="vgenPurusha"></select>
+      <select id="vgenVacana"></select>
+      <select id="vgenPrayoga"></select>
+      <button type="button" class="btn" id="vgenBtn"></button>
+    </div>
+    <div id="vgenResult" style="text-align:center;margin-top:.9rem"></div>
+  </div>
 </main>
 <footer id="foot"></footer>
 <script src="lib/ts-fsrs.umd.js"></script>
 <script src="srs-core.js"></script>
+<script src="/static/js/feedback.js"></script>
 <script>
 const DATA_URL='drill/gita_a_stems.json';
 let ui = (window.SRS && SRS.langCookie()) || 'zh';
@@ -131,7 +149,14 @@ const T={
   pickHint:{zh:'選格、數、性',en:'pick case, number, gender',th:'เลือก'},
   foot:{zh:'規則生成＋校驗：Heritage 變格表 · 排程 FSRS（ts-fsrs, MIT）· 例句取自薄伽梵歌（連音前形）',
         en:'Forms generated & checked by the Heritage declension tables · scheduling FSRS (ts-fsrs, MIT) · examples from the Bhagavadgītā (pre-sandhi forms)',
-        th:'รูปจากตาราง Heritage · FSRS · ตัวอย่างจากภควัทคีตา'}};
+        th:'รูปจากตาราง Heritage · FSRS · ตัวอย่างจากภควัทคีตา'},
+  vgenH:{zh:'動詞詞形生成（Vidyut）',en:'Verb-form generator (Vidyut)',th:'สร้างรูปกริยา (Vidyut)'},
+  vgenSub:{zh:'給詞根＋想要的時態/人稱/數/態，規則生成表面形——查詢用途，不進上面的複習卡池',
+           en:'Give a root plus the tense/person/number/voice you want, and it generates the surface form(s) — a lookup tool, separate from the review cards above',
+           th:'ใส่รากศัพท์และกาล/บุรุษ/พจน์/วาจกที่ต้องการ เพื่อสร้างรูปคำ — เครื่องมือค้นหา ไม่เข้าชุดทบทวนด้านบน'},
+  vgenBtn:{zh:'生成',en:'Generate',th:'สร้าง'},
+  vgenErr:{zh:'找不到這個詞根，或參數組合無解——換一個試試',en:'Root not found, or no valid form for this combination — try another',th:'ไม่พบรากศัพท์ หรือไม่มีรูปที่ถูกต้อง'},
+  vgenLoading:{zh:'生成中…',en:'Generating…',th:'กำลังสร้าง…'}};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
 /* ---- 狀態 ---- */
@@ -162,7 +187,14 @@ function schedulePush(){clearTimeout(_pt);_pt=setTimeout(push,4000);}
 function pull(){
   return fetch('/api/drill/progress',{headers:{Accept:'application/json'}})
     .then(r=>{if(r.status===401){authed=false;return null;}if(!r.ok)throw 0;return r.json();})
-    .then(d=>{authed=true;if(d&&d.data)merge(d.data);syncState='synced';})
+    .then(d=>{
+      // 260804 修:401 時上面已把 authed 設 false、d 是 null——這裡曾不分青紅皂白
+      // 又把 authed 蓋回 true,導致 boot() 誤判未登入訪客為已登入,略過登入牆直接
+      // 開放操練,而每題送 /api/drill/grade 又因未登入回 401,被 gradeProd/gradeRecog
+      // 一律當成「答錯」——訪客答對也被判錯,且毫無提示是權限問題。
+      if(d===null)return;
+      authed=true;if(d&&d.data)merge(d.data);syncState='synced';
+    })
     .catch(()=>{syncState='local';});
 }
 function push(){
@@ -288,6 +320,9 @@ function gradeProd(){
   fetch('/api/drill/grade',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({mode:'production',stem:cur.stem,gender:cur.gender,case:cur.case,number:cur.number,answer:ans})})
     .then(r=>r.json()).then(d=>{
+      // 260804:session 中途過期等邊界情況的第二道防線——d.auth===false 不是答錯,
+      // 是沒登入,不能混進「錯誤」評分（會誤導、也會把假評分寫進 FSRS 排程）。
+      if(d.auth===false){authed=false;showGate();return;}
       if(!d.ok){finish(`<div class="fb bad">${esc(T.wrong[ui])}</div>`,1);return;}
       if(d.verdict==='exact')finish(`<div class="fb ok">${esc(T.correct[ui])} <span class="cf">${esc(d.correct_form)}</span></div>`,3);
       else if(d.verdict==='diacritic')finish(`<div class="fb warn">${esc(T.diac[ui])}<br>${esc(T.answerIs[ui])}<span class="cf">${esc(d.correct_form)}</span></div>`,2);
@@ -301,6 +336,7 @@ function gradeRecog(){
   fetch('/api/drill/grade',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({mode:'recognition',form:cur.form,selected:sel})})
     .then(r=>r.json()).then(d=>{
+      if(d.auth===false){authed=false;showGate();return;}
       if(!d.ok){finish(`<div class="fb bad">⚠</div>`,1);return;}
       const anaTxt=(d.analyses||[]).map(a=>a.type==='noun'
         ?`${lc(a.case)}·${ln(a.number)}·${lg(a.gender)} (${esc(a.lemma)})`
@@ -326,6 +362,9 @@ function applyUI(){
   ms[0].classList.toggle('on',mode==='recognition');ms[1].classList.toggle('on',mode==='production');
   document.getElementById('foot').textContent=T.foot[ui];
   document.getElementById('syncst').textContent=authed?T.syncOn[ui]:'';
+  document.getElementById('vgenH').textContent=T.vgenH[ui];
+  document.getElementById('vgenSub').textContent=T.vgenSub[ui];
+  document.getElementById('vgenBtn').textContent=T.vgenBtn[ui];
 }
 document.getElementById('uiSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.u);});
 document.getElementById('modeSeg').addEventListener('click',e=>{
@@ -343,6 +382,42 @@ function showFocus(label){
   const f=document.getElementById('focus');if(!f)return;
   f.innerHTML=label?`${esc(T.focusOne[ui])}：<b style="font-family:var(--iast);color:var(--ink)">${esc(label)}</b> · <a href="drill.html" style="color:var(--accent);text-decoration:none">${esc(T.allSet[ui])}</a>`:'';
 }
+/* ---- 動詞詞形生成（Vidyut prakriya，獨立查詢工具，不進 FSRS 卡池） ---- */
+const VGEN_LAKARA=[['Lat','laṭ (present)'],['Lit','liṭ (perfect)'],['Lut','luṭ (periphrastic fut.)'],
+  ['Lrt','lṛṭ (simple future)'],['Lot','loṭ (imperative)'],['Lan','laṅ (imperfect)'],
+  ['VidhiLin','vidhi-liṅ (optative)'],['AshirLin','āśīr-liṅ (benedictive)'],
+  ['Lun','luṅ (aorist)'],['Lrn','lṛṅ (conditional)']];
+const VGEN_PURUSHA=[['Prathama','prathama (3rd)'],['Madhyama','madhyama (2nd)'],['Uttama','uttama (1st)']];
+const VGEN_VACANA=[['Eka','eka (sg.)'],['Dvi','dvi (du.)'],['Bahu','bahu (pl.)']];
+const VGEN_PRAYOGA=[['Kartari','kartari (active)'],['Karmani','karmaṇi (passive)']];
+function vgenFillSelects(){
+  const fill=(id,opts)=>{document.getElementById(id).innerHTML=opts.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');};
+  fill('vgenLakara',VGEN_LAKARA);fill('vgenPurusha',VGEN_PURUSHA);fill('vgenVacana',VGEN_VACANA);fill('vgenPrayoga',VGEN_PRAYOGA);
+}
+async function vgenRun(){
+  const root=document.getElementById('vgenRoot').value.trim();
+  const out=document.getElementById('vgenResult');
+  if(!root){return;}
+  const btn=document.getElementById('vgenBtn');
+  btn.disabled=true;out.innerHTML=`<span style="color:var(--muted)">${esc(T.vgenLoading[ui])}</span>`;
+  const q=new URLSearchParams({root,
+    lakara:document.getElementById('vgenLakara').value,
+    purusha:document.getElementById('vgenPurusha').value,
+    vacana:document.getElementById('vgenVacana').value,
+    prayoga:document.getElementById('vgenPrayoga').value});
+  try{
+    const r=await fetch('/api/vidyut/generate?'+q.toString(),{headers:{Accept:'application/json'}});
+    const d=await r.json();
+    if(!r.ok||d.error||!(d.forms||[]).length){
+      out.innerHTML=`<span style="color:var(--hi)">${esc(d.error||T.vgenErr[ui])}</span>`;
+    }else{
+      out.innerHTML=d.forms.map(f=>`<span style="font-family:var(--iast);font-size:1.3rem;margin:0 .5rem;color:var(--ink)">${esc(f)}</span>`).join('');
+    }
+  }catch(e){out.innerHTML=`<span style="color:var(--hi)">${esc(T.vgenErr[ui])}</span>`;}
+  btn.disabled=false;
+}
+document.getElementById('vgenBtn').addEventListener('click',vgenRun);
+document.getElementById('vgenRoot').addEventListener('keydown',e=>{if(e.key==='Enter')vgenRun();});
 function loadLemma(lemma,gender){
   fetch('/api/drill/paradigm?stem='+encodeURIComponent(lemma)+'&gender='+encodeURIComponent(gender),
     {headers:{Accept:'application/json'}})
@@ -355,6 +430,8 @@ function loadLemma(lemma,gender){
 function start(){
   document.getElementById('gate').style.display='none';
   document.getElementById('app').style.display='';
+  vgenFillSelects();
+  document.getElementById('vgenBox').style.display='';
   const params=new URLSearchParams(location.search);
   const lemma=params.get('lemma');
   if(lemma){loadLemma(lemma,params.get('gender')||'Mas');return;}

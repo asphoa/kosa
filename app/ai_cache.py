@@ -31,8 +31,16 @@ import sqlite3
 import time
 from pathlib import Path
 
+from . import config
+
 _APP_ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = _APP_ROOT / "data"
+# 用 config.DB_PATH.parent（同 db.py 的寫法），不用 _APP_ROOT/"data"：
+# 生產環境 app/ 目錄整個唯讀（systemd ProtectSystem=strict，只開放
+# ReadWritePaths=/opt/kosa/appdata），寫死 app/data 會在 sqlite3.connect()
+# 時炸 "unable to open database file"（260804 發現：/ai-demo 三個端點全部
+# 500，這裡就是根因——與同日的 corpus→kosa 改名無關，是 260803 這個
+# 功能剛加時就沒套用 db.py 已經踩過的這個坑）。
+DATA_DIR = config.DB_PATH.parent
 DB_PATH = DATA_DIR / "ai_cache.db"
 READER_DIR = _APP_ROOT / "static" / "reader"
 AUDIO_DIR = READER_DIR / "audio_cache"

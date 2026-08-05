@@ -109,6 +109,7 @@
 </main>
 <footer id="foot"></footer>
 <script src="srs-core.js"></script>
+<script src="/static/js/feedback.js"></script>
 <script>
 let CAT = [], LABELS = {}, ORDER = [], ui = SRS.langCookie() || 'zh';
 function setLang(l){ui=l;SRS.langCookie(l);applyUI();}
@@ -171,7 +172,10 @@ function sentLabel(c){
   return s;
 }
 
-const FEATCAP={Nala:{audio:1,tr:1},'Bhagavadgītā':{audio:1,tr:1},'Mūlamadhyamakārikāḥ':{audio:1,tr:1}};
+// 260804:Mūlamadhyamakārikāḥ 拿掉 audio 徽章——沒真的建過音頻 manifest
+// （static/reader/audio/Mūlamadhyamakārikāḥmanifest.json 線上是 404，
+// 之前是手寫死的徽章跟實際檔案脫節；日後真的建了音頻再加回來）。
+const FEATCAP={Nala:{audio:1,tr:1},'Bhagavadgītā':{audio:1,tr:1},'Mūlamadhyamakārikāḥ':{tr:1}};
 function renderBeginner(){
   const items=CAT.filter(c=>c.feat);
   if(!items.length){beginnerSec.innerHTML='';return;}

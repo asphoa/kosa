@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Sanskrit Reader</title>
+<title>Kosa Reader</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Serif+Thai:wght@400;600&family=Noto+Sans:wght@400;600&family=Noto+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
@@ -61,7 +61,8 @@
   .v.anchor-hl{background:color-mix(in srgb,var(--hi) 12%,transparent);border-left:3px solid var(--hi);padding-left:.6rem;border-radius:4px}
   .vhead{display:flex;gap:.8rem;cursor:pointer}
   .vhead:hover .txt{color:var(--accent)}
-  .vhead .ref{flex:0 0 3em;color:var(--muted);font-size:.72rem;font-variant-numeric:tabular-nums;padding-top:.35em}
+  .vhead .ref{flex:0 0 3em;color:var(--muted);font-size:.72rem;font-variant-numeric:tabular-nums;padding-top:.35em;position:relative}
+  .vhead .ref .refdot{display:inline-block;width:4px;height:4px;border-radius:50%;background:#3C3489;margin-left:.25em;vertical-align:middle}
   .vhead .txt{flex:1}
   /* 朗讀播放按鈕（有 audio manifest 才渲染） */
   .vhead .play{flex:0 0 auto;background:var(--panel);border:1px solid var(--line);border-radius:99px;
@@ -81,39 +82,59 @@
   .vhead .aibtn.on{background:var(--hi);color:#fff;border-color:var(--hi)}
   .vhead .aibtn.loading{opacity:.55;cursor:wait;animation:aispin 1.1s linear infinite}
   @keyframes aispin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
-  .airesult{margin:.4rem 0 .3rem 3.6em;padding:.45rem .7rem;background:var(--panel);border:1px solid var(--line);
-       border-radius:8px;font-size:.92rem;font-family:var(--read);font-style:italic;color:#3a3530;line-height:1.5}
+  /* 260804：兩種翻譯框（AI · MITRA / 人工既有英譯）改用各自淡色底＋圓角框，
+     跟彼此、跟頁面底色三者都拉開視覺區隔（用戶原話「加個底色互相區別」）。
+     色調沿用各自既有的徽章色系，不是新配色：AI 用紫（.ailab 本來就是 #3C3489/
+     #EEEDFE），人工翻譯用既有的 --gold/--goldbg（實際是深青綠，命名沿用舊代碼，
+     未改名以免牽動其他引用處）。
+
+     260804 晚間再補：用戶明確要求 MITRA／Gemini／Vāgdhenu 三個引擎不能共用同一種
+     底色——之前 .airesult 是單一紫色套用到所有 kind（tr/trdirect/tts），現在
+     按 kind 分色，讓用戶一眼就能分辨「這段是哪個引擎生成的」，不用讀 .ailab
+     文字才知道。三色原則：Gemini 保留原本就用的紫（今晚一開始就是拿紫色/星芒
+     圖標當 Gemini 的識別色，語言最多、通用型 AI 助理，紫色本來就常用來表示
+     「通用智慧」）；MITRA 換成藍色系（梵→英專用引擎，藍色是最不會跟站上其他
+     既有色系撞色的選擇——人工翻譯用青綠 --gold、錯誤用紅 --hi、AI通用用紫，
+     藍色是唯一還沒被佔用、辨識度又夠高的色相）；Vāgdhenu 換成暖琥珀色（誦讀
+     朗讀引擎，琥珀/橙棕色調呼應「聲音、誦讀」的溫暖聯想，也跟站台本身的暖色
+     基調 --bg #faf7f0 更協調，不會像藍或紫那樣顯得突兀冷調）。*/
+  .airesult{margin:.4rem 0 .3rem 3.6em;padding:.55rem .75rem;background:#F6F5FD;border:1px solid #E0DEF7;
+       border-left:3px solid #3C3489;border-radius:10px;font-size:.92rem;font-family:var(--read);font-style:italic;color:#3a3530;line-height:1.5}
   .airesult.err{color:var(--hi);font-family:var(--sans);font-size:.8rem;font-style:normal}
   .airesult .ailab{display:inline-block;font-size:.62rem;font-family:var(--sans);font-style:normal;
        color:#3C3489;background:#EEEDFE;border-radius:99px;padding:.08rem .55rem;margin-right:.5em;vertical-align:.12em}
+  /* MITRA：藍色系。trdirect（Gemini 直譯）保持基底紫色不覆蓋。 */
+  .airesult.tr{background:#EEF3FA;border-color:#D3E1F3;border-left-color:#2B5A8C}
+  .airesult.tr .ailab{color:#2B5A8C;background:#DEEAF7}
+  /* Vāgdhenu：暖琥珀色系。 */
+  .airesult.tts{background:#FBF1E4;border-color:#F0DDBC;border-left-color:#9C6B1F}
+  .airesult.tts .ailab{color:#9C6B1F;background:#F5E6C8}
+  /* MITRA 框內嵌的 Gemini 再譯結果（.ai-tr-gem-res）：即使巢狀在藍框裡，仍用紫色
+     文字標示「這一段其實是 Gemini 生成的」，避免用戶誤以為整段都是 MITRA 輸出。 */
+  .ai-tr-gem-res{color:#3C3489}
   .airesult .aicache{font-size:.72rem;opacity:.5;margin-left:.35em;vertical-align:.05em}
-  .airesult .ai-regen{float:right;background:none;border:none;cursor:pointer;font-size:.72rem;
+  .airesult .ai-regen,.airesult .ai-trd-regen{float:right;background:none;border:none;cursor:pointer;font-size:.72rem;
        font-family:var(--sans);opacity:.3;padding:0 .15em;line-height:1.5;transition:opacity .12s ease}
-  .airesult .ai-regen:hover{opacity:1}
-  .airesult .ai-regen.loading{opacity:.7;cursor:wait;animation:aispin 1.1s linear infinite;display:inline-block}
-  /* Typhoon 英→泰第二段翻譯按鈕（MITRA 結果框內）——沿用 ai-regen 的小按鈕樣式 */
-  .airesult .ai-tr-th{float:right;background:none;border:none;cursor:pointer;font-size:.85rem;
-       font-family:var(--sans);opacity:.45;padding:0 .3em;line-height:1.5;transition:opacity .12s ease}
-  .airesult .ai-tr-th:hover{opacity:1}
-  .airesult .ai-tr-th.loading{opacity:.7;cursor:wait;animation:aispin 1.1s linear infinite;display:inline-block}
-  .ai-tr-th-res{display:block;clear:both;margin-top:.3rem;padding-top:.3rem;border-top:1px dashed var(--line);
-       font-family:var(--thai);font-size:1rem;font-style:normal;color:#555;line-height:1.6;white-space:pre-wrap}
+  .airesult .ai-regen:hover,.airesult .ai-trd-regen:hover{opacity:1}
+  .airesult .ai-regen.loading,.airesult .ai-trd-regen.loading{opacity:.7;cursor:wait;animation:aispin 1.1s linear infinite;display:inline-block}
   .txt.d{font-family:var(--deva);font-size:1.45rem;line-height:2.05}
   .txt.t{font-family:var(--iast-txt);font-size:1.12rem;line-height:1.85}
   .txt.h{font-family:var(--thai);font-size:1.35rem;line-height:2}
   mark{background:#ffe08a;border-radius:3px;padding:0 1px}
   .ana{margin:.5rem 0 .3rem 3em;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.55rem .7rem;font-size:.86rem}
-  /* 書本自帶英譯（預先譯好，非 AI 即時生成）——用金/綠色徽章與 AI 紫色徽章區隔 */
-  .tr{font-family:var(--read);font-size:1.03rem;font-style:italic;color:#2b2722;margin-bottom:.45rem;padding-bottom:.45rem;
-      border-bottom:1px solid var(--line);border-left:3px solid var(--gold);padding-left:.55em}
+  /* 書本自帶英譯（預先譯好，非 AI 即時生成）——淡青綠底跟上面 AI 紫底區隔，
+     跟 .airesult 同款圓角框處理，不再是只有左邊一條線的輕量樣式 */
+  .tr{font-family:var(--read);font-size:1.03rem;font-style:italic;color:#2b2722;margin-bottom:.5rem;
+      background:var(--goldbg);border:1px solid #C7EBDD;border-left:3px solid var(--gold);border-radius:10px;
+      padding:.55rem .75rem}
   .tr b{font-style:normal;color:var(--accent);font-size:.72rem;font-family:var(--sans);margin-right:.4em}
-  .tr .trlab{display:inline-block;font-style:normal;font-weight:600;color:var(--gold);background:var(--goldbg);
+  .tr .trlab{display:inline-block;font-style:normal;font-weight:600;color:var(--gold);background:#fff;
        font-size:.66rem;font-family:var(--sans);border-radius:99px;padding:.1rem .6rem;margin-right:.5em;vertical-align:.12em}
   .tr-ctrl{display:inline-flex;align-items:center;gap:.25em;margin-left:.5em;vertical-align:.05em}
   .tr-lang{font-size:.68rem;font-family:var(--sans);font-style:normal;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:.05rem .2rem;cursor:pointer;max-width:8em}
-  .tr-btn,.tr-btn-th{font-size:.68rem;font-family:var(--sans);font-style:normal;color:var(--accent);background:transparent;border:1px solid var(--accent);border-radius:99px;padding:.05rem .45rem;cursor:pointer;line-height:1.5;user-select:none;white-space:nowrap}
-  .tr-btn:hover,.tr-btn-th:hover{background:var(--accent);color:#fff}
-  .tr-btn.loading,.tr-btn-th.loading{opacity:.5;cursor:default}
+  .tr-btn{font-size:.68rem;font-family:var(--sans);font-style:normal;color:var(--accent);background:transparent;border:1px solid var(--accent);border-radius:99px;padding:.05rem .45rem;cursor:pointer;line-height:1.5;user-select:none;white-space:nowrap}
+  .tr-btn:hover{background:var(--accent);color:#fff}
+  .tr-btn.loading{opacity:.5;cursor:default}
   .tr-res,.tr-res-th{display:block;margin-top:.3rem;font-size:.93rem;font-style:normal;color:#555;font-family:var(--sans);line-height:1.5;white-space:pre-wrap}
   .tr-res-th{font-family:var(--thai);font-size:1rem}
   .chips{display:flex;flex-wrap:wrap;gap:.4rem}
@@ -130,6 +151,127 @@
   .chip.mc:hover{border-color:#3C3489}
   .chip.mc.on{background:#3C3489;border-color:#3C3489;color:#fff}
   .chip.mc.on .ctag{color:#CECBF6}
+  /* 句級三方互校（DCS 金標／ByT5／Vidyut cheda 並排）——沿用詞卡裡已經在用的
+     Vidyut 灰藍綠（#4A6670），同一來源、同一色，不再另配。跟 .byt5row 同款
+     虛線分隔＋圓角標籤排版，三塊視覺份量一致，讓人眼掃過去容易比對。*/
+  .vsegrow{margin-top:.35rem;padding-top:.35rem;border-top:1px dashed var(--line)}
+  .vseglab{font-size:.66rem;color:#4A6670;background:#EEF3F4;border-radius:99px;padding:.1rem .55rem;align-self:center}
+  .chip.vc{border-color:#A9C4C9;background:#fbfdfd}
+  .chip.vc:hover{border-color:#4A6670}
+  .chip.vc.on{background:#4A6670;border-color:#4A6670;color:#fff}
+  .vsegbtn{font-size:.66rem;color:#4A6670;background:#EEF3F4;border:1px solid #D6E1E3;border-radius:99px;
+       padding:.15rem .6rem;cursor:pointer;font-family:var(--sans)}
+  .vsegbtn:hover{background:#DCE6E8}
+  .vsegbtn.loading{opacity:.65;cursor:wait}
+  .vsegerr{font-size:.72rem;color:var(--muted);font-style:italic}
+  .vmeter{font-size:.85rem;color:#4A6670}
+  /* ---- AI 逐頌討論面板（260804a §2-3）：紫色系＝AI 來源色碼 ---- */
+  #discussPill{position:fixed;right:20px;bottom:20px;z-index:230;width:46px;height:46px;border-radius:50%;
+    background:#3C3489;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;
+    box-shadow:0 2px 10px rgba(60,52,137,.35);transition:bottom .15s}
+  #discussPill.shift{bottom:76px}
+  #discussPill .ddot{position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:var(--hi);border:1.5px solid #fff}
+  #discussPanel{position:fixed;right:16px;bottom:16px;z-index:230;width:min(400px,92vw);height:min(72vh,640px);
+    background:var(--panel);border:1px solid #D8D5F5;border-radius:14px;box-shadow:0 8px 28px rgba(60,52,137,.22);
+    display:flex;flex-direction:column;overflow:hidden;transition:bottom .15s}
+  #discussPanel.shift{bottom:72px}
+  #discussPanel .dhead{display:flex;align-items:center;gap:.3rem;padding:.6rem .8rem;background:#3C3489;color:#fff;flex:none}
+  #discussPanel .dtitle{font-size:.85rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #discussPanel .dengtag{font-size:.62rem;opacity:.75;background:rgba(255,255,255,.18);border-radius:99px;padding:.1rem .5rem;white-space:nowrap;flex:none}
+  #discussPanel .dspacer{flex:1}
+  #discussPanel .dicon{background:none;border:0;color:#fff;opacity:.85;cursor:pointer;font-size:1rem;padding:.15rem .35rem;line-height:1}
+  #discussPanel .dicon:hover{opacity:1}
+  #discussPanel .dbody{flex:1;overflow-y:auto;padding:.7rem .8rem;display:flex;flex-direction:column;gap:.6rem}
+  #discussPanel .dmsg{max-width:88%;padding:.5rem .7rem;border-radius:10px;font-size:.86rem;line-height:1.5;position:relative}
+  #discussPanel .dmsg.user{align-self:flex-end;background:var(--soft);color:var(--ink)}
+  #discussPanel .dmsg.assistant{align-self:flex-start;background:#EEEDFE;color:var(--ink);border:1px solid #D8D5F5}
+  #discussPanel .dmsg .deng{display:block;font-size:.62rem;color:#3C3489;opacity:.7;margin-bottom:.2rem}
+  #discussPanel .dmsg .dtools{opacity:.25;display:flex;gap:.4rem;margin-top:.3rem;font-size:.72rem}
+  #discussPanel .dmsg:hover .dtools{opacity:.7}
+  #discussPanel .dmsg .dtools button{background:none;border:0;cursor:pointer;color:#3C3489;padding:0;font-size:.85rem}
+  #discussPanel .dmsg .dtools button:hover{opacity:1;text-decoration:underline}
+  #discussPanel .dmsg .dtools button.loading{opacity:1;cursor:wait;animation:aispin 1.1s linear infinite}
+  .dnotemenu{position:fixed;z-index:240;background:var(--panel);border:1px solid var(--line);border-radius:9px;
+    box-shadow:0 4px 16px rgba(0,0,0,.15);padding:.3rem;display:flex;flex-direction:column;min-width:160px}
+  .dnotemenu button{background:none;border:0;text-align:left;padding:.4rem .6rem;font-size:.8rem;color:var(--ink);
+    cursor:pointer;border-radius:6px;font-family:var(--sans)}
+  .dnotemenu button:hover{background:var(--soft)}
+  #discussPanel .dempty{color:var(--muted);font-size:.82rem;text-align:center;margin-top:1.5rem}
+  #discussPanel .dfoot{border-top:1px solid var(--line);padding:.5rem .7rem;flex:none}
+  #discussPanel .dquota{font-size:.66rem;color:var(--muted);display:block;margin-bottom:.3rem}
+  #discussPanel .dinputrow{display:flex;gap:.4rem;align-items:flex-end}
+  #discussPanel textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:9px;padding:.4rem .6rem;
+    font-family:var(--sans);font-size:.85rem;background:var(--bg);color:var(--ink);max-height:6rem}
+  #discussPanel textarea:focus{outline:0;border-color:#3C3489}
+  #discussPanel .dsend{flex:none;width:2.1rem;height:2.1rem;border-radius:50%;border:0;background:#3C3489;color:#fff;
+    cursor:pointer;font-size:1rem}
+  #discussPanel .dsend:disabled{opacity:.4;cursor:default}
+  #discussPanel .dhistview{flex:1;overflow-y:auto;padding:.5rem .7rem}
+  #discussPanel .dhrow{padding:.5rem .4rem;border-bottom:1px solid var(--line);cursor:pointer;font-size:.8rem}
+  #discussPanel .dhrow:hover{background:var(--soft)}
+  #discussPanel .dhrow .dhtitle{color:var(--ink)}
+  #discussPanel .dhrow .dhmeta{color:var(--muted);font-size:.7rem;margin-top:.15rem}
+  .discussbtn{font-size:.72rem;color:#3C3489;background:#EEEDFE;border:1px solid #D8D5F5;border-radius:99px;
+    padding:.18rem .65rem;cursor:pointer;font-family:var(--sans)}
+  .discussbtn:hover{background:#E1DFFA}
+  #discussPanel .dactionchips{display:flex;gap:.35rem;flex-wrap:wrap;padding:.4rem .7rem 0;flex:none}
+  #discussPanel .dactionchip{font-size:.72rem;color:#3C3489;background:#fff;border:1px dashed #AFA9EC;border-radius:99px;
+    padding:.2rem .6rem;cursor:pointer;font-family:var(--sans)}
+  #discussPanel .dactionchip:hover{background:#EEEDFE}
+  #discussPanel .dactionchip:disabled{opacity:.5;cursor:wait}
+  /* 260805b：多 AI 圓桌——席位 chip 常駐色塊（跟後端 RT_COLORS 對應），
+     armed=下一則發言指名這一位；退席 ✕ 是軟刪（後端保留舊訊息的名字/顏色）。 */
+  #discussPanel .drtchips{display:flex;flex-wrap:wrap;gap:.35rem;padding:.4rem .7rem 0;flex:none;align-items:center}
+  .drtchip{font-size:.74rem;border-radius:99px;padding:.25rem .35rem .25rem .65rem;cursor:pointer;
+    color:#fff;opacity:.55;font-family:var(--sans);display:inline-flex;align-items:center;gap:.3rem;border:0}
+  .drtchip.armed{opacity:1;box-shadow:0 0 0 2px rgba(0,0,0,.18) inset}
+  .drtchip:hover{opacity:.85}
+  .drtchip.armed:hover{opacity:1}
+  .drtchip .x{opacity:.75;padding:0 .1rem}
+  .drtchip .x:hover{opacity:1}
+  .drtaddchip{font-size:.8rem;border:1px dashed var(--line);border-radius:99px;width:1.6rem;height:1.6rem;
+    line-height:1.5rem;text-align:center;cursor:pointer;color:var(--muted);background:none;padding:0}
+  .drtaddchip:hover{background:var(--soft)}
+  .dmsg.assistant.rtmsg{border-left:3px solid var(--rt-color,#999);padding-left:.6rem}
+  /* 邀請/追加席位框——蓋在 discussPanel 之上的置中對話框，非拖曳，跟設置面板 smod 同量級 z-index。 */
+  .drtmodal{position:fixed;inset:0;z-index:260;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center}
+  .drtmodal-box{background:var(--panel);border-radius:14px;width:min(420px,92vw);max-height:85vh;
+    overflow-y:auto;padding:1rem 1.15rem;font-family:var(--sans)}
+  .drtmodal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.2rem}
+  .drtmodal-title{font-weight:600;font-size:.95rem;color:var(--ink)}
+  .drtmodal-hint{font-size:.78rem;color:var(--muted);margin:.2rem 0 .8rem;line-height:1.5}
+  .drtmodal-quickadd{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.7rem}
+  .drtqchip{font-size:.78rem;border:1px solid var(--line);border-radius:99px;padding:.3rem .75rem;
+    background:var(--soft);color:var(--ink);cursor:pointer;font-family:var(--sans)}
+  .drtqchip:hover{background:#EEEDFE}
+  .drtqchip:disabled{opacity:.4;cursor:default}
+  .drtmodal-custom{display:flex;gap:.4rem;margin-bottom:.7rem}
+  .drtmodal-custom input{flex:1;border:1px solid var(--line);border-radius:8px;padding:.4rem .6rem;
+    font-size:.8rem;background:var(--panel);color:var(--ink)}
+  .drtbtn{border:1px solid #3C3489;color:#3C3489;background:var(--panel);border-radius:8px;
+    padding:.4rem .8rem;font-size:.8rem;cursor:pointer;font-family:var(--sans);white-space:nowrap}
+  .drtbtn:hover{background:#EEEDFE}
+  .drtbtn:disabled{opacity:.45;cursor:default}
+  .drtstart{display:block;width:100%;background:#3C3489;color:#fff;border-color:#3C3489;padding:.55rem;font-weight:600}
+  .drtstart:hover{background:#2f2871}
+  .drtmodal-selected{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.7rem;min-height:1.7rem}
+  .drtsel-chip{display:inline-flex;align-items:center;gap:.35rem;font-size:.78rem;color:#fff;
+    border-radius:99px;padding:.25rem .5rem .25rem .7rem}
+  .drtsel-chip button{background:none;border:0;color:#fff;opacity:.8;cursor:pointer;font-size:.85rem;line-height:1;padding:0}
+  .drtsel-chip button:hover{opacity:1}
+  .drtmodal-rules{font-size:.76rem;color:var(--muted);margin-bottom:.8rem}
+  .drtmodal-rules summary{cursor:pointer}
+  .drtmodal-rules p{margin-top:.5rem;white-space:pre-line;line-height:1.55}
+  @media (max-width:640px){
+    #discussPanel{right:0;left:0;bottom:0;width:100%;height:85vh;border-radius:14px 14px 0 0}
+    #discussPill{right:14px}
+  }
+  #pop .pword-audio{border:1px solid var(--line);background:var(--panel);border-radius:99px;width:1.7rem;height:1.7rem;
+       font-size:.85rem;color:var(--accent);cursor:pointer;line-height:1;margin:0 .3rem;flex:none;
+       display:inline-flex;align-items:center;justify-content:center}
+  #pop .pword-audio.loading{opacity:.5;cursor:default}
+  #pop .pword-audio.loading svg{animation:aispin 1.1s linear infinite}
+  #pop .pword-audio:hover{border-color:var(--accent);background:var(--soft)}
   #pop .psrc{background:#3C3489;color:#EEEDFE;font-size:.62rem;padding:.1rem .5rem;border-radius:99px;display:none}
   #pop .hbadge{background:#3C3489;color:#EEEDFE;font-size:.62rem;padding:.1rem .5rem;border-radius:99px}
   #pop .hbtn{border:1px solid var(--line);color:#3C3489;background:var(--panel);border-radius:7px;
@@ -139,6 +281,31 @@
   #pop .hana:last-child{border-bottom:0}
   #pop .hana .hl{font-family:var(--iast);color:var(--accent);font-weight:600;margin-right:.45rem}
   #pop .hana .hm{color:var(--muted)}
+  /* 260804 補：詞卡多源互校（260804g）——Vidyut kosha 作為 Heritage 之外的第二個
+     獨立詞級來源，用一個新色（灰藍綠），不沿用 Heritage 既有的 #3C3489（那個紫
+     是這個彈窗裡舊有的顏色，跟今晚翻譯框那邊指派給 Gemini 的紫是兩回事，這裡
+     不去動它，只是新加的 Vidyut 區塊另外挑一個沒被佔用的色，避免混淆）。*/
+  #pop .vbadge{background:#4A6670;color:#E8EEF0;font-size:.62rem;padding:.1rem .5rem;border-radius:99px}
+  #pop .vsec{margin:.4rem 0;padding:.4rem .55rem;background:#EEF3F4;border:1px solid #D6E1E3;border-radius:8px}
+  #pop .vsec .vana{font-size:.8rem;padding:.1rem 0}
+  #pop .vsec .vnone{font-size:.76rem;color:var(--muted);font-style:italic}
+  /* 連音拆分（Vidyut sandhi splitter）——當佐證掛在 vsec 下方，同款色系但用
+     虛線分隔，表示「附屬於上面的 Vidyut 區塊，非獨立第三個來源」。 */
+  #pop .vsplit{margin-top:.35rem;padding-top:.35rem;border-top:1px dashed #D6E1E3}
+  #pop .vsplitbtn{font-size:.68rem;color:#4A6670;background:none;border:1px solid #D6E1E3;border-radius:99px;
+       padding:.1rem .55rem;cursor:pointer;font-family:var(--sans)}
+  #pop .vsplitbtn:hover{background:#E8EEF0}
+  #pop .vsplitbtn.loading{opacity:.65;cursor:wait}
+  #pop .vsplitrow{font-family:var(--iast);font-size:.78rem;padding:.15rem 0;color:var(--ink)}
+  #pop .vsplitnone{font-size:.74rem;color:var(--muted);font-style:italic;margin-top:.3rem}
+  /* 260804 三次修正：光加標籤還不夠，用戶反映 Heritage／Vidyut 看起來還是像
+     兩個無關的東西堆在一起——這裡把 Heritage 的結構化分析也包成跟 .vsec 同款
+     的實體色塊框（背景＋邊框＋圓角），不再是裸露飄浮的虛線底線文字，兩塊現在
+     視覺份量才真的對等。色調沿用這個彈窗裡本來就有的 Heritage 紫（.hbadge），
+     不是另外新配色。*/
+  #pop .hsec{margin:.4rem 0;padding:.4rem .55rem;background:#F1F0FC;border:1px solid #D8D5F5;border-radius:8px}
+  #pop .hsec .hbadge{margin-bottom:.3rem;display:inline-block}
+  #pop .hsec .hana{border-bottom-color:#D8D5F5}
   #pop .hword{font-family:var(--iast);color:var(--accent);font-weight:600;cursor:pointer;
        border-bottom:1px dotted var(--accent)}
   #pop .hword:hover{background:var(--soft)}
@@ -153,14 +320,30 @@
   #pop .pform{font-family:var(--iast);font-size:1.05rem;font-weight:600}
   #pop .plem{font-family:var(--iast);font-size:1rem;color:var(--accent)}
   #pop .pmorph{background:var(--soft);color:#5c3e24;font-size:.7rem;padding:.1rem .55rem;border-radius:99px}
+  /* 260804 補：詞卡模組可調順序/開關——#pModules 用 flex column + 各模組自己的
+     order 值排序（見 applyModuleOrder()），不是直接搬動 DOM 節點（搬 DOM 節點
+     要小心處理事件監聽器與既有的 render 函式對特定 id 的假設，flex order 這條
+     路徑完全不動 DOM 結構，安全得多）。#pDictWrap 包住原本各自獨立的
+     #pTabs/#pGloss，讓「詞典」在排序時被當一個整體。*/
+  #pModules{display:flex;flex-direction:column}
   #pGrammar{margin:.4rem 0;padding:.4rem .6rem;background:var(--soft);border-radius:8px;border-left:3px solid var(--accent)}
   .pgram-item+.pgram-item{margin-top:.5rem;padding-top:.5rem;border-top:1px solid var(--line)}
   .pgram-title{display:block;font-weight:600;color:var(--accent);text-decoration:none;font-size:.85rem}
   .pgram-title:hover{text-decoration:underline}
-  .pgram-rule{font-size:.8rem;color:var(--ink);margin-top:.2rem;line-height:1.4}
+  /* 260804 二次修正：上次只修了 .pgx-sa（範例句那一行），但規則說明本文
+     （.pgram-rule）是整段一起塞成純文字（見 renderGrammarHint 的
+     `rule.textContent = ruleTxt`），梵語詞（rāma、sup、Pāṇini 這類）跟英文
+     散文夾雜在同一段文字節點裡，沒有另外包 span——沒辦法只挑梵語詞單獨換
+     字體，只能整段一起換。Gentium Plus 本身也是通用 Unicode 字型，英文照樣
+     讀得清楚，不是犧牲英文換梵語。*/
+  .pgram-rule{font-size:.8rem;color:var(--ink);margin-top:.2rem;line-height:1.4;font-family:var(--iast)}
   .pgram-ex{margin-top:.3rem;display:flex;flex-direction:column;gap:.15rem}
   .pgram-ex-row{font-size:.76rem;color:var(--ink);line-height:1.4}
-  .pgram-ex-row .pgx-sa{font-style:italic}
+  /* 260804 修：這裡的梵語範例字沒指定字體,繼承了介面預設的無襯線字體(給中日韓
+     介面用的 Noto Sans KR/PingFang TC 這類),疊上斜體後 IAST 變音符（ś/ḥ 之類）
+     顯示走樣——原始資料本身是對的（查過位元組），問題純粹在顯示端沒挑對字體。
+     改成明確用站上其他地方梵語斜體都在用的 --iast 字體。*/
+  .pgram-ex-row .pgx-sa{font-style:italic;font-family:var(--iast)}
   .pgram-ex-row .pgx-arrow{color:var(--accent);margin:0 .3rem}
   .pgram-ex-row .pgx-gloss{color:#6f675b}
   #pop .ptabs{display:flex;gap:.25rem;margin:.5rem 0 .4rem;flex-wrap:wrap}
@@ -251,6 +434,16 @@
   .smod-opt .sc-d{font-family:var(--iast)}
   .smod-opt .sc-n{font-size:.68rem;color:var(--muted);margin-left:.15em}
   .smod-opt.async-sc .sc-n::after{content:" *";color:#b09060}
+  .smod-wcmrow{display:flex;align-items:center;gap:.6rem;padding:.4rem 0;border-bottom:1px solid var(--line)}
+  .smod-wcmrow:last-child{border-bottom:0}
+  .smod-wcmarrows{display:flex;flex-direction:column;gap:.1rem}
+  .smod-wcmarrows button{border:1px solid var(--line);background:var(--bg);border-radius:5px;width:1.5em;height:1.1em;
+       font-size:.6rem;line-height:1;cursor:pointer;padding:0;color:var(--accent)}
+  .smod-wcmarrows button:hover:not(:disabled){background:var(--soft)}
+  .smod-wcmarrows button:disabled{opacity:.25;cursor:default}
+  .smod-wcmname{flex:1;font-size:.85rem}
+  .smod-wcmtoggle{display:inline-flex;align-items:center;cursor:pointer}
+  .smod-wcmtoggle input{width:2.1em;height:1.15em;accent-color:var(--gold,#0F6E56);cursor:pointer}
   .smod-note{font-size:.7rem;color:var(--muted);margin-top:.4rem;line-height:1.55}
   #smodLangSel{width:100%;padding:.35rem .6rem;border:1px solid var(--line);border-radius:7px;font-size:.85rem;background:var(--bg);font-family:var(--sans);color:var(--ink)}
   /* ── 章節導航 ── */
@@ -378,16 +571,72 @@
 <main id="out"></main>
 <div id="pop" role="region">
   <button class="pclose" id="pClose" type="button" aria-label="close">✕</button>
-  <div class="phead"><span class="pform" id="pForm"></span><span style="color:var(--muted);font-size:.8rem">→</span>
+  <div class="phead"><span class="pform" id="pForm"></span><button class="pword-audio" id="pWordAudio" type="button" title="Pronunciation"><svg viewBox="0 0 24 24" width="1em" height="1em"><path fill="currentColor" d="M10.6 5 5.8 9H2.5v6h3.3l4.8 4V5z"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M14.8 8.3a5.3 5.3 0 0 1 0 7.4"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity=".65" d="M17.4 5.7a9 9 0 0 1 0 12.6"/></svg></button><span style="color:var(--muted);font-size:.8rem">→</span>
     <span class="plem" id="pLem"></span><span class="pmorph" id="pMorph"></span><span class="psrc" id="pSrc"></span></div>
-  <div id="pGrammar" style="display:none"></div>
-  <div class="ptabs" id="pTabs"></div>
-  <div class="pgloss" id="pGloss"></div>
+  <div id="pModules">
+    <div id="pGrammar" style="display:none"></div>
+    <div id="pDictWrap">
+      <div class="ptabs" id="pTabs"></div>
+      <div class="pgloss" id="pGloss"></div>
+    </div>
+    <div id="pVidyut" style="display:none"></div>
+  </div>
   <div class="pfoot">
     <button class="hbtn" id="pHbtn" type="button" style="display:none"></button>
     <a class="hbtn" id="pDrill" target="_blank" rel="noopener" style="display:none"></a>
     <span class="pok" id="pOk" style="display:none"></span>
     <span class="pesc" id="pEsc"></span>
+  </div>
+</div>
+<!-- 260804a §2-3：AI 逐頌討論浮動面板。外點收起成膠囊（不銷毀狀態），
+     不做拖曳，一期不做 SSE 串流。掛紫色系（AI 來源色碼）。 -->
+<div id="discussPill" title="" style="display:none">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2c.35 3.94 1.2 6.6 2.55 7.95C15.9 11.3 18.56 12.15 22.5 12.5c-3.94.35-6.6 1.2-7.95 2.55C13.2 16.4 12.35 19.06 12 23c-.35-3.94-1.2-6.6-2.55-7.95C8.1 13.7 5.44 12.85 1.5 12.5c3.94-.35 6.6-1.2 7.95-2.55C10.8 8.6 11.65 5.94 12 2z"/></svg>
+  <span id="discussPillDot" class="ddot" style="display:none"></span>
+</div>
+<div id="discussPanel" style="display:none">
+  <div class="dhead">
+    <span id="dTitle" class="dtitle"></span>
+    <span id="dEngineTag" class="dengtag"></span>
+    <span class="dspacer"></span>
+    <button type="button" id="dRtBtn" class="dicon" title="">👥</button>
+    <button type="button" id="dHistBtn" class="dicon" title="">🕘</button>
+    <button type="button" id="dNewBtn" class="dicon" title="">＋</button>
+    <button type="button" id="dCollapseBtn" class="dicon" title="">–</button>
+    <button type="button" id="dCloseBtn" class="dicon" title="">✕</button>
+  </div>
+  <div id="dBody" class="dbody"></div>
+  <div id="dHistView" class="dhistview" style="display:none"></div>
+  <div id="dActionChips" class="dactionchips" style="display:none"></div>
+  <div id="dRtChips" class="drtchips" style="display:none"></div>
+  <div class="dfoot">
+    <span id="dQuota" class="dquota"></span>
+    <div class="dinputrow">
+      <textarea id="dInput" rows="1" placeholder=""></textarea>
+      <button type="button" id="dSendBtn" class="dsend">↑</button>
+    </div>
+  </div>
+</div>
+<!-- 260805b：多 AI 圓桌邀請框——一期不做角色升級（單 AI 討論→圓桌），
+     只從這裡開新圓桌，或對既有圓桌追加席位（dRtOpenInvite 的 mode 參數區分）。 -->
+<div class="drtmodal" id="dRtModal" role="dialog" aria-modal="true" style="display:none">
+  <div class="drtmodal-box">
+    <div class="drtmodal-head">
+      <span class="drtmodal-title" id="dRtModalTitle"></span>
+      <button class="smod-close" id="dRtModalClose" type="button">✕</button>
+    </div>
+    <p class="drtmodal-hint" id="dRtModalHint"></p>
+    <div class="drtmodal-quickadd" id="dRtQuickAdd"></div>
+    <div class="drtmodal-custom">
+      <input type="text" id="dRtCustomModel" placeholder="">
+      <button type="button" id="dRtCustomAdd" class="drtbtn"></button>
+    </div>
+    <div class="drtmodal-selected" id="dRtSelected"></div>
+    <details class="drtmodal-rules">
+      <summary id="dRtRulesSummary"></summary>
+      <p id="dRtRulesBody"></p>
+    </details>
+    <button type="button" id="dRtStart" class="drtbtn drtstart"></button>
   </div>
 </div>
 <footer id="foot"></footer>
@@ -430,10 +679,17 @@
       <div id="smodDicts" style="max-height:44vh;overflow-y:auto"></div>
       <p class="smod-note" id="smodDictNote"></p>
     </div>
+    <div class="smod-sec">
+      <div class="smod-seclabel" id="smodWcmLabel"></div>
+      <p class="smod-note" id="smodWcmNote"></p>
+      <div id="smodWcm"></div>
+    </div>
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@indic-transliteration/sanscript/sanscript.js"></script>
 <script src="srs-core.js"></script>
+<script src="byok.js"></script>
+<script src="/static/js/feedback.js"></script>
 <script>
 const PREF_KEY='rdPref';
 let pref={};
@@ -512,8 +768,12 @@ SCRIPT_GROUPS.forEach(g=>g.scripts.forEach(s=>{
 let ui = SRS.langCookie() || 'zh';
 let dictSel = SRS.prefs.dicts();
 function setLang(l){ui=l;SRS.langCookie(l);applyUI();render();}
+// 260804:apte(Apte 1957,在版權)移出此表——這是預計算的靜態 gloss.json 快捷 tab,
+// 無登入門檻,不能放在版權詞典。Apte 仍可經 /api/analyze 實時路徑查到(該路徑對
+// 未授權用戶有 blocked 過濾,見 app/sanskrit.py _glosses、app/roles.py),只是不
+// 再烤進這份人人可讀的靜態預計算包(見 scripts/rebake_gloss_html.py 同步移除)。
 const DICTS=[['mw',{zh:'Monier-Williams',en:'Monier-Williams',th:'Monier-Williams'}],
-  ['apte',{zh:'Apte',en:'Apte',th:'Apte'}],['mac',{zh:'Macdonell',en:'Macdonell',th:'Macdonell'}],
+  ['mac',{zh:'Macdonell',en:'Macdonell',th:'Macdonell'}],
   ['her_en',{zh:'Heritage 英',en:'Heritage EN',th:'Heritage EN'}],['her_th',{zh:'Heritage 泰',en:'Heritage Thai',th:'Heritage ไทย'}],
   ['cap',{zh:'Cappeller',en:'Cappeller',th:'Cappeller'}]];
 // 全部詞典（dict.sqlite 全庫，供「詞典多選」選擇器；登錄後可取，失敗則靜默退回預計算）
@@ -540,6 +800,83 @@ const T={
   cpd:{zh:'複合',en:'cpd',th:'สมาส'},
   noann:{zh:'未標註',en:'no ann.',th:'ยังไม่กำกับ'},
   byt5:{zh:'ByT5 機器標註',en:'ByT5 machine annotation',th:'ByT5 (เครื่องกำกับ)'},
+  vidyutBadge:{zh:'Vidyut（獨立來源）',en:'Vidyut (independent source)',th:'Vidyut (แหล่งอิสระ)'},
+  vidyutNone:{zh:'Vidyut 詞典查無此形（跟 Heritage 覆蓋範圍不同，查無不代表詞形有誤）',
+              en:'Not found in Vidyut’s dictionary (its coverage differs from Heritage — a miss here doesn’t mean the form is wrong)',
+              th:'ไม่พบในพจนานุกรม Vidyut (ขอบเขตต่างจาก Heritage — ไม่พบไม่ได้แปลว่ารูปคำผิด)'},
+  vidyutMore:{zh:'種其他文法上可能的讀法（此形孤立查詢，未依句意消歧）',
+              en:'other grammatically possible readings (word-only lookup, not disambiguated by sentence context)',
+              th:'การอ่านอื่นที่เป็นไปได้ทางไวยากรณ์ (ค้นหาแบบคำเดี่ยว ไม่ได้แก้ความกำกวมตามบริบทประโยค)'},
+  vidyutSegBtn:{zh:'⇄ Vidyut 斷詞比對',en:'⇄ Vidyut segmentation',th:'⇄ ตัดคำแบบ Vidyut'},
+  vidyutSegHint:{zh:'獨立引擎對整句做斷詞＋詞法標註，跟上面 DCS 金標／ByT5 並排比對；三方不一致時以 DCS 金標為準，這裡不自動判定誰對，只供人眼比對',
+                 en:'An independent engine segments and tags the whole sentence, shown alongside DCS gold / ByT5 above for comparison. Where the three disagree, DCS gold is authoritative — this does not auto-judge which is right, it only supports side-by-side reading',
+                 th:'เอนจินอิสระตัดคำ+กำกับไวยากรณ์ทั้งประโยค วางคู่ DCS/ByT5 ด้านบนเพื่อเทียบ — ต่างกันให้ยึด DCS เป็นหลัก ที่นี่ไม่ตัดสินอัตโนมัติว่าใครถูก'},
+  vidyutSegLoading:{zh:'Vidyut 斷詞中…',en:'Segmenting with Vidyut…',th:'กำลังตัดคำ…'},
+  vidyutSegErr:{zh:'Vidyut 斷詞失敗或服務不可用',en:'Vidyut segmentation failed or unavailable',th:'ตัดคำไม่สำเร็จหรือใช้งานไม่ได้'},
+  vidyutSandhiBtn:{zh:'連音拆分佐證（Vidyut）',en:'Sandhi split (Vidyut)',th:'แยกสนธิ (Vidyut)'},
+  vidyutSandhiLoading:{zh:'拆分中…',en:'Splitting…',th:'กำลังแยก…'},
+  vidyutSandhiNone:{zh:'查無合法拆法（或本形非連聲組合）',en:'No valid split found (or this isn’t a sandhi compound)',th:'ไม่พบการแยกที่ถูกต้อง'},
+  vidyutSandhiHint:{zh:'列出這個形在各位置切開後，兩側是否仍是連音規則允許的合法組合——示範用途，非窮舉所有語意上合理的切法，也不代表這就是本句實際的構詞方式',
+                    en:'Lists positions where splitting the form still yields a sandhi-legal pair on both sides — a demonstration only, not an exhaustive or semantically-checked list, and not a claim about how this word is actually formed here',
+                    th:'แสดงตำแหน่งที่แยกแล้วยังถูกต้องตามกฎสนธิทั้งสองฝั่ง — เพื่อสาธิตเท่านั้น ไม่ครบถ้วนทางความหมาย'},
+  vidyutMeterNone:{zh:'未辨識出已知格律',en:'no known meter matched',th:'ไม่พบฉันทลักษณ์ที่รู้จัก'},
+  vidyutMeterHint:{zh:'獨立引擎的格律辨識，跟 Vāgdhenu 誦讀時內部判斷的格律互為第二意見——兩者不一致時不代表其中一個錯，格律辨識本身在邊界情形常有分歧',
+                   en:'An independent engine\'s meter classification, shown as a second opinion alongside the one Vāgdhenu uses internally for recitation prosody — disagreement doesn\'t mean either is wrong; meter classification genuinely disagrees at the edges',
+                   th:'การจำแนกฉันทลักษณ์จากเอนจินอิสระ เป็นความเห็นที่สองคู่กับที่ Vāgdhenu ใช้ภายใน — ไม่ตรงกันไม่ได้แปลว่าผิด'},
+  discussBtn:{zh:'討論此頌',en:'Discuss this verse',th:'สนทนาบทนี้'},
+  discussEmpty:{zh:'問文法、字義、思想背景、跨文本互見——AI 已拿到這一頌的完整金標分析。',
+                en:'Ask about grammar, word meaning, intellectual background, cross-references — the AI already has this verse\'s full gold-standard analysis.',
+                th:'ถามไวยากรณ์ ความหมายคำ บริบทความคิด — AI มีการวิเคราะห์มาตรฐานทองของบทนี้แล้ว'},
+  discussErr:{zh:'AI 討論失敗',en:'AI discussion failed',th:'การสนทนาล้มเหลว'},
+  discussNoHistory:{zh:'還沒有任何討論記錄',en:'No discussions yet',th:'ยังไม่มีประวัติการสนทนา'},
+  dCopy:{zh:'複製',en:'Copy',th:'คัดลอก'},dSpeak:{zh:'朗讀',en:'Read aloud',th:'อ่านออกเสียง'},
+  dPin:{zh:'收藏',en:'Pin',th:'ปักหมุด'},dPinned:{zh:'已收藏',en:'Pinned',th:'ปักหมุดแล้ว'},
+  dNote:{zh:'存筆記',en:'Save as note',th:'บันทึกโน้ต'},
+  dDownloadMd:{zh:'下載 .md',en:'Download .md',th:'ดาวน์โหลด .md'},
+  dSendObsidian:{zh:'送到 Obsidian',en:'Send to Obsidian',th:'ส่งไป Obsidian'},
+  dObsidianVaultPrompt:{zh:'你的 Obsidian 倉庫（vault）名稱是？（只問一次，之後記住）',
+    en:'Your Obsidian vault name? (asked once, then remembered)',
+    th:'ชื่อ vault ของ Obsidian? (ถามครั้งเดียว)'},
+  dQuotaLabel:{zh:n=>`今日剩餘 ${n} 條`,en:n=>`${n} messages left today`,th:n=>`เหลือวันนี้ ${n} ข้อความ`},
+  dHistTitle:{zh:'歷史對話',en:'History',th:'ประวัติ'},dNewTitle:{zh:'開新對話',en:'New thread',th:'สนทนาใหม่'},
+  dCollapseTitle:{zh:'收起',en:'Collapse',th:'ย่อ'},dCloseTitle:{zh:'關閉',en:'Close',th:'ปิด'},
+  dInputPlaceholder:{zh:'問點什麼…',en:'Ask something…',th:'ถามอะไรบางอย่าง…'},
+  dPillTitle:{zh:'AI 討論（點擊展開）',en:'AI discussion (click to expand)',th:'สนทนา AI (คลิกเพื่อขยาย)'},
+  discussMarkTitle:{zh:'這句有討論記錄',en:'You have a discussion on this verse',th:'มีการสนทนาสำหรับบทนี้'},
+  aiFallbackTitle:{zh:'已回退站方引擎——此瀏覽器未連接 OpenRouter',en:'Fell back to the site engine — OpenRouter isn\'t connected on this browser',th:'ใช้เอนจินของเว็บไซต์แทน — เบราว์เซอร์นี้ยังไม่เชื่อมต่อ OpenRouter'},
+  dEngineSite:{zh:'站方 Gemini',en:'Site Gemini',th:'Gemini ของเว็บไซต์'},
+  // 260805b：多 AI 圓桌討論——邀請框、席位 chip、發言權相關文案。
+  dRtBtnTitle:{zh:'開圓桌討論（多 AI 同席）',en:'Start a roundtable (multiple AIs)',th:'เริ่มโต๊ะกลม (หลาย AI)'},
+  rtInviteTitle:{zh:'邀請參與圓桌',en:'Invite to the roundtable',th:'เชิญเข้าร่วมโต๊ะกลม'},
+  rtAddTitle:{zh:'追加席位',en:'Add a participant',th:'เพิ่มผู้ร่วมสนทนา'},
+  rtInviteHint:{zh:'選擇要加入的 AI（最多 5 席）。每一位入席後身份固定，之後只有主持人（你）能點名它發言。',
+    en:'Choose which AIs to seat (up to 5). Each seat\'s identity is fixed once invited — only the moderator (you) can call on it to speak.',
+    th:'เลือก AI ที่จะเชิญ (สูงสุด 5 ที่นั่ง) แต่ละที่นั่งมีตัวตนคงที่ มีเพียงผู้ดำเนินรายการ (คุณ) เท่านั้นที่เรียกให้พูดได้'},
+  rtCustomPh:{zh:'自訂 OpenRouter 模型 id（如 mistralai/mistral-large）',
+    en:'Custom OpenRouter model id (e.g. mistralai/mistral-large)',
+    th:'รหัสโมเดล OpenRouter กำหนดเอง'},
+  rtCustomAdd:{zh:'加入',en:'Add',th:'เพิ่ม'},
+  rtStart:{zh:'開始圓桌',en:'Start roundtable',th:'เริ่มโต๊ะกลม'},
+  rtAddBtn:{zh:'加入圓桌',en:'Add to roundtable',th:'เพิ่มเข้าโต๊ะกลม'},
+  rtNoneSelected:{zh:'尚未選擇任何參與者',en:'No participants chosen yet',th:'ยังไม่ได้เลือกผู้ร่วมสนทนา'},
+  rtModelUnavailable:{zh:'此模型目前無法解析（可能已下架），請改選其他',
+    en:'This model can\'t be resolved right now (may be delisted) — please pick another',
+    th:'ไม่สามารถแก้ไขโมเดลนี้ได้ในขณะนี้ โปรดเลือกอื่น'},
+  rtCreateErr:{zh:'圓桌操作失敗',en:'Roundtable operation failed',th:'การดำเนินการโต๊ะกลมล้มเหลว'},
+  rtRulesSummary:{zh:'發言規矩（vāda 精神）',en:'Rules of engagement (in the spirit of vāda)',th:'กติกาการพูด (แนวทาง vāda)'},
+  rtRulesBody:{
+    zh:'以如實求真之辯（vāda）為精神，非以勝人為目的之詭辯（jalpa）：\n· 只在主持人點名時發言，不會自行插話\n· 回應前先公允覆述對方論點，再表態\n· 若前人已說中要點，直說同意即可，不必硬找歧見\n· 不越權替其他 AI 發言或分配發言權',
+    en:'In the spirit of vāda (truth-seeking debate), not jalpa (point-scoring):\n· Speaks only when the moderator calls on it — never interjects\n· Restates another\'s point fairly before responding\n· Concedes agreement plainly rather than manufacturing disagreement\n· Never allocates turns or speaks for other participants',
+    th:'ในจิตวิญญาณของ vāda ไม่ใช่ jalpa:\n· พูดเมื่อผู้ดำเนินรายการเรียกเท่านั้น\n· สรุปประเด็นของผู้อื่นอย่างเป็นธรรมก่อนตอบ\n· ยอมรับเมื่อเห็นด้วยโดยไม่สร้างความขัดแย้งเทียม\n· ไม่จัดสรรลำดับการพูดแทนผู้อื่น'},
+  rtSayPh:{zh:'對整個圓桌說話（不會觸發任何 AI 回覆）…',en:'Speak to the whole table (won\'t trigger any AI reply)…',th:'พูดกับทุกคนที่โต๊ะ (จะไม่กระตุ้น AI ตอบ)…'},
+  rtCallPh:{zh:n=>`點名 ${n} 發言（可留白直接請它回應）…`,en:n=>`Calling on ${n} (leave blank to just invite a response)…`,th:n=>`เรียก ${n} ให้พูด…`},
+  rtThinking:{zh:'…思考中…',en:'…thinking…',th:'…กำลังคิด…'},
+  rtNoKeyForSeat:{zh:n=>`${n} 這個席位需要這台瀏覽器連接 OpenRouter 金鑰才能點名（不會靜默換成站方引擎，避免冒名）`,
+    en:n=>`The seat "${n}" needs an OpenRouter key connected on this browser to call on (won\'t silently substitute the site engine — that would misrepresent who\'s speaking)`,
+    th:n=>`ที่นั่ง "${n}" ต้องเชื่อมต่อคีย์ OpenRouter บนเบราว์เซอร์นี้ก่อนจึงจะเรียกได้`},
+  rtTagTitle:{zh:'圓桌討論中',en:'Roundtable in progress',th:'กำลังสนทนาแบบโต๊ะกลม'},
+  rtHistBadge:{zh:'👥 圓桌',en:'👥 Roundtable',th:'👥 โต๊ะกลม'},
+  rtAddMoreTitle:{zh:'追加席位',en:'Add a seat',th:'เพิ่มที่นั่ง'},
   byt5hint:{zh:'機器切分標註（Dharmamitra ByT5），非金標——點詞査語法與詞典',
             en:'Machine segmentation (Dharmamitra ByT5), not gold-standard — click a word for grammar and dictionaries',
             th:'การกำกับโดยเครื่อง (ByT5) ไม่ใช่มาตรฐานทอง — คลิกคำเพื่อดู'},
@@ -557,8 +894,15 @@ const T={
   drill:{zh:'操練詞形 →',en:'Drill forms →',th:'ฝึกผันรูป →'},
   aiTrTitle:{zh:'AI 即時翻譯（MITRA）',en:'AI translate (MITRA)',th:'AI แปล (MITRA)'},
   aiTrLoading:{zh:'AI 翻譯中（冷啟動可能要等 1–2 分鐘）…',en:'AI translating (cold start can take 1–2 min)…',th:'AI กำลังแปล (อาจใช้เวลา 1–2 นาที)…'},
+  // 260804 補：aiTrLoading 那句「冷啟動可能要等1–2分鐘」是給 MITRA/Vāgdhenu（掛在
+  // Modal 上的 GPU 服務，真的有冷啟動）寫的。Gemini 直接走 Google 自己的 API，
+  // 沒有 Modal 冷啟動這回事——之前偷懶共用了同一句提示文字，被用戶看出來問「這話
+  // 是不是說錯了」，確實說錯了。Gemini 專用的路徑（aiTranslateDirect／
+  // aiTranslateGemini／runAiTranslateDirect）一律改用這句，不再共用 aiTrLoading。
+  aiTrLoadingGemini:{zh:'AI 翻譯中…',en:'AI translating…',th:'AI กำลังแปล…'},
   aiTrErr:{zh:'AI 翻譯失敗',en:'AI translation failed',th:'AI แปลไม่สำเร็จ'},
   aiTtsTitle:{zh:'AI 誦讀（Vāgdhenu）',en:'AI recite (Vāgdhenu)',th:'AI อ่านออกเสียง (Vāgdhenu)'},
+  aiTrDirectTitle:{zh:'AI 直接翻譯原文（不經 MITRA）',en:'AI translate original text directly (skips MITRA)',th:'AI แปลต้นฉบับโดยตรง (ข้าม MITRA)'},
   aiTtsLoading:{zh:'AI 合成語音中（冷啟動可能要等 1–2 分鐘）…',en:'AI synthesising audio (cold start can take 1–2 min)…',th:'AI กำลังสังเคราะห์เสียง (อาจใช้เวลา 1–2 นาที)…'},
   aiTtsErr:{zh:'AI 朗讀失敗',en:'AI recitation failed',th:'AI อ่านไม่สำเร็จ'},
   aiCachedTitle:{zh:'快取結果（先前已生成過，未重新呼叫 AI）',en:'Cached result (already generated before, no fresh AI call)',th:'ผลลัพธ์จากแคช (เคยสร้างไว้แล้ว ไม่ได้เรียก AI ใหม่)'},
@@ -701,9 +1045,20 @@ function extraTokens(v){
   });
   return extras;
 }
-const TR_LANGS=[['zh-CN','中文（简）'],['zh-TW','中文（繁）'],['th','ภาษาไทย'],['ja','日本語'],['ko','한국어'],['fr','Français'],['de','Deutsch'],['es','Español'],['ar','العربية'],['fa','فارسی'],['ru','Русский'],['mn','Монгол'],['bo','བོད་སྐད།'],['tr','Türkçe'],['vi','Tiếng Việt'],['hi','हिन्दी'],['pt','Português'],['it','Italiano'],['id','Indonesia']];
+// 260804 加國旗前綴。zh-TW 用臺灣旗（用戶明確決定，按國際慣例，不用清朝龍旗那種
+// 歷史/政治符號）。bo（藏語）刻意不給國旗——沒有中立選項：中國國旗在這個語境下
+// 會被讀成政治表態，藏獨雪山獅子旗同樣是政治符號，兩個都不適合放在單純的語言選單
+// 裏，故用中性的 🏔（山，呼應藏地地理但不涉主權）代替國旗位置。
+const TR_LANGS=[['en-GB','🇬🇧 English (UK)'],['en-US','🇺🇸 English (US)'],['zh-CN','🇨🇳 中文（简）'],['zh-TW','🇹🇼 中文（繁）'],['th','🇹🇭 ภาษาไทย'],['ja','🇯🇵 日本語'],['ko','🇰🇷 한국어'],['fr','🇫🇷 Français'],['de','🇩🇪 Deutsch'],['es','🇪🇸 Español'],['ar','🇸🇦 العربية'],['fa','🇮🇷 فارسی'],['ru','🇷🇺 Русский'],['mn','🇲🇳 Монгол'],['bo','🏔 བོད་སྐད།'],['tr','🇹🇷 Türkçe'],['vi','🇻🇳 Tiếng Việt'],['hi','🇮🇳 हिन्दी'],['pt','🇵🇹 Português'],['it','🇮🇹 Italiano'],['id','🇮🇩 Indonesia']];
+// AI 翻譯／發音按鈕圖標：手繪 SVG，不是 emoji、也不是 Gemini 官方 logo（避免商標
+// 問題）。ICON_AI 是通用的「四角星芒」AI/生成式功能符號（Google 系產品常用這個
+// 視覺語言指代 AI 功能，但這裏是自己畫的路徑，不是照抄官方素材）；ICON_SPEAKER
+// 是標準喇叭+音波圖標（Heroicons/Material 那一類常見設計，非特定品牌）。兩個都用
+// currentColor 繼承按鈕文字顏色，1em 跟著字級縮放。
+const ICON_AI='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" style="vertical-align:-0.15em"><path d="M12 2c.35 3.94 1.2 6.6 2.55 7.95C15.9 11.3 18.56 12.15 22.5 12.5c-3.94.35-6.6 1.2-7.95 2.55C13.2 16.4 12.35 19.06 12 23c-.35-3.94-1.2-6.6-2.55-7.95C8.1 13.7 5.44 12.85 1.5 12.5c3.94-.35 6.6-1.2 7.95-2.55C10.8 8.6 11.65 5.94 12 2z"/></svg>';
+const ICON_SPEAKER='<svg viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align:-0.15em"><path fill="currentColor" d="M10.6 5 5.8 9H2.5v6h3.3l4.8 4V5z"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M14.8 8.3a5.3 5.3 0 0 1 0 7.4"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity=".65" d="M17.4 5.7a9 9 0 0 1 0 12.6"/></svg>';
 function trDefLang(){return pref.trLang||(ui==='th'?'th':ui==='en'?'fr':'zh-CN');}
-function analyHTML(v,vi){let h='<div class="ana">';if(v.tr){const def=trDefLang();const sel='<select class="tr-lang">'+TR_LANGS.map(([c,n])=>`<option value="${c}"${c===def?' selected':''}>${n}</option>`).join('')+'</select>';h+=`<div class="tr"><span class="trlab" title="${esc(T.trlabTitle[ui])}">\u{1F4D6} ${esc(T.trlabel[ui])}</span>${esc(v.tr)}<span class="tr-ctrl">${sel}<button class="tr-btn" data-en="${esc(v.tr)}">🌐</button><button class="tr-btn-th" data-en="${esc(v.tr)}" data-i="${vi}" title="Typhoon → ภาษาไทย">🇹🇭</button></span><span class="tr-res"></span><span class="tr-res-th"></span></div>`;}h+='<div class="chips">';(v.w||[]).forEach((s,wi)=>{const noL=!s.l||s.l==='_';h+=noL?`<span class="chip dim" data-form="${esc(s.f)}" data-vi="${vi}" data-wi="${wi}" title="${esc(T.nolem[ui])}"><span class="cf">${esc(s.f)}</span><span class="ctag">${esc(T.cpd[ui])}?</span></span>`:`<span class="chip" data-vi="${vi}" data-wi="${wi}"><span class="cf">${esc(s.f&&s.f!=='_'?s.f:s.l)}</span></span>`;});
+function analyHTML(v,vi){let h='<div class="ana">';if(v.tr){const def=trDefLang();const sel='<select class="tr-lang">'+TR_LANGS.map(([c,n])=>`<option value="${c}"${c===def?' selected':''}>${n}</option>`).join('')+'</select>';h+=`<div class="tr"><span class="trlab" title="${esc(T.trlabTitle[ui])}">\u{1F4D6} ${esc(T.trlabel[ui])}</span>${esc(v.tr)}<span class="tr-ctrl">${sel}<button class="tr-btn" data-en="${esc(v.tr)}" title="Gemini">${ICON_AI}</button></span><span class="tr-res"></span></div>`;}h+='<div class="chips">';(v.w||[]).forEach((s,wi)=>{const noL=!s.l||s.l==='_';h+=noL?`<span class="chip dim" data-form="${esc(s.f)}" data-vi="${vi}" data-wi="${wi}" title="${esc(T.nolem[ui])}"><span class="cf">${esc(s.f)}</span><span class="ctag">${esc(T.cpd[ui])}?</span></span>`:`<span class="chip" data-vi="${vi}" data-wi="${wi}"><span class="cf">${esc(s.f&&s.f!=='_'?s.f:s.l)}</span></span>`;});
   extraTokens(v).forEach(tk=>{h+=`<span class="chip dim" data-form="${esc(tk)}" data-vi="${vi}" title="${esc(T.noannTitle[ui])}"><span class="cf">${esc(tk)}</span><span class="ctag">${esc(T.noann[ui])}</span></span>`;});
   h+='</div>';
   const mb=BYT5[String(vi)];
@@ -712,7 +1067,38 @@ function analyHTML(v,vi){let h='<div class="ana">';if(v.tr){const def=trDefLang(
     mb.forEach((s,bi)=>{h+=`<span class="chip mc" data-vi="${vi}" data-bi="${bi}"><span class="cf">${esc(s.f)}</span></span>`;});
     h+='</div>';
   }
+  // 260804 補：句級三方互校（260804g P1 後半段）——DCS 金標／ByT5 已經並排在上面，
+  // 這裡補上第三個獨立引擎 Vidyut 的整句斷詞（cheda：sandhi vichcheda + 詞法標註）。
+  // 惰性載入（按鈕觸發才打 API），不是每次展開句子都自動查三次——大部分句子用戶
+  // 只看 DCS 金標就夠，斷詞比對是核對疑難句才用得到的工具，不該預設就發網路請求。
+  h+=`<div class="chips vsegrow" title="${esc(T.vidyutSegHint[ui])}" id="vsegRow${vi}">`+
+     `<button type="button" class="vsegbtn" data-vi="${vi}">${esc(T.vidyutSegBtn[ui])}</button></div>`;
+  // 260804a §3.2：討論入口放在研讀動線的終點（句展開後），不再加第四顆句行常駐按鈕。
+  h+=`<div class="chips"><button type="button" class="discussbtn" data-vi="${vi}">💬 ${esc(T.discussBtn[ui])}</button></div>`;
   return h+'</div>';}
+async function vidyutSegment(vi,btn){
+  if(btn.classList.contains('loading'))return;
+  const v=DATA[vi];if(!v)return;
+  const row=document.getElementById('vsegRow'+vi);if(!row)return;
+  btn.classList.add('loading');btn.disabled=true;btn.textContent=T.vidyutSegLoading[ui];
+  try{
+    const r=await fetch('/api/vidyut/segment?text='+encodeURIComponent(v.t||''),{headers:{Accept:'application/json'}});
+    if(!r.ok)throw new Error(String(r.status));
+    const d=await r.json();
+    // cheda 在詩節的 '/' 分隔號後常吐一個空字串 token(斷句用的空白本身被切成一個
+    // 詞元)——這是它真實的輸出,不是我們這裡漏接,但顯示成一個看不出內容的空
+    // 藥丸對用戶沒有意義,只濾掉顯示層,不動 API 回傳的原始資料。
+    const toks=(d.tokens||[]).filter(t=>(t.text_iast||'').trim());
+    let h=`<span class="vseglab">${esc(T.vidyutBadge[ui])}</span>`;
+    if(!toks.length)h+=`<span class="vsegerr">${esc(T.vidyutSegErr[ui])}</span>`;
+    else toks.forEach((t,ti)=>{
+      h+=`<span class="chip vc" data-form="${esc(t.text_iast)}" data-vi="${vi}" data-ti="${ti}"><span class="cf">${esc(t.text_iast)}</span></span>`;
+    });
+    row.innerHTML=h;
+  }catch(e){
+    row.innerHTML=`<span class="vseglab">${esc(T.vidyutBadge[ui])}</span><span class="vsegerr">${esc(T.vidyutSegErr[ui])}</span>`;
+  }
+}
 function disp(v){
   if(script==='d'||script==='t'||script==='h'){
     let s=v[script]||'';
@@ -771,7 +1157,20 @@ function sentenceRowHTML(i,v){
   const pb=AUDIO_MAP[i]?`<button class="play" type="button" data-i="${i}" aria-label="play"></button>`:'';
   const aitts=`<button class="aibtn ai-tts" type="button" data-i="${i}" aria-label="AI listen" title="${esc(T.aiTtsTitle[ui])}">\u{1F50A}</button>`;
   const aitr=`<button class="aibtn ai-tr" type="button" data-i="${i}" aria-label="AI translate" title="${esc(T.aiTrTitle[ui])}">\u{1F310}</button>`;
-  return `<div class="v" data-i="${i}"><div class="vhead"><div class="ref">${i+1}</div>${pb}${aitts}${aitr}<div class="txt ${script}">${esc(disp(v))}</div></div></div>`;
+  // 260804 補：aitr（globe）觸發的是 MITRA（梵→英，唯一方向），要換別的語言得先等
+  // MITRA 出結果、再點結果框裡的 Gemini 按鈕做「英→目標語言」二次轉譯——用戶明確
+  // 反映找不到「梵語直接翻到我要的語言」這條路，這裡補一個獨立按鈕，直接把原文
+  // （v.t，IAST）送 Gemini/使用者自帶金鑰，跳過 MITRA 這一hop。用 ICON_AI 跟
+  // renderTrBox 裡的 Gemini 按鈕同一視覺語言，不用 aitr 那顆舊 globe emoji。
+  const aitrDirect=`<button class="aibtn ai-tr-direct" type="button" data-i="${i}" aria-label="AI translate direct" title="${esc(T.aiTrDirectTitle[ui])}">${ICON_AI}</button>`;
+  const dmark=DISCUSS_MARKS.has(i)?`<span class="refdot" title="${esc(T.discussMarkTitle[ui])}"></span>`:'';
+  return `<div class="v" data-i="${i}"><div class="vhead"><div class="ref">${i+1}${dmark}</div>${pb}${aitts}${aitr}${aitrDirect}<div class="txt ${script}">${esc(disp(v))}</div></div></div>`;
+}
+let DISCUSS_MARKS=new Set();
+function loadDiscussMarks(){
+  if(!TID)return;
+  fetch('/ai-demo/api/discuss/marks?book='+encodeURIComponent(TID),{headers:{Accept:'application/json'}})
+    .then(r=>r.ok?r.json():{marks:[]}).then(d=>{DISCUSS_MARKS=new Set(d.marks||[]);render();}).catch(()=>{});
 }
 function render(){
   closePop();stopAudio();stopAiAudio();cpStop();
@@ -939,47 +1338,107 @@ async function fetchAiAudio(i,force){
 function renderTrBox(row,d){
   const box=aiResultBox(row,'tr');
   const cacheTag=d.cached?`<span class="aicache" title="${esc(T.aiCachedTitle[ui])}">⚡</span>`:'';
-  box.innerHTML=`<span class="ailab">AI · MITRA</span>${esc(d.translation||'')}${cacheTag}<button type="button" class="ai-regen" data-kind="tr" data-i="${esc(row.dataset.i)}" title="${esc(T.aiRegenTitle[ui])}">🔄</button><button type="button" class="ai-tr-th" data-i="${esc(row.dataset.i)}" data-en="${esc(d.translation||'')}" title="Typhoon → ภาษาไทย">🇹🇭</button>`;
+  const def=trDefLang();
+  const sel='<select class="ai-tr-lang">'+TR_LANGS.map(([c,n])=>`<option value="${c}"${c===def?' selected':''}>${n}</option>`).join('')+'</select>';
+  // 260804：加 Gemini 通用語言翻譯（沿用 TR_LANGS 同一份 19 語言清單），跟既有的
+  // Typhoon 泰語按鈕並存——不拿掉 Typhoon（還在正常運作），只是 MITRA 這邊原本
+  // 只能轉泰語，現在補齊跟下方人工翻譯「再次翻譯」同樣的任選語言能力。
+  box.innerHTML=`<span class="ailab">AI · MITRA</span>${esc(d.translation||'')}${cacheTag}<button type="button" class="ai-regen" data-kind="tr" data-i="${esc(row.dataset.i)}" title="${esc(T.aiRegenTitle[ui])}">🔄</button><span class="tr-ctrl">${sel}<button type="button" class="ai-tr-gemini" data-i="${esc(row.dataset.i)}" data-en="${esc(d.translation||'')}" title="Gemini">${ICON_AI}</button></span>`;
   return box;
 }
-/* ---- Typhoon 英→泰第二段翻譯：既有 tr-btn-th（書本自帶英譯）跟 ai-tr-th（MITRA
-   輸出）共用同一個後端 /ai-demo/api/translate_th，差別只在丟進去的英文來源不同。---- */
-async function translateVerseTyphoon(btn){
-  if(btn.classList.contains('loading'))return;
-  const res=btn.closest('.tr').querySelector('.tr-res-th');
-  if(res.textContent){res.textContent='';return;}
-  btn.classList.add('loading');
-  try{
-    const r=await fetch('/ai-demo/api/translate_th',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({text:btn.dataset.en,book:TID,i:+btn.dataset.i})});
-    const d=await r.json().catch(()=>({}));
-    if(!r.ok||d.error||typeof d.translation!=='string')throw new Error((d&&d.error)||'HTTP '+r.status);
-    res.textContent=d.translation;
-  }catch(e){res.textContent=T.trErr[ui];}
-  btn.classList.remove('loading');
-}
-async function aiTranslateTh(i,btn){
+async function aiTranslateGemini(i,btn){
   if(btn.classList.contains('loading'))return;
   const box=btn.closest('.airesult');
-  let res=box.querySelector('.ai-tr-th-res');
-  if(res){res.remove();return;}
-  btn.classList.add('loading');
-  res=document.createElement('span');res.className='ai-tr-th-res';res.textContent=T.aiTrLoading[ui];
-  box.appendChild(res);
+  const sel=btn.closest('.tr-ctrl').querySelector('.ai-tr-lang');
+  const tgt=sel.value;
+  let res=box.querySelector('.ai-tr-gem-res');
+  if(res){
+    if(res.dataset.lang===tgt){res.remove();return;}
+  }else{
+    res=document.createElement('span');res.className='ai-tr-gem-res';
+    box.appendChild(res);
+  }
+  res.dataset.lang=tgt;
+  btn.classList.add('loading');res.textContent=T.aiTrLoadingGemini[ui];
   try{
-    const r=await fetch('/ai-demo/api/translate_th',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({text:btn.dataset.en,book:TID,i:i})});
-    const d=await r.json().catch(()=>({}));
-    if(!r.ok||d.error||typeof d.translation!=='string')throw new Error((d&&d.error)||'HTTP '+r.status);
+    const d=await byokOrSiteTranslate(btn.dataset.en,tgt,TID,i,false);
     res.textContent=d.translation;
+    if(d.engineLabel)res.title=d.engineLabel;
   }catch(e){res.textContent=T.aiTrErr[ui]+'：'+e.message;}
   btn.classList.remove('loading');
+}
+// 260805a §3：翻譯功能位的解析分流——BYOK 走 prepare_or_translate（既有端點，
+// 早就是 BYOK-ready，只是 read.html 從沒呼叫過)+瀏覽器直呼 OpenRouter；
+// 站方路徑原樣不動，book/i 沿用既有快取鍵（BYOK 路徑不快取——用戶自己的錢，
+// 快取與否是前端的事，這裡選擇不快取，每次都是新鮮呼叫）。
+async function byokOrSiteTranslate(text,targetLang,context,sentI,force){
+  const eng=kosaResolveEngine('translate');
+  if(eng.path==='or'){
+    const prep=await kosaFetchJson('/ai-demo/api/prepare_or_translate',
+      {text,target_lang:targetLang,context,model:eng.model});
+    const r=await kosaCallOpenRouter(prep,eng.key);
+    return {translation:r.text,engineLabel:'or:'+r.model,cached:false};
+  }
+  if(eng.fallback){
+    console.warn('[kosa] 已回退站方引擎——此瀏覽器未連接 OpenRouter（原欲用 '+eng.fallback+'）');
+  }
+  const r=await fetch('/ai-demo/api/translate_gemini',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({text,target_lang:targetLang,context,book:TID,i:sentI,force:!!force})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||d.error||typeof d.translation!=='string')throw new Error((d&&d.error)||'HTTP '+r.status);
+  return {translation:d.translation,cached:!!d.cached,engineLabel:eng.fallback?T.aiFallbackTitle[ui]:null};
 }
 function renderTrErrorBox(row,msg){
   const box=aiResultBox(row,'tr');
   box.className='airesult tr err';
   box.textContent=T.aiTrErr[ui]+'：'+msg;
   return box;
+}
+// 260804 補：直接把原文（IAST）送 Gemini，跳過 MITRA 那一hop——見 aitrDirect 按鈕注釋。
+// 跟 aiTranslateGemini（那個是「把 MITRA 的英譯再轉譯成別的語言」）刻意分開兩個函式，
+// 不合併：一個的輸入永遠是英文、一個永遠是原文梵語，內部呼叫的其實是同一個
+// /ai-demo/api/translate_gemini 端點（該端點本來就不管來源語言，260804 設計時就是
+// 這樣定的），只是這裡少了 MITRA 那一步。
+async function runAiTranslateDirect(i,box,text,force){
+  const tgt=box.querySelector('.ai-trd-lang').value;
+  const res=box.querySelector('.ai-trd-res');
+  const regenBtn=box.querySelector('.ai-trd-regen');
+  // 260804 補：不管是不是快取命中，這句 loading 文字都會先短暫顯示一下（fetch()
+  // 本身要一個網路來回），命中快取時通常一瞬間就換成結果——這是正常的、不是又在
+  // 冷啟動；真正的冷啟動只發生在這句原文+這個目標語言第一次被請求的時候。
+  res.textContent=T.aiTrLoadingGemini[ui];
+  if(regenBtn)regenBtn.classList.add('loading');
+  try{
+    const d=await byokOrSiteTranslate(text,tgt,TID,i,!!force);
+    const cacheTag=d.cached?`<span class="aicache" title="${esc(T.aiCachedTitle[ui])}">⚡</span>`:'';
+    res.innerHTML=esc(d.translation)+cacheTag;
+    if(d.engineLabel)res.title=d.engineLabel;
+  }catch(e){res.textContent=T.aiTrErr[ui]+'：'+e.message;}
+  if(regenBtn)regenBtn.classList.remove('loading');
+}
+async function aiTranslateDirect(i,btn){
+  const row=btn.closest('.v');
+  const already=row.querySelector('.airesult.trdirect');
+  if(already){already.remove();return;}
+  if(btn.classList.contains('loading'))return;
+  const v=DATA[i];
+  const text=v.t||v.d||'';
+  if(!text)return;
+  btn.classList.add('loading');
+  const box=aiResultBox(row,'trdirect');
+  const def=trDefLang();
+  const sel='<select class="ai-trd-lang">'+TR_LANGS.map(([c,n])=>`<option value="${c}"${c===def?' selected':''}>${n}</option>`).join('')+'</select>';
+  box.innerHTML=`<span class="ailab">AI · Gemini</span><span class="ai-trd-res">${esc(T.aiTrLoadingGemini[ui])}</span>` +
+    `<button type="button" class="ai-trd-regen" title="${esc(T.aiRegenTitle[ui])}">🔄</button>` +
+    `<span class="tr-ctrl">${sel}</span>`;
+  box.querySelector('.ai-trd-lang').addEventListener('change',()=>runAiTranslateDirect(i,box,text,false));
+  box.querySelector('.ai-trd-regen').addEventListener('click',(e)=>{
+    e.stopPropagation();
+    if(box.querySelector('.ai-trd-regen').classList.contains('loading'))return;
+    runAiTranslateDirect(i,box,text,true);
+  });
+  await runAiTranslateDirect(i,box,text,false);
+  btn.classList.remove('loading');
 }
 async function aiTranslate(i,btn,force){
   const row=btn.closest('.v');
@@ -1023,8 +1482,12 @@ async function aiListen(i,btn,force){
     const dur=d.duration_sec?d.duration_sec.toFixed(1)+'s':'';
     const meter=d.meter_used?(' · '+esc(d.meter_used)):'';
     const cacheTag=d.cached?`<span class="aicache" title="${esc(T.aiCachedTitle[ui])}">⚡</span>`:'';
-    box.innerHTML=`<span class="ailab">AI · Vāgdhenu</span>${dur}${meter}${cacheTag}<button type="button" class="ai-regen" data-kind="tts" data-i="${i}" title="${esc(T.aiRegenTitle[ui])}">🔄</button>`;
+    box.innerHTML=`<span class="ailab">AI · Vāgdhenu</span>${dur}${meter}<span class="vmeter" id="vmeter${i}"></span>${cacheTag}<button type="button" class="ai-regen" data-kind="tts" data-i="${i}" title="${esc(T.aiRegenTitle[ui])}">🔄</button>`;
     _aiAudio.play().catch(cleanup);
+    // 260804 補：Vāgdhenu 為了誦讀韻律內部已經判過一次格律（meter_used）——這是
+    // 判斷格律的天然時機，順手拿 Vidyut 的獨立 chandas 分類器再判一次當第二意見，
+    // 不搶眼、非阻斷（誦讀不等它），也不另立一顆常駐按鈕。
+    if(DATA[i]&&DATA[i].t)vidyutMeterCheck(i,DATA[i].t);
   }catch(e){
     box.className='airesult tts err';
     box.textContent=T.aiTtsErr[ui]+'：'+e.message;
@@ -1232,6 +1695,10 @@ cpNextBtn2.onclick=()=>cpSeek(CP?CP.idx+1:0);
 cpScrub.addEventListener('input',()=>{if(CP&&CP.kind==='listen')cpLabel.textContent=T.cpSentOf[ui](+cpScrub.value+1,CP.queue.length);});
 cpScrub.addEventListener('change',()=>{if(CP&&CP.kind==='listen')cpSeek(+cpScrub.value);});
 async function translateVerse(btn){
+  // 260804：原本打 api.mymemory.translated.net（品質不穩，古典文本常翻得生硬/走樣），
+  // 改走站內 /ai-demo/api/translate_gemini——同一個 tr-lang 下拉（TR_LANGS 19 語言）
+  // 不用換，只是換後端；不再是外部第三方請求，同時進 ai_cache（book/i/engine=gemini_x）
+  // 免得同一句被重複翻譯燒 token（用戶個人帳號額度有限，見 gemini_client.py 開頭）。
   if(btn.classList.contains('loading'))return;
   const ctrl=btn.closest('.tr-ctrl');
   const sel=ctrl.querySelector('.tr-lang');
@@ -1239,20 +1706,20 @@ async function translateVerse(btn){
   const tgt=sel.value;
   if(res.textContent&&res.dataset.lang===tgt){res.textContent='';res.dataset.lang='';return;}
   btn.classList.add('loading');btn.textContent=T.trLoading[ui];
+  const row=btn.closest('.v');
+  const vi=row?+row.dataset.i:undefined;
   try{
-    const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(btn.dataset.en)}&langpair=en|${tgt}`);
-    const d=await r.json();
-    const t=d&&d.responseData&&d.responseData.translatedText;
-    if(t&&d.responseStatus===200){res.textContent=t;res.dataset.lang=tgt;}
-    else{res.textContent=T.trErr[ui];res.dataset.lang='';}
+    const r=await fetch('/ai-demo/api/translate_gemini',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({text:btn.dataset.en,target_lang:tgt,context:TID,book:TID,i:vi})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok||d.error||typeof d.translation!=='string')throw new Error((d&&d.error)||'HTTP '+r.status);
+    res.textContent=d.translation;res.dataset.lang=tgt;
   }catch(err){res.textContent=T.trErr[ui];res.dataset.lang='';}
-  btn.classList.remove('loading');btn.textContent='🌐';
+  btn.classList.remove('loading');btn.innerHTML=ICON_AI;
 }
 out.addEventListener('click',e=>{
   const trBtn=e.target.closest('.tr-btn');
   if(trBtn){translateVerse(trBtn);e.stopPropagation();return;}
-  const trBtnTh=e.target.closest('.tr-btn-th');
-  if(trBtnTh){translateVerseTyphoon(trBtnTh);e.stopPropagation();return;}
   const chBtn=e.target.closest('.chplay');
   if(chBtn){playChapter(chBtn.dataset.chl,chBtn);e.stopPropagation();return;}
   const chBatchListenBtn=e.target.closest('.chbtn-listen');
@@ -1261,10 +1728,12 @@ out.addEventListener('click',e=>{
   if(chBatchTrBtn){startChapterTranslate();e.stopPropagation();return;}
   const playBtn=e.target.closest('.play');
   if(playBtn){playVerse(+playBtn.dataset.i,playBtn);e.stopPropagation();return;}
+  const aiTrDirectBtn=e.target.closest('.ai-tr-direct');
+  if(aiTrDirectBtn){aiTranslateDirect(+aiTrDirectBtn.dataset.i,aiTrDirectBtn);e.stopPropagation();return;}
   const aiTrBtn=e.target.closest('.ai-tr');
   if(aiTrBtn){aiTranslate(+aiTrBtn.dataset.i,aiTrBtn);e.stopPropagation();return;}
-  const aiTrThBtn=e.target.closest('.ai-tr-th');
-  if(aiTrThBtn){aiTranslateTh(+aiTrThBtn.dataset.i,aiTrThBtn);e.stopPropagation();return;}
+  const aiTrGemBtn=e.target.closest('.ai-tr-gemini');
+  if(aiTrGemBtn){aiTranslateGemini(+aiTrGemBtn.dataset.i,aiTrGemBtn);e.stopPropagation();return;}
   const aiTtsBtn=e.target.closest('.ai-tts');
   if(aiTtsBtn){aiListen(+aiTtsBtn.dataset.i,aiTtsBtn);e.stopPropagation();return;}
   const regenBtn=e.target.closest('.ai-regen');
@@ -1275,6 +1744,10 @@ out.addEventListener('click',e=>{
     if(regenBtn.dataset.kind==='tr'){aiTranslate(vi,row.querySelector('.ai-tr'),true);}
     else{aiListen(vi,row.querySelector('.ai-tts'),true);}
     e.stopPropagation();return;}
+  const vsegBtn=e.target.closest('.vsegbtn');
+  if(vsegBtn){vidyutSegment(+vsegBtn.dataset.vi,vsegBtn);e.stopPropagation();return;}
+  const discussBtn=e.target.closest('.discussbtn');
+  if(discussBtn){openDiscuss(+discussBtn.dataset.vi);e.stopPropagation();return;}
   const dim=e.target.closest('.chip.dim');
   if(dim){const vi=+dim.dataset.vi,wi=+dim.dataset.wi,v=DATA[vi]||{w:[]};
     // DCS 整形（複合或連聲連寫）的成分：'_' 行之後的若干行，
@@ -1292,6 +1765,8 @@ out.addEventListener('click',e=>{
     openLive(dim,dim.dataset.form,{vi:vi,ctx:v.t||'',members:mem});e.stopPropagation();return;}
   const mc=e.target.closest('.chip.mc');
   if(mc){openPopM(mc);e.stopPropagation();return;}
+  const vc=e.target.closest('.chip.vc');
+  if(vc){const vvi=+vc.dataset.vi;openLive(vc,vc.dataset.form,{vi:vvi,ctx:(DATA[vvi]||{}).t||''});e.stopPropagation();return;}
   const chip=e.target.closest('.chip');
   if(chip){openPop(chip);e.stopPropagation();return;}
   if(e.target.closest('.ana'))return;
@@ -1316,12 +1791,14 @@ function openLive(anchor,form,fromCtx){
   if(anchor.classList)anchor.classList.add('on');
   popWord={lemma:'',form:form,morph:'',vi:(fromCtx&&fromCtx.vi)||0,ctx:(fromCtx&&fromCtx.ctx)||'',
            members:(fromCtx&&fromCtx.members)||[],parent:(fromCtx&&fromCtx.parent)||null};
+  applyModuleOrder();
   document.getElementById('pForm').textContent=form;
   document.getElementById('pLem').textContent='';
   const pm=document.getElementById('pMorph');pm.textContent='Heritage';pm.className='hbadge';
   document.getElementById('pTabs').innerHTML='';
   document.getElementById('pSrc').style.display='none';
   document.getElementById('pHbtn').style.display='none';
+  document.getElementById('pVidyut').style.display='none';
   {const _pd=document.getElementById('pDrill');if(_pd)_pd.style.display='none';}
   document.getElementById('pOk').style.display='none';
   document.getElementById('pGloss').innerHTML=`<div class="pblkb">${esc(T.hload[ui])}</div>`;
@@ -1336,11 +1813,636 @@ function liveFill(query){
         {headers:{Accept:'application/json'}})
     .then(r=>{if(r.status===401)throw 'auth';if(!r.ok)throw r.status;
       const ct=r.headers.get('content-type')||'';if(!ct.includes('json'))throw 'auth';return r.json();})
-    .then(d=>{renderLive(d);})
+    .then(d=>{renderLive(d);vidyutFill(query);})
     .catch(err=>{
       g.innerHTML=err==='auth'
         ?`<div class="pblkb">${esc(T.hlogin[ui])} <a href="/login" style="color:var(--accent)">${esc(T.hgo[ui])}</a></div>`
-        :`<div class="pblkb">⚠ ${esc(String(err))}</div>`;});
+        :`<div class="pblkb">⚠ ${esc(String(err))}</div>`;
+      document.getElementById('pVidyut').style.display='none';});
+}
+// 260804g：Vidyut kosha 查詢——跟 Heritage 完全獨立的第二個詞級來源，並排顯示，
+// 不合併成一個結論、也不自動判斷兩邊是否一致（見下面的說明：曾經加過一個「候選
+// 數量不同就標不一致」的判斷，實測是誤導，已拿掉）。
+async function vidyutFill(query){
+  const box=document.getElementById('pVidyut');
+  box.style.display='none';box.innerHTML='';
+  if(!moduleOn('vidyut'))return;  // 用戶關掉這個模組——連查詢都不用發，省一次網路來回
+  try{
+    const r=await fetch('/api/vidyut/lookup?word='+encodeURIComponent(query),{headers:{Accept:'application/json'}});
+    if(!r.ok)return;  // Vidyut 資料源不可用時安靜跳過，不干擾 Heritage 那邊已經顯示的結果
+    const d=await r.json();
+    box.style.display='';
+    if(!d.found||!(d.entries||[]).length){
+      box.innerHTML=`<div class="vsec"><span class="vbadge">${esc(T.vidyutBadge[ui])}</span> <span class="vnone">${esc(T.vidyutNone[ui])}</span></div>`;
+    }else{
+      // kosha.get() 是純詞形查詢，不做句中消歧——同一表面形在孤立情況下所有文法上
+      // 合法的讀法都會列出（陽性/陰性/中性、單雙複數各種格位排列組合），這是它的
+      // 本質而非 bug，但直接全部攤開對用戶是噪聲。去重（同一組 pos+grammar 常會
+      // 重複出現，來自不同底層詞條）+ 最多顯示 6 條、其餘摺成一行提示，讓人眼能
+      // 掃過去，而不是被 18 條幾乎一樣的東西淹沒。
+      const seen=new Set();
+      const uniq=d.entries.map(e=>{
+        const vals=Object.values(e.grammar||{}).filter(Boolean);
+        return {pos:e.pos||'',text:(e.pos||'')+' '+vals.join(' · ')};
+      }).filter(x=>{if(seen.has(x.text))return false;seen.add(x.text);return true;});
+      // 260804 修：原本這裡拿「兩邊各列出幾條」來判斷是否「不一致」，但這是純數字
+      // 比較，不是真的比對內容——實測就撞見過兩邊其實在講同一件事（如都指向「呼格
+      // 單數」），只因為候選數量不同就被誤判成「不一致」，反而誤導用戶。術語映射表
+      // （梵語術語 ↔ Heritage 內部代碼）260804g 設計時就明講故意不做，這裡若要判斷
+      // 「是否一致」勢必要有這張表才做得準——拿不到就不裝作判得準，乾脆不下這個
+      // 判斷，老實並排列出，讓人眼自己比對（這正是異源互校要人做的事，不是要一個
+      // 算不準的自動判斷來代勞）。
+      const shown=uniq.slice(0,6);
+      const moreNote=uniq.length>6
+        ?`<div class="vana" style="opacity:.6">+${uniq.length-6} ${esc(T.vidyutMore[ui])}</div>`:'';
+      const lines=shown.map(x=>`<div class="vana">${esc(x.text)}</div>`).join('');
+      box.innerHTML=`<div class="vsec"><span class="vbadge">${esc(T.vidyutBadge[ui])}</span>${lines}${moreNote}</div>`;
+    }
+  }catch(e){ /* 網路/服務異常靜默跳過，Heritage 那邊的結果不受影響 */ return; }
+  // 260804 補：連音拆分佐證——不管上面 kosha 查到查不到，都給一個惰性按鈕（點了
+  // 才發請求）。查不到的形常常正是因為它是連聲後的整形，這裡剛好能幫著看看
+  // 有沒有語音學上合法的切法；查得到的形也可能是複合詞，拆分同樣有參考價值。
+  const splitWrap=document.createElement('div');
+  splitWrap.className='vsplit';splitWrap.title=T.vidyutSandhiHint[ui];
+  splitWrap.innerHTML=`<button type="button" class="vsplitbtn">${esc(T.vidyutSandhiBtn[ui])}</button>`;
+  box.appendChild(splitWrap);
+  splitWrap.querySelector('.vsplitbtn').addEventListener('click',e=>{e.stopPropagation();vidyutSandhi(query,splitWrap);});
+}
+async function vidyutSandhi(query,wrap){
+  const btn=wrap.querySelector('.vsplitbtn');
+  if(!btn||btn.classList.contains('loading'))return;
+  btn.classList.add('loading');btn.disabled=true;btn.textContent=T.vidyutSandhiLoading[ui];
+  try{
+    const r=await fetch('/api/vidyut/sandhi?text='+encodeURIComponent(query),{headers:{Accept:'application/json'}});
+    if(!r.ok)throw new Error(String(r.status));
+    const d=await r.json();
+    const splits=d.splits||[];
+    if(!splits.length){wrap.innerHTML=`<div class="vsplitnone">${esc(T.vidyutSandhiNone[ui])}</div>`;return;}
+    const lines=splits.slice(0,10).map(s=>`<div class="vsplitrow">${esc(s.first)} + ${esc(s.second)}</div>`).join('');
+    const more=splits.length>10?`<div class="vsplitnone">+${splits.length-10}…</div>`:'';
+    wrap.innerHTML=lines+more;
+  }catch(e){wrap.innerHTML=`<div class="vsplitnone">${esc(T.vidyutSegErr[ui])}</div>`;}
+}
+async function vidyutMeterCheck(i,iastText){
+  const el=document.getElementById('vmeter'+i);if(!el)return;
+  try{
+    const r=await fetch('/api/vidyut/meter?text='+encodeURIComponent(iastText),{headers:{Accept:'application/json'}});
+    if(!r.ok)return;
+    const d=await r.json();
+    el.textContent=d.meter_name?(' · Vidyut: '+d.meter_name):' · Vidyut: '+T.vidyutMeterNone[ui];
+    el.title=T.vidyutMeterHint[ui];
+  }catch(e){ /* 靜默跳過，不影響已經在播的音頻 */ }
+}
+/* ==== AI 逐頌討論浮動面板（260804a §2-3）==== */
+const D={open:false,collapsed:false,threadId:null,bookId:null,sentI:null,messages:[],sending:false,
+  roundtable:false,participants:[],armedPid:null};
+// 260805b §7.5：色碼跟後端 discussions.RT_COLORS 逐一對應，不是各畫各的。
+const RT_COLORS=['#5B4FC7','#0E7C7B','#A64D79','#B4552D','#557A46'];
+function dq(id){return document.getElementById(id);}
+let _cloudTtsAudio=null;
+function speakBrowserFallback(txt){
+  if(!window.speechSynthesis)return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(fold(txt));
+  u.lang=ui==='zh'?'zh-CN':ui==='th'?'th-TH':'en-US';
+  window.speechSynthesis.speak(u);
+}
+// 260805 補：進階雲端朗讀——瀏覽器 speechSynthesis 唸起來生硬，用戶要求換掉。
+// 站方 Gemini TTS 失敗（額度/網路/服務異常）就靜默退回瀏覽器朗讀，不讓「朗讀」
+// 這個功能因為新路徑不穩就整個失效。
+async function speakText(txt,btn){
+  if(window.speechSynthesis)window.speechSynthesis.cancel();
+  if(_cloudTtsAudio){_cloudTtsAudio.pause();_cloudTtsAudio=null;}
+  if(btn){btn.classList.add('loading');}
+  try{
+    const r=await fetch('/ai-demo/api/tts_cloud',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({text:txt})});
+    const d=await r.json();
+    if(!r.ok||!d.audio_wav_base64)throw new Error(d.error||'HTTP '+r.status);
+    const url=b64ToBlobUrl(d.audio_wav_base64,'audio/wav');
+    _cloudTtsAudio=new Audio(url);
+    _cloudTtsAudio.onended=()=>URL.revokeObjectURL(url);
+    _cloudTtsAudio.onerror=()=>URL.revokeObjectURL(url);
+    await _cloudTtsAudio.play();
+  }catch(e){
+    console.warn('[kosa] 雲端朗讀失敗，退回瀏覽器朗讀：',e.message);
+    speakBrowserFallback(txt);
+  }
+  if(btn){btn.classList.remove('loading');}
+}
+function dRenderMessages(){
+  const body=dq('dBody');
+  if(!D.messages.length){body.innerHTML=`<div class="dempty">${esc(T.discussEmpty[ui])}</div>`;return;}
+  body.innerHTML=D.messages.map(m=>{
+    const isA=m.role==='assistant';
+    let eng='',rtClass='',rtStyle='';
+    if(isA&&D.roundtable){
+      const p=D.participants.find(x=>x.id===m.participant_id);
+      const color=p?RT_COLORS[p.color_idx%RT_COLORS.length]:'#999';
+      eng=`<span class="deng" style="color:${color}">● ${esc(p?p.name:'?')}</span>`;
+      rtClass=' rtmsg';rtStyle=` style="--rt-color:${color}"`;
+    }else if(isA&&m.engine){
+      eng=`<span class="deng">${esc(m.engine)}</span>`;
+    }
+    const tools=(isA&&!m._pending)?`<div class="dtools">
+        <button type="button" class="dcopy" title="${esc(T.dCopy[ui])}">⧉</button>
+        <button type="button" class="dspeak" title="${esc(T.dSpeak[ui])}">🔊</button>
+        <button type="button" class="dpin" title="${esc(T.dPin[ui])}">☆</button>
+        <button type="button" class="dnote" title="${esc(T.dNote[ui])}">⤓</button>
+      </div>`:'';
+    return `<div class="dmsg ${isA?'assistant':'user'}${rtClass}"${rtStyle} data-text="${esc(m.content)}">${eng}${esc(m.content).replace(/\n/g,'<br>')}${tools}</div>`;
+  }).join('');
+  body.scrollTop=body.scrollHeight;
+}
+function dSyncCollapseState(){
+  const barOpen=dq('cpBar')&&dq('cpBar').classList.contains('open');
+  dq('discussPill').classList.toggle('shift',barOpen);
+  dq('discussPanel').classList.toggle('shift',barOpen);
+}
+// 260805a §4.2：面板頂欄常駐顯示解析結果的引擎標籤——「當前引擎隨處可見」
+// （260804f §2.3），不用進設定頁才知道現在用的是誰的錢。
+function dUpdateEngineTag(){
+  const tag=dq('dEngineTag');if(!tag)return;
+  if(D.roundtable){
+    tag.textContent='👥 '+D.participants.filter(p=>!p.removed).length;tag.title=T.rtTagTitle[ui];return;
+  }
+  const eng=kosaResolveEngine('general');
+  if(eng.path==='or'){tag.textContent='⚡ '+eng.model.split('/').pop();tag.title=eng.model;}
+  else{tag.textContent=T.dEngineSite[ui];tag.title='';}
+}
+function openDiscuss(vi){
+  const v=DATA[vi];if(!v)return;
+  D.open=true;D.collapsed=false;D.bookId=TID;D.sentI=vi;D.threadId=null;D.messages=[];
+  D.roundtable=false;D.participants=[];D.armedPid=null;
+  dq('discussPill').style.display='none';
+  dq('discussPanel').style.display='flex';
+  dq('dHistView').style.display='none';dq('dBody').style.display='flex';
+  dq('dTitle').textContent=TID+' · '+(vi+1);
+  dUpdateEngineTag();
+  dRenderMessages();
+  rtRenderChips();
+  dRefreshQuota();
+  dSyncCollapseState();
+  // 該句是否已有討論串——有則預設載入最近一條（260804a §3.4「同句多線程」）
+  fetch('/ai-demo/api/discuss/threads?book='+encodeURIComponent(TID)+'&i='+vi,{headers:{Accept:'application/json'}})
+    .then(r=>r.ok?r.json():{threads:[]}).then(d=>{
+      const t=(d.threads||[])[0];
+      if(t)dLoadThread(t.id);
+    }).catch(()=>{});
+  dLoadActionChips();
+  dq('dInput').focus();
+}
+// 260804f §4.4/4.5：釘選的自訂動作以 chips 列出（最多 3 個，260804a 噪聲紀律），
+// 點擊即對當前頌執行——結果進同一個討論面板，成為新線程第一則訊息。
+function dLoadActionChips(){
+  const box=dq('dActionChips');
+  fetch('/api/ai-actions',{headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():{actions:[]}).then(d=>{
+    const pinned=(d.actions||[]).filter(a=>a.pinned).slice(0,3);
+    if(!pinned.length){box.style.display='none';box.innerHTML='';return;}
+    box.style.display='flex';
+    box.innerHTML=pinned.map(a=>`<button type="button" class="dactionchip" data-id="${a.id}" data-engine-spec="${esc(a.engine_spec||'')}">☆ ${esc(a.name)}</button>`).join('');
+  }).catch(()=>{box.style.display='none';});
+}
+dq('dActionChips').addEventListener('click',async e=>{
+  const chip=e.target.closest('.dactionchip');if(!chip||chip.disabled)return;
+  chip.disabled=true;const old=chip.textContent;chip.textContent=T.loading[ui];
+  // 260805a §5.2：解析鏈＝action.engine_spec（動作自帶綁定）優先於用戶主力模型。
+  const eng=kosaResolveEngine('general',chip.dataset.engineSpec||null);
+  if(eng.path==='or'){
+    try{
+      const prep=await kosaFetchJson('/api/ai-actions/'+chip.dataset.id+'/prepare',
+        {book:D.bookId,i:D.sentI,ui:ui,model:eng.model});
+      const data=await kosaCallOpenRouter(prep,eng.key);
+      const c=await kosaFetchJson('/ai-demo/api/discuss/commit',
+        {book:D.bookId,i:D.sentI,message:'☆'+old.replace(/^☆\s*/,''),reply:data.text,
+         engine:'or:'+data.model,usage:data.usage||null,title:old});
+      await dLoadThread(c.thread_id);
+      dSetQuota(null);
+    }catch(err){D.messages.push({role:'assistant',content:T.discussErr[ui]+'：'+err.message});dRenderMessages();}
+    chip.disabled=false;chip.textContent=old;
+    return;
+  }
+  if(eng.fallback){
+    console.warn('[kosa] 已回退站方引擎——此瀏覽器未連接 OpenRouter（原欲用 '+eng.fallback+'）');
+  }
+  try{
+    const r=await fetch('/api/ai-actions/'+chip.dataset.id+'/run',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({book:D.bookId,i:D.sentI,ui:ui})});
+    const raw=await r.text();let d;try{d=JSON.parse(raw);}catch(e2){throw new Error('HTTP '+r.status);}
+    if(!r.ok){D.messages.push({role:'assistant',content:d.message||d.error||T.discussErr[ui]});dRenderMessages();}
+    else{await dLoadThread(d.thread_id);dSetQuota(d.remaining_today);}
+  }catch(err){D.messages.push({role:'assistant',content:T.discussErr[ui]+'：'+err.message});dRenderMessages();}
+  chip.disabled=false;chip.textContent=old;
+});
+/* ==== 260805b：多 AI 圓桌討論 ====
+   發言權紀律在後端（見 app/views_roundtable.py 頂部說明）；這裡只管 UI——
+   armed（點名中）的席位在下一次送出時被呼叫，未 armed 送出＝對全桌發言
+   （/say，零 AI 呼叫）。一期不做單 AI 討論串「升級」成圓桌，只從這裡開新的
+   或對既有圓桌追加席位。 */
+function rtDeriveDisplayName(spec){
+  if(spec==='site:gemini')return 'Gemini';
+  if(spec.indexOf('or:')===0){
+    const id=spec.slice(3);
+    if(id.indexOf('anthropic/')===0)return 'Claude';
+    if(id.indexOf('openai/')===0)return 'GPT';
+    if(id.indexOf('google/')===0)return 'Gemini (OR)';
+    if(id.indexOf('deepseek/')===0)return 'DeepSeek';
+    if(id.indexOf('mistralai/')===0)return 'Mistral';
+    return id.split('/').pop();
+  }
+  return spec;
+}
+let RT_CATALOG=null;
+async function rtLoadCatalog(){
+  if(RT_CATALOG)return RT_CATALOG;
+  try{const r=await fetch('/ai-demo/api/models',{headers:{Accept:'application/json'}});
+    RT_CATALOG=r.ok?await r.json():{models:[]};}
+  catch(e){RT_CATALOG={models:[]};}
+  return RT_CATALOG;
+}
+function rtResolvePrefix(models,prefix){
+  const m=models.filter(x=>x.id.indexOf(prefix)===0&&x.id.indexOf('~')!==0);
+  if(!m.length)return null;
+  m.sort((a,b)=>a.id.localeCompare(b.id));
+  return m[m.length-1];
+}
+// 同一份組合供邀請框「快速加入」跟 preferences.html 的 RECOMMENDED_CARDS 分開維護——
+// 兩邊都是各自站內小範圍複用，暫不強行合併成共用模組（見 260805b P3 待辦）。
+const RT_QUICKADD=[
+  {name:'Gemini',spec:'site:gemini'},
+  {name:'Claude',prefix:'anthropic/claude-sonnet'},
+  {name:'GPT',prefix:'openai/gpt-5'},
+  {name:'DeepSeek',prefix:'deepseek/deepseek-v4'},
+  {name:'Gemini (OR)',prefix:'google/gemini'},
+];
+let RT_DRAFT=[],RT_MODAL_MODE='create';
+function rtRenderDraft(){
+  const box=dq('dRtSelected');
+  if(!RT_DRAFT.length){box.innerHTML=`<span style="color:var(--muted);font-size:.78rem">${esc(T.rtNoneSelected[ui])}</span>`;return;}
+  box.innerHTML=RT_DRAFT.map((p,idx)=>{
+    const color=RT_COLORS[idx%RT_COLORS.length];
+    return `<span class="drtsel-chip" style="background:${color}">${esc(p.name)}<button type="button" data-idx="${idx}">✕</button></span>`;
+  }).join('');
+  dq('dRtStart').disabled=!RT_DRAFT.length;
+}
+dq('dRtSelected').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-idx]');if(!b)return;
+  RT_DRAFT.splice(+b.dataset.idx,1);
+  rtRenderDraft();rtRenderQuickAdd();
+});
+function rtRenderQuickAdd(){
+  const box=dq('dRtQuickAdd');
+  const existing=RT_MODAL_MODE==='add'?D.participants.filter(p=>!p.removed).map(p=>p.name):[];
+  const activeCount=(RT_MODAL_MODE==='add'?D.participants.filter(p=>!p.removed).length:0)+RT_DRAFT.length;
+  const full=activeCount>=5;
+  box.innerHTML=RT_QUICKADD.map(q=>{
+    const taken=existing.indexOf(q.name)>=0||RT_DRAFT.some(p=>p.name===q.name);
+    return `<button type="button" class="drtqchip" data-name="${esc(q.name)}" ${taken||full?'disabled':''}>+ ${esc(q.name)}</button>`;
+  }).join('');
+}
+dq('dRtQuickAdd').addEventListener('click',async e=>{
+  const b=e.target.closest('.drtqchip');if(!b||b.disabled)return;
+  const q=RT_QUICKADD.find(x=>x.name===b.dataset.name);if(!q)return;
+  if(q.spec){RT_DRAFT.push({name:q.name,engine_spec:q.spec});rtRenderDraft();rtRenderQuickAdd();return;}
+  b.disabled=true;const old=b.textContent;b.textContent=T.loading[ui];
+  const {models}=await rtLoadCatalog();
+  const m=rtResolvePrefix(models,q.prefix);
+  if(!m){alert(T.rtModelUnavailable[ui]);rtRenderQuickAdd();return;}
+  RT_DRAFT.push({name:q.name,engine_spec:'or:'+m.id});
+  b.textContent=old;
+  rtRenderDraft();rtRenderQuickAdd();
+});
+dq('dRtCustomAdd').addEventListener('click',()=>{
+  const inp=dq('dRtCustomModel');
+  const id=(inp.value||'').trim();
+  if(!id||RT_DRAFT.length>=5)return;
+  RT_DRAFT.push({name:rtDeriveDisplayName('or:'+id),engine_spec:'or:'+id});
+  inp.value='';
+  rtRenderDraft();rtRenderQuickAdd();
+});
+function rtOpenInvite(mode){
+  if(D.sentI==null)return;
+  RT_MODAL_MODE=mode||'create';
+  RT_DRAFT=[];
+  dq('dRtModalTitle').textContent=RT_MODAL_MODE==='add'?T.rtAddTitle[ui]:T.rtInviteTitle[ui];
+  dq('dRtModalHint').textContent=T.rtInviteHint[ui];
+  dq('dRtCustomModel').placeholder=T.rtCustomPh[ui];
+  dq('dRtCustomAdd').textContent=T.rtCustomAdd[ui];
+  dq('dRtRulesSummary').textContent=T.rtRulesSummary[ui];
+  dq('dRtRulesBody').textContent=T.rtRulesBody[ui];
+  dq('dRtStart').textContent=RT_MODAL_MODE==='add'?T.rtAddBtn[ui]:T.rtStart[ui];
+  rtRenderQuickAdd();rtRenderDraft();
+  dq('dRtModal').style.display='flex';
+}
+dq('dRtBtn').addEventListener('click',()=>rtOpenInvite('create'));
+dq('dRtModalClose').addEventListener('click',()=>{dq('dRtModal').style.display='none';});
+dq('dRtModal').addEventListener('click',e=>{if(e.target.id==='dRtModal')dq('dRtModal').style.display='none';});
+dq('dRtStart').addEventListener('click',async()=>{
+  if(!RT_DRAFT.length)return;
+  dq('dRtStart').disabled=true;
+  try{
+    if(RT_MODAL_MODE==='add'){
+      for(const p of RT_DRAFT){
+        await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/participants`,{name:p.name,engine_spec:p.engine_spec});
+      }
+      dq('dRtModal').style.display='none';
+      await dLoadThread(D.threadId);
+    }else{
+      const d=await kosaFetchJson('/ai-demo/api/roundtable',{book:D.bookId,i:D.sentI,participants:RT_DRAFT});
+      dq('dRtModal').style.display='none';
+      await dLoadThread(d.thread_id);
+    }
+  }catch(e){alert(T.rtCreateErr[ui]+'：'+e.message);}
+  dq('dRtStart').disabled=false;
+});
+function updateComposerPlaceholder(){
+  const ta=dq('dInput');if(!ta)return;
+  if(!D.roundtable){ta.placeholder=T.dInputPlaceholder[ui];return;}
+  if(D.armedPid==null){ta.placeholder=T.rtSayPh[ui];return;}
+  const p=D.participants.find(x=>x.id===D.armedPid);
+  ta.placeholder=p?T.rtCallPh[ui](p.name):T.dInputPlaceholder[ui];
+}
+function rtRenderChips(){
+  const box=dq('dRtChips');
+  if(!D.roundtable||!D.participants.length){box.style.display='none';box.innerHTML='';updateComposerPlaceholder();return;}
+  box.style.display='flex';
+  const active=D.participants.filter(p=>!p.removed);
+  box.innerHTML=active.map(p=>{
+    const color=RT_COLORS[p.color_idx%RT_COLORS.length];
+    const armed=D.armedPid===p.id;
+    return `<span class="drtchip${armed?' armed':''}" style="background:${color}" data-pid="${p.id}">${esc(p.name)}<span class="x" data-rm="${p.id}" title="${esc(T.dCloseTitle[ui])}">✕</span></span>`;
+  }).join('')+(active.length<5?`<button type="button" class="drtaddchip" id="dRtAddMore" title="${esc(T.rtAddMoreTitle[ui])}">+</button>`:'');
+  updateComposerPlaceholder();
+}
+dq('dRtChips').addEventListener('click',e=>{
+  if(e.target.id==='dRtAddMore'){rtOpenInvite('add');return;}
+  const rm=e.target.closest('[data-rm]');
+  if(rm){
+    const pid=+rm.dataset.rm;
+    fetch(`/ai-demo/api/roundtable/${D.threadId}/participants/${pid}`,{method:'DELETE'}).then(()=>{
+      const p=D.participants.find(x=>x.id===pid);if(p)p.removed=true;
+      if(D.armedPid===pid)D.armedPid=null;
+      rtRenderChips();dUpdateEngineTag();
+    });
+    return;
+  }
+  const chip=e.target.closest('.drtchip');if(!chip)return;
+  const pid=+chip.dataset.pid;
+  D.armedPid=D.armedPid===pid?null:pid;
+  rtRenderChips();
+});
+async function rtSend(){
+  const ta=dq('dInput');
+  const msg=ta.value.trim();
+  if(D.sending)return;
+  if(D.armedPid==null){
+    if(!msg)return;
+    D.sending=true;dq('dSendBtn').disabled=true;
+    D.messages.push({role:'user',content:msg});dRenderMessages();ta.value='';
+    try{await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/say`,{message:msg});}
+    catch(e){D.messages.push({role:'assistant',content:T.discussErr[ui]+'：'+e.message});dRenderMessages();}
+    D.sending=false;dq('dSendBtn').disabled=false;
+    return;
+  }
+  const p=D.participants.find(x=>x.id===D.armedPid);
+  if(!p){D.armedPid=null;rtRenderChips();return;}
+  D.sending=true;dq('dSendBtn').disabled=true;
+  if(msg)D.messages.push({role:'user',content:msg});
+  ta.value='';
+  const pendingIdx=D.messages.length;
+  D.messages.push({role:'assistant',content:T.rtThinking[ui],participant_id:p.id,_pending:true});
+  dRenderMessages();
+  try{
+    if(p.engine_spec==='site:gemini'){
+      const d=await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/call`,{participant_id:p.id,message:msg,ui:ui});
+      D.messages[pendingIdx]={role:'assistant',content:d.reply,participant_id:p.id};
+      dSetQuota(d.remaining_today);
+    }else{
+      const key=localStorage.getItem('kosa_or_key');
+      if(!key)throw new Error(T.rtNoKeyForSeat[ui](p.name));
+      const prep=await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/prepare`,{participant_id:p.id,message:msg,ui:ui});
+      const data=await kosaCallOpenRouter(prep,key);
+      await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/commit`,
+        {participant_id:p.id,message:msg,reply:data.text,engine:'or:'+data.model,usage:data.usage||null});
+      D.messages[pendingIdx]={role:'assistant',content:data.text,participant_id:p.id};
+    }
+  }catch(e){
+    D.messages[pendingIdx]={role:'assistant',content:T.discussErr[ui]+'：'+e.message,participant_id:p.id};
+  }
+  D.armedPid=null;
+  dRenderMessages();rtRenderChips();
+  D.sending=false;dq('dSendBtn').disabled=false;
+}
+function dCollapse(){
+  D.collapsed=true;
+  dq('discussPanel').style.display='none';
+  dq('discussPill').style.display='flex';
+  dSyncCollapseState();
+}
+function dExpand(){
+  D.collapsed=false;
+  dq('discussPill').style.display='none';
+  dq('discussPanel').style.display='flex';
+  dSyncCollapseState();
+}
+function dClose(){
+  D.open=false;D.collapsed=false;D.threadId=null;D.messages=[];
+  dq('discussPanel').style.display='none';
+  dq('discussPill').style.display='none';
+}
+async function dRefreshQuota(){
+  try{
+    const r=await fetch('/ai-demo/api/discuss/threads?book='+encodeURIComponent(TID||'x')+'&i=0',{headers:{Accept:'application/json'}});
+    // threads 端點不回配額；配額只在送訊息後才知道，這裡先不顯示，等第一次回覆後才更新
+  }catch(e){}
+}
+function dSetQuota(remaining){
+  dq('dQuota').textContent=remaining==null?'':T.dQuotaLabel[ui](remaining);
+}
+async function dSend(){
+  if(D.roundtable){await rtSend();return;}
+  const ta=dq('dInput');
+  const msg=ta.value.trim();
+  if(!msg||D.sending)return;
+  D.sending=true;
+  dq('dSendBtn').disabled=true;
+  D.messages.push({role:'user',content:msg});
+  dRenderMessages();
+  ta.value='';
+  // 260805a §4.2：BYOK 分流——整條多輪對話移到瀏覽器驅動,伺服器只在呼叫前組裝
+  // (歷史真相源仍是 discussions.db)、呼叫後存檔(commit 時才建線程,失敗不留空殼)。
+  const eng=kosaResolveEngine('general');
+  if(eng.path==='or'){
+    try{
+      const prep=await kosaFetchJson('/ai-demo/api/discuss/prepare',
+        {book:D.bookId,i:D.sentI,thread_id:D.threadId,message:msg,ui:ui,model:eng.model});
+      const data=await kosaCallOpenRouter(prep,eng.key);
+      const c=await kosaFetchJson('/ai-demo/api/discuss/commit',
+        {book:D.bookId,i:D.sentI,thread_id:D.threadId,message:msg,reply:data.text,
+         engine:'or:'+data.model,usage:data.usage||null});
+      D.threadId=c.thread_id;
+      D.messages.push({role:'assistant',content:data.text,engine:'or:'+data.model});
+      dRenderMessages();
+      dSetQuota(null);
+    }catch(e){
+      D.messages.push({role:'assistant',content:T.discussErr[ui]+'：'+e.message});
+      dRenderMessages();
+    }
+    D.sending=false;dq('dSendBtn').disabled=false;
+    return;
+  }
+  if(eng.fallback){
+    console.warn('[kosa] 已回退站方引擎——此瀏覽器未連接 OpenRouter（原欲用 '+eng.fallback+'）');
+  }
+  try{
+    const r=await fetch('/ai-demo/api/discuss',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({book:D.bookId,i:D.sentI,thread_id:D.threadId,message:msg,ui:ui})
+    });
+    const raw=await r.text();
+    let d;try{d=JSON.parse(raw);}catch(e){throw new Error('HTTP '+r.status+': '+raw.slice(0,200));}
+    if(!r.ok){
+      D.messages.push({role:'assistant',content:d.message||d.error||T.discussErr[ui]});
+      dRenderMessages();
+    }else{
+      D.threadId=d.thread_id;
+      D.messages.push({role:'assistant',content:d.reply,engine:d.engine});
+      dRenderMessages();
+      dSetQuota(d.remaining_today);
+    }
+  }catch(e){
+    D.messages.push({role:'assistant',content:T.discussErr[ui]+'：'+e.message});
+    dRenderMessages();
+  }
+  D.sending=false;dq('dSendBtn').disabled=false;
+}
+async function dLoadThread(threadId){
+  try{
+    const r=await fetch('/ai-demo/api/discuss/thread/'+threadId,{headers:{Accept:'application/json'}});
+    if(!r.ok)return;
+    const d=await r.json();
+    D.threadId=d.thread.id;D.bookId=d.thread.book_id;D.sentI=d.thread.sent_i;
+    D.participants=d.participants||[];D.roundtable=D.participants.length>0;D.armedPid=null;
+    D.messages=(d.messages||[]).map(m=>({role:m.role,content:m.content,engine:m.engine,participant_id:m.participant_id}));
+    dq('dTitle').textContent=D.bookId+' · '+(D.sentI+1);
+    dRenderMessages();
+    rtRenderChips();dUpdateEngineTag();
+    dq('dHistView').style.display='none';dq('dBody').style.display='flex';
+  }catch(e){}
+}
+async function dShowHistory(){
+  dq('dBody').style.display='none';
+  const hv=dq('dHistView');hv.style.display='block';
+  hv.innerHTML=`<div class="dempty">${esc(T.loading[ui])}</div>`;
+  try{
+    const r=await fetch('/ai-demo/api/discuss/threads',{headers:{Accept:'application/json'}});
+    const d=await r.json();
+    const threads=d.threads||[];
+    if(!threads.length){hv.innerHTML=`<div class="dempty">${esc(T.discussNoHistory[ui])}</div>`;return;}
+    hv.innerHTML=threads.map(t=>{
+      const dt=new Date(t.updated_at*1000).toLocaleDateString();
+      const badge=t.roundtable?`<span style="opacity:.7">${esc(T.rtHistBadge[ui])} · </span>`:'';
+      return `<div class="dhrow" data-tid="${t.id}"><div class="dhtitle">${badge}${esc(t.book_id)} · ${t.sent_i+1} — ${esc(t.title||'')}</div><div class="dhmeta">${dt}</div></div>`;
+    }).join('');
+  }catch(e){hv.innerHTML=`<div class="dempty">${esc(T.discussErr[ui])}</div>`;}
+}
+dq('discussPill').addEventListener('click',dExpand);
+dq('dCollapseBtn').addEventListener('click',dCollapse);
+dq('dCloseBtn').addEventListener('click',dClose);
+dq('dHistBtn').addEventListener('click',dShowHistory);
+dq('dNewBtn').addEventListener('click',()=>{
+  if(D.sentI==null)return;
+  D.threadId=null;D.messages=[];D.roundtable=false;D.participants=[];D.armedPid=null;
+  dRenderMessages();rtRenderChips();dUpdateEngineTag();
+  dq('dHistView').style.display='none';dq('dBody').style.display='flex';
+});
+dq('dSendBtn').addEventListener('click',dSend);
+dq('dInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();dSend();}
+});
+dq('dHistView').addEventListener('click',e=>{
+  const row=e.target.closest('.dhrow');if(!row)return;
+  dLoadThread(+row.dataset.tid);
+});
+dq('dBody').addEventListener('click',e=>{
+  const msg=e.target.closest('.dmsg');if(!msg)return;
+  const txt=msg.dataset.text||'';
+  if(e.target.closest('.dcopy')){
+    navigator.clipboard.writeText(txt).then(()=>{
+      const b=e.target.closest('.dcopy');const old=b.textContent;b.textContent='✓';setTimeout(()=>b.textContent=old,1200);
+    });
+  }else if(e.target.closest('.dspeak')){speakText(txt,e.target.closest('.dspeak'));
+  }else if(e.target.closest('.dpin')){dPinMessage(txt,e.target.closest('.dpin'));
+  }else if(e.target.closest('.dnote')){dShowNoteMenu(txt,e.target.closest('.dnote'));}
+});
+// 260804f §5.1：釘選＝收藏歸檔（判讀，非「釘成章節標題」——閱讀站語境下後者講不通）。
+async function dPinMessage(content,btn){
+  if(btn.classList.contains('loading'))return;
+  btn.classList.add('loading');
+  try{
+    await kosaFetchJson('/api/ai-pins',{
+      content,book_id:D.bookId,sent_i:D.sentI,
+      chapter_label:D.bookId+' · '+(D.sentI!=null?(D.sentI+1):''),
+    });
+    const old=btn.textContent;btn.textContent='✓';btn.title=T.dPinned[ui];
+    setTimeout(()=>{btn.textContent=old;},1200);
+  }catch(e){console.warn('[kosa] 釘選失敗：',e.message);}
+  btn.classList.remove('loading');
+}
+// 260804f §5.2：分層存筆記——.md 下載人人可用（保底）；Obsidian URI 是加分項，
+// 第一次用才問 vault 名稱（存 localStorage，不建整套偏好頁 UI）；長內容（編碼前
+// >1500 字元）改走 clipboard 參數,避開 URI 長度風險(查證結論,見 260804f §5.2)。
+function dBuildNoteMd(content){
+  const date=new Date().toISOString().slice(0,10);
+  const verse=(D.bookId||'')+(D.sentI!=null?(' '+(D.sentI+1)):'');
+  return `---\nbook: ${D.bookId||''}\nverse: ${D.sentI!=null?D.sentI+1:''}\nsource: kosa AI discussion\ndate: ${date}\n---\n\n# ${verse}\n\n${content}\n`;
+}
+function dDownloadMd(content){
+  const md=dBuildNoteMd(content);
+  const blob=new Blob([md],{type:'text/markdown'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=(D.bookId||'kosa')+'-'+(D.sentI!=null?D.sentI+1:'x')+'.md';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function dSendToObsidian(content){
+  let vault=localStorage.getItem('kosa_obsidian_vault');
+  if(!vault){
+    vault=prompt(T.dObsidianVaultPrompt[ui]);
+    if(!vault)return;
+    localStorage.setItem('kosa_obsidian_vault',vault);
+  }
+  const md=dBuildNoteMd(content);
+  const name=(D.bookId||'kosa')+'-'+(D.sentI!=null?D.sentI+1:'x');
+  if(md.length>1500){
+    navigator.clipboard.writeText(md).then(()=>{
+      location.href='obsidian://new?vault='+encodeURIComponent(vault)+'&name='+encodeURIComponent(name)+'&clipboard';
+    });
+  }else{
+    location.href='obsidian://new?vault='+encodeURIComponent(vault)+'&name='+encodeURIComponent(name)+'&content='+encodeURIComponent(md);
+  }
+}
+function dShowNoteMenu(content,btn){
+  const old=dq('dNoteMenu');if(old)old.remove();
+  const menu=document.createElement('div');menu.id='dNoteMenu';menu.className='dnotemenu';
+  menu.innerHTML=`<button type="button" data-a="md">${esc(T.dDownloadMd[ui])}</button>`+
+    `<button type="button" data-a="obs">${esc(T.dSendObsidian[ui])}</button>`;
+  document.body.appendChild(menu);
+  const r=btn.getBoundingClientRect();
+  menu.style.left=Math.min(r.left,window.innerWidth-180)+'px';
+  menu.style.top=(r.bottom+4)+'px';
+  menu.addEventListener('click',e=>{
+    const a=e.target.closest('button');if(!a)return;
+    if(a.dataset.a==='md')dDownloadMd(content);else dSendToObsidian(content);
+    menu.remove();
+  });
+  setTimeout(()=>{
+    document.addEventListener('click',function h(ev){
+      if(!menu.contains(ev.target)){menu.remove();document.removeEventListener('click',h);}
+    });
+  },0);
 }
 function authedCached(){try{return !!JSON.parse(localStorage.getItem('srsv1.who')).auth;}catch(e){return false;}}
 function liveWord(w,isParent){
@@ -1369,7 +2471,12 @@ function renderLive(d){
     const dnone=document.createElement('div');dnone.className='pblkb';dnone.textContent=T.hnone[ui];
     g.appendChild(dnone);return;}
   if((d.analyses||[]).length){
-    const box=document.createElement('div');box.style.marginBottom='.4rem';
+    // 260804 修（第三次）：光加標籤不夠，用戶反映跟 Vidyut 那個實體色塊放在一起
+    // 還是不像「同性質、可對照的兩塊」——現在整個包成跟 .vsec 同等份量的色塊框
+    // （.hsec：背景＋邊框＋圓角），不再是裸露的虛線底線文字飄在 #pGloss 裡。
+    const box=document.createElement('div');box.className='hsec';
+    const hlab=document.createElement('span');hlab.className='hbadge';hlab.textContent='Heritage';
+    box.appendChild(hlab);
     d.analyses.forEach(a=>{
       const line=document.createElement('div');line.className='hana';
       const vals=a.type==='noun'?[a.gender,a.case,a.number]:
@@ -1409,16 +2516,105 @@ function renderDrillLink(){
     a.textContent=T.drill[ui];a.style.display='inline';
   }else a.style.display='none';
 }
+// 260804 補：詞卡模組可調順序/開關（用戶要求：語法可以調到最下面，Heritage/
+// Vidyut/詞典想放第一都行）。存在 pref.wordCardModules，格式
+// [{k:'grammar',on:true},{k:'dict',on:true},{k:'vidyut',on:true}]——陣列順序
+// 就是顯示順序，on 是這個模組要不要顯示，兩件事一次管，不用分開兩套設定。
+// 跟 /preferences 頁共用同一個鍵名，那邊改了、這裡下次開詞卡就生效（讀
+// localStorage，不用重整頁面——pref 物件全站共用同一份、同一個 key）。
+const MODULE_DEFAULT=[{k:'grammar',on:true},{k:'dict',on:true},{k:'vidyut',on:true}];
+const MODULE_EL={grammar:'pGrammar',dict:'pDictWrap',vidyut:'pVidyut'};
+function wordCardModulePrefs(){
+  const v=pref.wordCardModules;
+  if(Array.isArray(v)&&v.length===3&&v.every(m=>m&&MODULE_EL[m.k]))return v;
+  return MODULE_DEFAULT;
+}
+function moduleOn(key){
+  const m=wordCardModulePrefs().find(x=>x.k===key);
+  return m?!!m.on:true;
+}
+// 只管順序（flex order）+ dict 這個模組的開關（renderGloss/renderLive 從不
+// 直接碰 #pDictWrap 的 style.display，只碰它裡面的 #pTabs/#pGloss，所以在這裡
+// 蓋一次不會被後面的渲染函式蓋回來）。grammar／vidyut 的開關則各自在
+// renderGrammarHint／vidyutFill 開頭擋一次——因為那兩個函式會直接操作
+// #pGrammar／#pVidyut 自己的 style.display（依「有沒有內容」判斷要不要顯示），
+// 在這裡蓋一次會被它們晚一步的邏輯覆蓋掉，必須在源頭擋。
+function applyModuleOrder(){
+  const cfg=wordCardModulePrefs();
+  cfg.forEach((m,i)=>{
+    const el=document.getElementById(MODULE_EL[m.k]);
+    if(!el)return;
+    el.style.order=i;
+    if(m.k==='dict')el.style.display=m.on?'':'none';
+  });
+}
+const MODULE_LABEL={
+  grammar:{zh:'語法解說（Kale）',en:'Grammar notes (Kale)',th:'หมายเหตุไวยากรณ์ (Kale)'},
+  dict:{zh:'詞典釋義（含 Heritage）',en:'Dictionary entries (incl. Heritage)',th:'รายการพจนานุกรม (รวม Heritage)'},
+  vidyut:{zh:'Vidyut 獨立分析',en:'Vidyut independent analysis',th:'การวิเคราะห์อิสระของ Vidyut'},
+};
+// 260805 補：這套模組顯示/順序設定 260804 就做了，但只接到 /preferences 那個
+// 獨立頁面——用戶指出「詞卡開關」理應就在閱讀器自己這個設置面板裡，不用離開
+// 正在讀的頁面去另一個地方調。兩邊寫同一個 pref.wordCardModules 鍵，這裡只是
+// 補上第二個入口，資料模型不重複。
+function renderSmodWcm(){
+  const L=ui==='en'?'en':ui==='th'?'th':'zh';
+  document.getElementById('smodWcmLabel').textContent=
+    L==='en'?'Word-card modules: visibility & order':L==='th'?'โมดูลบัตรคำ: การแสดงผลและลำดับ':'詞卡模組：顯示與順序';
+  document.getElementById('smodWcmNote').textContent=
+    L==='en'?'These are the blocks shown when you click a word. Use the arrows to reorder and the switch to show/hide each.'
+    :L==='th'?'ส่วนที่แสดงเมื่อคลิกคำ ใช้ลูกศรจัดลำดับและสวิตช์แสดง/ซ่อน'
+    :'點詞展開的卡片裡有這幾塊。用上下箭頭調整順序，用開關決定要不要顯示。';
+  const box=document.getElementById('smodWcm');
+  const list=wordCardModulePrefs();
+  box.innerHTML=list.map((m,i)=>`
+    <div class="smod-wcmrow" data-k="${m.k}">
+      <span class="smod-wcmarrows">
+        <button type="button" class="smod-wcmup" ${i===0?'disabled':''} aria-label="up">▲</button>
+        <button type="button" class="smod-wcmdown" ${i===list.length-1?'disabled':''} aria-label="down">▼</button>
+      </span>
+      <span class="smod-wcmname">${esc(MODULE_LABEL[m.k][L])}</span>
+      <label class="smod-wcmtoggle"><input type="checkbox" ${m.on?'checked':''}></label>
+    </div>`).join('');
+}
+function smodWcmSave(list){
+  pref.wordCardModules=list;savePref();
+  renderSmodWcm();
+  applyModuleOrder();
+}
+document.getElementById('smodWcm').addEventListener('click',e=>{
+  const row=e.target.closest('.smod-wcmrow');if(!row)return;
+  const list=wordCardModulePrefs().map(m=>({...m}));
+  const idx=list.findIndex(m=>m.k===row.dataset.k);
+  if(idx<0)return;
+  if(e.target.closest('.smod-wcmup')&&idx>0){
+    [list[idx-1],list[idx]]=[list[idx],list[idx-1]];smodWcmSave(list);
+  }else if(e.target.closest('.smod-wcmdown')&&idx<list.length-1){
+    [list[idx+1],list[idx]]=[list[idx],list[idx+1]];smodWcmSave(list);
+  }
+});
+document.getElementById('smodWcm').addEventListener('change',e=>{
+  const cb=e.target;if(cb.type!=='checkbox')return;
+  const row=cb.closest('.smod-wcmrow');
+  const list=wordCardModulePrefs().map(m=>m.k===row.dataset.k?{...m,on:cb.checked}:m);
+  smodWcmSave(list);
+});
 function openPop(chip){
   document.querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on'));
   chip.classList.add('on');
   const vi=+chip.dataset.vi,wi=+chip.dataset.wi,v=DATA[vi],w=v.w[wi];
   popWord={lemma:w.l,form:w.f,morph:morphText(w.m),vi:vi,ctx:v.t,gender:genderFromMorph(w.m),declinable:declinableNoun(w.m)};
+  stopWordAudio();
+  applyModuleOrder();
   document.getElementById('pForm').textContent=w.f;
   document.getElementById('pLem').textContent=w.l;
   const pm=document.getElementById('pMorph');pm.textContent=popWord.morph;pm.className='pmorph';
   document.getElementById('pSrc').style.display='none';
   renderTabs();renderGloss();renderAdd();renderGrammarHint(vi,wi);
+  // 260804g：DCS 金標詞卡（openPop，站上最常見的路徑）原本沒有呼叫 vidyutFill——
+  // 那個原本只掛在 openLive（自由查詢/回退路徑），金標詞完全不會經過那條路。
+  // 多源互校不能只覆蓋「查無金標」的少數情況，金標詞一樣要顯示 Vidyut 的獨立結果。
+  vidyutFill(w.f);
   const hb=document.getElementById('pHbtn');hb.style.display='inline';hb.textContent=T.hbtn[ui];
   hb.onclick=e=>{e.stopPropagation();openLive(chip,popWord.form,{vi:vi,ctx:v.t});};
   document.getElementById('pEsc').textContent=T.esc[ui];
@@ -1455,6 +2651,7 @@ function gramPickEx(ex, field){
 function renderGrammarHint(vi, wi){
   const box = document.getElementById('pGrammar');
   if(!box) return;
+  if(!moduleOn('grammar')){ box.style.display='none'; box.innerHTML=''; return; }
   const ids = grammarIdsAt(vi, wi);
   if(!ids.length){ box.style.display='none'; box.innerHTML=''; return; }
   box.innerHTML = '';
@@ -1534,11 +2731,13 @@ function openPopM(chip){
   chip.classList.add('on');
   const vi=+chip.dataset.vi,bi=+chip.dataset.bi,v=DATA[vi]||{},s=(BYT5[String(vi)]||[])[bi]||{};
   popWord={lemma:s.l||s.f,form:s.f,morph:morphText(s.m),vi:vi,ctx:v.t||'',gender:genderFromMorph(s.m),declinable:declinableNoun(s.m)};
+  applyModuleOrder();
   document.getElementById('pForm').textContent=s.f;
   document.getElementById('pLem').textContent=s.l||'';
   const pm=document.getElementById('pMorph');pm.textContent=popWord.morph;pm.className='pmorph';
   const ps=document.getElementById('pSrc');ps.textContent=T.byt5[ui];ps.style.display='inline';
   renderTabs();renderGloss();renderAdd();
+  vidyutFill(s.f);
   const hb=document.getElementById('pHbtn');hb.style.display='inline';hb.textContent=T.hbtn[ui];
   hb.onclick=e=>{e.stopPropagation();openLive(chip,popWord.lemma||popWord.form,{vi:vi,ctx:v.t||''});};
   document.getElementById('pEsc').textContent=T.esc[ui];
@@ -1613,7 +2812,45 @@ function rescuePop(){
   pop.style.display='none';
 }
 function closePop(){rescuePop();document.querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on'));}
-document.getElementById('pClose').onclick=e=>{e.stopPropagation();closePop();};
+/* ---- 單詞發音（260804）：點詞彈窗裏的 🔊，念這一個詞的讀音。
+   走 iast2ipa（本機確定性表）→ matcha（音素輸入誦讀），不用 vagdhenu——
+   vagdhenu 是給整頌用的，內部要判斷音步/meter，丟一個單詞進去沒有 meter 可判，
+   效果不對；matcha 直接吃音素合成，天生適合孤立詞，兩個後端各司其職，見
+   views_ai_demo.py 頂部的分工說明。不走 ai_cache（那是按 book+句索引鍵的，
+   單詞沒有句索引可用），每次點都現生成——量小（一個詞，不是整頌），可接受。*/
+let _wordAudio=null;
+function stopWordAudio(){
+  if(_wordAudio){try{_wordAudio.pause();}catch(e){}_wordAudio=null;}
+  document.getElementById('pWordAudio').classList.remove('loading');
+}
+async function playWordAudio(){
+  const btn=document.getElementById('pWordAudio');
+  if(btn.classList.contains('loading'))return;
+  if(_wordAudio){stopWordAudio();return;}
+  const form=popWord&&popWord.form;
+  if(!form)return;
+  btn.classList.add('loading');
+  try{
+    const r1=await fetch('/ai-demo/api/iast2ipa',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({text:form})});
+    const d1=await r1.json().catch(()=>({}));
+    if(!r1.ok||d1.error||typeof d1.ipa!=='string')throw new Error((d1&&d1.error)||'HTTP '+r1.status);
+    const r2=await fetch('/ai-demo/api/matcha',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ipa:d1.ipa})});
+    const d2=await r2.json().catch(()=>({}));
+    if(!r2.ok||d2.error||typeof d2.audio_wav_base64!=='string')throw new Error((d2&&d2.error)||'HTTP '+r2.status);
+    _wordAudio=new Audio('data:audio/wav;base64,'+d2.audio_wav_base64);
+    _wordAudio.onended=()=>{_wordAudio=null;btn.classList.remove('loading');};
+    _wordAudio.onerror=()=>{_wordAudio=null;btn.classList.remove('loading');};
+    await _wordAudio.play();
+    btn.classList.remove('loading');
+  }catch(e){
+    btn.classList.remove('loading');
+    _wordAudio=null;
+  }
+}
+document.getElementById('pWordAudio').onclick=e=>{e.stopPropagation();playWordAudio();};
+document.getElementById('pClose').onclick=e=>{e.stopPropagation();closePop();stopWordAudio();};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePop();closeCbx();closeChCbx();}});
 document.addEventListener('click',e=>{
   if(!document.getElementById('cbx').contains(e.target))closeCbx();
@@ -1734,7 +2971,15 @@ function applyUI(){SRS.navbar(ui,'/static/reader/',setLang);
   updateChNav();
   document.getElementById('foot').textContent=T.foot[ui];
   document.getElementById('gearBtn').title=({zh:'偏好設置',en:'Preferences',th:'ตั้งค่า'})[ui]||'偏好設置';
-  document.title=TID+' · Sanskrit Reader';
+  document.title=TID+' · Kosa Reader';
+  dq('discussPill').title=T.dPillTitle[ui];
+  dq('dRtBtn').title=T.dRtBtnTitle[ui];
+  dq('dHistBtn').title=T.dHistTitle[ui];
+  dq('dNewBtn').title=T.dNewTitle[ui];
+  dq('dCollapseBtn').title=T.dCollapseTitle[ui];
+  dq('dCloseBtn').title=T.dCloseTitle[ui];
+  dq('dInput').placeholder=T.dInputPlaceholder[ui];
+  if(typeof rtRenderChips==='function'){rtRenderChips();updateComposerPlaceholder();}
   updateSrsLink();}
 document.getElementById('uiSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setLang(b.dataset.u);});
 document.getElementById('scriptSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setScript(b.dataset.s);});
@@ -1787,6 +3032,7 @@ function buildSettingsModal(){
     '<div class="smod-grp"><div class="smod-grplabel">'+esc(dgrpLabel(gk))+'</div><div class="smod-opts">'+
     byG[gk].map(x=>'<label class="smod-opt'+(curD.has(x.id)?' sel':'')+'"><input type="checkbox" value="'+esc(x.id)+'"'+(curD.has(x.id)?' checked':'')+'><span class="sc-n">'+esc(x.title)+'</span></label>').join('')+
     '</div></div>').join('');
+  renderSmodWcm();
 }
 document.getElementById('gearBtn').addEventListener('click',()=>{buildSettingsModal();document.getElementById('settingsModal').classList.add('open');});
 document.getElementById('smodClose').addEventListener('click',()=>document.getElementById('settingsModal').classList.remove('open'));
@@ -1894,6 +3140,7 @@ TID=new URLSearchParams(location.search).get('t')||'';
 applyUI();
 document.querySelectorAll('#scriptSeg button').forEach(x=>x.classList.toggle('on',x.dataset.s===script));
 loadText(TID);
+loadDiscussMarks();
 SRS.sync.pull().then(updateSrsLink);
 </script>
 </body>

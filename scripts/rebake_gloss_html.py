@@ -15,9 +15,10 @@ RD = "/Users/asphodelus/Claude/kosa-site/static/reader/data"
 DB = "/Users/asphodelus/Claude/Dictionaries/data/dict.sqlite"
 
 # 短鍵 → dict.sqlite 的 dict 全名（與 build_corpus.py / read.html 的 DICTS 完全一致）
+# 260804：apte（Apte 1957，在版權，app/inventory.py 列為 RESTRICTED）移出——這份
+# .gloss.json 是無登入門檻的靜態預計算包，不能烤進版權詞典。見 read.html 同步移除。
 DICTS = [
     ('mw',     'monier_williams_1899'),
-    ('apte',   'apte_practical_1957'),
     ('mac',    'macdonell_practical_1893'),
     ('her_en', 'huet_heritage_aligned_en'),
     ('her_th', 'huet_heritage_aligned_th'),

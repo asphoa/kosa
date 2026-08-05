@@ -15,9 +15,13 @@
 
     **站務權限**（誰是 admin）一律按需從配置計算，絕不讀 users 表的 is_admin 欄位。
 
-`users.is_admin` 這一列**永久失效**：任何代碼路徑——包括註冊、後台面板、將來新寫的
-功能——再怎麼往它寫值，都不可能拿到 admin。要給誰 admin，只有一條路：改
-`/opt/kosa/kosa.env` 的 `KOSA_ADMINS`，重啓 kosa-site。
+`users.is_admin` 這一列當時被判定**永久失效**：任何代碼路徑再怎麼往它寫值，
+都不可能拿到 admin。要給誰 admin，只有一條路：改 `/opt/kosa/kosa.env` 的
+`KOSA_ADMINS`，重啓 kosa-site。
+（⚠ 2026-08-04 起這條有一處**受控的**修訂——見下面同日一節。當時寫「永久」
+沒有錯：那時整個站還沒有任何一條可信的權限寫入路徑；是 2026-08-03 的
+full_access 先例先證明了「單一受保護寫入路徑」這個模式站得住，重新啓用
+這一列才有了前提。）
 
 2026-08-03：`full_access` 重新啓用為「**內容**授權」（讀這段再改 has_restricted_access）
 ------------------------------------------------
@@ -51,13 +55,53 @@ worker 專案分權也不合用：那是「幾項」，這裏要的是「全部�
 若將來要新增任何能寫這一列的路徑，先問一句：那條路徑的調用者是誰驗過身的？
 答不上來就別加。
 
+2026-08-04：`users.is_admin` 重新啓用為「資料庫任命的 admin」（creator 網頁任免）
+------------------------------------------------
+需求（創始者原話）：「admin 和創建者的區別就是：我能刪除他們、能改動他們，
+但是他們不能來改動我。」——即 creator 要能在 /admin 頁面直接任免 admin，
+不必每次 ssh 改 env、重啓服務。
+
+新判斷：`is_admin()` ＝ creator ∪ `KOSA_ADMINS` 白名單 ∪ `users.is_admin`＝1。
+**疊加**而非取代：env 白名單原樣保留、優先級不變，服務器上已配置的 admin
+繼續生效；資料庫這一列是第三個並列來源，不是新的權威。
+
+**為什麼這次安全（與 2026-08-01 的差別，沿用 full_access 那節的對照框架）：**
+
+  ①**寫入路徑**：全站只有一條——`views_admin.toggle_admin`，掛
+    `@roles.creator_required`。比 toggle_access 的 `@admin_required` 收得更窄：
+    admin 是站務權限、範圍比內容授權大得多，寫入路徑相應收緊到只有 creator
+    一個人（env 指定的固定帳號）能按。註冊路徑仍顯式寫 `is_admin=0`。
+  ②**授權範圍**：這一列給的是完整站務能力，所以第①條必須比 full_access 嚴。
+    「誰能任免 admin」收在 creator 一人手裏，同時堵死「兩個 admin 互相授權、
+    繞開 creator 擴權」的鏈條——admin 之間**不能**互相任免，這是刻意設計，
+    不是漏做。要放寬只需把那條路由的裝飾器換回 admin_required（單點改動），
+    但先想清楚上面那條共謀鏈再動。
+  ③**歷史髒數據**：舊庫的 is_admin=1 殘留自 2026-08-01 之前「首個註冊者自動
+    成為管理員」等已廢除的路徑（本機庫實測 creator 那行就還躺着一個 1），
+    都不是新機制下有意授的權。`db.migrate()` 的 v2 一次性清零處理，
+    與 full_access 的 v1 同一形狀——沒有這一步，重新啓用讀取的當下，
+    髒數據就地變成生效的站務權限。
+  ④**creator 保護鏈條完整**：creator 的 admin 身份來自 `is_creator()`（按
+    username 判），**不依賴**這一列，清零、誤寫都動不到他；新路由另有顯式
+    檢查拒絕以 creator 為操作對象（與 delete_user/toggle_active 同一保護）。
+  ⑤**防鎖死**：env 白名單這條路保留，萬一資料庫損壞或誤操作，
+    服務器上改 env 永遠能恢復出一個 admin——與 creator 安全閥同理。
+
+⚠ 兩個旗標欄位的分工，一句話版：`full_access`＝內容鑰匙（admin_required 可發），
+`is_admin`＝後台鑰匙（creator_required 才可發）。發鑰匙的門檻與鑰匙的權限成正比。
+
+⚠ env 白名單裏的 admin，其資格「配置鎖定」在 /opt/kosa/kosa.env——後台按鈕
+寫的是資料庫那一列，對 env 命中無效。UI 必須把這種 admin 標成「配置鎖定」
+（見 is_env_admin() 與 admin.html），否則 creator 會以為按了按鈕就收回了權限。
+
 角色定義
 ------------------------------------------------
 - **creator**：`KOSA_CREATOR`（默認 `asphodelus`）。擁有 admin 全部權限，外加
   「誰是 admin」的任免權。**任何人（含 admin）都不能修改／停用／刪除 creator 帳戶**，
   這是防鎖死的安全閥（見 `views_admin.py` 的 `_guard_creator`）。
 - **admin**：creator ∪ `KOSA_ADMINS` 白名單（逗號分隔的 username 或 email，
-  大小寫不敏感）。能看**全部**受限內容，`/reports` 站務報表也是這一層。
+  大小寫不敏感）∪ 資料庫任命（`users.is_admin`＝1，僅 creator 能在後台寫，
+  2026-08-04 起）。能看**全部**受限內容，`/reports` 站務報表也是這一層。
 - **grantee**（2026-08-03 新增，不是新角色、是掛在 student/worker 上的一個旗標）：
   後台被管理員按下「給完整」的帳號。內容視野等同 admin（含 `/refs`），
   站務能力等同 student。
@@ -147,7 +191,8 @@ def is_restricted(slug, kind) -> bool:
 
 
 # ============================================================
-#  角色判定（唯一權威：config，不碰資料庫欄位）
+#  角色判定（唯一權威在本文件；讀的資料庫欄位僅限 full_access 與 is_admin
+#  這兩個各自只有一條受保護寫入路徑的旗標，見頂部 08-03 / 08-04 兩節）
 # ============================================================
 
 def _field(user, key):
@@ -204,18 +249,41 @@ def is_creator(user) -> bool:
     return _field(user, "username") == config.CREATOR_USERNAME
 
 
-def is_admin(user) -> bool:
-    """creator ∪ KOSA_ADMINS 白名單（username 或 email 命中皆可）。
+def is_env_admin(user) -> bool:
+    """是否命中 KOSA_ADMINS 環境變量白名單（username 或 email 皆可）。
 
-    ⚠ 刻意**不**看 users.is_admin 欄位——那正是這次漏洞的形狀。
+    單獨拆出來主要是給後台 UI 用：這種 admin 的資格「配置鎖定」在
+    /opt/kosa/kosa.env，後台任免按鈕寫的是資料庫那一列、對 env 命中無效，
+    UI 必須能區分顯示（badge「配置鎖定」＋不渲染按鈕），否則 creator 會以為
+    按了按鈕就收回了權限。判斷合流仍只發生在 is_admin() 一處。
+    """
+    if user is None or not config.ADMIN_WHITELIST:
+        return False
+    return bool(_identities(user) & config.ADMIN_WHITELIST)
+
+
+def is_db_admin(user) -> bool:
+    """是否為資料庫任命的 admin（users.is_admin＝1）。
+
+    ⚠ 這是全站唯一讀 users.is_admin 的地方（與 has_content_grant 之於
+    full_access 同一格局）。2026-08-04 起讀它是**刻意**的：唯一寫入路徑是
+    `views_admin.toggle_admin`（@creator_required），且 db.migrate() v2 已把
+    歷史髒數據一次性清零——完整安全論證見本文件頂部同日一節。
+    """
+    return _flag(user, "is_admin")
+
+
+def is_admin(user) -> bool:
+    """creator ∪ KOSA_ADMINS 白名單 ∪ 資料庫任命（users.is_admin）。
+
+    ⚠ 2026-08-01～08-04 之間這裏刻意**不**看 users.is_admin 欄位；08-04 起
+    恢復讀取——不是舊 bug 復發，該列如今只有一條 @creator_required 的寫入
+    路徑（歷史髒數據已由 migrate v2 清零），與當年「匿名註冊直接寫 1」
+    是兩回事。逐條對照見本文件頂部 2026-08-04 一節。
     """
     if user is None:
         return False
-    if is_creator(user):
-        return True
-    if not config.ADMIN_WHITELIST:
-        return False
-    return bool(_identities(user) & config.ADMIN_WHITELIST)
+    return is_creator(user) or is_env_admin(user) or is_db_admin(user)
 
 
 def projects_of(user) -> frozenset:
@@ -399,7 +467,12 @@ def restricted_content_only(view):
 
 
 def creator_required(view):
-    """creator 專屬路由（「誰是 admin」的任免權等）。目前無路由使用，留給後續。"""
+    """creator 專屬路由。2026-08-04 起第一個使用者：views_admin.toggle_admin
+    （「誰是 admin」的任免權——這正是當初預留本裝飾器時設想的用途）。
+
+    匿名 → 跳登錄頁（與 admin_required 同理：creator 會話過期還能登回來）；
+    已登錄但非 creator（**含 admin**）→ 404。admin 吃 404 是刻意的：
+    任免 admin 的權力只在 creator 手裏，見頂部 2026-08-04 一節第②條。"""
     @functools.wraps(view)
     def wrapped(*args, **kwargs):
         user = g.get("user")

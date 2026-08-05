@@ -11,6 +11,7 @@
     {% endwith %}
 
     <form method="post" class="contact-form">
+      {{ csrf_field() }}
       {# 蜜罐：真人不可見，機器人常自動填 → 服務端據此攔截。欄位名無語意，避免瀏覽器/密碼管理器誤認自動填。 #}
       <div class="hp" aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;height:0;overflow:hidden">
         <label for="hp_note_2y">Extra</label>
@@ -34,6 +35,7 @@
             {% if is_admin %}
             <form method="post" action="{{ url_for('contact.delete_message', msg_id=m['id']) }}" class="inline-form" style="display:inline"
                   onsubmit="return confirm('{{ t('contact_confirm_delete') }}')">
+              {{ csrf_field() }}
               <button type="submit" class="btn-xs danger" style="margin-left:.6em">{{ t('contact_btn_delete') }}</button>
             </form>
             {% endif %}

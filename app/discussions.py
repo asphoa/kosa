@@ -1,0 +1,275 @@
+# -*- coding: utf-8 -*-
+"""AI 逐頌討論面板的存儲層——260804a §2.5 設計：對話是用戶資料，不是快取。
+
+獨立 SQLite（data/discussions.db），做法沿用 ai_cache.py 的既定模式（同一個
+config.DB_PATH.parent 目錄、同樣被 deploy/sync.sh 的 --exclude '/data/' 排除，
+只活在伺服器本機）——理由同樣是「不動 kosa.db 共用 SCHEMA 字串，減少多處
+同時改同一檔案互踩的風險」，且鍵型與語義都跟 kosa.db 的帳號資料不同（一鍵
+多線程多訊息，不是一鍵一值）。
+"""
+import sqlite3
+import time
+from pathlib import Path
+
+from . import config
+
+DATA_DIR = config.DB_PATH.parent
+DB_PATH = DATA_DIR / "discussions.db"
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS threads (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  book_id TEXT NOT NULL,
+  sent_i  INTEGER NOT NULL,
+  title   TEXT,
+  created_at REAL NOT NULL, updated_at REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_threads_user ON threads(user_id, updated_at DESC);
+CREATE INDEX IF NOT EXISTS idx_threads_verse ON threads(user_id, book_id, sent_i);
+CREATE TABLE IF NOT EXISTS messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  thread_id INTEGER NOT NULL REFERENCES threads(id) ON DELETE CASCADE,
+  role TEXT NOT NULL CHECK(role IN ('user','assistant')),
+  content TEXT NOT NULL,
+  engine TEXT,
+  created_at REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_messages_thread ON messages(thread_id, id);
+CREATE TABLE IF NOT EXISTS daily_usage (
+  user_id INTEGER NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, day)
+);
+CREATE TABLE IF NOT EXISTS byok_usage (
+  user_id INTEGER NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0,
+  tokens_in INTEGER NOT NULL DEFAULT 0, tokens_out INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, day)
+);
+CREATE TABLE IF NOT EXISTS participants (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  thread_id   INTEGER NOT NULL REFERENCES threads(id) ON DELETE CASCADE,
+  name        TEXT NOT NULL,
+  engine_spec TEXT NOT NULL,
+  color_idx   INTEGER NOT NULL DEFAULT 0,
+  created_at  REAL NOT NULL,
+  removed_at  REAL
+);
+CREATE INDEX IF NOT EXISTS idx_participants_thread ON participants(thread_id);
+"""
+
+MAX_RT_PARTICIPANTS = 5
+RT_COLORS = ['#5B4FC7', '#0E7C7B', '#A64D79', '#B4552D', '#557A46']
+
+DEFAULT_DAILY_QUOTA = 30
+# 260805a §7：BYOK 完全不計 daily_usage(自帶金鑰=解除配額,260804c §1.4-3 的
+# 核心激勵,不能動)——但要有一個防濫用硬上限,不是細粒度限流,純粹防失控腳本。
+BYOK_ABUSE_CAP = 300
+
+
+def _migrate(conn):
+    """260805b §3.2：executescript 的 CREATE TABLE IF NOT EXISTS 不會給既有表加列，
+    這裡補冪等遷移——messages 加 participant_id，圓桌訊息指到席位，主持人/單 AI
+    訊息維持 NULL。role 的 CHECK('user','assistant') 刻意不動：圓桌 AI 訊息仍是
+    role='assistant'，只是多帶 participant_id 指到哪個席位。"""
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(messages)")}
+    if "participant_id" not in cols:
+        conn.execute("ALTER TABLE messages ADD COLUMN "
+                     "participant_id INTEGER REFERENCES participants(id)")
+
+
+def get_conn() -> sqlite3.Connection:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    with conn:
+        conn.executescript(SCHEMA)
+        _migrate(conn)
+    return conn
+
+
+def _today() -> str:
+    return time.strftime("%Y-%m-%d", time.gmtime())
+
+
+def usage_today(conn, user_id) -> int:
+    row = conn.execute(
+        "SELECT n FROM daily_usage WHERE user_id=? AND day=?", (user_id, _today())
+    ).fetchone()
+    return row["n"] if row else 0
+
+
+def bump_usage(conn, user_id, by=1):
+    day = _today()
+    with conn:
+        conn.execute(
+            "INSERT INTO daily_usage (user_id, day, n) VALUES (?,?,?) "
+            "ON CONFLICT(user_id, day) DO UPDATE SET n = n + excluded.n",
+            (user_id, day, by),
+        )
+
+
+def remaining_today(conn, user_id, quota=DEFAULT_DAILY_QUOTA) -> int:
+    return max(0, quota - usage_today(conn, user_id))
+
+
+def byok_usage_today(conn, user_id) -> int:
+    row = conn.execute(
+        "SELECT n FROM byok_usage WHERE user_id=? AND day=?", (user_id, _today())
+    ).fetchone()
+    return row["n"] if row else 0
+
+
+def byok_under_abuse_cap(conn, user_id, cap=BYOK_ABUSE_CAP) -> bool:
+    return byok_usage_today(conn, user_id) < cap
+
+
+def bump_byok_usage(conn, user_id, tokens_in=0, tokens_out=0):
+    day = _today()
+    with conn:
+        conn.execute(
+            "INSERT INTO byok_usage (user_id, day, n, tokens_in, tokens_out) VALUES (?,?,1,?,?) "
+            "ON CONFLICT(user_id, day) DO UPDATE SET n = n + 1, "
+            "tokens_in = tokens_in + excluded.tokens_in, tokens_out = tokens_out + excluded.tokens_out",
+            (user_id, day, tokens_in, tokens_out),
+        )
+
+
+def create_thread(conn, user_id, book_id, sent_i, title):
+    ts = time.time()
+    with conn:
+        cur = conn.execute(
+            "INSERT INTO threads (user_id, book_id, sent_i, title, created_at, updated_at) "
+            "VALUES (?,?,?,?,?,?)",
+            (user_id, book_id, sent_i, title[:60], ts, ts),
+        )
+    return cur.lastrowid
+
+
+def touch_thread(conn, thread_id):
+    with conn:
+        conn.execute("UPDATE threads SET updated_at=? WHERE id=?", (time.time(), thread_id))
+
+
+def get_thread(conn, user_id, thread_id):
+    return conn.execute(
+        "SELECT * FROM threads WHERE id=? AND user_id=?", (thread_id, user_id)
+    ).fetchone()
+
+
+def list_threads_for_verse(conn, user_id, book_id, sent_i, limit=20):
+    return conn.execute(
+        "SELECT * FROM threads WHERE user_id=? AND book_id=? AND sent_i=? "
+        "ORDER BY updated_at DESC LIMIT ?",
+        (user_id, book_id, sent_i, limit),
+    ).fetchall()
+
+
+def list_all_threads(conn, user_id, limit=200):
+    return conn.execute(
+        "SELECT * FROM threads WHERE user_id=? ORDER BY updated_at DESC LIMIT ?",
+        (user_id, limit),
+    ).fetchall()
+
+
+def delete_thread(conn, user_id, thread_id):
+    with conn:
+        conn.execute("DELETE FROM threads WHERE id=? AND user_id=?", (thread_id, user_id))
+
+
+def add_message(conn, thread_id, role, content, engine=None, participant_id=None):
+    ts = time.time()
+    with conn:
+        conn.execute(
+            "INSERT INTO messages (thread_id, role, content, engine, participant_id, created_at) "
+            "VALUES (?,?,?,?,?,?)",
+            (thread_id, role, content, engine, participant_id, ts),
+        )
+        conn.execute("UPDATE threads SET updated_at=? WHERE id=?", (ts, thread_id))
+
+
+def list_messages(conn, thread_id):
+    return conn.execute(
+        "SELECT * FROM messages WHERE thread_id=? ORDER BY id", (thread_id,)
+    ).fetchall()
+
+
+def marks_for_book(conn, user_id, book_id):
+    """該書有討論記錄的句號集合（供句旁圓點，reader 一次拉全書）。"""
+    rows = conn.execute(
+        "SELECT DISTINCT sent_i FROM threads WHERE user_id=? AND book_id=?",
+        (user_id, book_id),
+    ).fetchall()
+    return [r["sent_i"] for r in rows]
+
+
+# ---- 圓桌（260805b）----
+
+def create_roundtable(conn, user_id, book_id, sent_i, title, participants):
+    """建線程＋批量入席，同一事務。260805b §3.4：圓桌線程經顯式邀請確認才建，
+    零訊息的圓桌是配置不是垃圾，不套用 260805a 的「不留空殼線程」紀律。
+    participants：[{"name":str,"engine_spec":str}, ...]，最多 MAX_RT_PARTICIPANTS。"""
+    ts = time.time()
+    with conn:
+        cur = conn.execute(
+            "INSERT INTO threads (user_id, book_id, sent_i, title, created_at, updated_at) "
+            "VALUES (?,?,?,?,?,?)",
+            (user_id, book_id, sent_i, title[:60], ts, ts),
+        )
+        thread_id = cur.lastrowid
+        for idx, p in enumerate(participants[:MAX_RT_PARTICIPANTS]):
+            conn.execute(
+                "INSERT INTO participants (thread_id, name, engine_spec, color_idx, created_at) "
+                "VALUES (?,?,?,?,?)",
+                (thread_id, p["name"][:40], p["engine_spec"], idx % len(RT_COLORS), ts),
+            )
+    return thread_id
+
+
+def add_participant(conn, thread_id, name, engine_spec):
+    ts = time.time()
+    active = list_participants(conn, thread_id, include_removed=False)
+    if len(active) >= MAX_RT_PARTICIPANTS:
+        raise ValueError(f"已達上限 {MAX_RT_PARTICIPANTS} 席")
+    used_colors = {p["color_idx"] for p in active}
+    color_idx = next((i for i in range(len(RT_COLORS)) if i not in used_colors), 0)
+    with conn:
+        cur = conn.execute(
+            "INSERT INTO participants (thread_id, name, engine_spec, color_idx, created_at) "
+            "VALUES (?,?,?,?,?)",
+            (thread_id, name[:40], engine_spec, color_idx, ts),
+        )
+    return cur.lastrowid
+
+
+def remove_participant(conn, thread_id, participant_id):
+    """軟退席：訊息表引用 participant_id，硬刪會讓舊發言者名/色失聯（260805b §3.1）。"""
+    with conn:
+        conn.execute(
+            "UPDATE participants SET removed_at=? WHERE id=? AND thread_id=?",
+            (time.time(), participant_id, thread_id),
+        )
+
+
+def list_participants(conn, thread_id, include_removed=True):
+    if include_removed:
+        return conn.execute(
+            "SELECT * FROM participants WHERE thread_id=? ORDER BY id", (thread_id,)
+        ).fetchall()
+    return conn.execute(
+        "SELECT * FROM participants WHERE thread_id=? AND removed_at IS NULL ORDER BY id",
+        (thread_id,),
+    ).fetchall()
+
+
+def get_participant(conn, thread_id, participant_id):
+    return conn.execute(
+        "SELECT * FROM participants WHERE id=? AND thread_id=?", (participant_id, thread_id)
+    ).fetchone()
+
+
+def is_roundtable(conn, thread_id) -> bool:
+    row = conn.execute(
+        "SELECT 1 FROM participants WHERE thread_id=? LIMIT 1", (thread_id,)
+    ).fetchone()
+    return row is not None

@@ -7,6 +7,7 @@
 兩處共用 roles.has_restricted_access()，不是另一套規則。
 """
 import json
+import re
 import functools
 from pathlib import Path
 from . import config, i18n, markdown_render, roles
@@ -75,6 +76,16 @@ def _hidden(slug: str, kind: str) -> bool:
 def _main_md(book_dir: Path):
     cands = sorted(book_dir.glob("*_complete.md"))
     return cands[0] if cands else None
+
+
+# 合法 slug 字符集。與 views_main 的 _SAFE_SLUG 同一規則（詞典/字體路由早就在用），
+# 這裏補給整書那兩個函式——2026-08-04 安全體檢發現它們是全站唯一「拿請求參數
+# 直接拼路徑、且不驗字符集」的地方。實測 CONTENT_ROOT 下 45 個書目錄名全部命中
+# 本規則，所以這是純收緊、不影響任何既有內容。
+#
+# 為什麼放在 content 層而不是路由層：這兩個函式將來若被新路由或腳本調用，
+# 驗證要一起被繼承；驗在路由上則是「每加一條路由都要記得補一次」的形狀。
+_SAFE_SLUG = re.compile(r"^[A-Za-z0-9_-]+$")
 
 
 def _read_provenance(book_dir: Path) -> dict:
@@ -164,6 +175,8 @@ def _trim_toc(toc):
 
 def get_book_html(slug: str):
     """返回 (meta, html, toc) 或 None。按文件 mtime 緩存，內容變了自動重渲。"""
+    if not _SAFE_SLUG.match(slug or ""):
+        return None
     book_dir = config.CONTENT_ROOT / slug
     if not book_dir.is_dir():
         return None
@@ -177,6 +190,8 @@ def get_book_html(slug: str):
 
 def get_book_md_path(slug: str):
     """返回主 Markdown 文件路徑，供下載用。"""
+    if not _SAFE_SLUG.match(slug or ""):
+        return None
     book_dir = config.CONTENT_ROOT / slug
     if not book_dir.is_dir():
         return None

@@ -1,4 +1,5 @@
 """SQLite 封裝：建表、連接、帳號 / 邀請碼讀寫。整個站的持久數據都在一個 .db 文件裡。"""
+import os
 import sqlite3
 import secrets
 from datetime import datetime, timezone
@@ -10,7 +11,10 @@ CREATE TABLE IF NOT EXISTS users (
     username      TEXT UNIQUE NOT NULL,
     email         TEXT,                      -- 2026-07-09 起註冊必填；舊帳號（早於此變更）可為 NULL
     password_hash TEXT NOT NULL,
-    is_admin      INTEGER NOT NULL DEFAULT 0,
+    is_admin      INTEGER NOT NULL DEFAULT 0, -- 1=資料庫任命的 admin（2026-08-04 起重新生效）。
+                                              -- 唯一寫入路徑=後台 toggle_admin（@creator_required）；
+                                              -- 讀取方只有 roles.is_db_admin()。08-01～08-04 之間
+                                              -- 此列曾被判永久失效，重啓用的論證見 app/roles.py 頂部。
     is_active     INTEGER NOT NULL DEFAULT 1,
     cohort        TEXT,                      -- 班級 / 屆別（由註冊所用邀請碼帶入；學者號為 NULL）
     full_access   INTEGER NOT NULL DEFAULT 0, -- 1=管理員逐一授予的「看全部受限（在版權）內容」；0=一般帳號。
@@ -78,6 +82,53 @@ CREATE TABLE IF NOT EXISTS messages (
     created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_messages_user ON messages(user_id, id DESC);
+CREATE TABLE IF NOT EXISTS user_ai_actions (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id        INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name           TEXT NOT NULL,               -- chip 顯示名，≤24 字元
+    prompt_text    TEXT NOT NULL,                -- 用戶的 system 指令核心，≤8000 字元
+    engine_spec    TEXT,                         -- NULL=跟隨主力模型；否則 'or:...' 等（260804c §1.4）
+    params_json    TEXT,                         -- {"temperature":0.3,"max_tokens":800}
+    scope          TEXT NOT NULL DEFAULT 'verse'
+                   CHECK(scope IN ('verse','word','general')),
+    attach_context INTEGER NOT NULL DEFAULT 1,   -- 是否附掛站方上下文（原文/翻譯/書名章節）
+    attach_cite    INTEGER NOT NULL DEFAULT 1,   -- 是否附加引用誠實條款
+    pinned         INTEGER NOT NULL DEFAULT 0,   -- 釘選到面板 chips 列（最多顯示 3 枚，260804f §4.4）
+    sort_order     INTEGER NOT NULL DEFAULT 0,
+    created_at     TEXT NOT NULL,
+    updated_at     TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_user_ai_actions_user ON user_ai_actions(user_id, sort_order);
+CREATE TABLE IF NOT EXISTS feedback (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id      INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    username     TEXT NOT NULL,
+    body         TEXT NOT NULL,
+    page_path    TEXT,
+    page_title   TEXT,
+    context_kind TEXT NOT NULL DEFAULT 'general',  -- 'general' | 'content' | 'ai_thread'
+    context_ref  TEXT,
+    attachment   TEXT,
+    share_ok     INTEGER NOT NULL DEFAULT 0,
+    in_reply_to  INTEGER REFERENCES feedback(id),
+    status       TEXT NOT NULL DEFAULT 'open',      -- 'open' | 'read' | 'resolved'
+    handled_by   INTEGER REFERENCES users(id),
+    replied_message_id INTEGER,
+    created_at   TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_feedback_status ON feedback(status, id DESC);
+CREATE TABLE IF NOT EXISTS ai_pins (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    book_id      TEXT,
+    sent_i       INTEGER,
+    chapter_label TEXT,
+    kind         TEXT NOT NULL DEFAULT 'discussion',
+    content      TEXT NOT NULL,
+    engine       TEXT,
+    created_at   TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_ai_pins_user ON ai_pins(user_id, id DESC);
 """
 
 
@@ -126,6 +177,38 @@ def migrate(conn) -> None:
         conn.execute("UPDATE users SET full_access = 0")
         conn.execute("PRAGMA user_version = 1")
 
+    # v2（2026-08-04）：作廢所有**歷史遺留**的 is_admin=1，然後 roles.is_admin()
+    # 才重新開始讀這一列（後台任免 admin 功能，見 roles.py 頂部同日一節）。
+    # 與 v1 清 full_access 同一形狀：舊庫的 is_admin=1 殘留自 2026-08-01 之前
+    # 「首個註冊者自動成為管理員」等已廢除的寫入路徑（本機庫實測 creator 那行
+    # 就還躺着一個 1），都不是新機制下有意授的權。不清零就等於在重新啓用讀取
+    # 的當下，讓髒數據就地變成生效的**站務**權限——比 v1 那次的後果更重。
+    # creator 不受影響：他的 admin 身份來自 roles.is_creator()（按 username 判），
+    # 不依賴這一列。之後 creator 在後台任命的 admin 同樣受 user_version 保護，
+    # 不會被下次重啓抹掉。要再清一次請新增 v3，別改這一段。
+    if conn.execute("PRAGMA user_version").fetchone()[0] < 2:
+        conn.execute("UPDATE users SET is_admin = 0")
+        conn.execute("PRAGMA user_version = 2")
+
+    # 260804d §4.3：contact_messages 補齊 S2（公開問答串）將來要用的欄位，
+    # 第一天帶對，屆時零遷移；S1（本輪）只用 status，其餘先空著。
+    cm = _columns(conn, "contact_messages")
+    if "status" not in cm:
+        conn.execute("ALTER TABLE contact_messages ADD COLUMN status TEXT NOT NULL DEFAULT 'open'")
+    if "parent_id" not in cm:
+        conn.execute("ALTER TABLE contact_messages ADD COLUMN parent_id INTEGER")
+    if "context_kind" not in cm:
+        conn.execute("ALTER TABLE contact_messages ADD COLUMN context_kind TEXT")
+    if "context_ref" not in cm:
+        conn.execute("ALTER TABLE contact_messages ADD COLUMN context_ref TEXT")
+
+    # 260805 補：反饋自動附上當時畫面的截圖（DOM 近似截圖，html2canvas，非真實螢幕
+    # 截圖）——feedback 表已經部署過一次(無 screenshot 欄)，新增走冪等 ALTER，
+    # 不改 CREATE TABLE 字串(那個對已存在的表是無效操作)。
+    fb = _columns(conn, "feedback")
+    if "screenshot" not in fb:
+        conn.execute("ALTER TABLE feedback ADD COLUMN screenshot TEXT")
+
 
 def now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -134,6 +217,19 @@ def now() -> str:
 def get_db() -> sqlite3.Connection:
     # 賬號庫的目錄（KOSA_DB 可覆蓋路徑）；不假設一定在 app/data 下，
     # 以便生產環境把賬號庫放到獨立的可寫目錄、保持 app 目錄只讀。
+    #
+    # 260804 補：拒絕在庫不存在時悄悄新建一個空的。起因是一次真實事故——環境變量
+    # 沒帶到（或指到了錯的路徑）時，這裡以前會直接生出一個 schema-only 的空庫，
+    # 應用程式毫無怨言地在上面繼續跑，看起來一切正常，實際上正式帳號庫被晾在一邊
+    # 沒人用。第一次全新安裝才需要真的建庫，這種情況少見且是有意為之的，所以
+    # 讓執行者顯式設 KOSA_ALLOW_DB_INIT=1 跑一次即可，不讓「路徑錯了」跟
+    # 「這是全新安裝」共用同一條靜默路徑。
+    if not config.DB_PATH.exists() and os.environ.get("KOSA_ALLOW_DB_INIT") != "1":
+        raise RuntimeError(
+            f"帳號庫不存在於 {config.DB_PATH}，拒絕自動建立一個新的空庫"
+            "（這道檢查是為了擋住「環境變量沒帶到、悄悄在別的路徑生出空庫」這個已知事故模式）。"
+            "如果這真的是全新安裝，設環境變量 KOSA_ALLOW_DB_INIT=1 執行一次即可。"
+        )
     config.DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(config.DB_PATH)
     conn.row_factory = sqlite3.Row
@@ -281,6 +377,22 @@ def toggle_full_access(conn, uid):
     conn.execute("UPDATE users SET full_access = 1 - full_access WHERE id = ?", (uid,))
 
 
+def toggle_admin(conn, uid):
+    """切換該用戶的資料庫 admin 任命（users.is_admin），即 roles.is_db_admin 讀的那一列。
+
+    ⚠ 全站唯一的 is_admin 寫入路徑，唯一調用方是 views_admin.toggle_admin
+    （掛 @roles.creator_required——比 toggle_full_access 的 @admin_required 更窄）。
+    門檻收得比 full_access 嚴是刻意的：這一列給的是完整站務能力，發鑰匙的門檻
+    必須與鑰匙的權限成正比。安全論證（與 2026-08-01 漏洞的逐條差別）見
+    app/roles.py 頂部 2026-08-04 一節。要新增調用方，先回答那裏的五條。
+
+    對 env 白名單（KOSA_ADMINS）命中者與 creator 無意義——他們的 admin 資格
+    不來自這一列；路由層已顯式擋掉這兩類對象，這裏不重複判（保持與
+    toggle_full_access 相同的「守衛在路由、寫入在 db」分層）。
+    """
+    conn.execute("UPDATE users SET is_admin = 1 - is_admin WHERE id = ?", (uid,))
+
+
 def revoke_invite(conn, code):
     conn.execute("DELETE FROM invites WHERE code = ? AND used_by IS NULL", (code,))
 
@@ -425,3 +537,143 @@ def user_ids_by_cohort(conn, cohort):
 
 def all_user_ids(conn):
     return [r["id"] for r in conn.execute("SELECT id FROM users")]
+
+
+# ---- 用戶自訂 AI 動作（260804f §4：可保存、可重複執行的 prompt 巨集）----
+_AI_ACTIONS_MAX_PER_USER = 50
+
+
+def count_ai_actions(conn, user_id) -> int:
+    return conn.execute(
+        "SELECT COUNT(*) AS c FROM user_ai_actions WHERE user_id = ?", (user_id,)
+    ).fetchone()["c"]
+
+
+def create_ai_action(conn, user_id, name, prompt_text, engine_spec, params_json,
+                      scope, attach_context, attach_cite):
+    ts = now()
+    cur = conn.execute(
+        """INSERT INTO user_ai_actions
+             (user_id, name, prompt_text, engine_spec, params_json, scope,
+              attach_context, attach_cite, created_at, updated_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?)""",
+        (user_id, name, prompt_text, engine_spec, params_json, scope,
+         int(attach_context), int(attach_cite), ts, ts),
+    )
+    return cur.lastrowid
+
+
+def list_ai_actions(conn, user_id):
+    return conn.execute(
+        "SELECT * FROM user_ai_actions WHERE user_id = ? ORDER BY sort_order, id",
+        (user_id,),
+    ).fetchall()
+
+
+def get_ai_action(conn, user_id, action_id):
+    return conn.execute(
+        "SELECT * FROM user_ai_actions WHERE id = ? AND user_id = ?",
+        (action_id, user_id),
+    ).fetchone()
+
+
+def update_ai_action(conn, user_id, action_id, **fields):
+    """fields 只含要更新的欄位（見呼叫端白名單），updated_at 一律自動蓋新值。"""
+    if not fields:
+        return
+    fields["updated_at"] = now()
+    cols = ", ".join(f"{k} = ?" for k in fields)
+    conn.execute(
+        f"UPDATE user_ai_actions SET {cols} WHERE id = ? AND user_id = ?",
+        (*fields.values(), action_id, user_id),
+    )
+
+
+def delete_ai_action(conn, user_id, action_id):
+    conn.execute(
+        "DELETE FROM user_ai_actions WHERE id = ? AND user_id = ?",
+        (action_id, user_id),
+    )
+
+
+def set_ai_action_pinned(conn, user_id, action_id, pinned):
+    conn.execute(
+        "UPDATE user_ai_actions SET pinned = ?, updated_at = ? WHERE id = ? AND user_id = ?",
+        (int(pinned), now(), action_id, user_id),
+    )
+
+
+# ---- 反饋收件匣（260804d S1）----
+
+def create_feedback(conn, user_id, username, body, page_path=None, page_title=None,
+                     context_kind="general", context_ref=None, attachment=None,
+                     share_ok=False, in_reply_to=None, screenshot=None):
+    cur = conn.execute(
+        """INSERT INTO feedback
+             (user_id, username, body, page_path, page_title, context_kind, context_ref,
+              attachment, share_ok, in_reply_to, screenshot, status, created_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?, 'open', ?)""",
+        (user_id, username, body, page_path, page_title, context_kind, context_ref,
+         attachment, int(share_ok), in_reply_to, screenshot, now()),
+    )
+    return cur.lastrowid
+
+
+def list_feedback(conn, status=None, limit=200):
+    if status and status != "all":
+        rows = conn.execute(
+            "SELECT * FROM feedback WHERE status=? ORDER BY id DESC LIMIT ?", (status, limit)
+        ).fetchall()
+    else:
+        rows = conn.execute("SELECT * FROM feedback ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+    return rows
+
+
+def get_feedback(conn, feedback_id):
+    return conn.execute("SELECT * FROM feedback WHERE id=?", (feedback_id,)).fetchone()
+
+
+def mark_feedback_status(conn, feedback_id, status, handled_by):
+    conn.execute(
+        "UPDATE feedback SET status=?, handled_by=? WHERE id=?",
+        (status, handled_by, feedback_id),
+    )
+
+
+def reply_feedback(conn, feedback_id, handled_by, reply_message_id):
+    conn.execute(
+        "UPDATE feedback SET status='resolved', handled_by=?, replied_message_id=? WHERE id=?",
+        (handled_by, reply_message_id, feedback_id),
+    )
+
+
+def unread_feedback_count(conn) -> int:
+    return conn.execute(
+        "SELECT COUNT(*) AS c FROM feedback WHERE status='open'"
+    ).fetchone()["c"]
+
+
+def mark_contact_message_status(conn, msg_id, status):
+    conn.execute("UPDATE contact_messages SET status=? WHERE id=?", (status, msg_id))
+
+
+# ---- AI 訊息釘選收藏（260804f §5.1）----
+
+def create_pin(conn, user_id, content, book_id=None, sent_i=None, chapter_label=None,
+               kind="discussion", engine=None):
+    cur = conn.execute(
+        """INSERT INTO ai_pins (user_id, book_id, sent_i, chapter_label, kind, content, engine, created_at)
+           VALUES (?,?,?,?,?,?,?,?)""",
+        (user_id, book_id, sent_i, chapter_label, kind, content, engine, now()),
+    )
+    return cur.lastrowid
+
+
+def list_pins(conn, user_id, limit=300):
+    return conn.execute(
+        "SELECT * FROM ai_pins WHERE user_id=? ORDER BY id DESC LIMIT ?", (user_id, limit)
+    ).fetchall()
+
+
+def delete_pin(conn, user_id, pin_id):
+    conn.execute("DELETE FROM ai_pins WHERE id=? AND user_id=?", (pin_id, user_id))

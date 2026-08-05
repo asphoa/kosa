@@ -1,3 +1,40 @@
+/* ── CSRF token 自動附加（2026-08-04 加）──────────────────────────────
+ * 與 static/js/csrf.js 同一段邏輯，內置在此是因為本檔被靜態頁直接引用、
+ * 那些頁不經 Jinja 模板（base.html 那一行 <script src> 蓋不到它們），而
+ * learn 板塊約 140 個靜態頁共用本檔，逐頁加 script 標籤既不現實也會被
+ * 下次構建覆蓋。服務端校驗邏輯與完整論證見 app/csrf.py。
+ * ⚠ 若本檔是構建產物、被重新生成，記得把這一段帶上——掉了的話該頁所有
+ *   寫入型 fetch 會收到 400（fail closed，不會靜默失去防護）。
+ * ────────────────────────────────────────────────────────────────── */
+(function () {
+  if (typeof window === 'undefined' || !window.fetch || window.__csrfPatched) return;
+  window.__csrfPatched = true;
+  var SAFE = { GET: 1, HEAD: 1, OPTIONS: 1, TRACE: 1 };
+  function token() {
+    var m = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]*)/);
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+  function sameOrigin(url) {
+    try { return new URL(url, window.location.href).origin === window.location.origin; }
+    catch (e) { return false; }
+  }
+  var origFetch = window.fetch;
+  window.fetch = function (input, init) {
+    init = init || {};
+    var url = (typeof input === 'string') ? input : (input && input.url) || '';
+    var method = (init.method || (input && input.method) || 'GET').toUpperCase();
+    if (!SAFE[method] && sameOrigin(url)) {
+      var tok = token();
+      if (tok) {
+        var h = new Headers(init.headers || (input && input.headers) || {});
+        if (!h.has('X-CSRF-Token')) h.set('X-CSRF-Token', tok);
+        init = Object.assign({}, init, { headers: h });
+      }
+    }
+    return origFetch.call(this, input, init);
+  };
+})();
+
 /* pāṭha 梵語學堂 — 學生前台交互（第一階段，純前端，localStorage）
    功能：kośa 認領+進度 / 詞點擊（佔位，學期一靜態）/ 故事連聲軌切換 /
         構句答案揭示 / 滴灌折疊 / 結晶命名儀式 / 手動完成本課 / 本週手動標記。 */

@@ -90,6 +90,7 @@
           <button type="button" class="nav-group-toggle{{ ' active' if _admin_active }}">{{ t('nav_admin') }}</button>
           <div class="nav-dropdown"><div class="nav-dropdown-inner">
             <a href="{{ url_for('admin.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin.') }}">{{ t('nav_admin') }}</a>
+            <a href="{{ url_for('admin.inbox') }}" class="{{ 'active' if request.endpoint=='admin.inbox' }}">{{ t('nav_inbox') }}{% if unread_feedback_count %}<span class="badge review nav-badge">{{ unread_feedback_count }}</span>{% endif %}</a>
             <a href="{{ url_for('reports.content_status') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('reports.') }}">{{ t('nav_reports') }}</a>
           </div></div>
         </div>
@@ -100,6 +101,7 @@
         <a href="{{ url_for('main.preferences') }}" class="nav-prefs{{ ' active' if request.endpoint=='main.preferences' }}" title="{{ t('nav_prefs') }}">⚙</a>
         <span class="who">{{ current_user['username'] }}</span>
         <form action="{{ url_for('auth.logout') }}" method="post" style="display:inline">
+          {{ csrf_field() }}
           <button class="btn-link" type="submit">{{ t('logout') }}</button>
         </form>
       {% else %}
@@ -131,6 +133,15 @@
   </div>
   <div class="foot-upstream">{{ t('foot_upstream') }}</div>
 </footer>
+
+{# CSRF：給 window.fetch 打補丁，自動附上 X-CSRF-Token。所有模板都繼承本檔，
+   故這一行覆蓋全站 Jinja 頁面的 fetch 調用（偏好、借詞校對、AI demo…）。
+   靜態頁（reader/learn）不經本檔，另在各自的 JS 入口內置同一段補丁。
+   ⚠ 必須放在其他腳本之前，否則先跑的腳本會拿到未打補丁的 fetch。 #}
+<script src="{{ url_for('static', filename='js/csrf.js') }}"></script>
+{% if current_user %}
+<script src="{{ url_for('static', filename='js/feedback.js') }}"></script>
+{% endif %}
 
 <script>
 /* 導航下拉群組：桌面靠 CSS :hover/:focus-within 就夠；這裡只補觸控裝置的點擊開合，

@@ -2,7 +2,7 @@
 import logging
 
 from flask import Flask, g, request, make_response, render_template
-from . import config, db, auth, i18n, access, roles, inventory
+from . import config, db, auth, csrf, i18n, access, roles, inventory
 
 
 def create_app():
@@ -27,6 +27,10 @@ def create_app():
 
     db.init_db()
 
+    # ⚠ CSRF 守衛必須**先於**下面的 `_load_user` 註冊——Flask 按註冊順序跑
+    # before_request，校驗要發生在任何副作用之前。詳見 app/csrf.py 頂部。
+    csrf.init_app(app)
+
     # 啓動時把兩層門控的**實際**狀態寫進日誌。2026-08-01 的教訓：代碼裏有個
     # CONTENT_GATING 開關、生產 env 裏沒設，於是守衛一直是空轉的，而沒人看得出來。
     # 現在 journalctl -u kosa-site 一眼能核對線上到底攔沒攔。
@@ -39,6 +43,16 @@ def create_app():
         config.CREATOR_USERNAME,
         ",".join(sorted(config.ADMIN_WHITELIST)) or "（空）",
         "開" if config.CONTENT_GATING else "關",
+    )
+    # 會話 cookie 的**實際**狀態。2026-08-04 安全體檢加：SESSION_COOKIE_SECURE
+    # 靠生產 env 設 KOSA_HTTPS 才會打開，忘了設就靜默降級成「會話 cookie 允許
+    # 走明文 HTTP」——與 CONTENT_GATING 那次一模一樣的形狀（開關在代碼裏、
+    # 值在別處、沒設也不報錯）。故照同一辦法：把生效值打進啓動日誌。
+    log.warning(
+        "[session] cookie Secure=%s（KOSA_HTTPS %s）· HttpOnly=%s · SameSite=%s",
+        app.config["SESSION_COOKIE_SECURE"],
+        "已設" if __import__("os").environ.get("KOSA_HTTPS") else "**未設**",
+        app.config["SESSION_COOKIE_HTTPONLY"], app.config["SESSION_COOKIE_SAMESITE"],
     )
     # worker 專案分權的**實際**狀態。同樣是 2026-08-01 的教訓：機制在代碼裏、
     # 配置在別處，只有把兩邊的交集打進日誌才看得出線上到底生不生效。
@@ -63,6 +77,12 @@ def create_app():
     def _load_user():
         auth.load_current_user()
         g.lang = i18n.resolve_lang()
+        # ③ 全站登入牆（2026-08-04，白名單以外未登錄一律導向登錄頁）：
+        # 排在最前面——g.user 是 None 時，下面①②「登錄後看哪一層」的判斷
+        # 對他毫無意義，沒必要先跑那些再被這裏攔下來。
+        rv = access.enforce_login_wall()
+        if rv is not None:
+            return rv
         # ① 版權硬鎖（恒生效）：在版權詞典/整書，非 admin 層 → 404。
         rv = access.enforce_restricted_item()
         if rv is not None:
@@ -87,12 +107,16 @@ def create_app():
     @app.context_processor
     def _inject():
         unread_msg_count = 0
+        unread_feedback_count = 0
         if g.get("user"):
             _c = db.get_db()
             unread_msg_count = db.unread_message_count(_c, g.user["id"])
+            if roles.is_admin(g.user):
+                unread_feedback_count = db.unread_feedback_count(_c)
             _c.close()
         return {
             "unread_msg_count": unread_msg_count,
+            "unread_feedback_count": unread_feedback_count,
             "current_user": g.get("user"),
             "SITE_TITLE": config.SITE_TITLE,
             "SITE_SUBTITLE": config.SITE_SUBTITLE,
@@ -145,6 +169,10 @@ def create_app():
     from .views_messages import bp as messages_bp
     from .views_ai_demo import bp as ai_demo_bp
     from .views_translit import bp as translit_bp
+    from .views_discuss import bp as discuss_bp
+    from .views_feedback import bp as feedback_bp
+    from .views_actions import bp as actions_bp
+    from .views_roundtable import bp as roundtable_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
     app.register_blueprint(admin_bp)
@@ -164,6 +192,10 @@ def create_app():
     app.register_blueprint(messages_bp)
     app.register_blueprint(ai_demo_bp)
     app.register_blueprint(translit_bp)
+    app.register_blueprint(discuss_bp)
+    app.register_blueprint(feedback_bp)
+    app.register_blueprint(actions_bp)
+    app.register_blueprint(roundtable_bp)
 
     @app.template_filter("filesize")
     def _filesize_filter(size):

@@ -13,6 +13,7 @@
       {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
     {% endwith %}
     <form method="post">
+      {{ csrf_field() }}
       {# 蜜罐：真人不可見，機器人常自動填 → 服務端據此攔截。勿刪。
          注意：欄位名不可用 username/password/url 等瀏覽器密碼管理器認得的語意名（email 已是下方
          眞正可見欄位，不再是蜜罐名）——曾用 name="email" 做蜜罐時，部分瀏覽器/密碼管理器無視
