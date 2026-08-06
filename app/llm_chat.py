@@ -326,7 +326,8 @@ Ground rules:
 {gold_note}
 2. Answer in {lang_name}. Give Sanskrit/Pāli examples in italicized IAST.
 3. Default to concise: your first answer to a new question should be under 200 words. Expand only if the learner asks a follow-up.
-4. Output discipline: do not repeat the source text back in full, do not add disclaimers about being an AI, light markdown only (italics/bold)."""
+4. Output discipline: do not repeat the source text back in full, do not add disclaimers about being an AI, light markdown only (italics/bold).
+5. When you refer to a specific line above, cite its exact bracketed tag verbatim, e.g. "[VERSE 12]" — do not paraphrase it into prose (not "verse 12" or "the twelfth verse"). This lets the reader jump straight to it."""
 
 
 def build_scope_system_prompt(context_block: str, ui_lang: str, has_gold: bool, has_source: bool) -> str:

@@ -262,6 +262,7 @@ def api_discuss_threads():
     out = [
         {"id": r["id"], "book_id": r["book_id"], "sent_i": r["sent_i"],
          "title": r["title"], "updated_at": r["updated_at"],
+         "scope": r["scope"], "scope_label": r["scope_label"],
          "roundtable": discussions.is_roundtable(conn, r["id"])}
         for r in rows
     ]
@@ -318,8 +319,9 @@ def api_discuss_marks():
         return jsonify({"error": "缺少 book"}), 400
     conn = discussions.get_conn()
     marks = discussions.marks_for_book(conn, g.user["id"], book)
+    ranges = discussions.scope_ranges_for_book(conn, g.user["id"], book)
     conn.close()
-    return jsonify({"marks": marks})
+    return jsonify({"marks": marks, "scope_ranges": ranges})
 
 
 # ---- AI 訊息釘選收藏（260804f §5.1，"Pin as Chapter" 判讀=收藏歸檔）----

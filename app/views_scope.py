@@ -10,6 +10,7 @@ user_id」。verse 範圍的線程完全不經過這裡，呼叫端自行判斷 
 from flask import Blueprint, request, jsonify, g
 
 from .auth import login_required
+from . import db
 from . import discussions
 from . import llm_chat
 
@@ -117,8 +118,21 @@ def api_list_scope_items(thread_id):
     fidelity, _rej = llm_chat.resolve_scope_fidelity(items, site_tier=False)
     estimated_tokens = llm_chat.estimate_scope_tokens(items, fidelity or "F2")
     site_fidelity, _site_rej = llm_chat.resolve_scope_fidelity(items, site_tier=True)
+    # 260806c CP5-2/6-2：source 項若對應的 user_sources 行已被刪（軟刪，見
+    # db.delete_user_source），前端 chip 浮層要能看出來——跟 llm_chat._source_block()
+    # 送給 AI 的「來源已由用戶刪除」替換行是同一件事的兩處呈現，不能只有 AI 那邊
+    # 知道、UI 這邊還裝作文獻還在。kosa.db 跟 discussions.db 是兩個連接，這裡另開一個。
+    kconn = db.get_db()
+    out_items = []
+    for r in rows:
+        d = dict(r)
+        if d["kind"] == "source":
+            src = db.get_user_source(kconn, thread["user_id"], d["source_id"])
+            d["source_deleted"] = src is None
+        out_items.append(d)
+    kconn.close()
     return jsonify({
-        "items": [dict(r) for r in rows],
+        "items": out_items,
         "fidelity": fidelity, "estimated_tokens": estimated_tokens,
         "site_ok": site_fidelity is not None,
     })

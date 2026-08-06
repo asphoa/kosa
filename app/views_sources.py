@@ -43,6 +43,7 @@ def _row_to_dict(r):
         "id": r["id"], "kind": r["kind"], "title": r["title"],
         "orig_filename": r["orig_filename"], "src_url": r["src_url"],
         "bytes_original": r["bytes_original"], "bytes_extracted": r["bytes_extracted"],
+        "chars_extracted": r["chars_extracted"],
         "est_tokens": r["est_tokens"], "n_chunks": r["n_chunks"],
         "status": r["status"], "error": r["error"], "created_at": r["created_at"],
     }
@@ -144,7 +145,7 @@ def api_upload_source():
         source_id = db.create_user_source(
             conn, g.user["id"], kind=ext, title=title, sha256=sha,
             bytes_original=len(file_bytes), orig_filename=f.filename,
-            bytes_extracted=bytes_extracted, est_tokens=est_tokens,
+            bytes_extracted=bytes_extracted, chars_extracted=len(full_text), est_tokens=est_tokens,
             n_chunks=len(chunks), status="ready",
         )
     us.save_source_files(g.user["id"], source_id, ext, file_bytes, full_text, chunks)

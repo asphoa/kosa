@@ -243,6 +243,32 @@ STRINGS = {
     "mycontent_drill":   {"zh": "詞形操練", "en": "Word-form drills", "th": "แบบฝึกผันรูปคำ"},
     "mycontent_drill_note": {"zh": "已練習過的詞形數", "en": "Number of forms practised", "th": "จำนวนรูปคำที่ฝึกแล้ว"},
 
+    # ---- 我的文獻(260806c CP6：個人上傳文庫，第四塊)----
+    "mysources_h":       {"zh": "我的文獻", "en": "My Sources", "th": "เอกสารของฉัน"},
+    "mysources_lede":    {"zh": "永久保存，供跨頌/跨書 AI 討論引用——僅你自己看得到，僅個人研習使用。",
+                           "en": "Kept permanently, for AI discussions to draw on across verses and books — visible only to you, for personal study only.",
+                           "th": "เก็บถาวรถาวร ให้ AI ใช้อ้างอิงข้ามบท/ข้ามเล่ม — เห็นได้เฉพาะคุณ เพื่อการศึกษาส่วนตัวเท่านั้น"},
+    "mysources_drop":    {"zh": "拖放 PDF／Word（.docx）到這裡，或點擊選擇檔案", "en": "Drag a PDF or Word (.docx) file here, or click to choose one", "th": "ลาก PDF หรือ Word (.docx) มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์"},
+    "mysources_drop_limit": {"zh": "單檔上限 {n}", "en": "Max {n} per file", "th": "สูงสุด {n} ต่อไฟล์"},
+    "mysources_col_title": {"zh": "標題", "en": "Title", "th": "ชื่อเรื่อง"},
+    "mysources_col_type":  {"zh": "類型", "en": "Type", "th": "ประเภท"},
+    "mysources_col_size":  {"zh": "大小", "en": "Size", "th": "ขนาด"},
+    "mysources_col_date":  {"zh": "日期", "en": "Date", "th": "วันที่"},
+    "mysources_empty":     {"zh": "還沒有上傳任何文獻。", "en": "No sources uploaded yet.", "th": "ยังไม่มีเอกสารที่อัปโหลด"},
+    "mysources_tos": {"zh": "你上傳的文獻僅供個人研習使用，不會被分享、公開或用於本站的公開語料庫。上傳前請確認你有權以此方式使用該文獻（例如：你本人購買/取得的合法副本）。若權利人通知本站移除，我們保留應要求移除的權利。",
+      "en": "Files you upload are for your personal study only — never shared, made public, or added to the site's public corpus. By uploading, you confirm you have the right to use this material this way (e.g. a copy you lawfully own or obtained). If a rights holder notifies us, we reserve the right to remove it on request.",
+      "th": "เอกสารที่คุณอัปโหลดใช้เพื่อการศึกษาส่วนตัวเท่านั้น จะไม่ถูกแชร์ เผยแพร่ หรือรวมเข้ากับคลังข้อมูลสาธารณะของเว็บไซต์ การอัปโหลดถือว่าคุณยืนยันว่ามีสิทธิ์ใช้เอกสารนี้ในลักษณะนี้ หากเจ้าของสิทธิ์แจ้งขอให้ลบ เราขอสงวนสิทธิ์ในการลบตามคำขอ"},
+
+    # ---- 管理後台：文獻應通知刪除通道(260806b §9.1)----
+    "admin_sources_title":  {"zh": "用戶文獻（應通知刪除）", "en": "User Sources (notice-and-takedown)", "th": "เอกสารผู้ใช้ (แจ้งลบ)"},
+    "admin_sources_lede":   {"zh": "僅顯示元數據（標題/大小/日期/擁有者），不顯示內容——受理下架請求用。",
+                              "en": "Metadata only (title/size/date/owner), never content — for handling takedown requests.",
+                              "th": "แสดงเฉพาะข้อมูลเมทา (ชื่อ/ขนาด/วันที่/เจ้าของ) ไม่แสดงเนื้อหา — สำหรับจัดการคำขอลบ"},
+    "admin_sources_col_owner": {"zh": "擁有者", "en": "Owner", "th": "เจ้าของ"},
+    "admin_sources_del_confirm": {"zh": "確定刪除這份文獻？此操作無法復原。", "en": "Delete this source? This cannot be undone.", "th": "ลบเอกสารนี้? ไม่สามารถย้อนกลับได้"},
+    "admin_sources_del":    {"zh": "刪除", "en": "Delete", "th": "ลบ"},
+    "admin_sources_empty":  {"zh": "目前沒有任何用戶文獻。", "en": "No user sources currently.", "th": "ไม่มีเอกสารผู้ใช้ในขณะนี้"},
+
     # ---- 訊息(站方 → 用戶私訊,含註冊歡迎信)----
     "nav_messages": {"zh": "訊息", "en": "Messages", "th": "ข้อความ"},
     "msg_h":        {"zh": "訊息", "en": "Messages", "th": "ข้อความ"},

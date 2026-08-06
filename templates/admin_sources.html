@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ t('admin_sources_title') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <div class="page-head">
+    <p class="kicker">{{ t('admin_only_kicker') }}</p>
+    <h1>{{ t('admin_sources_title') }}</h1>
+    <p class="lede">{{ t('admin_sources_lede') }}</p>
+  </div>
+
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}
+    <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  {% if not sources %}
+  <p class="meta">{{ t('admin_sources_empty') }}</p>
+  {% else %}
+  <table class="src-table">
+    <thead><tr>
+      <th>{{ t('mysources_col_title') }}</th>
+      <th>{{ t('admin_sources_col_owner') }}</th>
+      <th>{{ t('mysources_col_type') }}</th>
+      <th>{{ t('mysources_col_size') }}</th>
+      <th>{{ t('mysources_col_date') }}</th>
+      <th></th>
+    </tr></thead>
+    <tbody>
+      {% for s in sources %}
+      <tr>
+        <td class="src-title">{{ s['title'] }}</td>
+        <td>{{ s['owner_username'] }}</td>
+        <td>{{ (s['kind'] or '')|upper }}</td>
+        <td>{{ "%.1f"|format(((s['bytes_original'] or 0) + (s['bytes_extracted'] or 0)) / 1024) }} KB</td>
+        <td>{{ s['created_at'] }}</td>
+        <td class="src-actions">
+          <form method="post" action="{{ url_for('admin.delete_source', source_id=s['id']) }}"
+                onsubmit="return confirm('{{ t('admin_sources_del_confirm') }}')" style="display:inline">
+            {{ csrf_field() }}
+            <button type="submit" class="btn-xs danger">{{ t('admin_sources_del') }}</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

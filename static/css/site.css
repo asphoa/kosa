@@ -99,6 +99,33 @@ a:hover { color: var(--link-hover); text-decoration: underline; text-underline-o
 .stat .l { margin-top: .45rem; font-size: .95rem; color: var(--ink-soft); }
 .stat .n { margin-top: .15rem; font-size: .8rem; color: var(--muted); }
 
+/* ---------- 我的文獻（260806c CP6-1）---------- */
+.src-usage { margin: 1rem 0 .8rem; }
+.src-usage-label { font-size: .82rem; color: var(--muted); margin-bottom: .3rem; }
+.src-usage-bar { height: 8px; border-radius: 99px; background: var(--line-soft); overflow: hidden; }
+.src-usage-bar > div { height: 100%; background: var(--accent-2); border-radius: 99px; transition: width .2s ease; }
+.src-dropzone {
+  border: 1.5px dashed var(--line); border-radius: var(--radius); padding: 1.4rem 1rem;
+  text-align: center; color: var(--muted); font-size: .9rem; cursor: pointer;
+  background: var(--surface-2); transition: border-color .15s ease, background .15s ease;
+}
+.src-dropzone:hover, .src-dropzone.drag { border-color: var(--accent-2); background: var(--surface); }
+.src-drop-limit { display: block; font-size: .76rem; margin-top: .3rem; color: var(--muted); }
+.src-upload-progress { display: flex; align-items: center; gap: .6rem; margin-top: .6rem; font-size: .78rem; color: var(--muted); }
+.src-upload-bar { flex: 1; height: 6px; border-radius: 99px; background: var(--line-soft); overflow: hidden; }
+.src-upload-bar > div { height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width .12s linear; }
+.src-upload-err { margin-top: .5rem; font-size: .82rem; color: #8c3026; background: #f7e3df; border-radius: 8px; padding: .5rem .7rem; }
+.src-table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: .88rem; }
+.src-table th { text-align: left; font-size: .76rem; color: var(--muted); font-weight: 600; padding: .4rem .6rem; border-bottom: 1px solid var(--line); }
+.src-table td { padding: .55rem .6rem; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+.src-title { color: var(--ink); }
+.src-tok { font-size: .74rem; color: var(--muted); margin-top: .15rem; }
+.src-badge { display: inline-block; font-size: .68rem; border-radius: 99px; padding: .05rem .5rem; margin-top: .25rem; }
+.src-badge-err { background: #f7e3df; color: #8c3026; }
+.src-actions { white-space: nowrap; text-align: right; }
+.src-actions .btn-xs { margin-left: .3rem; }
+.src-empty { margin-top: 1rem; color: var(--muted); font-size: .88rem; }
+
 /* ---------- 區塊 ---------- */
 section.block { margin: 2.6rem 0; }
 section.block > h2 {

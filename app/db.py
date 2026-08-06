@@ -139,6 +139,9 @@ CREATE TABLE IF NOT EXISTS user_sources (
     sha256          TEXT NOT NULL,              -- 同人同檔去重（重傳→指回原 source）
     bytes_original  INTEGER NOT NULL,
     bytes_extracted INTEGER NOT NULL DEFAULT 0,
+    chars_extracted INTEGER NOT NULL DEFAULT 0, -- 260806c CP5-4：字元數，非位元組數——
+    -- IAST/天城體變音符是多位元組字元，bytes_extracted 拿來當 scope_items.n（範圍
+    -- 組裝／token 估算的口徑本來就是字元數）會系統性高估，兩個口徑不能混用。
     est_tokens      INTEGER NOT NULL DEFAULT 0, -- 校準後字符/token 常數換算（260806c CP0-2）
     n_chunks        INTEGER NOT NULL DEFAULT 0,
     status          TEXT NOT NULL DEFAULT 'ready',  -- 'ready' | 'failed'
@@ -227,6 +230,22 @@ def migrate(conn) -> None:
     if "screenshot" not in fb:
         conn.execute("ALTER TABLE feedback ADD COLUMN screenshot TEXT")
 
+    # 260806c CP5-4：user_sources 補 chars_extracted（真實字元數，不是
+    # bytes_extracted 的位元組數——見 SCHEMA 該欄註解）。既有行（CP3/CP4 測試期間
+    # 已落庫的）用當時真實寫盤的 extracted.txt 回填一次，缺檔（已被刪除的測試行）
+    # 才退回 0——不留一批「看似有值、其實是位元組數殘留」的髒欄位。
+    us = _columns(conn, "user_sources")
+    if us and "chars_extracted" not in us:
+        conn.execute("ALTER TABLE user_sources ADD COLUMN chars_extracted INTEGER NOT NULL DEFAULT 0")
+        from . import user_sources as _us
+        rows = conn.execute("SELECT id, user_id FROM user_sources").fetchall()
+        for r in rows:
+            try:
+                text = _us.extracted_path(r["user_id"], r["id"]).read_text(encoding="utf-8")
+                conn.execute("UPDATE user_sources SET chars_extracted=? WHERE id=?", (len(text), r["id"]))
+            except OSError:
+                pass
+
 
 def now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -252,6 +271,11 @@ def get_db() -> sqlite3.Connection:
     conn = sqlite3.connect(config.DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    # 260806 補：討論功能上線後帳號庫也開始見到多線程並發寫（訊息/來源/AI動作），
+    # 不開 WAL 遲早在學生面前炸 "database is locked"；busy_timeout 兜住短暫的鎖等待，
+    # 不讓一次寫入衝突直接變成 500。
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA busy_timeout=5000")
     return conn
 
 
@@ -701,14 +725,14 @@ def delete_pin(conn, user_id, pin_id):
 
 def create_user_source(conn, user_id, kind, title, sha256, bytes_original,
                         orig_filename=None, src_url=None, bytes_extracted=0,
-                        est_tokens=0, n_chunks=0, status="ready", error=None):
+                        chars_extracted=0, est_tokens=0, n_chunks=0, status="ready", error=None):
     cur = conn.execute(
         """INSERT INTO user_sources
            (user_id, kind, title, orig_filename, src_url, sha256, bytes_original,
-            bytes_extracted, est_tokens, n_chunks, status, error, created_at)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            bytes_extracted, chars_extracted, est_tokens, n_chunks, status, error, created_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
         (user_id, kind, title[:200], orig_filename, src_url, sha256, bytes_original,
-         bytes_extracted, est_tokens, n_chunks, status, error, now()),
+         bytes_extracted, chars_extracted, est_tokens, n_chunks, status, error, now()),
     )
     return cur.lastrowid
 
@@ -764,4 +788,33 @@ def delete_user_source(conn, user_id, source_id):
     conn.execute(
         "UPDATE user_sources SET deleted_at=? WHERE id=? AND user_id=?",
         (now(), source_id, user_id),
+    )
+
+
+# ---- 管理後台：應通知刪除通道（260806b §9.1 第 2 件）----
+# 只給元數據（標題/大小/日期/擁有者），刻意不給內容——管理員受理下架請求時
+# 核對「是不是這份文獻」用標題/大小/日期就夠，讀取上傳內容本身沒有正當理由，
+# 也擴大了誰碰得到用戶私人資料的面。
+
+def list_all_user_sources_admin(conn, limit=500):
+    return conn.execute(
+        """SELECT s.*, u.username AS owner_username
+           FROM user_sources s JOIN users u ON u.id = s.user_id
+           WHERE s.deleted_at IS NULL
+           ORDER BY s.created_at DESC LIMIT ?""",
+        (limit,),
+    ).fetchall()
+
+
+def get_user_source_admin(conn, source_id):
+    """跟 get_user_source() 的差異：不限定 user_id——管理員受理下架請求時，
+    請求方報的是檔名/內容，不會附上擁有者的站內帳號 id。"""
+    return conn.execute(
+        "SELECT * FROM user_sources WHERE id=? AND deleted_at IS NULL", (source_id,)
+    ).fetchone()
+
+
+def delete_user_source_admin(conn, source_id):
+    conn.execute(
+        "UPDATE user_sources SET deleted_at=? WHERE id=?", (now(), source_id)
     )

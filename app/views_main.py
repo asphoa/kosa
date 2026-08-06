@@ -46,6 +46,34 @@ def credits():
     return render_template("credits.html")
 
 
+@bp.route("/health")
+def health():
+    """服務存活探針，供 Caddy／外部監控輪詢。免登錄（見 access._LOGIN_WALL_ENDPOINTS）。
+    順帶對四個 SQLite 庫各跑一次 SELECT 1，把「服務活著但資料庫連不上」也算異常，
+    不只是回一個空的 200。"""
+    from . import discussions, model_catalog, ai_cache
+
+    checks = {}
+    for name, get_conn in (
+        ("kosa", db.get_db),
+        ("discussions", discussions.get_conn),
+        ("model_catalog", model_catalog.get_conn),
+        ("ai_cache", ai_cache.get_conn),
+    ):
+        try:
+            conn = get_conn()
+            try:
+                conn.execute("SELECT 1")
+                checks[name] = "ok"
+            finally:
+                conn.close()
+        except Exception as e:
+            checks[name] = f"error: {e}"
+
+    ok = all(v == "ok" for v in checks.values())
+    return jsonify({"status": "ok" if ok else "error", "db": checks}), (200 if ok else 503)
+
+
 @bp.route("/about")
 @login_required
 def about():

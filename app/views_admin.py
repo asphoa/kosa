@@ -481,3 +481,35 @@ def inbox_reply(fb_id):
     conn.close()
     flash("已回覆，對方會在站內信看到。", "info")
     return redirect(url_for("admin.inbox"))
+
+
+@bp.route("/sources")
+@admin_required
+def sources():
+    """260806b §9.1 第 2 件：應通知刪除通道的後台工具——只給元數據（標題/大小/
+    日期/擁有者），不讀內容（見 db.list_all_user_sources_admin 的說明）。"""
+    conn = db.get_db()
+    rows = db.list_all_user_sources_admin(conn)
+    conn.close()
+    return render_template("admin_sources.html", sources=rows)
+
+
+@bp.route("/sources/<int:source_id>/delete", methods=["POST"])
+@admin_required
+def delete_source(source_id):
+    from . import user_sources as us
+    conn = db.get_db()
+    row = db.get_user_source_admin(conn, source_id)
+    if not row:
+        conn.close()
+        flash("找不到這份文獻（可能已被刪除）。", "error")
+        return redirect(url_for("admin.sources"))
+    owner_id = row["user_id"]
+    with conn:
+        db.delete_user_source_admin(conn, source_id)
+    conn.close()
+    # 260806b §8.3：物理刪檔即時執行，跟用戶自己刪除走同一份邏輯——不能後台軟刪
+    # 完就以為結束了，原件還躺在磁碟上就是沒真的下架。
+    us.delete_source_files(owner_id, source_id)
+    flash("已刪除。", "info")
+    return redirect(url_for("admin.sources"))

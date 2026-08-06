@@ -104,6 +104,9 @@ def get_conn() -> sqlite3.Connection:
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    # 260806 補：討論/圓桌功能是本站並發寫入密度最高的一張表，不開 WAL 首當其衝。
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA busy_timeout=5000")
     with conn:
         conn.executescript(SCHEMA)
         _migrate(conn)
@@ -225,6 +228,23 @@ def marks_for_book(conn, user_id, book_id):
         (user_id, book_id),
     ).fetchall()
     return [r["sent_i"] for r in rows]
+
+
+def scope_ranges_for_book(conn, user_id, book_id):
+    """260806c CP5-5：章節切換器紫點的範圍版擴充——回傳這本書底下用戶已開過的所有
+    非 verse 範圍線程對這本書覆蓋到的 (s,n) 原始區間。分類成「哪幾章」還是「整書」
+    交給前端判（前端才有 CHAPTERS 邊界跟 DATA.length，後端故意不重複那份知識）；
+    跨書（set）線程裡剛好含這本書的 item 一併回傳——用戶在跨書討論裡讀過這本書的
+    這段，紫點沒理由不亮。查 scope_items 而非 threads 本身，範圍的真正邊界記在
+    items 上。"""
+    rows = conn.execute(
+        """SELECT si.s, si.n FROM scope_items si
+           JOIN threads t ON t.id = si.thread_id
+           WHERE t.user_id=? AND si.book_id=? AND si.kind='canon' AND si.removed_at IS NULL
+             AND t.scope IN ('chapter','book','set')""",
+        (user_id, book_id),
+    ).fetchall()
+    return [(r["s"], r["n"]) for r in rows]
 
 
 # ---- 圓桌（260805b）----
