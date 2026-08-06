@@ -74,15 +74,23 @@ def _generate(system_prompt: str, contents: list, max_output_tokens: int = 1000,
         raise RuntimeError(f"Gemini 未返回可用回覆（finishReason={reason}）") from e
 
 
+def openai_to_gemini_contents(openai_messages):
+    """OpenAI 相容格式（role: user/assistant）→ Gemini 格式（role: user/model）。
+    260805c 補：從 roundtable.py 挪過來——單 AI 討論、圓桌站方路徑、以及新的
+    「自帶 Gemini 金鑰」路徑（gemini_byok.py）三處都要同一份轉換，單一真相源。"""
+    out = []
+    for m in openai_messages:
+        role = "model" if m["role"] == "assistant" else "user"
+        out.append({"role": role, "parts": [{"text": m["content"]}]})
+    return out
+
+
 def chat(history, context_block: str, ui_lang: str, timeout: int = 60) -> str:
     """history：[{role:'user'|'assistant', content:str}, ...]，呼叫端已按
     260804a §2.4 的歷史截斷策略（近 6 輪）修剪過。回傳 AI 這一輪的回覆文字。
     失敗時拋出例外，由呼叫端轉成 502／429。"""
     system_prompt = build_system_prompt(context_block, ui_lang)
-    contents = []
-    for m in history:
-        role = "model" if m["role"] == "assistant" else "user"
-        contents.append({"role": role, "parts": [{"text": m["content"]}]})
+    contents = openai_to_gemini_contents(history)
     return _generate(system_prompt, contents, max_output_tokens=1000, timeout=timeout)
 
 

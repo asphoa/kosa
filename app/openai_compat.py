@@ -113,15 +113,10 @@ CITE_DISCIPLINE = (
 _UI_LANG_NAMES = dict(gemini_client.LANG_NAMES)
 
 
-def prepare_action_request(action: dict, text: str, context: str = "",
-                            ui_lang: str = "en", model_id: str = None) -> dict:
-    """把一個 user_ai_actions 資料列（dict，sqlite3.Row 轉過的）組裝成可直接
-    fetch() 的 OpenRouter 請求規格。260804f §4.3 的組裝約定：用戶只寫「指令
-    核心」（action['prompt_text']），文本怎麼餵、要不要附引用誠實條款，是這裡
-    的事，不需要用戶自己操心 prompt 工程。
-
-    model_id 優先序（呼叫端已經做過 resolve_engine，這裡只是最後一道保險）：
-    傳入的 model_id → action 自帶的 engine_spec（去掉 'or:' 前綴）→ 站方預設前綴。"""
+def build_action_prompt(action: dict, text: str, context: str = "", ui_lang: str = "en"):
+    """260805c：從 prepare_action_request 抽出來——(system_prompt, user_content, params)
+    的組裝本身跟「送去哪個 transport」無關，OpenRouter 形狀和 Gemini 形狀
+    （gemini_byok.py 的 prepare_own_action_request）該吃同一份，不能各寫一份走鐘。"""
     parts = [action["prompt_text"].strip()]
 
     if action.get("attach_cite", 1):
@@ -138,12 +133,6 @@ def prepare_action_request(action: dict, text: str, context: str = "",
     user_content = text if not (action.get("attach_context", 1) and context) \
         else f"[Context: {context}]\n\n{text}"
 
-    resolved = model_id
-    if not resolved and action.get("engine_spec"):
-        spec = action["engine_spec"]
-        resolved = spec.split(":", 1)[1] if ":" in spec else spec
-    model = _resolve_model(resolved)
-
     params = {}
     if action.get("params_json"):
         import json
@@ -151,6 +140,26 @@ def prepare_action_request(action: dict, text: str, context: str = "",
             params = json.loads(action["params_json"]) or {}
         except (ValueError, TypeError):
             params = {}
+
+    return system_prompt, user_content, params
+
+
+def prepare_action_request(action: dict, text: str, context: str = "",
+                            ui_lang: str = "en", model_id: str = None) -> dict:
+    """把一個 user_ai_actions 資料列（dict，sqlite3.Row 轉過的）組裝成可直接
+    fetch() 的 OpenRouter 請求規格。260804f §4.3 的組裝約定：用戶只寫「指令
+    核心」（action['prompt_text']），文本怎麼餵、要不要附引用誠實條款，是這裡
+    的事，不需要用戶自己操心 prompt 工程。
+
+    model_id 優先序（呼叫端已經做過 resolve_engine，這裡只是最後一道保險）：
+    傳入的 model_id → action 自帶的 engine_spec（去掉 'or:' 前綴）→ 站方預設前綴。"""
+    system_prompt, user_content, params = build_action_prompt(action, text, context, ui_lang)
+
+    resolved = model_id
+    if not resolved and action.get("engine_spec"):
+        spec = action["engine_spec"]
+        resolved = spec.split(":", 1)[1] if ":" in spec else spec
+    model = _resolve_model(resolved)
 
     return {
         "url": CHAT_COMPLETIONS_URL,

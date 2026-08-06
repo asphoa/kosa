@@ -27,6 +27,7 @@ from . import ai_cache
 from . import typhoon_client
 from . import gemini_client
 from . import openai_compat
+from . import gemini_byok
 from . import model_catalog
 
 bp = Blueprint("ai_demo", __name__)
@@ -280,6 +281,24 @@ def api_prepare_or_translate():
             text, target_lang, context=context, model_id=model_id)
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
+    return jsonify(spec)
+
+
+@bp.route("/ai-demo/api/prepare_own_translate", methods=["POST"])
+@login_required
+def api_prepare_own_translate():
+    """260805c：「用戶自帶 Gemini 免費層金鑰」翻譯路徑的第一步——跟上面的
+    OpenRouter 版是同一個安全模型（伺服器不碰金鑰），差別只是回傳 Gemini
+    generateContent 形狀而非 OpenAI chat/completions 形狀。"""
+    data = request.get_json(silent=True) or {}
+    text = (data.get("text") or "").strip()[:2000]
+    if not text:
+        return jsonify({"error": "請提供要翻譯的文字"}), 400
+    target_lang = (data.get("target_lang") or "en").strip()
+    if target_lang not in gemini_client.LANG_NAMES:
+        return jsonify({"error": f"不支援的目標語言：{target_lang}"}), 400
+    context = (data.get("context") or "").strip()[:200]
+    spec = gemini_byok.prepare_own_translate_request(text, target_lang, context=context)
     return jsonify(spec)
 
 

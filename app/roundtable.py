@@ -24,9 +24,14 @@ _ENGINE_PREFIX_NAMES = [
 
 def derive_display_name(engine_spec: str) -> str:
     """260805b §7.5：入席時可改名,這只是預設值。誠實紅線在別處落實
-    （邀請框/chip tooltip 同時顯示完整 model id，不在這裡）。"""
+    （邀請框/chip tooltip 同時顯示完整 model id，不在這裡）。
+    260805c 補 own:gemini（用戶自帶 Gemini 免費層金鑰）——跟 site:gemini
+    是同一顆模型，預設名字刻意不同（"Gemini (own key)"），避免使用者分不清
+    這一席燒的是誰的額度。"""
     if engine_spec == "site:gemini":
         return "Gemini"
+    if engine_spec == "own:gemini":
+        return "Gemini (own key)"
     if engine_spec.startswith("or:"):
         model_id = engine_spec[3:]
         for prefix, name in _ENGINE_PREFIX_NAMES:
@@ -111,12 +116,6 @@ def build_call_line(name: str, message: str) -> str:
     return f"[Moderator invites {name} to respond to the discussion above.]"
 
 
-def openai_to_gemini_contents(openai_messages):
-    """站方 Gemini 路徑復用同一份序列化結果——user→user、assistant→model
-    （llm_chat.chat() 既有轉換邏輯，這裡對圓桌 transcript 做同款轉換，
-    單一真相源不分叉，見 260805b §6.1 末段）。"""
-    out = []
-    for m in openai_messages:
-        role = "model" if m["role"] == "assistant" else "user"
-        out.append({"role": role, "parts": [{"text": m["content"]}]})
-    return out
+# 260805c：openai_to_gemini_contents 挪到 llm_chat.py（三個消費者共用，見該處說明），
+# 這裡保留同名重新導出，避免動到 views_roundtable.py 既有的 rt.openai_to_gemini_contents 呼叫點。
+openai_to_gemini_contents = llm_chat.openai_to_gemini_contents

@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""多 AI 圓桌討論 API（260805b）。
+"""多 AI 圓桌討論 API（260805b，260805c 補「自帶 Gemini 免費層金鑰」第三條路徑）。
 
 發言權的架構保證就在這個檔案裡（260805b §4.2，不是靠 prompt 求情）：
-1. 全站只有兩個入口能產生模型調用——本檔案的 /call（站方）與前端 rtSend()
-   驅動的 /prepare→OpenRouter→/commit（BYOK）。兩者都要求恰好一個
-   participant_id，且都由一次人類 UI 事件（按發送）觸發。
+1. 全站只有三個入口能產生模型調用——本檔案的 /call（站方）、/prepare→OpenRouter
+   →/commit（OpenRouter BYOK）、/prepare_own→Gemini→/commit（自帶 Gemini 金鑰）。
+   三者都要求恰好一個 participant_id，且都由一次人類 UI 事件（按發送）觸發。
 2. AI 回覆落庫（discussions.add_message）之後沒有任何消費者——這裡沒有任何
    背景任務、事件、webhook 會讀 messages 表再觸發下一次調用。回覆是數據終點。
 3. /say 端點零 AI 調用——主持人發言就是落庫，不然任何模型。
@@ -18,16 +18,18 @@ from . import db
 from . import discussions
 from . import llm_chat
 from . import openai_compat
+from . import gemini_byok
 from . import roundtable as rt
 
 bp = Blueprint("roundtable", __name__)
 
-_ENGINE_SPEC_OK = lambda s: s == "site:gemini" or s.startswith("or:")
+_ENGINE_SPEC_OK = lambda s: s in ("site:gemini", "own:gemini") or s.startswith("or:")
 
 
 def _others_desc(participants, self_id):
     """給 build_roundtable_system_prompt 用的「其他席位」描述行——
-    誠實原則：連 system prompt 內部都不裝作有專線（260805b §8.4）。"""
+    誠實原則：連 system prompt 內部都不裝作有專線（260805b §8.4，260805c 補
+    第三種來源時同樣不能含糊帶過）。"""
     out = []
     for p in participants:
         if p["id"] == self_id or p["removed_at"]:
@@ -35,6 +37,8 @@ def _others_desc(participants, self_id):
         spec = p["engine_spec"]
         if spec == "site:gemini":
             out.append(f"{p['name']} (site engine)")
+        elif spec == "own:gemini":
+            out.append(f"{p['name']} (their own Gemini API key)")
         else:
             out.append(f"{p['name']} ({spec[3:]} via OpenRouter)")
     return out
@@ -167,7 +171,7 @@ def api_call(thread_id):
     participant, others, transcript, message = prepped
     if participant["engine_spec"] != "site:gemini":
         conn.close()
-        return jsonify({"error": "此席位不是站方引擎，請走 /prepare 路徑"}), 400
+        return jsonify({"error": "此席位不是站方引擎，請走 /prepare 或 /prepare_own 路徑"}), 400
 
     context_block = llm_chat.assemble_context(thread["book_id"], thread["sent_i"])
     system_prompt = rt.build_roundtable_system_prompt(participant["name"], others, context_block, ui_lang)
@@ -216,14 +220,46 @@ def api_prepare(thread_id):
     if err:
         return err
     participant, others, transcript, _message = prepped
-    if participant["engine_spec"] == "site:gemini":
-        return jsonify({"error": "此席位是站方引擎，請走 /call 路徑"}), 400
+    if not participant["engine_spec"].startswith("or:"):
+        return jsonify({"error": "此席位不是 OpenRouter 引擎，請走 /call 或 /prepare_own 路徑"}), 400
 
     ui_lang = (data.get("ui") or "en").strip()
     context_block = llm_chat.assemble_context(thread["book_id"], thread["sent_i"])
     system_prompt = rt.build_roundtable_system_prompt(participant["name"], others, context_block, ui_lang)
     model_id = participant["engine_spec"][3:]  # 'or:<model>' → '<model>'
     spec = openai_compat.prepare_roundtable_request(transcript, system_prompt, model_id=model_id)
+    return jsonify(spec)
+
+
+@bp.route("/ai-demo/api/roundtable/<int:thread_id>/prepare_own", methods=["POST"])
+@login_required
+def api_prepare_own(thread_id):
+    """260805c：自帶 Gemini 免費層金鑰的席位點名——跟上面 /prepare（OpenRouter）
+    同一套核對邏輯，只是回傳 Gemini 形狀請求規格，且模型固定（不像 OpenRouter
+    有目錄可挑，這裡只有站方同一顆 gemini_client.MODEL，見 gemini_byok.py）。"""
+    data = request.get_json(silent=True) or {}
+
+    conn = discussions.get_conn()
+    thread = discussions.get_thread(conn, g.user["id"], thread_id)
+    if not thread:
+        conn.close()
+        return jsonify({"error": "討論串不存在或不屬於你"}), 404
+    if not discussions.byok_under_abuse_cap(conn, g.user["id"]):
+        conn.close()
+        return jsonify({"error": "QUOTA_EXCEEDED", "message": "今日這個功能用量已達防濫用上限，明日重置。"}), 429
+
+    prepped, err = _prep_call(conn, thread_id, data)
+    conn.close()
+    if err:
+        return err
+    participant, others, transcript, _message = prepped
+    if participant["engine_spec"] != "own:gemini":
+        return jsonify({"error": "此席位不是自帶 Gemini 金鑰引擎，請走 /call 或 /prepare 路徑"}), 400
+
+    ui_lang = (data.get("ui") or "en").strip()
+    context_block = llm_chat.assemble_context(thread["book_id"], thread["sent_i"])
+    system_prompt = rt.build_roundtable_system_prompt(participant["name"], others, context_block, ui_lang)
+    spec = gemini_byok.prepare_own_roundtable_request(transcript, system_prompt)
     return jsonify(spec)
 
 

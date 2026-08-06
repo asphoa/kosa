@@ -845,6 +845,7 @@ const T={
   discussMarkTitle:{zh:'這句有討論記錄',en:'You have a discussion on this verse',th:'มีการสนทนาสำหรับบทนี้'},
   aiFallbackTitle:{zh:'已回退站方引擎——此瀏覽器未連接 OpenRouter',en:'Fell back to the site engine — OpenRouter isn\'t connected on this browser',th:'ใช้เอนจินของเว็บไซต์แทน — เบราว์เซอร์นี้ยังไม่เชื่อมต่อ OpenRouter'},
   dEngineSite:{zh:'站方 Gemini',en:'Site Gemini',th:'Gemini ของเว็บไซต์'},
+  dEngineOwnGemini:{zh:'⚡ 你的 Gemini',en:'⚡ Your Gemini',th:'⚡ Gemini ของคุณ'},
   // 260805b：多 AI 圓桌討論——邀請框、席位 chip、發言權相關文案。
   dRtBtnTitle:{zh:'開圓桌討論（多 AI 同席）',en:'Start a roundtable (multiple AIs)',th:'เริ่มโต๊ะกลม (หลาย AI)'},
   rtInviteTitle:{zh:'邀請參與圓桌',en:'Invite to the roundtable',th:'เชิญเข้าร่วมโต๊ะกลม'},
@@ -1378,6 +1379,11 @@ async function byokOrSiteTranslate(text,targetLang,context,sentI,force){
       {text,target_lang:targetLang,context,model:eng.model});
     const r=await kosaCallOpenRouter(prep,eng.key);
     return {translation:r.text,engineLabel:'or:'+r.model,cached:false};
+  }
+  if(eng.path==='own'){
+    const prep=await kosaFetchJson('/ai-demo/api/prepare_own_translate',{text,target_lang:targetLang,context});
+    const r=await kosaCallGemini(prep,eng.key);
+    return {translation:r.text,engineLabel:'own:gemini',cached:false};
   }
   if(eng.fallback){
     console.warn('[kosa] 已回退站方引擎——此瀏覽器未連接 OpenRouter（原欲用 '+eng.fallback+'）');
@@ -1968,6 +1974,7 @@ function dUpdateEngineTag(){
   }
   const eng=kosaResolveEngine('general');
   if(eng.path==='or'){tag.textContent='⚡ '+eng.model.split('/').pop();tag.title=eng.model;}
+  else if(eng.path==='own'){tag.textContent=T.dEngineOwnGemini[ui];tag.title='';}
   else{tag.textContent=T.dEngineSite[ui];tag.title='';}
 }
 function openDiscuss(vi){
@@ -2022,6 +2029,20 @@ dq('dActionChips').addEventListener('click',async e=>{
     chip.disabled=false;chip.textContent=old;
     return;
   }
+  if(eng.path==='own'){
+    try{
+      const prep=await kosaFetchJson('/api/ai-actions/'+chip.dataset.id+'/prepare_own',
+        {book:D.bookId,i:D.sentI,ui:ui});
+      const data=await kosaCallGemini(prep,eng.key);
+      const c=await kosaFetchJson('/ai-demo/api/discuss/commit',
+        {book:D.bookId,i:D.sentI,message:'☆'+old.replace(/^☆\s*/,''),reply:data.text,
+         engine:'own:gemini',usage:data.usage||null,title:old});
+      await dLoadThread(c.thread_id);
+      dSetQuota(null);
+    }catch(err){D.messages.push({role:'assistant',content:T.discussErr[ui]+'：'+err.message});dRenderMessages();}
+    chip.disabled=false;chip.textContent=old;
+    return;
+  }
   if(eng.fallback){
     console.warn('[kosa] 已回退站方引擎——此瀏覽器未連接 OpenRouter（原欲用 '+eng.fallback+'）');
   }
@@ -2042,6 +2063,7 @@ dq('dActionChips').addEventListener('click',async e=>{
    或對既有圓桌追加席位。 */
 function rtDeriveDisplayName(spec){
   if(spec==='site:gemini')return 'Gemini';
+  if(spec==='own:gemini')return 'Gemini (own key)';
   if(spec.indexOf('or:')===0){
     const id=spec.slice(3);
     if(id.indexOf('anthropic/')===0)return 'Claude';
@@ -2071,6 +2093,7 @@ function rtResolvePrefix(models,prefix){
 // 兩邊都是各自站內小範圍複用，暫不強行合併成共用模組（見 260805b P3 待辦）。
 const RT_QUICKADD=[
   {name:'Gemini',spec:'site:gemini'},
+  {name:'Gemini (own key)',spec:'own:gemini'},
   {name:'Claude',prefix:'anthropic/claude-sonnet'},
   {name:'GPT',prefix:'openai/gpt-5'},
   {name:'DeepSeek',prefix:'deepseek/deepseek-v4'},
@@ -2218,6 +2241,14 @@ async function rtSend(){
       const d=await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/call`,{participant_id:p.id,message:msg,ui:ui});
       D.messages[pendingIdx]={role:'assistant',content:d.reply,participant_id:p.id};
       dSetQuota(d.remaining_today);
+    }else if(p.engine_spec==='own:gemini'){
+      const key=kosaGetGeminiKey();
+      if(!key)throw new Error(T.rtNoKeyForSeat[ui](p.name));
+      const prep=await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/prepare_own`,{participant_id:p.id,message:msg,ui:ui});
+      const data=await kosaCallGemini(prep,key);
+      await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/commit`,
+        {participant_id:p.id,message:msg,reply:data.text,engine:'own:gemini',usage:data.usage||null});
+      D.messages[pendingIdx]={role:'assistant',content:data.text,participant_id:p.id};
     }else{
       const key=localStorage.getItem('kosa_or_key');
       if(!key)throw new Error(T.rtNoKeyForSeat[ui](p.name));
@@ -2283,6 +2314,25 @@ async function dSend(){
          engine:'or:'+data.model,usage:data.usage||null});
       D.threadId=c.thread_id;
       D.messages.push({role:'assistant',content:data.text,engine:'or:'+data.model});
+      dRenderMessages();
+      dSetQuota(null);
+    }catch(e){
+      D.messages.push({role:'assistant',content:T.discussErr[ui]+'：'+e.message});
+      dRenderMessages();
+    }
+    D.sending=false;dq('dSendBtn').disabled=false;
+    return;
+  }
+  if(eng.path==='own'){
+    try{
+      const prep=await kosaFetchJson('/ai-demo/api/discuss/prepare_own',
+        {book:D.bookId,i:D.sentI,thread_id:D.threadId,message:msg,ui:ui});
+      const data=await kosaCallGemini(prep,eng.key);
+      const c=await kosaFetchJson('/ai-demo/api/discuss/commit',
+        {book:D.bookId,i:D.sentI,thread_id:D.threadId,message:msg,reply:data.text,
+         engine:'own:gemini',usage:data.usage||null});
+      D.threadId=c.thread_id;
+      D.messages.push({role:'assistant',content:data.text,engine:'own:gemini'});
       dRenderMessages();
       dSetQuota(null);
     }catch(e){

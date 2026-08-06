@@ -23,10 +23,33 @@
   </section>
 
   <section class="pref-card">
-    <h2 class="pref-sec-h" id="orH"></h2>
-    <p class="pref-hint" id="orHint"></p>
-    <div id="orStatus"></div>
-    <p class="or-err" id="orErr" style="display:none"></p>
+    <h2 class="pref-sec-h" id="engH"></h2>
+    <p class="pref-hint" id="engHint"></p>
+
+    <div class="eng-tier eng-tier-gemini">
+      <div class="eng-tier-head">
+        <span class="eng-tier-badge" id="engGeminiRecBadge"></span>
+        <span class="eng-tier-title" id="engGeminiTitle"></span>
+      </div>
+      <p class="eng-tier-sub" id="engGeminiSub"></p>
+      <div id="geminiStatus"></div>
+      <p class="or-err" id="geminiErr" style="display:none"></p>
+    </div>
+
+    <div class="eng-tier eng-tier-or">
+      <div class="eng-tier-head">
+        <span class="eng-tier-title" id="engOrTitle"></span>
+      </div>
+      <p class="eng-tier-sub" id="engOrSub"></p>
+      <div id="orStatus"></div>
+      <p class="or-err" id="orErr" style="display:none"></p>
+    </div>
+
+    <details class="or-more">
+      <summary id="orPerFnH2"></summary>
+      <p class="or-perfn-hint" id="orPerFnHint2"></p>
+      <table class="or-perfn-table" id="orPerFnTable"></table>
+    </details>
   </section>
 
   <section class="pref-card">
@@ -92,12 +115,15 @@
 .or-test:disabled{opacity:.5;cursor:wait}
 .or-testresult{margin-top:.7rem;padding:.6rem .8rem;border-radius:8px;background:#F6F5FD;border:1px solid #E0DEF7;font-size:.84rem;line-height:1.5}
 .or-err{color:var(--hi,#c8442b);font-size:.8rem;margin-top:.6rem}
-/* 260804f §2：三層選擇器——未連接態的兩個單選項 */
-.or-tier{border:1px solid var(--line,#e3dccd);border-radius:10px;padding:.7rem .9rem;margin-bottom:.6rem}
-.or-tier label{display:flex;align-items:flex-start;gap:.5em;cursor:pointer;font-size:.88rem}
-.or-tier input[type=radio]{margin-top:.25em;accent-color:var(--accent,#7a5230)}
-.or-tier-sub{font-size:.76rem;color:var(--muted,#8a8175);font-weight:400}
-.or-tier-byok .or-tier-body{margin-top:.55rem;margin-left:1.5em}
+/* 260805c：兩個引擎連接分區——自帶 Gemini（首推）／OpenRouter（進階） */
+.eng-tier{border:1px solid var(--line,#e3dccd);border-radius:10px;padding:.8rem .9rem;margin-bottom:.8rem}
+.eng-tier-head{display:flex;align-items:center;gap:.5rem;margin-bottom:.15rem}
+.eng-tier-title{font-size:.9rem;font-weight:700;color:var(--ink,#2b2722)}
+.eng-tier-badge{font-size:.64rem;background:var(--gold,#0F6E56);color:#fff;border-radius:99px;padding:.15rem .55rem;font-weight:600;white-space:nowrap}
+.eng-tier-sub{font-size:.78rem;color:var(--muted,#8a8175);margin:.15rem 0 .7rem;line-height:1.6}
+.eng-tier-sub a{color:var(--accent,#7a5230)}
+.gm-connect-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.gm-connect-row input[type=text]{flex:1;min-width:200px;padding:.4rem .6rem;border:1px solid var(--line,#e3dccd);border-radius:8px;font-size:.82rem;font-family:monospace;background:#faf7f0;color:var(--ink,#2b2722)}
 /* 已連接：推薦卡 */
 .or-primary-status{font-size:.8rem;color:var(--accent,#7a5230);margin-top:.7rem;padding:.4rem .6rem;background:var(--soft,#f0e6d6);border-radius:8px}
 .or-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.6rem;margin-top:.9rem}
@@ -175,10 +201,23 @@ const STRINGS = {
   wcmGrammar:{zh:'語法解說（Kale）', en:'Grammar notes (Kale)', th:'หมายเหตุไวยากรณ์ (Kale)'},
   wcmDict:   {zh:'詞典釋義（含 Heritage）', en:'Dictionary entries (incl. Heritage)', th:'รายการพจนานุกรม (รวม Heritage)'},
   wcmVidyut: {zh:'Vidyut 獨立分析', en:'Vidyut independent analysis', th:'การวิเคราะห์อิสระของ Vidyut'},
-  orH:       {zh:'AI 引擎（自帶金鑰）', en:'AI Engine (Bring Your Own Key)', th:'เอนจิน AI (นำกุญแจของคุณเอง)'},
-  orHint:    {zh:'連接你自己的 OpenRouter 帳號後，翻譯/AI 討論會用你自己的額度，不再受站方每日配額限制。金鑰只存在你的瀏覽器裡，我們的伺服器完全不會看到、也不會儲存它——連接時會直接跳轉到 OpenRouter 官方頁面授權，不用手動複製貼上。',
-              en:'Connect your own OpenRouter account and translations/AI discussion will use your own quota, not the site’s daily limit. Your key stays only in your browser — our server never sees or stores it. Connecting takes you to OpenRouter’s official page to authorize; no copy-pasting.',
-              th:'เชื่อมต่อบัญชี OpenRouter ของคุณเอง การแปล/สนทนา AI จะใช้โควตาของคุณเอง ไม่ใช่โควตารายวันของเว็บไซต์ กุญแจจะอยู่ในเบราว์เซอร์ของคุณเท่านั้น เซิร์ฟเวอร์ของเราจะไม่เห็นหรือเก็บมันเลย'},
+  engH:      {zh:'AI 引擎連接', en:'AI Engine Connections', th:'การเชื่อมต่อเอนจิน AI'},
+  engHint:   {zh:'不接任何東西也能用——會走站方免費 Gemini 試用額度（每日條數有限）。想要更充裕的額度，接下面任一個：多數學生本來就有 Google 帳號自帶的 Gemini 免費層，門檻最低，建議先接這個；想用其他家模型（Claude／GPT／DeepSeek…）或願意自己付費，再接 OpenRouter。兩個都可以接，之後在下面「各功能分別指定模型」裡配置哪裡用哪個。',
+              en:'Works with nothing connected — it falls back to the site’s free Gemini trial quota (limited per day). For more headroom, connect either of the two below: most students already have a free-tier Gemini key from their Google account, so that\'s the lowest-friction option — connect that first. Connect OpenRouter too if you want other model families (Claude/GPT/DeepSeek/…) or are willing to pay. You can connect both and configure which function uses which in the per-function table below.',
+              th:'ใช้งานได้แม้ไม่เชื่อมต่ออะไรเลย — จะใช้โควตาทดลอง Gemini ฟรีของเว็บไซต์ (จำกัดต่อวัน) หากต้องการโควตาที่มากขึ้น เชื่อมต่ออย่างใดอย่างหนึ่งด้านล่าง: นักเรียนส่วนใหญ่มีคีย์ Gemini ฟรีจากบัญชี Google อยู่แล้ว จึงแนะนำให้เชื่อมต่ออันนี้ก่อน ส่วน OpenRouter เหมาะกับผู้ที่ต้องการโมเดลอื่น (Claude/GPT/DeepSeek/…) หรือยินดีจ่ายเอง'},
+  engGeminiRecBadge: {zh:'首推', en:'Recommended', th:'แนะนำ'},
+  engGeminiTitle: {zh:'你自己的 Gemini（免費層）', en:'Your own Gemini (free tier)', th:'Gemini ของคุณเอง (ระดับฟรี)'},
+  engGeminiSub: {
+    zh:'用你 Google 帳號自帶的 Gemini API 免費額度，跟站方共用額度完全分開——多數學生應該已經有。沒有的話，去 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> 免費申請一把（不是 Vertex／不是付費 GCP），複製貼到下面。金鑰只存你的瀏覽器，我們的伺服器不會經手。',
+    en:'Uses the free Gemini API quota your Google account already has — completely separate from the site\'s shared quota; most students should already have this. If not, get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (not Vertex, not billed GCP) and paste it below. The key stays only in your browser — our server never handles it.',
+    th:'ใช้โควตา Gemini API ฟรีจากบัญชี Google ของคุณเอง — แยกจากโควตาของเว็บไซต์โดยสิ้นเชิง หากยังไม่มี ไปขอฟรีได้ที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> แล้ววางไว้ด้านล่าง กุญแจจะอยู่ในเบราว์เซอร์ของคุณเท่านั้น'},
+  engGeminiPh: {zh:'貼上你的 Gemini API 金鑰', en:'Paste your Gemini API key', th:'วางคีย์ Gemini API ของคุณ'},
+  engGeminiConnect: {zh:'連接', en:'Connect', th:'เชื่อมต่อ'},
+  engGeminiConnected: {zh:'已連接 · 你自己的 Gemini', en:'Connected · your own Gemini', th:'เชื่อมต่อแล้ว · Gemini ของคุณ'},
+  engOrTitle: {zh:'OpenRouter（進階：其他模型，需自行負擔費用）', en:'OpenRouter (advanced: other models, you pay)', th:'OpenRouter (ขั้นสูง: โมเดลอื่น คุณจ่ายเอง)'},
+  engOrSub: {zh:'想用 Claude／GPT／DeepSeek 等其他家模型，或願意付費換更強的模型時再接這個。',
+             en:'Connect this if you want other model families (Claude/GPT/DeepSeek/…) or are willing to pay for a stronger model.',
+             th:'เชื่อมต่ออันนี้หากต้องการโมเดลตระกูลอื่น (Claude/GPT/DeepSeek/…) หรือยินดีจ่ายเพื่อโมเดลที่แรงกว่า'},
   orConnect: {zh:'連接 OpenRouter', en:'Connect OpenRouter', th:'เชื่อมต่อ OpenRouter'},
   orConnected:{zh:'已連接', en:'Connected', th:'เชื่อมต่อแล้ว'},
   orDisconnect:{zh:'中斷連接', en:'Disconnect', th:'ยกเลิกการเชื่อมต่อ'},
@@ -187,9 +226,6 @@ const STRINGS = {
   orTestOk:  {zh:'✓ 連線成功，模型回覆：', en:'✓ Connected. Model replied:', th:'✓ เชื่อมต่อสำเร็จ คำตอบจากโมเดล:'},
   orErrLost: {zh:'連接流程遺失驗證碼，請重新連接一次。', en:'Lost the verification code mid-flow — please connect again.', th:'รหัสยืนยันหายไประหว่างขั้นตอน กรุณาเชื่อมต่อใหม่'},
   orErrFail: {zh:'連接失敗：', en:'Connection failed: ', th:'การเชื่อมต่อล้มเหลว: '},
-  orFreeTier: {zh:'站方免費引擎（預設）', en:'Site free engine (default)', th:'เอนจินฟรีของเว็บไซต์ (ค่าเริ่มต้น)'},
-  orFreeTierSub: {zh:'Gemini Flash Lite · 站方請客的試用額度', en:'Gemini Flash Lite — a free trial quota on us', th:'Gemini Flash Lite — โควตาทดลองฟรีจากเรา'},
-  orByokTier: {zh:'使用自己的 AI 帳戶（解除每日條數限制）', en:'Use your own AI account (removes the daily limit)', th:'ใช้บัญชี AI ของคุณเอง (ไม่มีขีดจำกัดรายวัน)'},
   orLoadingModels: {zh:'模型清單載入中…', en:'Loading model list…', th:'กำลังโหลดรายชื่อโมเดล…'},
   orNoModels: {zh:'目前解析不到推薦模型（目錄可能還在同步）', en:'No recommended models resolved yet (catalog may still be syncing)', th:'ยังไม่พบโมเดลแนะนำ (แคตตาล็อกอาจกำลังซิงค์)'},
   orMoreModels: {zh:'更多模型…（搜尋全部）', en:'More models… (search all)', th:'โมเดลเพิ่มเติม… (ค้นหาทั้งหมด)'},
@@ -201,6 +237,7 @@ const STRINGS = {
   orPerFnHint: {zh:'沒特別設定的功能會跟隨上面選的主力模型。', en:'Functions left unset follow the primary model chosen above.', th:'ฟังก์ชันที่ไม่ได้ตั้งค่าจะใช้โมเดลหลักที่เลือกไว้ด้านบน'},
   orFollowDefault: {zh:'跟隨主力模型', en:'Follow primary model', th:'ตามโมเดลหลัก'},
   orSiteFree: {zh:'站方免費 Gemini', en:'Site free Gemini', th:'Gemini ฟรีของเว็บไซต์'},
+  orOwnGemini: {zh:'你自己的 Gemini（免費）', en:'Your own Gemini (free)', th:'Gemini ของคุณเอง (ฟรี)'},
   orPrimaryLabel: {zh:'主力模型：', en:'Primary model: ', th:'โมเดลหลัก: '},
   orPrimaryNone: {zh:'尚未選擇主力模型——目前跟隨站方免費引擎', en:'No primary model chosen yet — currently following the site free engine', th:'ยังไม่ได้เลือกโมเดลหลัก — ใช้เอนจินฟรีของเว็บไซต์อยู่'},
   actH: {zh:'我的自訂 AI 動作', en:'My custom AI actions', th:'การกระทำ AI ที่กำหนดเอง'},
@@ -415,8 +452,15 @@ async function pkceChallenge(verifier) {
   return b64url(digest);
 }
 
-document.getElementById('orH').textContent = STRINGS.orH[L];
-document.getElementById('orHint').textContent = STRINGS.orHint[L];
+document.getElementById('engH').textContent = STRINGS.engH[L];
+document.getElementById('engHint').textContent = STRINGS.engHint[L];
+document.getElementById('engGeminiRecBadge').textContent = STRINGS.engGeminiRecBadge[L];
+document.getElementById('engGeminiTitle').textContent = STRINGS.engGeminiTitle[L];
+document.getElementById('engGeminiSub').innerHTML = STRINGS.engGeminiSub[L];
+document.getElementById('engOrTitle').textContent = STRINGS.engOrTitle[L];
+document.getElementById('engOrSub').textContent = STRINGS.engOrSub[L];
+document.getElementById('orPerFnH2').textContent = STRINGS.orPerFnH[L];
+document.getElementById('orPerFnHint2').textContent = STRINGS.orPerFnHint[L];
 
 function orShowErr(msg) {
   const e = document.getElementById('orErr');
@@ -424,6 +468,119 @@ function orShowErr(msg) {
 }
 function orClearErr() {
   document.getElementById('orErr').style.display = 'none';
+}
+
+// ── 260805c：自帶 Gemini 免費層金鑰 ──────────────────────────────────────
+// 跟 OpenRouter 不同：Gemini/Google 沒有給第三方站點的「自動代辦申請金鑰」
+// OAuth 端點（OpenRouter 特地做了 /auth/keys 這條給第三方用；Google AI Studio
+// 的金鑰頁是純自家後台，沒有對應的公開 API）。所以這裡是手動貼上，不是
+// OAuth PKCE 跳轉——比 OpenRouter 那套簡單，但用戶要多做「去 aistudio 複製」
+// 這一步，說明文案（engGeminiSub）裡已經把連結放進去。
+const GEMINI_KEY = 'kosa_gemini_key';
+
+async function syncGeminiKeyMetadata(key) {
+  // 跟 syncKeyMetadata（OpenRouter 那份）故意用不同欄位名——兩把金鑰各自的
+  // 顯示用中繼資料互不覆蓋，用戶可以同時連兩個。
+  try {
+    const r = await fetch('/api/prefs', {headers: {Accept: 'application/json'}});
+    const d = r.ok ? await r.json() : null;
+    const data = (d && d.data) || {};
+    if (key) { data.geminiKeyLast4 = key.slice(-4); data.geminiKeyConnectedAt = Date.now(); }
+    else { delete data.geminiKeyLast4; delete data.geminiKeyConnectedAt; }
+    await fetch('/api/prefs', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({data, updated: Date.now()})});
+  } catch (e) { /* 顯示用 metadata 同步失敗不影響金鑰本身已經存在瀏覽器裡，靜默即可 */ }
+}
+
+async function connectOwnGemini() {
+  const inp = document.getElementById('gmKeyInput');
+  const val = (inp.value || '').trim();
+  if (!val) return;
+  localStorage.setItem(GEMINI_KEY, val);
+  await syncGeminiKeyMetadata(val);
+  renderGeminiStatus();
+}
+function disconnectOwnGemini() {
+  localStorage.removeItem(GEMINI_KEY);
+  syncGeminiKeyMetadata(null);
+  renderGeminiStatus();
+}
+
+// 跟 translateWithOwnKey（OpenRouter 版）同一個安全模型與 text-first-parse
+// 紀律，差別只是打 Gemini 原生 generateContent 形狀、金鑰用 ?key= 帶在網址上
+// （Gemini API 的既定用法，不是 Authorization header）。
+async function translateWithOwnGemini(text, targetLang, context) {
+  const key = localStorage.getItem(GEMINI_KEY);
+  if (!key) throw new Error('not connected');
+  const prepRes = await fetch('/ai-demo/api/prepare_own_translate', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({text, target_lang: targetLang, context}),
+  });
+  const prepRaw = await prepRes.text();
+  let prep;
+  try { prep = JSON.parse(prepRaw); }
+  catch (e) { throw new Error(`站內請求失敗 HTTP ${prepRes.status}：${prepRaw.slice(0, 150)}`); }
+  if (prep.error) throw new Error(prep.error);
+  const res = await fetch(prep.url + '?key=' + encodeURIComponent(key), {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(prep.body),
+  });
+  const raw = await res.text();
+  let data;
+  try { data = JSON.parse(raw); }
+  catch (e) { throw new Error(`HTTP ${res.status}，回應不是 JSON：${raw.slice(0, 150)}`); }
+  if (!res.ok) throw new Error((data.error && (data.error.message || data.error)) || ('HTTP ' + res.status));
+  const cand = (data.candidates || [])[0];
+  const reply = cand && cand.content && cand.content.parts && cand.content.parts[0] && cand.content.parts[0].text;
+  if (!reply) {
+    const reason = (cand && cand.finishReason) || 'unknown';
+    throw new Error(`Gemini 未返回可用回覆（finishReason=${reason}）`);
+  }
+  return {text: reply.trim(), model: prep.model};
+}
+
+async function testOwnGemini() {
+  const btn = document.getElementById('gmTestBtn');
+  const out = document.getElementById('gmTestResult');
+  btn.disabled = true; btn.textContent = STRINGS.orTesting[L];
+  out.innerHTML = '';
+  try {
+    const r = await translateWithOwnGemini('dharmakṣetre kurukṣetre samavetā yuyutsavaḥ',
+      L === 'zh' ? 'zh-TW' : L === 'th' ? 'th' : 'en', 'Bhagavad Gītā 1.1');
+    out.innerHTML = `<div class="or-testresult">${STRINGS.orTestOk[L]}<br>“${r.text.replace(/</g,'&lt;')}”<br>
+      <span style="opacity:.6">(${r.model})</span></div>`;
+  } catch (e) {
+    out.innerHTML = `<div class="or-testresult" style="color:var(--hi,#c8442b);background:#fdf0ee;border-color:#f3d5d0">${STRINGS.orErrFail[L]}${e.message}</div>`;
+  } finally {
+    btn.disabled = false; btn.textContent = STRINGS.orTest[L];
+  }
+}
+
+function renderGeminiStatus() {
+  const box = document.getElementById('geminiStatus');
+  const key = localStorage.getItem(GEMINI_KEY);
+  if (!key) {
+    box.innerHTML = `
+      <div class="gm-connect-row">
+        <input type="text" id="gmKeyInput" placeholder="${STRINGS.engGeminiPh[L]}">
+        <button class="or-connect" id="gmConnectBtn" type="button">${STRINGS.engGeminiConnect[L]}</button>
+      </div>`;
+    document.getElementById('gmConnectBtn').addEventListener('click', connectOwnGemini);
+    document.getElementById('gmKeyInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); connectOwnGemini(); }
+    });
+    return;
+  }
+  const last4 = key.slice(-4);
+  box.innerHTML = `
+    <div class="or-connected">
+      <span class="or-badge"><span class="dot"></span>${STRINGS.engGeminiConnected[L]} ···${last4}</span>
+      <button class="or-test" id="gmTestBtn" type="button">${STRINGS.orTest[L]}</button>
+      <button class="or-disconnect" id="gmDiscBtn" type="button">${STRINGS.orDisconnect[L]}</button>
+    </div>
+    <div id="gmTestResult"></div>`;
+  document.getElementById('gmDiscBtn').addEventListener('click', disconnectOwnGemini);
+  document.getElementById('gmTestBtn').addEventListener('click', testOwnGemini);
 }
 
 // 260804 補：三層模型選擇器（260804f §2 線框）。未連接態＝單選項呈現站方免費層
@@ -506,24 +663,11 @@ async function renderOrStatus() {
   const box = document.getElementById('orStatus');
   const key = localStorage.getItem(OR_KEY);
   if (!key) {
-    box.innerHTML = `
-      <div class="or-tier or-tier-free">
-        <div class="or-tier-radio">
-          <label><input type="radio" name="orTier" checked disabled>
-            <b>${STRINGS.orFreeTier[L]}</b><br>
-            <span class="or-tier-sub">${STRINGS.orFreeTierSub[L]}</span>
-          </label>
-        </div>
-      </div>
-      <div class="or-tier or-tier-byok">
-        <label><input type="radio" name="orTier" id="orTierByokRadio">
-          <b>${STRINGS.orByokTier[L]}</b></label>
-        <div class="or-tier-body">
-          <button class="or-connect" id="orConnectBtn" type="button">${STRINGS.orConnect[L]}</button>
-        </div>
-      </div>`;
+    // 260805c：不再內建「站方免費 vs BYOK」二選一單選——那套二分法在只有
+    // OpenRouter 一個 BYOK 選項時才有意義；現在免費層已經是「你自己的 Gemini」
+    // 那個獨立分區在扛，這裡單純是「要不要多接一個能選其他模型的進階選項」。
+    box.innerHTML = `<button class="or-connect" id="orConnectBtn" type="button">${STRINGS.orConnect[L]}</button>`;
     document.getElementById('orConnectBtn').addEventListener('click', connectOpenRouter);
-    document.getElementById('orTierByokRadio').addEventListener('change', connectOpenRouter);
     return;
   }
   const last4 = key.slice(-4);
@@ -542,16 +686,10 @@ async function renderOrStatus() {
         <label class="or-freeonly"><input type="checkbox" id="orFreeOnly">${STRINGS.orFreeOnly[L]}</label>
       </div>
       <div class="or-list" id="orList"></div>
-    </details>
-    <details class="or-more">
-      <summary>${STRINGS.orPerFnH[L]}</summary>
-      <p class="or-perfn-hint">${STRINGS.orPerFnHint[L]}</p>
-      <table class="or-perfn-table" id="orPerFnTable"></table>
     </details>`;
   document.getElementById('orDiscBtn').addEventListener('click', disconnectOpenRouter);
   document.getElementById('orTestBtn').addEventListener('click', testOpenRouter);
   renderModelPicker();
-  renderPerFunctionTable();
 }
 
 // 260804f §3：按功能分別綁定引擎。hintPrefix 只在該功能有 260804b 實測依據時給，
@@ -584,7 +722,8 @@ async function renderPerFunctionTable() {
     const cur = engines[fn.key] || '';
     const hint = fn.hintPrefix ? resolvePrefix(models, fn.hintPrefix) : null;
     const opts = [`<option value=""${cur===''?' selected':''}>${esc(STRINGS.orFollowDefault[L])}</option>`,
-      `<option value="site:gemini"${cur==='site:gemini'?' selected':''}>${esc(STRINGS.orSiteFree[L])}</option>`]
+      `<option value="site:gemini"${cur==='site:gemini'?' selected':''}>${esc(STRINGS.orSiteFree[L])}</option>`,
+      `<option value="own:gemini"${cur==='own:gemini'?' selected':''}>${esc(STRINGS.orOwnGemini[L])}</option>`]
       .concat(RECOMMENDED_CARDS.map(c => {
         const m = resolvePrefix(models, c.prefix);
         if (!m) return '';
@@ -831,7 +970,9 @@ async function testOpenRouter() {
   }
 }
 
+renderGeminiStatus();
 handleOAuthCallback().then(renderOrStatus);
+renderPerFunctionTable();
 
 // ── 我的自訂 AI 動作（260804f §4）──────────────────────────────────────
 document.getElementById('actH').textContent = STRINGS.actH[L];
@@ -882,7 +1023,8 @@ async function fillActEngineSelect() {
   document.getElementById('actEngineLabelEl').textContent = STRINGS.actEngineLabel[L];
   const {models} = await loadModelCatalog().catch(() => ({models: []}));
   const opts = [`<option value="">${esc(STRINGS.actEngineFollow[L])}</option>`,
-    `<option value="site:gemini">${esc(STRINGS.orSiteFree[L])}</option>`]
+    `<option value="site:gemini">${esc(STRINGS.orSiteFree[L])}</option>`,
+    `<option value="own:gemini">${esc(STRINGS.orOwnGemini[L])}</option>`]
     .concat(RECOMMENDED_CARDS.map(c => {
       const m = resolvePrefix(models, c.prefix);
       if (!m) return '';

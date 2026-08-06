@@ -17,6 +17,7 @@ from . import db
 from . import discussions
 from . import llm_chat
 from . import openai_compat
+from . import gemini_byok
 from .openai_compat import CITE_DISCIPLINE
 
 bp = Blueprint("actions", __name__)
@@ -134,6 +135,31 @@ def prepare_action(action_id):
     ctx = llm_chat.assemble_context(book, sent_i) if action["attach_context"] else ""
     spec = openai_compat.prepare_action_request(
         dict(action), vtext, context=ctx, ui_lang=ui_lang, model_id=model_id)
+    return jsonify(spec)
+
+
+@bp.route("/api/ai-actions/<int:action_id>/prepare_own", methods=["POST"])
+@login_required
+def prepare_own_action(action_id):
+    """260805c：自訂動作的「用戶自帶 Gemini 免費層金鑰」版——跟上面 OpenRouter
+    版共用 openai_compat.build_action_prompt 同一份組裝，只是回傳 Gemini 形狀。"""
+    data = request.get_json(silent=True) or {}
+    book = (data.get("book") or "").strip()[:200]
+    try:
+        sent_i = int(data.get("i"))
+    except (TypeError, ValueError):
+        return jsonify({"error": "缺少或無效的句號 i"}), 400
+    ui_lang = (data.get("ui") or "en").strip()
+
+    conn = db.get_db()
+    action = db.get_ai_action(conn, g.user["id"], action_id)
+    conn.close()
+    if not action:
+        return jsonify({"error": "找不到這個動作"}), 404
+
+    vtext = llm_chat.verse_text(book, sent_i)
+    ctx = llm_chat.assemble_context(book, sent_i) if action["attach_context"] else ""
+    spec = gemini_byok.prepare_own_action_request(dict(action), vtext, context=ctx, ui_lang=ui_lang)
     return jsonify(spec)
 
 

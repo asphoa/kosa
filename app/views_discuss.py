@@ -9,6 +9,7 @@ from . import db
 from . import discussions
 from . import llm_chat
 from . import openai_compat
+from . import gemini_byok
 
 bp = Blueprint("discuss", __name__)
 
@@ -113,6 +114,47 @@ def api_discuss_prepare():
     history = llm_chat.truncate_history(history)
     context_block = llm_chat.assemble_context(book, sent_i)
     spec = openai_compat.prepare_discuss_request(history, context_block, ui_lang, model_id=model_id)
+    return jsonify(spec)
+
+
+@bp.route("/ai-demo/api/discuss/prepare_own", methods=["POST"])
+@login_required
+def api_discuss_prepare_own():
+    """260805c：「用戶自帶 Gemini 免費層金鑰」討論路徑的第一步——跟上面 OpenRouter
+    版共用同一份 history 截斷/context 組裝，只是回傳 Gemini 形狀請求規格。
+    仍套同一個 byok_usage 防濫用上限——那個上限的目的是防失控腳本狂寫
+    discussions.db（見 discussions.py byok_under_abuse_cap 說明），跟「花誰的
+    錢」無關，本路徑一樣會落庫，同樣的風險，不能因為金鑰是免費的就跳過。"""
+    data = request.get_json(silent=True) or {}
+    book = (data.get("book") or "").strip()[:200]
+    try:
+        sent_i = int(data.get("i"))
+    except (TypeError, ValueError):
+        return jsonify({"error": "缺少或無效的句號 i"}), 400
+    message = (data.get("message") or "").strip()[:4000]
+    if not book or not message:
+        return jsonify({"error": "缺少 book 或 message"}), 400
+    thread_id = data.get("thread_id")
+    ui_lang = (data.get("ui") or "en").strip()
+
+    conn = discussions.get_conn()
+    if not discussions.byok_under_abuse_cap(conn, g.user["id"]):
+        conn.close()
+        return jsonify({"error": "QUOTA_EXCEEDED", "message": "今日這個功能用量已達防濫用上限，明日重置。"}), 429
+    history = []
+    if thread_id:
+        thread = discussions.get_thread(conn, g.user["id"], int(thread_id))
+        if not thread:
+            conn.close()
+            return jsonify({"error": "討論串不存在或不屬於你"}), 404
+        history = [{"role": m["role"], "content": m["content"]}
+                   for m in discussions.list_messages(conn, thread["id"])]
+    conn.close()
+
+    history.append({"role": "user", "content": message})
+    history = llm_chat.truncate_history(history)
+    context_block = llm_chat.assemble_context(book, sent_i)
+    spec = gemini_byok.prepare_own_discuss_request(history, context_block, ui_lang)
     return jsonify(spec)
 
 
