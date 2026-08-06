@@ -94,6 +94,16 @@ def chat(history, context_block: str, ui_lang: str, timeout: int = 60) -> str:
     return _generate(system_prompt, contents, max_output_tokens=1000, timeout=timeout)
 
 
+def chat_scope(history, context_block: str, ui_lang: str, has_gold: bool, has_source: bool,
+               timeout: int = 60) -> str:
+    """260806c CP4-2：chat() 的範圍版姊妹函式——章/整書/跨書線程用這個，verse
+    線程繼續呼叫 chat()，兩條路徑完全不共用這個函式（紅線①：verse 輸出不因
+    本次改動變化半個字節）。"""
+    system_prompt = build_scope_system_prompt(context_block, ui_lang, has_gold, has_source)
+    contents = openai_to_gemini_contents(history)
+    return _generate(system_prompt, contents, max_output_tokens=1000, timeout=timeout)
+
+
 # ---- 上下文組裝（260804a §2.2：後端拼裝，前端只傳座標）----
 
 _READER_DATA = Path(__file__).resolve().parent.parent / "static" / "reader" / "data"
@@ -154,6 +164,181 @@ def assemble_context(book_id: str, sent_i: int) -> str:
     if ctx_lines:
         parts.append("[CONTEXT]\n" + "\n".join(ctx_lines))
     return "\n\n".join(parts)
+
+
+# ---- 範圍組裝（260806a/c：頌之上的章／整書／跨書／個人文獻）----
+
+# 260806c CP0-2 實測校準（Nala.json 前 30 頌樣本，經站方 Gemini countTokens）：
+# 260806a 原估 3.5 chars/tok 對 F1（含金標）偏差 -30.2%、對 F2（原文+譯）偏差
+# -14.3%，均超過母文檔自訂的 20% 重估門檻，改用實測值。IAST 變音符／天城體
+# 字符常碎裂成多個 token，是本站語料的普遍現象，不是 Nala 特有。
+CHARS_PER_TOKEN_F1 = 2.44   # 含金標（[VERSE]/[DEVANAGARI]/[GOLD]/[TRANSLATION]）
+CHARS_PER_TOKEN_F2 = 3.00   # 原文＋譯文，無金標；用戶來源文字密度視同此檔
+
+F1_BUDGET_TOKENS = 16_000
+# 260806c CP0-2 補充發現：用校準後的真實比率量測，Nala 全書 F2 實測 69,119 token
+# ——超過 260806a 原估的 64K 上限（那個數字是校準前的佔位值，出自未經 countTokens
+# 驗證的估算）。Nala 整書正是擁有者本人與母文檔都點名的旗艦範例，不該因為一個
+# 未校準佔位常量而觸發拒絕；現行主流模型（Gemini 2.5+／Claude／GPT 經 OpenRouter）
+# 普遍支援 128K 以上上下文，80K 範圍塊＋system prompt＋對話歷史（24 條≈5-6K，見
+# 260805b）合計遠在安全範圍內。上修為 80K，非放寬誠實紀律（估算/拒絕邏輯不變，
+# 只是天花板本身重新拍板）。
+F2_BUDGET_TOKENS = 80_000
+SITE_SCOPE_CAP_TOKENS = 12_000  # 260806a §4.1：站方免費檔的範圍 payload 硬頂
+
+
+def _canon_item_chars(book_id: str, s: int, n: int, fidelity: str) -> int:
+    """一個 canon scope_item 在給定保真度下的字符數（不含 assemble 時另加的標頭）。"""
+    data = _load_book(book_id)
+    if not data:
+        return 0
+    total = 0
+    for i in range(max(0, s), min(s + n, len(data))):
+        v = data[i]
+        if fidelity == "F1":
+            total += len(v.get("t", "")) + len(v.get("d", "")) + len(_gold_lines(v)) + len(v.get("tr", ""))
+        else:  # F2
+            total += len(v.get("t", "")) + len(v.get("tr", ""))
+    return total
+
+
+def estimate_scope_tokens(items: list, fidelity: str = "F2") -> int:
+    """260806c CP2-1：純函式，字符數÷校準係數，不打 API、不讀 user_sources 之外的
+    任何東西。items：scope_items 行轉出的字典列表，每個至少帶
+    {kind, book_id?, s, n}；source 項的 n 本身就是字符數（schema 定義），
+    直接用，不需要另外讀 extracted.txt 或 user_sources.est_tokens——那個欄位是
+    整份文獻的估值，範圍可能只選了其中一段，字符數才是這裡唯一準的口徑。"""
+    canon_chars = sum(
+        _canon_item_chars(it["book_id"], it["s"], it["n"], fidelity)
+        for it in items if it["kind"] == "canon"
+    )
+    source_chars = sum(it["n"] for it in items if it["kind"] == "source")
+    canon_ratio = CHARS_PER_TOKEN_F1 if fidelity == "F1" else CHARS_PER_TOKEN_F2
+    return int(canon_chars / canon_ratio) + int(source_chars / CHARS_PER_TOKEN_F2)
+
+
+def resolve_scope_fidelity(items: list, site_tier: bool = False):
+    """260806a §2.2：選檔規則＝塞得下的最高保真度，代碼判斷，不靠模型自覺。
+    有 source 項時 F1 不成立（用戶文獻沒有金標，見 §2.4）。
+    回傳 (fidelity:str, None) 成功，或 (None, {estimated_tokens, budget}) 拒絕
+    ——呼叫端（views 層）據此組三選項訊息，本函式不編訊息文案（站方/BYOK
+    的選項用詞不同，不該寫死在這裡）。"""
+    has_source = any(it["kind"] == "source" for it in items)
+    cap = SITE_SCOPE_CAP_TOKENS if site_tier else None
+
+    if not has_source:
+        f1_tok = estimate_scope_tokens(items, "F1")
+        f1_budget = min(F1_BUDGET_TOKENS, cap) if cap else F1_BUDGET_TOKENS
+        if f1_tok <= f1_budget:
+            return "F1", None
+
+    f2_tok = estimate_scope_tokens(items, "F2")
+    f2_budget = min(F2_BUDGET_TOKENS, cap) if cap else F2_BUDGET_TOKENS
+    if f2_tok <= f2_budget:
+        return "F2", None
+
+    return None, {"estimated_tokens": f2_tok, "budget": f2_budget}
+
+
+def _source_block(item, ui_lang: str) -> str:
+    """260806b §4：用戶文獻項的內容塊，帶 [SOURCE: label] 標頭。檔案已被用戶刪除
+    （scope_items 行還在但 extracted.txt 沒了）時回一行佔位，不是空字串憑空消失
+    ——「討論基於什麼文本」必須可考（260806b §3.3）。"""
+    from . import user_sources
+    text = user_sources.read_extracted_slice(
+        item["user_id"], item["source_id"], item["s"], item["n"])
+    if not text:
+        return f"[SOURCE: {item['label']}]\n(來源已由用戶刪除 / source deleted by user)"
+    return f"[SOURCE: {item['label']}]\n{text}"
+
+
+def assemble_scope_context(items: list, fidelity: str) -> str:
+    """260806c CP2-2：跟 assemble_context 並列——組出多 item（canon 與/或 source
+    混合）的上下文字串。呼叫端須先用 resolve_scope_fidelity 選好 fidelity 並確認
+    預算內，這裡不再做預算判斷，只管組裝，保持單一職責。
+
+    verse 範圍（單一 canon item、s=sent_i、n=1）刻意不由這個函式接管——
+    views 層對 scope='verse' 的線程繼續呼叫 assemble_context()，兩者在該
+    情形下輸出逐字節相等是本設計的第一條迴歸紅線，靠「乾脆不共用代碼路徑」
+    保證，不是靠兩份實現碰巧算出一樣的字串。"""
+    blocks = []
+    for it in items:
+        if it["kind"] == "canon":
+            data = _load_book(it["book_id"])
+            if not data:
+                blocks.append(f"[{it['label']}]\n(book data unavailable)")
+                continue
+            lo, hi = max(0, it["s"]), min(it["s"] + it["n"], len(data))
+            verse_parts = [f"[{it['label']}]"]
+            for i in range(lo, hi):
+                v = data[i]
+                if fidelity == "F1":
+                    vp = [f"[VERSE {i + 1}] {v.get('t', '')}"]
+                    if v.get("d"):
+                        vp.append(f"[DEVANAGARI] {v['d']}")
+                    gold = _gold_lines(v)
+                    if gold:
+                        vp.append(f"[GOLD]\n{gold}")
+                    if v.get("tr"):
+                        vp.append(f"[TRANSLATION] {v['tr']}")
+                    verse_parts.append("\n".join(vp))
+                else:  # F2
+                    vp = [f"[VERSE {i + 1}] {v.get('t', '')}"]
+                    if v.get("tr"):
+                        vp.append(f"[TRANSLATION] {v['tr']}")
+                    verse_parts.append("\n".join(vp))
+            blocks.append("\n\n".join(verse_parts))
+        else:  # source
+            blocks.append(_source_block(it, "en"))
+    return "\n\n---\n\n".join(blocks)
+
+
+# 260806a §2.4／260806b §4.1：三態金標紀律——在場（權威）／不在場（聲明無據並
+# 索取）／來源在場但非權威（用戶文獻，機器抽取，可能有錯漏）。跟 _SYSTEM_TEMPLATE
+# 的核心段（語言/簡潔/輸出紀律規則 2-4）共用，只有規則 1 換態。
+_SCOPE_GOLD_PRESENT_NOTE = (
+    "1. Where a [GOLD] word-by-word analysis is present, treat it as authoritative "
+    "for morphology/segmentation questions — do not silently re-derive your own "
+    "segmentation. If your own judgement differs, say so explicitly and note that "
+    "the gold analysis is authoritative."
+)
+_SCOPE_GOLD_ABSENT_NOTE = (
+    "1. This range has NOT been annotated with word-by-word gold-standard analysis. "
+    "Do not confidently perform your own segmentation or compound analysis as if it "
+    "were authoritative — if morphology matters to the answer, say plainly that gold "
+    "analysis is unavailable for this passage, and that the moderator can attach it "
+    "for a specific verse via the 'attach gold' action."
+)
+_SCOPE_SOURCE_NOTE = (
+    "\n\nThis range also includes material the user uploaded themselves (marked "
+    "[SOURCE: ...]) — machine-extracted text from their own document, not part of "
+    "this site's curated, gold-annotated corpus. It may contain extraction errors "
+    "(especially diacritics, tables, footnotes) and does not carry the same "
+    "authority as the gold-annotated canon. When citing it, note the page/label it "
+    "came from."
+)
+
+_SCOPE_SYSTEM_TEMPLATE = """You are an expert tutor in classical Sanskrit and Pāli, helping a learner who already has some grounding in the language. You can discuss sandhi, compound analysis (samāsa), syntax, metre (chandas), and the intellectual/historical context of the passage(s) below.
+
+{context_block}
+
+Ground rules:
+{gold_note}
+2. Answer in {lang_name}. Give Sanskrit/Pāli examples in italicized IAST.
+3. Default to concise: your first answer to a new question should be under 200 words. Expand only if the learner asks a follow-up.
+4. Output discipline: do not repeat the source text back in full, do not add disclaimers about being an AI, light markdown only (italics/bold)."""
+
+
+def build_scope_system_prompt(context_block: str, ui_lang: str, has_gold: bool, has_source: bool) -> str:
+    """260806c CP2-3：範圍版 system prompt 三態——has_gold 決定規則 1 的措辭，
+    has_source 決定要不要附非權威聲明。"""
+    lang_name = _LANG_NAMES.get(ui_lang, "English")
+    gold_note = _SCOPE_GOLD_PRESENT_NOTE if has_gold else _SCOPE_GOLD_ABSENT_NOTE
+    prompt = _SCOPE_SYSTEM_TEMPLATE.format(
+        context_block=context_block, lang_name=lang_name, gold_note=gold_note)
+    if has_source:
+        prompt += _SCOPE_SOURCE_NOTE
+    return prompt
 
 
 def chat_custom(user_content: str, system_prompt: str, timeout: int = 60) -> str:

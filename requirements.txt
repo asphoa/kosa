@@ -3,3 +3,6 @@ vidyut>=0.4
 markdown-it-py>=4.0
 mdit-py-plugins>=0.6
 waitress>=3.0
+pypdf>=5.0
+pdfminer.six>=20240706
+python-docx>=1.1

@@ -10,6 +10,7 @@ from . import discussions
 from . import llm_chat
 from . import openai_compat
 from . import gemini_byok
+from . import views_scope
 
 bp = Blueprint("discuss", __name__)
 
@@ -19,15 +20,22 @@ bp = Blueprint("discuss", __name__)
 def api_discuss():
     data = request.get_json(silent=True) or {}
     book = (data.get("book") or "").strip()[:200]
-    try:
-        sent_i = int(data.get("i"))
-    except (TypeError, ValueError):
-        return jsonify({"error": "缺少或無效的句號 i"}), 400
     message = (data.get("message") or "").strip()[:4000]
-    if not book or not message:
-        return jsonify({"error": "缺少 book 或 message"}), 400
     thread_id = data.get("thread_id")
     ui_lang = (data.get("ui") or "zh").strip()
+
+    # 260806c CP4-2：sent_i 只在「新建 verse 線程」時是必填——續接既有線程
+    # （尤其非 verse 範圍）不需要它，thread_id 本身就足夠定位。
+    sent_i = None
+    if not thread_id:
+        try:
+            sent_i = int(data.get("i"))
+        except (TypeError, ValueError):
+            return jsonify({"error": "缺少或無效的句號 i"}), 400
+        if not book:
+            return jsonify({"error": "缺少 book"}), 400
+    if not message:
+        return jsonify({"error": "缺少 message"}), 400
 
     conn = discussions.get_conn()
     remaining = discussions.remaining_today(conn, g.user["id"])
@@ -38,12 +46,14 @@ def api_discuss():
             "message": "今日 AI 討論額度已用盡，明日重置；你的對話已保存。",
         }), 429
 
+    thread = None
     if thread_id:
         thread = discussions.get_thread(conn, g.user["id"], int(thread_id))
         if not thread:
             conn.close()
             return jsonify({"error": "討論串不存在或不屬於你"}), 404
         thread_id = thread["id"]
+        book, sent_i = thread["book_id"], thread["sent_i"]
     else:
         thread_id = discussions.create_thread(conn, g.user["id"], book, sent_i, message)
 
@@ -54,9 +64,26 @@ def api_discuss():
     history.append({"role": "user", "content": message})
     history = llm_chat.truncate_history(history)
 
-    context_block = llm_chat.assemble_context(book, sent_i)
+    is_scope = thread is not None and thread["scope"] != "verse"
+    if is_scope:
+        built = views_scope.build_context_for_thread(conn, thread, site_tier=True)
+        if not built["ok"]:
+            conn.close()
+            r = built["rejection"]
+            return jsonify({
+                "error": "SCOPE_TOO_LARGE",
+                "message": f"此範圍約 {r['estimated_tokens']} token，超出站方免費檔上限"
+                           f"（{r['budget']} token）。可改為：① 選具體章直讀；"
+                           f"② 換到你自己的金鑰（own:gemini 免費層即可）。",
+                "estimated_tokens": r["estimated_tokens"], "budget": r["budget"],
+            }), 413
     try:
-        reply = llm_chat.chat(history, context_block, ui_lang)
+        if is_scope:
+            reply = llm_chat.chat_scope(history, built["context"], ui_lang,
+                                         built["has_gold"], built["has_source"])
+        else:
+            context_block = llm_chat.assemble_context(book, sent_i)
+            reply = llm_chat.chat(history, context_block, ui_lang)
     except RuntimeError as e:
         conn.close()
         if str(e) == "QUOTA_EXCEEDED":
@@ -68,7 +95,11 @@ def api_discuss():
 
     discussions.add_message(conn, thread_id, "user", message)
     discussions.add_message(conn, thread_id, "assistant", reply, engine=llm_chat.CHAT_ENGINE)
-    discussions.bump_usage(conn, g.user["id"])
+    # 260806a §4.1：頌計 1、章計 2、摘要級整書計 3——這是**範圍類型**的權重
+    # 表，不是保真度的（一個 31 頌的小章即使剛好塞進 F1，依然算「章」計 2，
+    # 不因為它恰好帶了金標就降回 1；F3/摘要級屬 CP8，尚未接線，這裡先不觸發）。
+    weight = 1 if thread is None or thread["scope"] == "verse" else 2
+    discussions.bump_usage(conn, g.user["id"], by=weight)
     remaining = discussions.remaining_today(conn, g.user["id"])
     conn.close()
     return jsonify({
@@ -77,43 +108,80 @@ def api_discuss():
     })
 
 
+def _prepare_common(data):
+    """260806c CP4-2：兩個 BYOK prepare 端點（OpenRouter／own-Gemini）共用的
+    history 組裝與範圍判斷，只有最後一步「組成哪種形狀的請求規格」不同，
+    分岔邏輯只寫一份。回傳 (history, context_or_built, is_scope, thread, ui_lang)
+    或 (None, (json_response, status), None, None, None) 表示要直接回應錯誤。"""
+    book = (data.get("book") or "").strip()[:200]
+    message = (data.get("message") or "").strip()[:4000]
+    thread_id = data.get("thread_id")
+    ui_lang = (data.get("ui") or "en").strip()
+
+    sent_i = None
+    if not thread_id:
+        try:
+            sent_i = int(data.get("i"))
+        except (TypeError, ValueError):
+            return None, (jsonify({"error": "缺少或無效的句號 i"}), 400), None, None, None
+        if not book:
+            return None, (jsonify({"error": "缺少 book"}), 400), None, None, None
+    if not message:
+        return None, (jsonify({"error": "缺少 message"}), 400), None, None, None
+
+    conn = discussions.get_conn()
+    if not discussions.byok_under_abuse_cap(conn, g.user["id"]):
+        conn.close()
+        return None, (jsonify({"error": "QUOTA_EXCEEDED", "message": "今日這個功能用量已達防濫用上限，明日重置。"}), 429), None, None, None
+
+    thread = None
+    history = []
+    if thread_id:
+        thread = discussions.get_thread(conn, g.user["id"], int(thread_id))
+        if not thread:
+            conn.close()
+            return None, (jsonify({"error": "討論串不存在或不屬於你"}), 404), None, None, None
+        history = [{"role": m["role"], "content": m["content"]}
+                   for m in discussions.list_messages(conn, thread["id"])]
+        book, sent_i = thread["book_id"], thread["sent_i"]
+
+    history.append({"role": "user", "content": message})
+    history = llm_chat.truncate_history(history)
+
+    is_scope = thread is not None and thread["scope"] != "verse"
+    if is_scope:
+        built = views_scope.build_context_for_thread(conn, thread, site_tier=False)
+        conn.close()
+        if not built["ok"]:
+            r = built["rejection"]
+            return None, (jsonify({
+                "error": "SCOPE_TOO_LARGE",
+                "message": f"此範圍約 {r['estimated_tokens']} token，超出直讀上限"
+                           f"（{r['budget']} token）。可改為選具體章直讀。",
+                "estimated_tokens": r["estimated_tokens"], "budget": r["budget"],
+            }), 413), None, None, None
+        return history, built, True, thread, ui_lang
+
+    conn.close()
+    context_block = llm_chat.assemble_context(book, sent_i)
+    return history, context_block, False, thread, ui_lang
+
+
 @bp.route("/ai-demo/api/discuss/prepare", methods=["POST"])
 @login_required
 def api_discuss_prepare():
     """260805a §4.1：BYOK 討論的第一步——組裝 OpenRouter 請求規格，不呼叫任何
     AI，也不寫資料庫。金鑰只在瀏覽器，伺服器這裡連金鑰的影子都碰不到。"""
     data = request.get_json(silent=True) or {}
-    book = (data.get("book") or "").strip()[:200]
-    try:
-        sent_i = int(data.get("i"))
-    except (TypeError, ValueError):
-        return jsonify({"error": "缺少或無效的句號 i"}), 400
-    message = (data.get("message") or "").strip()[:4000]
-    if not book or not message:
-        return jsonify({"error": "缺少 book 或 message"}), 400
-    thread_id = data.get("thread_id")
-    ui_lang = (data.get("ui") or "en").strip()
     model_id = (data.get("model") or "").strip() or None
-
-    conn = discussions.get_conn()
-    if not discussions.byok_under_abuse_cap(conn, g.user["id"]):
-        conn.close()
-        return jsonify({"error": "QUOTA_EXCEEDED", "message": "今日這個功能用量已達防濫用上限，明日重置。"}), 429
-
-    history = []
-    if thread_id:
-        thread = discussions.get_thread(conn, g.user["id"], int(thread_id))
-        if not thread:
-            conn.close()
-            return jsonify({"error": "討論串不存在或不屬於你"}), 404
-        history = [{"role": m["role"], "content": m["content"]}
-                   for m in discussions.list_messages(conn, thread["id"])]
-    conn.close()
-
-    history.append({"role": "user", "content": message})
-    history = llm_chat.truncate_history(history)
-    context_block = llm_chat.assemble_context(book, sent_i)
-    spec = openai_compat.prepare_discuss_request(history, context_block, ui_lang, model_id=model_id)
+    history, ctx, is_scope, thread, ui_lang = _prepare_common(data)
+    if history is None:
+        return ctx  # (response, status) 錯誤元組
+    if is_scope:
+        spec = openai_compat.prepare_discuss_request_scope(
+            history, ctx["context"], ui_lang, ctx["has_gold"], ctx["has_source"], model_id=model_id)
+    else:
+        spec = openai_compat.prepare_discuss_request(history, ctx, ui_lang, model_id=model_id)
     return jsonify(spec)
 
 
@@ -122,39 +190,16 @@ def api_discuss_prepare():
 def api_discuss_prepare_own():
     """260805c：「用戶自帶 Gemini 免費層金鑰」討論路徑的第一步——跟上面 OpenRouter
     版共用同一份 history 截斷/context 組裝，只是回傳 Gemini 形狀請求規格。
-    仍套同一個 byok_usage 防濫用上限——那個上限的目的是防失控腳本狂寫
-    discussions.db（見 discussions.py byok_under_abuse_cap 說明），跟「花誰的
-    錢」無關，本路徑一樣會落庫，同樣的風險，不能因為金鑰是免費的就跳過。"""
+    仍套同一個 byok_usage 防濫用上限（跟「花誰的錢」無關，見 _prepare_common）。"""
     data = request.get_json(silent=True) or {}
-    book = (data.get("book") or "").strip()[:200]
-    try:
-        sent_i = int(data.get("i"))
-    except (TypeError, ValueError):
-        return jsonify({"error": "缺少或無效的句號 i"}), 400
-    message = (data.get("message") or "").strip()[:4000]
-    if not book or not message:
-        return jsonify({"error": "缺少 book 或 message"}), 400
-    thread_id = data.get("thread_id")
-    ui_lang = (data.get("ui") or "en").strip()
-
-    conn = discussions.get_conn()
-    if not discussions.byok_under_abuse_cap(conn, g.user["id"]):
-        conn.close()
-        return jsonify({"error": "QUOTA_EXCEEDED", "message": "今日這個功能用量已達防濫用上限，明日重置。"}), 429
-    history = []
-    if thread_id:
-        thread = discussions.get_thread(conn, g.user["id"], int(thread_id))
-        if not thread:
-            conn.close()
-            return jsonify({"error": "討論串不存在或不屬於你"}), 404
-        history = [{"role": m["role"], "content": m["content"]}
-                   for m in discussions.list_messages(conn, thread["id"])]
-    conn.close()
-
-    history.append({"role": "user", "content": message})
-    history = llm_chat.truncate_history(history)
-    context_block = llm_chat.assemble_context(book, sent_i)
-    spec = gemini_byok.prepare_own_discuss_request(history, context_block, ui_lang)
+    history, ctx, is_scope, thread, ui_lang = _prepare_common(data)
+    if history is None:
+        return ctx
+    if is_scope:
+        spec = gemini_byok.prepare_own_discuss_request_scope(
+            history, ctx["context"], ui_lang, ctx["has_gold"], ctx["has_source"])
+    else:
+        spec = gemini_byok.prepare_own_discuss_request(history, ctx, ui_lang)
     return jsonify(spec)
 
 
@@ -237,7 +282,8 @@ def api_discuss_thread(thread_id):
     conn.close()
     return jsonify({
         "thread": {"id": thread["id"], "book_id": thread["book_id"],
-                   "sent_i": thread["sent_i"], "title": thread["title"]},
+                   "sent_i": thread["sent_i"], "title": thread["title"],
+                   "scope": thread["scope"], "scope_label": thread["scope_label"]},
         "participants": [
             {"id": p["id"], "name": p["name"], "engine_spec": p["engine_spec"],
              "color_idx": p["color_idx"], "removed": bool(p["removed_at"])}

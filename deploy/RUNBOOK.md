@@ -4,7 +4,7 @@
 （舊域名 corpus.asphodelus.me 已棄用且該台 Oracle VPS 已於 260731 刪除；現行唯一伺服器見下。）
 
 ## 拓撲
-- 伺服器：`ovh-rise1`（OVH RISE-1 新加坡裸機，Tailscale IP `100.97.2.43` 為 SSH 唯一入口，公網僅開 80/443，Ubuntu 24.04 LTS，SSH 僅密鑰）——**⚠ 舊的 Oracle VPS（`oracle-sanskrit`）與 DO VPS（`do-vps`）已於 2026-07-31 刪除，不是替補而是唯一伺服器，見記憶 `project_ovh_rise1_server`**
+- 伺服器：`ovh-rise1`（OVH RISE-1 新加坡裸機，SSH 僅走 Tailscale 內網、公網僅開 80/443，Ubuntu 24.04 LTS，SSH 僅密鑰；IP 見本機 `~/.ssh/config`）——**⚠ 舊的 Oracle VPS（`oracle-sanskrit`）與 DO VPS（`do-vps`）已於 2026-07-31 刪除，不是替補而是唯一伺服器，見記憶 `project_ovh_rise1_server`**
 - 應用：`/opt/kosa/app/`，獨立非特權用戶 `kosa`，venv 在 `/opt/kosa/venv`
 - 賬號庫（可寫）：`/opt/kosa/appdata/kosa.db`
 - 數據（只讀服務）：`/opt/kosa/data/`（dict.sqlite、heritage_grammar.sqlite、mdx/、mdx_source/）

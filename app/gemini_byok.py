@@ -52,6 +52,24 @@ def prepare_own_discuss_request(history: list, context_block: str, ui_lang: str 
     }
 
 
+def prepare_own_discuss_request_scope(history: list, context_block: str, ui_lang: str,
+                                       has_gold: bool, has_source: bool) -> dict:
+    """260806c CP4-2：範圍版姊妹函式，跟 openai_compat.prepare_discuss_request_scope
+    同一份 system prompt 邏輯，只是包成 Gemini 形狀。verse 線程繼續走
+    prepare_own_discuss_request，不共用。"""
+    system_prompt = llm_chat.build_scope_system_prompt(context_block, ui_lang, has_gold, has_source)
+    contents = llm_chat.openai_to_gemini_contents(history)
+    return {
+        "url": GENERATE_URL,
+        "model": gemini_client.MODEL,
+        "body": {
+            "system_instruction": {"parts": [{"text": system_prompt}]},
+            "contents": contents,
+            "generationConfig": {"temperature": 0.4, "maxOutputTokens": 1000},
+        },
+    }
+
+
 def prepare_own_action_request(action: dict, text: str, context: str = "", ui_lang: str = "en") -> dict:
     system_prompt, user_content, params = openai_compat.build_action_prompt(action, text, context, ui_lang)
     return {

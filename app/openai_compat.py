@@ -96,6 +96,26 @@ def prepare_discuss_request(history: list, context_block: str, ui_lang: str = "e
     }
 
 
+def prepare_discuss_request_scope(history: list, context_block: str, ui_lang: str,
+                                   has_gold: bool, has_source: bool, model_id: str = None) -> dict:
+    """260806c CP4-2：prepare_discuss_request 的範圍版姊妹函式——章/整書/跨書
+    線程的 BYOK 討論走這個，system prompt 換用 llm_chat.build_scope_system_prompt
+    （三態金標紀律），其餘（模型解析、溫度、max_tokens）跟 verse 版一致，不另設
+    一套經濟學。verse 線程繼續呼叫 prepare_discuss_request，兩者不共用函式。"""
+    system_prompt = llm_chat.build_scope_system_prompt(context_block, ui_lang, has_gold, has_source)
+    model = _resolve_model(model_id)
+    return {
+        "url": CHAT_COMPLETIONS_URL,
+        "model": model,
+        "body": {
+            "model": model,
+            "messages": [{"role": "system", "content": system_prompt}, *history],
+            "temperature": 0.4,
+            "max_tokens": 1000,
+        },
+    }
+
+
 # 260804f §4.3：用戶自訂 AI 動作的引用誠實條款——跟 260804e 五套內建 prompt
 # 同一份紅線（今晚七模型實測發現的共同弱點：精確引用類內容有不同程度的編造
 # 傾向），使用者自訂動作預設也套用同一條防線，除非使用者自己在動作設定裡

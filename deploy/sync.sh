@@ -14,7 +14,7 @@
 # VPS 上 /opt/kosa/{app,data,content} 路徑完全一致。
 #
 # ⚠ 260731：do-vps、oracle-sanskrit 兩台已被刪除，僅存歷史參考；
-# ovh-rise1（Tailscale IP 100.97.2.43）是目前唯一在用的伺服器，見記憶
+# ovh-rise1（Tailscale IP，見本機 ~/.ssh/config）是目前唯一在用的伺服器，見記憶
 # project_ovh_rise1_server.md。連線走 Tailscale，須繞沙箱。
 #
 # 瘦身原則（2026-06-11）：服務器只放站點眞正讀的文件——

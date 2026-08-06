@@ -52,12 +52,23 @@ _ROUNDTABLE_RULES = """Roundtable rules — the spirit is vāda (truth-seeking d
 6. Do not recap the discussion unless asked; quote at most a few words of what you are answering. Under 250 words unless asked to expand."""
 
 
-def build_roundtable_system_prompt(name: str, others: list, context_block: str, ui_lang: str) -> str:
+def build_roundtable_system_prompt(name: str, others: list, context_block: str, ui_lang: str,
+                                    is_scope: bool = False, has_gold: bool = True,
+                                    has_source: bool = False) -> str:
     """others：同席其他參與者的「名（引擎）」字串列表，如
     ['Gemini (site engine)', 'DeepSeek (deepseek/deepseek-v4 via OpenRouter)']——
-    260805b §8.4 誠實原則：prompt 內部也不假裝有專線，模型自己的自我認知同樣如實。"""
+    260805b §8.4 誠實原則：prompt 內部也不假裝有專線，模型自己的自我認知同樣如實。
+
+    260806c CP4-4：is_scope=True 時（章/整書/跨書圓桌）核心段換用範圍版三態模板
+    （llm_chat.build_scope_system_prompt），is_scope=False（預設，verse 圓桌）
+    走原本的 _SYSTEM_TEMPLATE，兩條路徑逐字節不變——這是圓桌「範圍軸正交接入」
+    的落實處：座位機制（intro/rules/CITE_DISCIPLINE）一個字不改，只有核心段
+    按範圍切換。"""
     lang_name = llm_chat._LANG_NAMES.get(ui_lang, "English")  # noqa: SLF001 (站內模組間既有慣例)
-    core = llm_chat._SYSTEM_TEMPLATE.format(context_block=context_block, lang_name=lang_name)  # noqa: SLF001
+    if is_scope:
+        core = llm_chat.build_scope_system_prompt(context_block, ui_lang, has_gold, has_source)
+    else:
+        core = llm_chat._SYSTEM_TEMPLATE.format(context_block=context_block, lang_name=lang_name)  # noqa: SLF001
     others_str = ", ".join(others) if others else "(none yet)"
     intro = (
         f"You are {name}, one of several AI participants in a moderated roundtable "

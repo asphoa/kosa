@@ -129,6 +129,24 @@ CREATE TABLE IF NOT EXISTS ai_pins (
     created_at   TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_ai_pins_user ON ai_pins(user_id, id DESC);
+CREATE TABLE IF NOT EXISTS user_sources (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id         INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    kind            TEXT NOT NULL,             -- 'pdf' | 'docx' | 'url'
+    title           TEXT NOT NULL,
+    orig_filename   TEXT,
+    src_url         TEXT,                      -- kind='url' 時的原始網址
+    sha256          TEXT NOT NULL,              -- 同人同檔去重（重傳→指回原 source）
+    bytes_original  INTEGER NOT NULL,
+    bytes_extracted INTEGER NOT NULL DEFAULT 0,
+    est_tokens      INTEGER NOT NULL DEFAULT 0, -- 校準後字符/token 常數換算（260806c CP0-2）
+    n_chunks        INTEGER NOT NULL DEFAULT 0,
+    status          TEXT NOT NULL DEFAULT 'ready',  -- 'ready' | 'failed'
+    error           TEXT,                       -- 拒收/失敗原因（給用戶看的那句話）
+    created_at      TEXT NOT NULL,              -- ISO字串，同 kosa.db 既有慣例（now()），非 discussions.db 的 epoch float
+    deleted_at      TEXT                        -- 軟刪；硬刪見 260806b §8.3
+);
+CREATE INDEX IF NOT EXISTS idx_user_sources_user ON user_sources(user_id);
 """
 
 
@@ -677,3 +695,73 @@ def list_pins(conn, user_id, limit=300):
 
 def delete_pin(conn, user_id, pin_id):
     conn.execute("DELETE FROM ai_pins WHERE id=? AND user_id=?", (pin_id, user_id))
+
+
+# ---- 用戶個人文庫（260806b：跨線程的帳號級資產，放 kosa.db 隨每小時備份走）----
+
+def create_user_source(conn, user_id, kind, title, sha256, bytes_original,
+                        orig_filename=None, src_url=None, bytes_extracted=0,
+                        est_tokens=0, n_chunks=0, status="ready", error=None):
+    cur = conn.execute(
+        """INSERT INTO user_sources
+           (user_id, kind, title, orig_filename, src_url, sha256, bytes_original,
+            bytes_extracted, est_tokens, n_chunks, status, error, created_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (user_id, kind, title[:200], orig_filename, src_url, sha256, bytes_original,
+         bytes_extracted, est_tokens, n_chunks, status, error, now()),
+    )
+    return cur.lastrowid
+
+
+def find_user_source_by_sha(conn, user_id, sha256):
+    """260806b §3.2：同人同檔去重——重傳指回原 source，不重複計費。"""
+    return conn.execute(
+        "SELECT * FROM user_sources WHERE user_id=? AND sha256=? AND deleted_at IS NULL",
+        (user_id, sha256),
+    ).fetchone()
+
+
+def list_user_sources(conn, user_id):
+    return conn.execute(
+        "SELECT * FROM user_sources WHERE user_id=? AND deleted_at IS NULL ORDER BY created_at DESC",
+        (user_id,),
+    ).fetchall()
+
+
+def get_user_source(conn, user_id, source_id, include_deleted=False):
+    if include_deleted:
+        return conn.execute(
+            "SELECT * FROM user_sources WHERE id=? AND user_id=?", (source_id, user_id)
+        ).fetchone()
+    return conn.execute(
+        "SELECT * FROM user_sources WHERE id=? AND user_id=? AND deleted_at IS NULL",
+        (source_id, user_id),
+    ).fetchone()
+
+
+def user_source_quota_used(conn, user_id):
+    """記帳口徑＝落盤總字節（原件＋抽取物），260806b §3.4："你的 100MB 是你在站上
+    實際佔的地方"——不是只算原件（會讓抽取物變隱形免費倉），也不是只算抽取物。"""
+    row = conn.execute(
+        "SELECT COALESCE(SUM(bytes_original + bytes_extracted), 0) AS used "
+        "FROM user_sources WHERE user_id=? AND deleted_at IS NULL",
+        (user_id,),
+    ).fetchone()
+    return row["used"]
+
+
+def rename_user_source(conn, user_id, source_id, title):
+    conn.execute(
+        "UPDATE user_sources SET title=? WHERE id=? AND user_id=?",
+        (title[:200], source_id, user_id),
+    )
+
+
+def delete_user_source(conn, user_id, source_id):
+    """軟刪：user_sources 行保留供舊線程 scope_items label 引用
+    （260806b §3.3：「來源已由用戶刪除」佔位）；落盤原件/抽取物由呼叫端另行物理刪除
+    （見 views 層，配額需即時釋放，不能只軟刪不刪盤）。"""
+    conn.execute(
+        "UPDATE user_sources SET deleted_at=? WHERE id=? AND user_id=?",
+        (now(), source_id, user_id),
+    )

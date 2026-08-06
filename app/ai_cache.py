@@ -68,6 +68,15 @@ CREATE TABLE IF NOT EXISTS audio_cache (
     updated_at   REAL NOT NULL,
     PRIMARY KEY (book_id, sent_i)
 );
+CREATE TABLE IF NOT EXISTS digests (
+    book_id      TEXT NOT NULL,
+    ch_label     TEXT NOT NULL,   -- chapters.json 的 label，如 'MBh, 3, 61'
+    text_hash    TEXT NOT NULL,   -- 該章原文的 hash，內容改版時自動失效重生
+    digest_ver   INTEGER NOT NULL DEFAULT 1,  -- prompt/模型換版時遞增，強制重生
+    content      TEXT NOT NULL,   -- 英文摘要（260806a §2.5：一份英文，不按 ui_lang 乘三）
+    created_at   REAL NOT NULL,
+    PRIMARY KEY (book_id, ch_label, digest_ver)
+);
 """
 
 
@@ -220,3 +229,42 @@ def put_audio(book_id: str, sent_i: int, text: str, wav_bytes: bytes,
     finally:
         conn.close()
     return rel_path
+
+
+# ---- 章摘要（260806a §2.5：F3 骨架用的懶生成快取，全站共享，不跟用戶資料混）----
+
+DIGEST_VER = 1
+
+
+def get_digest(book_id: str, ch_label: str, text: str):
+    """命中回傳摘要字串；未命中或原文已變（hash 對不上）回傳 None。"""
+    h = _hash(text)
+    conn = get_conn()
+    try:
+        row = conn.execute(
+            "SELECT content, text_hash FROM digests WHERE book_id=? AND ch_label=? AND digest_ver=?",
+            (book_id, ch_label, DIGEST_VER),
+        ).fetchone()
+    finally:
+        conn.close()
+    if row and row["text_hash"] == h:
+        return row["content"]
+    return None
+
+
+def put_digest(book_id: str, ch_label: str, text: str, content: str) -> None:
+    h = _hash(text)
+    conn = get_conn()
+    try:
+        conn.execute(
+            """INSERT INTO digests (book_id, ch_label, text_hash, digest_ver, content, created_at)
+               VALUES (?,?,?,?,?,?)
+               ON CONFLICT(book_id, ch_label, digest_ver) DO UPDATE SET
+                 text_hash=excluded.text_hash,
+                 content=excluded.content,
+                 created_at=excluded.created_at""",
+            (book_id, ch_label, h, DIGEST_VER, content, time.time()),
+        )
+        conn.commit()
+    finally:
+        conn.close()

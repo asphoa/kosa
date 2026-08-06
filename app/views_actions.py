@@ -18,6 +18,7 @@ from . import discussions
 from . import llm_chat
 from . import openai_compat
 from . import gemini_byok
+from . import views_scope
 from .openai_compat import CITE_DISCIPLINE
 
 bp = Blueprint("actions", __name__)
@@ -109,6 +110,41 @@ def delete_action(action_id):
     return jsonify({"ok": True})
 
 
+def _action_text_and_context(data):
+    """260806c CP4-2：自訂動作的第五入口——有 thread_id 且該線程非 verse 範圍時，
+    「要對它執行動作的文本」換成整個範圍的組裝結果（views_scope 統一組裝），
+    verse 模式（無 thread_id 或 thread_id 指向 verse 線程）完全走舊路徑
+    （llm_chat.verse_text／assemble_context，逐字節不變）。動作本身的 prompt
+    組裝（build_action_prompt）不需要另開範圍版——它沒有 verse 版的三態金標
+    框架，直接把範圍組裝結果當 text 餵進去即可，attach_context 對範圍模式
+    沒有意義（範圍文本本身就是「上下文」），一律不重複附加。
+    回傳 (text, context, fidelity_or_None, error_or_None)。呼叫端自行負責 verse
+    模式（thread_id 缺席或指向 verse 線程）的 book/i 驗證與組裝，這裡不重複做。"""
+    thread_id = data.get("thread_id")
+    if not thread_id:
+        return None, None, None, None  # verse 模式，呼叫端自行處理
+
+    dconn = discussions.get_conn()
+    thread = discussions.get_thread(dconn, g.user["id"], int(thread_id))
+    if not thread:
+        dconn.close()
+        return None, None, None, (jsonify({"error": "討論串不存在或不屬於你"}), 404)
+    if thread["scope"] == "verse":
+        dconn.close()
+        return None, None, None, None  # verse 線程，走舊路徑
+
+    built = views_scope.build_context_for_thread(dconn, thread, site_tier=False)
+    dconn.close()
+    if not built["ok"]:
+        r = built["rejection"]
+        return None, None, None, (jsonify({
+            "error": "SCOPE_TOO_LARGE",
+            "message": f"此範圍約 {r['estimated_tokens']} token，超出直讀上限（{r['budget']} token）。",
+            "estimated_tokens": r["estimated_tokens"], "budget": r["budget"],
+        }), 413)
+    return built["context"], "", built["fidelity"], None
+
+
 @bp.route("/api/ai-actions/<int:action_id>/prepare", methods=["POST"])
 @login_required
 def prepare_action(action_id):
@@ -117,11 +153,6 @@ def prepare_action(action_id):
     零呼叫（views_actions.py 當時的注釋原話：「尚未接路由／UI，留給下一輪」）
     ——這一輪就是那個下一輪，直接復用，不重寫組裝邏輯。"""
     data = request.get_json(silent=True) or {}
-    book = (data.get("book") or "").strip()[:200]
-    try:
-        sent_i = int(data.get("i"))
-    except (TypeError, ValueError):
-        return jsonify({"error": "缺少或無效的句號 i"}), 400
     ui_lang = (data.get("ui") or "en").strip()
     model_id = (data.get("model") or "").strip() or None
 
@@ -131,8 +162,19 @@ def prepare_action(action_id):
     if not action:
         return jsonify({"error": "找不到這個動作"}), 404
 
-    vtext = llm_chat.verse_text(book, sent_i)
-    ctx = llm_chat.assemble_context(book, sent_i) if action["attach_context"] else ""
+    scope_text, scope_ctx, _fidelity, err = _action_text_and_context(data)
+    if err:
+        return err
+    if scope_text is not None:
+        vtext, ctx = scope_text, scope_ctx
+    else:
+        book = (data.get("book") or "").strip()[:200]
+        try:
+            sent_i = int(data.get("i"))
+        except (TypeError, ValueError):
+            return jsonify({"error": "缺少或無效的句號 i"}), 400
+        vtext = llm_chat.verse_text(book, sent_i)
+        ctx = llm_chat.assemble_context(book, sent_i) if action["attach_context"] else ""
     spec = openai_compat.prepare_action_request(
         dict(action), vtext, context=ctx, ui_lang=ui_lang, model_id=model_id)
     return jsonify(spec)
@@ -144,11 +186,6 @@ def prepare_own_action(action_id):
     """260805c：自訂動作的「用戶自帶 Gemini 免費層金鑰」版——跟上面 OpenRouter
     版共用 openai_compat.build_action_prompt 同一份組裝，只是回傳 Gemini 形狀。"""
     data = request.get_json(silent=True) or {}
-    book = (data.get("book") or "").strip()[:200]
-    try:
-        sent_i = int(data.get("i"))
-    except (TypeError, ValueError):
-        return jsonify({"error": "缺少或無效的句號 i"}), 400
     ui_lang = (data.get("ui") or "en").strip()
 
     conn = db.get_db()
@@ -157,8 +194,19 @@ def prepare_own_action(action_id):
     if not action:
         return jsonify({"error": "找不到這個動作"}), 404
 
-    vtext = llm_chat.verse_text(book, sent_i)
-    ctx = llm_chat.assemble_context(book, sent_i) if action["attach_context"] else ""
+    scope_text, scope_ctx, _fidelity, err = _action_text_and_context(data)
+    if err:
+        return err
+    if scope_text is not None:
+        vtext, ctx = scope_text, scope_ctx
+    else:
+        book = (data.get("book") or "").strip()[:200]
+        try:
+            sent_i = int(data.get("i"))
+        except (TypeError, ValueError):
+            return jsonify({"error": "缺少或無效的句號 i"}), 400
+        vtext = llm_chat.verse_text(book, sent_i)
+        ctx = llm_chat.assemble_context(book, sent_i) if action["attach_context"] else ""
     spec = gemini_byok.prepare_own_action_request(dict(action), vtext, context=ctx, ui_lang=ui_lang)
     return jsonify(spec)
 
@@ -167,12 +215,8 @@ def prepare_own_action(action_id):
 @login_required
 def run_action(action_id):
     data = request.get_json(silent=True) or {}
-    book = (data.get("book") or "").strip()[:200]
-    try:
-        sent_i = int(data.get("i"))
-    except (TypeError, ValueError):
-        return jsonify({"error": "缺少或無效的句號 i"}), 400
     ui_lang = (data.get("ui") or "en").strip()
+    in_thread_id = data.get("thread_id")
 
     conn = db.get_db()
     action = db.get_ai_action(conn, g.user["id"], action_id)
@@ -192,8 +236,22 @@ def run_action(action_id):
             "message": "今日 AI 額度已用盡，明日重置。",
         }), 429
 
-    verse_context = llm_chat.assemble_context(book, sent_i)
-    vtext = llm_chat.verse_text(book, sent_i)
+    scope_text, scope_ctx, fidelity, err = _action_text_and_context(data)
+    if err:
+        dconn.close()
+        return err
+    if scope_text is not None:
+        vtext, verse_context = scope_text, scope_ctx
+        book, sent_i = None, None
+    else:
+        book = (data.get("book") or "").strip()[:200]
+        try:
+            sent_i = int(data.get("i"))
+        except (TypeError, ValueError):
+            dconn.close()
+            return jsonify({"error": "缺少或無效的句號 i"}), 400
+        verse_context = llm_chat.assemble_context(book, sent_i)
+        vtext = llm_chat.verse_text(book, sent_i)
 
     parts = [action["prompt_text"].strip()]
     if action["attach_cite"]:
@@ -211,10 +269,16 @@ def run_action(action_id):
         return jsonify({"error": f"執行失敗：{e}"}), 502
 
     title = f"☆{action['name']}"
-    thread_id = discussions.create_thread(dconn, g.user["id"], book, sent_i, title)
+    # 260806c CP4-2：範圍模式下，動作結果附進使用者原本就開着的那條範圍線程
+    # （thread_id 已由 _action_text_and_context 核過歸屬），不是每次執行都
+    # 另開一條斷了範圍脈絡的新線程；verse 模式維持既有「每次執行都是新線程」
+    # 行為不變。
+    thread_id = int(in_thread_id) if scope_text is not None else \
+        discussions.create_thread(dconn, g.user["id"], book, sent_i, title)
     discussions.add_message(dconn, thread_id, "user", title)
     discussions.add_message(dconn, thread_id, "assistant", reply, engine="gemini_flash_lite · " + action["name"])
-    discussions.bump_usage(dconn, g.user["id"])
+    weight = 2 if scope_text is not None else 1  # 260806a §4.1：範圍類型權重，非保真度
+    discussions.bump_usage(dconn, g.user["id"], by=weight)
     remaining = discussions.remaining_today(dconn, g.user["id"])
     dconn.close()
     return jsonify({"thread_id": thread_id, "reply": reply, "remaining_today": remaining})

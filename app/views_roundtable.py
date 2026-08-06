@@ -20,6 +20,7 @@ from . import llm_chat
 from . import openai_compat
 from . import gemini_byok
 from . import roundtable as rt
+from . import views_scope
 
 bp = Blueprint("roundtable", __name__)
 
@@ -47,12 +48,10 @@ def _others_desc(participants, self_id):
 @bp.route("/ai-demo/api/roundtable", methods=["POST"])
 @login_required
 def api_create_roundtable():
+    """260806c CP4-4：verse 圓桌（book+i）與範圍圓桌（scope+items）走同一個
+    端點——scope 存在就是範圍圓桌，不存在就是既有 verse 行為，逐字節不變。
+    「跨書合起來給 AI 研究，我點名誰說」正是 scope=set 的圓桌線程本身。"""
     data = request.get_json(silent=True) or {}
-    book = (data.get("book") or "").strip()[:200]
-    try:
-        sent_i = int(data.get("i"))
-    except (TypeError, ValueError):
-        return jsonify({"error": "缺少或無效的句號 i"}), 400
     participants_in = data.get("participants") or []
     if not participants_in:
         return jsonify({"error": "至少要邀請一位參與者"}), 400
@@ -65,6 +64,31 @@ def api_create_roundtable():
             return jsonify({"error": f"無效的 engine_spec：{spec}"}), 400
         name = (p.get("name") or rt.derive_display_name(spec)).strip()[:40]
         cleaned.append({"name": name, "engine_spec": spec})
+
+    scope = data.get("scope")
+    if scope in ("chapter", "book", "set"):
+        items_in = data.get("items") or []
+        if not items_in:
+            return jsonify({"error": "範圍至少要一個 item"}), 400
+        try:
+            items = [views_scope._item_from_payload(it) for it in items_in]
+        except (KeyError, ValueError, TypeError):
+            return jsonify({"error": "item 格式不正確"}), 400
+        scope_label = (data.get("scope_label") or items[0]["label"])[:200]
+        title = (data.get("title") or "").strip() or f"Roundtable · {scope_label}"
+        book_id = items[0].get("book_id") or ""
+        conn = discussions.get_conn()
+        thread_id = discussions.create_roundtable(
+            conn, g.user["id"], book_id, -1, title, cleaned,
+            scope=scope, scope_label=scope_label, items=items)
+        conn.close()
+        return jsonify({"ok": True, "thread_id": thread_id})
+
+    book = (data.get("book") or "").strip()[:200]
+    try:
+        sent_i = int(data.get("i"))
+    except (TypeError, ValueError):
+        return jsonify({"error": "缺少或無效的句號 i"}), 400
     title = (data.get("title") or "").strip() or f"Roundtable · {book} {sent_i + 1}"
 
     conn = discussions.get_conn()
@@ -146,6 +170,32 @@ def _prep_call(conn, thread_id, data):
     return (participant, others, transcript, message), None
 
 
+def _build_roundtable_system_prompt(conn, thread, participant_name, others, ui_lang, site_tier):
+    """260806c CP4-4：三個入口（/call、/prepare、/prepare_own）共用——verse 線程
+    走舊的 assemble_context+build_roundtable_system_prompt(is_scope=False)，
+    範圍線程走 build_context_for_thread+is_scope=True。回傳
+    (system_prompt, fidelity_or_None, None) 或
+    (None, None, (json_response, status)) 表示要直接回應拒絕。fidelity 供
+    呼叫端算配額權重（verse 固定 None，呼叫端當作權重 1 處理）。"""
+    if thread["scope"] == "verse":
+        context_block = llm_chat.assemble_context(thread["book_id"], thread["sent_i"])
+        prompt = rt.build_roundtable_system_prompt(participant_name, others, context_block, ui_lang)
+        return prompt, None, None
+
+    built = views_scope.build_context_for_thread(conn, thread, site_tier=site_tier)
+    if not built["ok"]:
+        r = built["rejection"]
+        return None, None, (jsonify({
+            "error": "SCOPE_TOO_LARGE",
+            "message": f"此範圍約 {r['estimated_tokens']} token，超出直讀上限（{r['budget']} token）。",
+            "estimated_tokens": r["estimated_tokens"], "budget": r["budget"],
+        }), 413)
+    prompt = rt.build_roundtable_system_prompt(
+        participant_name, others, built["context"], ui_lang,
+        is_scope=True, has_gold=built["has_gold"], has_source=built["has_source"])
+    return prompt, built["fidelity"], None
+
+
 @bp.route("/ai-demo/api/roundtable/<int:thread_id>/call", methods=["POST"])
 @login_required
 def api_call(thread_id):
@@ -173,8 +223,11 @@ def api_call(thread_id):
         conn.close()
         return jsonify({"error": "此席位不是站方引擎，請走 /prepare 或 /prepare_own 路徑"}), 400
 
-    context_block = llm_chat.assemble_context(thread["book_id"], thread["sent_i"])
-    system_prompt = rt.build_roundtable_system_prompt(participant["name"], others, context_block, ui_lang)
+    system_prompt, _fidelity, prompt_err = _build_roundtable_system_prompt(
+        conn, thread, participant["name"], others, ui_lang, site_tier=True)
+    if prompt_err:
+        conn.close()
+        return prompt_err
     gemini_contents = rt.openai_to_gemini_contents(transcript)
     try:
         reply = llm_chat.generate_roundtable(system_prompt, gemini_contents)
@@ -188,7 +241,8 @@ def api_call(thread_id):
         discussions.add_message(conn, thread_id, "user", message)
     discussions.add_message(conn, thread_id, "assistant", reply,
                              engine="gemini_flash_lite", participant_id=participant["id"])
-    discussions.bump_usage(conn, g.user["id"])
+    weight = 1 if thread["scope"] == "verse" else 2  # 260806a §4.1：範圍類型權重，非保真度
+    discussions.bump_usage(conn, g.user["id"], by=weight)
     remaining = discussions.remaining_today(conn, g.user["id"])
     conn.close()
     return jsonify({"ok": True, "reply": reply, "remaining_today": remaining})
@@ -216,16 +270,20 @@ def api_prepare(thread_id):
         return jsonify({"error": "QUOTA_EXCEEDED", "message": "今日這個功能用量已達防濫用上限，明日重置。"}), 429
 
     prepped, err = _prep_call(conn, thread_id, data)
-    conn.close()
     if err:
+        conn.close()
         return err
     participant, others, transcript, _message = prepped
     if not participant["engine_spec"].startswith("or:"):
+        conn.close()
         return jsonify({"error": "此席位不是 OpenRouter 引擎，請走 /call 或 /prepare_own 路徑"}), 400
 
     ui_lang = (data.get("ui") or "en").strip()
-    context_block = llm_chat.assemble_context(thread["book_id"], thread["sent_i"])
-    system_prompt = rt.build_roundtable_system_prompt(participant["name"], others, context_block, ui_lang)
+    system_prompt, _fidelity, prompt_err = _build_roundtable_system_prompt(
+        conn, thread, participant["name"], others, ui_lang, site_tier=False)
+    conn.close()
+    if prompt_err:
+        return prompt_err
     model_id = participant["engine_spec"][3:]  # 'or:<model>' → '<model>'
     spec = openai_compat.prepare_roundtable_request(transcript, system_prompt, model_id=model_id)
     return jsonify(spec)
@@ -249,16 +307,20 @@ def api_prepare_own(thread_id):
         return jsonify({"error": "QUOTA_EXCEEDED", "message": "今日這個功能用量已達防濫用上限，明日重置。"}), 429
 
     prepped, err = _prep_call(conn, thread_id, data)
-    conn.close()
     if err:
+        conn.close()
         return err
     participant, others, transcript, _message = prepped
     if participant["engine_spec"] != "own:gemini":
+        conn.close()
         return jsonify({"error": "此席位不是自帶 Gemini 金鑰引擎，請走 /call 或 /prepare 路徑"}), 400
 
     ui_lang = (data.get("ui") or "en").strip()
-    context_block = llm_chat.assemble_context(thread["book_id"], thread["sent_i"])
-    system_prompt = rt.build_roundtable_system_prompt(participant["name"], others, context_block, ui_lang)
+    system_prompt, _fidelity, prompt_err = _build_roundtable_system_prompt(
+        conn, thread, participant["name"], others, ui_lang, site_tier=False)
+    conn.close()
+    if prompt_err:
+        return prompt_err
     spec = gemini_byok.prepare_own_roundtable_request(transcript, system_prompt)
     return jsonify(spec)
 

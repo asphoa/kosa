@@ -27,6 +27,24 @@ def create_app():
 
     db.init_db()
 
+    # ⚠ 260806c CP3-3 發現：CSRF 的 _check() 會存取 request.form 來取送出的
+    # token（app/csrf.py:_submitted_token），這個存取本身就觸發 Werkzeug 對
+    # multipart 請求體的解析、進而按當前 max_content_length 判斷是否 413——
+    # 而這一步發生在**任何** blueprint 級 before_request 之前（Flask 先跑完
+    # 全部 app 級 before_request，才輪到匹配藍圖的 before_request）。所以像
+    # views_sources.py 的 `_raise_body_limit_for_upload` 那種掛在 @bp.before_request
+    # 上的逐路由放寬，對大檔案上傳完全來不及生效，會在 CSRF 這一關就先被
+    # 默認的 1MB 上限攔截 413。修法：body 限制的放寬必須也掛在 app 級
+    # before_request，且**先於** csrf.init_app(app) 註冊，才能搶在 CSRF 檢查
+    # 讀 request.form 之前生效。目前只有 sources.api_upload_source 需要這個
+    # （OCR/回饋截圖的既有放寬掛在 blueprint 級，實測似乎因為那兩處歷來的
+    # 圖片體積都沒真的頂到 1MB 才沒觸發同一個坑，不在本輪任務範圍內，未動）。
+    @app.before_request
+    def _raise_body_limit_for_source_upload():
+        if request.endpoint == "sources.api_upload_source":
+            from .views_sources import _UPLOAD_BODY_LIMIT
+            request.max_content_length = _UPLOAD_BODY_LIMIT
+
     # ⚠ CSRF 守衛必須**先於**下面的 `_load_user` 註冊——Flask 按註冊順序跑
     # before_request，校驗要發生在任何副作用之前。詳見 app/csrf.py 頂部。
     csrf.init_app(app)
@@ -173,6 +191,8 @@ def create_app():
     from .views_feedback import bp as feedback_bp
     from .views_actions import bp as actions_bp
     from .views_roundtable import bp as roundtable_bp
+    from .views_sources import bp as sources_bp
+    from .views_scope import bp as scope_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
     app.register_blueprint(admin_bp)
@@ -196,6 +216,8 @@ def create_app():
     app.register_blueprint(feedback_bp)
     app.register_blueprint(actions_bp)
     app.register_blueprint(roundtable_bp)
+    app.register_blueprint(sources_bp)
+    app.register_blueprint(scope_bp)
 
     @app.template_filter("filesize")
     def _filesize_filter(size):

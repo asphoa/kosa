@@ -55,6 +55,20 @@ CREATE TABLE IF NOT EXISTS participants (
   removed_at  REAL
 );
 CREATE INDEX IF NOT EXISTS idx_participants_thread ON participants(thread_id);
+CREATE TABLE IF NOT EXISTS scope_items (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  thread_id  INTEGER NOT NULL REFERENCES threads(id) ON DELETE CASCADE,
+  kind       TEXT NOT NULL DEFAULT 'canon',  -- 'canon' | 'source'
+  book_id    TEXT,                            -- kind='canon' 時必填
+  source_id  INTEGER,                         -- kind='source' 時指向 kosa.db 的 user_sources.id
+  s          INTEGER NOT NULL,   -- 'canon'=句號(0-based)；'source'=抽取文字的字符偏移
+  n          INTEGER NOT NULL,   -- 句數 or 字符數
+  label      TEXT NOT NULL,      -- 'MBh, 3, 61' / 'Nala（全書）' / 'Hiltebeitel 2001 · pp.88-130'
+  focus      INTEGER NOT NULL DEFAULT 1,  -- F3：1=直讀焦點，0=僅摘要在場
+  added_at   REAL NOT NULL,
+  removed_at REAL              -- 軟移除，同 participants 手法
+);
+CREATE INDEX IF NOT EXISTS idx_scope_items_thread ON scope_items(thread_id);
 """
 
 MAX_RT_PARTICIPANTS = 5
@@ -75,6 +89,14 @@ def _migrate(conn):
     if "participant_id" not in cols:
         conn.execute("ALTER TABLE messages ADD COLUMN "
                      "participant_id INTEGER REFERENCES participants(id)")
+    # 260806c CP1-1：threads 加 scope／scope_label——舊行 scope 預設 'verse'，
+    # 語義與現狀完全等價（book_id+sent_i 一如既往）；sent_i 的 NOT NULL 約束動不了
+    # （SQLite ALTER 不能改約束，整表重建對已上線帳號資料風險不値），非 verse 範圍
+    # 取 sent_i=-1 哨兵，見 marks_for_book 的對應過濾。
+    tcols = {r[1] for r in conn.execute("PRAGMA table_info(threads)")}
+    if "scope" not in tcols:
+        conn.execute("ALTER TABLE threads ADD COLUMN scope TEXT NOT NULL DEFAULT 'verse'")
+        conn.execute("ALTER TABLE threads ADD COLUMN scope_label TEXT")
 
 
 def get_conn() -> sqlite3.Connection:
@@ -195,9 +217,11 @@ def list_messages(conn, thread_id):
 
 
 def marks_for_book(conn, user_id, book_id):
-    """該書有討論記錄的句號集合（供句旁圓點，reader 一次拉全書）。"""
+    """該書有討論記錄的句號集合（供句旁圓點，reader 一次拉全書）。260806c CP1-3：
+    章/書級線程的 sent_i 是 -1 哨兵（非真實句號），必須濾掉，否則會往句旁紫點
+    注入一個不存在的第 -1 句。"""
     rows = conn.execute(
-        "SELECT DISTINCT sent_i FROM threads WHERE user_id=? AND book_id=?",
+        "SELECT DISTINCT sent_i FROM threads WHERE user_id=? AND book_id=? AND sent_i >= 0",
         (user_id, book_id),
     ).fetchall()
     return [r["sent_i"] for r in rows]
@@ -205,16 +229,21 @@ def marks_for_book(conn, user_id, book_id):
 
 # ---- 圓桌（260805b）----
 
-def create_roundtable(conn, user_id, book_id, sent_i, title, participants):
+def create_roundtable(conn, user_id, book_id, sent_i, title, participants,
+                       scope="verse", scope_label=None, items=None):
     """建線程＋批量入席，同一事務。260805b §3.4：圓桌線程經顯式邀請確認才建，
     零訊息的圓桌是配置不是垃圾，不套用 260805a 的「不留空殼線程」紀律。
-    participants：[{"name":str,"engine_spec":str}, ...]，最多 MAX_RT_PARTICIPANTS。"""
+    participants：[{"name":str,"engine_spec":str}, ...]，最多 MAX_RT_PARTICIPANTS。
+
+    260806c CP4-1：scope／items 為選填，預設 'verse' 保持舊行為零改動——範圍軸
+    （看什麼文本）與座位軸（誰在場）正交（260806a §1.3），圓桌線程一樣可以是
+    章級/跨書，只是多帶 scope_items，發言權機制本身完全不用碰。"""
     ts = time.time()
     with conn:
         cur = conn.execute(
-            "INSERT INTO threads (user_id, book_id, sent_i, title, created_at, updated_at) "
-            "VALUES (?,?,?,?,?,?)",
-            (user_id, book_id, sent_i, title[:60], ts, ts),
+            "INSERT INTO threads (user_id, book_id, sent_i, title, scope, scope_label, created_at, updated_at) "
+            "VALUES (?,?,?,?,?,?,?,?)",
+            (user_id, book_id, sent_i, title[:60], scope, scope_label, ts, ts),
         )
         thread_id = cur.lastrowid
         for idx, p in enumerate(participants[:MAX_RT_PARTICIPANTS]):
@@ -222,6 +251,13 @@ def create_roundtable(conn, user_id, book_id, sent_i, title, participants):
                 "INSERT INTO participants (thread_id, name, engine_spec, color_idx, created_at) "
                 "VALUES (?,?,?,?,?)",
                 (thread_id, p["name"][:40], p["engine_spec"], idx % len(RT_COLORS), ts),
+            )
+        for it in (items or []):
+            conn.execute(
+                "INSERT INTO scope_items (thread_id, kind, book_id, source_id, s, n, label, focus, added_at) "
+                "VALUES (?,?,?,?,?,?,?,1,?)",
+                (thread_id, it.get("kind", "canon"), it.get("book_id"), it.get("source_id"),
+                 it["s"], it["n"], it["label"], ts),
             )
     return thread_id
 
@@ -273,3 +309,68 @@ def is_roundtable(conn, thread_id) -> bool:
         "SELECT 1 FROM participants WHERE thread_id=? LIMIT 1", (thread_id,)
     ).fetchone()
     return row is not None
+
+
+# ---- 範圍（260806a/c：頌／章／整書／跨書統一表示）----
+
+def create_scoped_thread(conn, user_id, book_id, sent_i, title, scope, scope_label, items):
+    """260806a §1.1：章/整書/跨書線程——items 為 scope_items 行的字典列表
+    [{"kind":"canon"|"source","book_id":...,"source_id":...,"s":...,"n":...,"label":...}, ...]。
+    scope != 'verse' 時呼叫端應傳 sent_i=-1（哨兵，見 marks_for_book 的過濾）。"""
+    ts = time.time()
+    with conn:
+        cur = conn.execute(
+            "INSERT INTO threads (user_id, book_id, sent_i, title, scope, scope_label, created_at, updated_at) "
+            "VALUES (?,?,?,?,?,?,?,?)",
+            (user_id, book_id, sent_i, title[:60], scope, scope_label, ts, ts),
+        )
+        thread_id = cur.lastrowid
+        for it in items:
+            conn.execute(
+                "INSERT INTO scope_items (thread_id, kind, book_id, source_id, s, n, label, focus, added_at) "
+                "VALUES (?,?,?,?,?,?,?,1,?)",
+                (thread_id, it.get("kind", "canon"), it.get("book_id"), it.get("source_id"),
+                 it["s"], it["n"], it["label"], ts),
+            )
+    return thread_id
+
+
+def add_scope_item(conn, thread_id, item):
+    ts = time.time()
+    with conn:
+        cur = conn.execute(
+            "INSERT INTO scope_items (thread_id, kind, book_id, source_id, s, n, label, focus, added_at) "
+            "VALUES (?,?,?,?,?,?,?,1,?)",
+            (thread_id, item.get("kind", "canon"), item.get("book_id"), item.get("source_id"),
+             item["s"], item["n"], item["label"], ts),
+        )
+    return cur.lastrowid
+
+
+def remove_scope_item(conn, thread_id, item_id):
+    """軟移除：訊息 transcript 留痕需要引用被移除項的 label（260806a §1.2）。"""
+    with conn:
+        conn.execute(
+            "UPDATE scope_items SET removed_at=? WHERE id=? AND thread_id=?",
+            (time.time(), item_id, thread_id),
+        )
+
+
+def list_scope_items(conn, thread_id, include_removed=True):
+    if include_removed:
+        return conn.execute(
+            "SELECT * FROM scope_items WHERE thread_id=? ORDER BY id", (thread_id,)
+        ).fetchall()
+    return conn.execute(
+        "SELECT * FROM scope_items WHERE thread_id=? AND removed_at IS NULL ORDER BY id",
+        (thread_id,),
+    ).fetchall()
+
+
+def set_scope_item_focus(conn, thread_id, item_id, focus):
+    """260806a §2.3：F3 聚焦交互——主持人顯式把某 item 收進/移出直讀焦點。"""
+    with conn:
+        conn.execute(
+            "UPDATE scope_items SET focus=? WHERE id=? AND thread_id=?",
+            (1 if focus else 0, item_id, thread_id),
+        )

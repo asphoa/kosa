@@ -176,8 +176,37 @@
     display:flex;flex-direction:column;overflow:hidden;transition:bottom .15s}
   #discussPanel.shift{bottom:72px}
   #discussPanel .dhead{display:flex;align-items:center;gap:.3rem;padding:.6rem .8rem;background:#3C3489;color:#fff;flex:none}
-  #discussPanel .dtitle{font-size:.85rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #discussPanel .dtitle{font-size:.85rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:3.5em}
   #discussPanel .dengtag{font-size:.62rem;opacity:.75;background:rgba(255,255,255,.18);border-radius:99px;padding:.1rem .5rem;white-space:nowrap;flex:none}
+  /* 260806c CP5-2：範圍 chip——常駐顯示「範圍類型·保真度·~token」，點開看逐項清單。
+     busy 態（5-9）文字直接換成「正在讀…」，脈動用簡單 opacity 呼吸，不用旋轉
+     （文字會旋轉閱讀不了）。 */
+  #discussPanel .dscopechip{font-size:.62rem;background:rgba(255,255,255,.18);color:#fff;border-radius:99px;
+       padding:.1rem .55rem;white-space:nowrap;flex:0 1 auto;max-width:9.5em;overflow:hidden;text-overflow:ellipsis;
+       cursor:pointer;border:0;font-family:var(--sans)}
+  #discussPanel .dscopechip:hover{background:rgba(255,255,255,.3)}
+  #discussPanel .dscopechip.busy{animation:dscopepulse 1.3s ease-in-out infinite}
+  @keyframes dscopepulse{0%,100%{opacity:.75}50%{opacity:1}}
+  .dscopepop{position:fixed;z-index:235;width:min(320px,90vw);max-height:50vh;overflow-y:auto;background:var(--panel);
+       border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(60,45,20,.18);padding:.6rem .7rem;
+       font-size:.8rem;display:none}
+  .dscopepop.open{display:block}
+  .dscopepop .dsp-item{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.35rem 0;border-bottom:1px solid var(--line)}
+  .dscopepop .dsp-item:last-child{border-bottom:0}
+  .dscopepop .dsp-lab{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dscopepop .dsp-src{font-size:.64rem;color:var(--accent);background:var(--soft);border-radius:99px;padding:.05rem .5rem;white-space:nowrap;flex:none}
+  .dscopepop .dsp-rm{background:none;border:0;color:var(--muted);cursor:pointer;font-size:.75rem;padding:0 .3rem;flex:none}
+  .dscopepop .dsp-rm:hover{color:var(--hi)}
+  .dscopepop .dsp-add{display:flex;gap:.4rem;margin-top:.5rem;padding-top:.5rem;border-top:1px dashed var(--line)}
+  .dscopepop .dsp-add button{flex:1;font-size:.72rem;background:var(--panel);border:1px dashed var(--accent);color:var(--accent);
+       border-radius:8px;padding:.3rem .3rem;cursor:pointer;font-family:var(--sans)}
+  .dscopepop .dsp-add button:hover{background:var(--soft)}
+  /* 260806c CP5-1：三入口共用同一枚 SVG（跟 discussPill 同款星芒圖標，噪聲紀律——
+     不再另設計一個新圖標語彙）。 */
+  .chdiscuss,.chhdiscuss,.bookdiscuss{background:none;border:0;cursor:pointer;color:#3C3489;opacity:.55;padding:.15rem;
+       display:inline-flex;align-items:center;gap:.3em;vertical-align:-.15em;transition:opacity .12s ease;
+       font-family:var(--sans);font-size:.72rem;text-decoration:none}
+  .chdiscuss:hover,.chhdiscuss:hover,.bookdiscuss:hover{opacity:1}
   #discussPanel .dspacer{flex:1}
   #discussPanel .dicon{background:none;border:0;color:#fff;opacity:.85;cursor:pointer;font-size:1rem;padding:.15rem .35rem;line-height:1}
   #discussPanel .dicon:hover{opacity:1}
@@ -468,7 +497,7 @@
   .chp-grid.collapsed{display:none}
   .chp-card{display:block;min-width:0;text-align:left;text-decoration:none;color:var(--ink);cursor:pointer;
        background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:.55rem .75rem;
-       font-family:var(--sans)}
+       font-family:var(--sans);position:relative}
   .chp-card:hover{border-color:var(--accent);background:var(--soft)}
   .chp-card .chp-l{font-family:var(--iast);font-size:1.02rem;display:block}
   .chp-card .chp-n{color:var(--muted);font-size:.7rem;display:block;margin:.15rem 0 .3rem;font-variant-numeric:tabular-nums}
@@ -598,6 +627,7 @@
   <div class="dhead">
     <span id="dTitle" class="dtitle"></span>
     <span id="dEngineTag" class="dengtag"></span>
+    <button type="button" id="dScopeChip" class="dscopechip" style="display:none"></button>
     <span class="dspacer"></span>
     <button type="button" id="dRtBtn" class="dicon" title="">👥</button>
     <button type="button" id="dHistBtn" class="dicon" title="">🕘</button>
@@ -615,6 +645,17 @@
       <textarea id="dInput" rows="1" placeholder=""></textarea>
       <button type="button" id="dSendBtn" class="dsend">↑</button>
     </div>
+  </div>
+</div>
+<!-- 260806c CP5-2：範圍 chip 的浮層——item 清單＋「加一本書／加我的文獻」入口
+     （5-4 才接功能，這裡先把兩顆按鈕的殼建好，避免 5-4 還要動一次 HTML 骨架）。 -->
+<div class="dscopepop" id="dScopePop">
+  <div id="dScopePopBody"></div>
+  <!-- 260806c CP5-4（未做）：「＋加一本書／＋加我的文獻」殼先留著，按鈕本身
+       display:none——空框沒接功能會誤導用戶以為壞了，寧可先不出現。 -->
+  <div class="dsp-add" style="display:none">
+    <button type="button" id="dScopeAddBook"></button>
+    <button type="button" id="dScopeAddSource"></button>
   </div>
 </div>
 <!-- 260805b：多 AI 圓桌邀請框——一期不做角色升級（單 AI 討論→圓桌），
@@ -878,6 +919,24 @@ const T={
   rtTagTitle:{zh:'圓桌討論中',en:'Roundtable in progress',th:'กำลังสนทนาแบบโต๊ะกลม'},
   rtHistBadge:{zh:'👥 圓桌',en:'👥 Roundtable',th:'👥 โต๊ะกลม'},
   rtAddMoreTitle:{zh:'追加席位',en:'Add a seat',th:'เพิ่มที่นั่ง'},
+  // 260806c CP5：章/整書/跨書範圍討論——入口、chip、item 浮層文案。
+  discussChapterTitle:{zh:'討論此章',en:'Discuss this chapter',th:'สนทนาบทนี้'},
+  discussBookTitle:{zh:'與 AI 討論本書',en:'Discuss this book with AI',th:'สนทนาทั้งเล่มกับ AI'},
+  scopeChapter:{zh:'章',en:'Chapter',th:'บท'},
+  scopeBook:{zh:'整書',en:'Whole book',th:'ทั้งเล่ม'},
+  scopeSet:{zh:'跨書',en:'Cross-text',th:'ข้ามเล่ม'},
+  scopeF1:{zh:'含金標',en:'gold',th:'มาตรฐานทอง'},
+  scopeF2:{zh:'僅文本',en:'text only',th:'ข้อความเท่านั้น'},
+  scopeEmpty:{zh:'（沒有內容）',en:'(nothing yet)',th:'(ยังไม่มี)'},
+  scopeSourceTag:{zh:'機器抽取文字',en:'machine-extracted text',th:'ข้อความสกัดโดยเครื่อง'},
+  scopeSiteBlockedTitle:{zh:'超出站方免費檔上限，需用自己的金鑰（own:gemini 免費層即可）',
+    en:'Exceeds the site free tier — needs your own key (own:gemini free tier is enough)',
+    th:'เกินขีดจำกัดฟรีของเว็บไซต์ — ต้องใช้คีย์ของคุณเอง'},
+  scopeBusyChip:{zh:n=>`正在讀 ~${n} tok…`,en:n=>`Reading ~${n} tok…`,th:n=>`กำลังอ่าน ~${n} tok…`},
+  scopeChipTitle:{zh:'點看這個範圍包含什麼',en:'Click to see what this scope includes',th:'คลิกเพื่อดูเนื้อหาในขอบเขตนี้'},
+  discussEmptyScope:{zh:'問這個範圍內的主題、人物、跨頌關聯——AI 已拿到這個範圍的完整內容（點上方 chip 看保真度：是否含逐詞金標分析）。',
+    en:'Ask about themes, characters, or connections across this scope — the AI already has the full content (click the chip above to see fidelity: whether gold word-level analysis is included).',
+    th:'ถามเรื่อง ตัวละคร หรือความเชื่อมโยงในขอบเขตนี้ — AI มีเนื้อหาทั้งหมดแล้ว (คลิก chip ด้านบนเพื่อดูว่ามีการวิเคราะห์มาตรฐานทองหรือไม่)'},
   byt5hint:{zh:'機器切分標註（Dharmamitra ByT5），非金標——點詞査語法與詞典',
             en:'Machine segmentation (Dharmamitra ByT5), not gold-standard — click a word for grammar and dictionaries',
             th:'การกำกับโดยเครื่อง (ByT5) ไม่ใช่มาตรฐานทอง — คลิกคำเพื่อดู'},
@@ -1202,6 +1261,7 @@ function renderReadRange(){
     const ch=CHAPTERS[CH];s=ch.s;n=ch.n;
     const chAud=CHAUDIO[ch.l]?`<button class="chplay" type="button" data-chl="${esc(ch.l)}" aria-label="recite chapter" title="${ui==='zh'?'整章誦讀':ui==='th'?'สวดทั้งบท':'Recite chapter'}"></button>`:'';
     chHtml=`<div class="chh"><span class="chh-l" title="${esc(ch.l)}">${esc(stripLabel(ch.l))}</span>${chAud}
+      <button type="button" class="chhdiscuss" id="chhDiscussBtn" title="${esc(T.discussChapterTitle[ui])}">${ICON_AI}</button>
       <span class="chh-pos">${esc(T.chapterPos[ui](CH+1,CHAPTERS.length))}</span>
       ${batchButtonsHTML(T.chBatchListen[ui],T.chBatchTranslate[ui])}</div>`;
     footHtml=`<div class="chfoot">
@@ -1225,6 +1285,11 @@ function renderReadRange(){
     if(pv)pv.onclick=()=>gotoChapter(CH-1);
     if(nx)nx.onclick=()=>gotoChapter(CH+1);
     if(ix)ix.onclick=()=>gotoPicker();
+    const chd=document.getElementById('chhDiscussBtn');
+    if(chd)chd.onclick=()=>{
+      const ch=CHAPTERS[CH],lab=stripLabel(ch.l);
+      openDiscussScope('chapter',[{kind:'canon',book_id:TID,s:ch.s,n:ch.n,label:lab}],lab,lab);
+    };
   }else{
     count.textContent=T.verses[ui](DATA.length);
   }
@@ -1248,7 +1313,8 @@ function renderPicker(){
   computeChapterLabels();
   const total=CHAPTERS.length;
   let html=`<div class="chp-top"><span>${esc(T.totalChapters[ui](total))}</span>
-    <a href="#" id="chpReadAll">${esc(T.readAll[ui])}</a></div>`;
+    <a href="#" id="chpReadAll">${esc(T.readAll[ui])}</a>
+    <a href="#" id="chpDiscussBook" class="bookdiscuss">${ICON_AI} ${esc(T.discussBookTitle[ui])}</a></div>`;
   const manyChapters=total>400;
   if(CH_GROUPS){
     CH_GROUPS.forEach((g,gi)=>{
@@ -1270,6 +1336,9 @@ function renderPicker(){
   count.textContent=T.totalChapters[ui](total);
   const ra=document.getElementById('chpReadAll');
   if(ra)ra.onclick=e=>{e.preventDefault();gotoFlatAll();};
+  const db=document.getElementById('chpDiscussBook');
+  if(db)db.onclick=e=>{e.preventDefault();
+    openDiscussScope('book',[{kind:'canon',book_id:TID,s:0,n:DATA.length,label:TID}],TID,TID);};
   out.querySelectorAll('.chp-shead').forEach(h=>{
     h.onclick=()=>{
       const gi=h.dataset.gi;
@@ -1901,7 +1970,11 @@ async function vidyutMeterCheck(i,iastText){
 }
 /* ==== AI 逐頌討論浮動面板（260804a §2-3）==== */
 const D={open:false,collapsed:false,threadId:null,bookId:null,sentI:null,messages:[],sending:false,
-  roundtable:false,participants:[],armedPid:null};
+  roundtable:false,participants:[],armedPid:null,
+  // 260806c CP5：範圍軸狀態——scope='verse' 是既有逐頌模式（零改動，紅線①）；
+  // 'chapter'/'book'/'set' 時 scopeItems 是 UI 已知的逐項清單（跟 chip 浮層
+  // 顯示的必須逐項一致，這是 5-2 的驗收核心，不能各顯示各的）。
+  scope:'verse',scopeLabel:'',scopeItems:[],scopeFidelity:null,scopeTokens:0,scopeSiteOk:true,scopeBusy:false};
 // 260805b §7.5：色碼跟後端 discussions.RT_COLORS 逐一對應，不是各畫各的。
 const RT_COLORS=['#5B4FC7','#0E7C7B','#A64D79','#B4552D','#557A46'];
 function dq(id){return document.getElementById(id);}
@@ -1938,7 +2011,10 @@ async function speakText(txt,btn){
 }
 function dRenderMessages(){
   const body=dq('dBody');
-  if(!D.messages.length){body.innerHTML=`<div class="dempty">${esc(T.discussEmpty[ui])}</div>`;return;}
+  if(!D.messages.length){
+    const emptyMsg=D.scope==='verse'?T.discussEmpty[ui]:T.discussEmptyScope[ui];
+    body.innerHTML=`<div class="dempty">${esc(emptyMsg)}</div>`;return;
+  }
   body.innerHTML=D.messages.map(m=>{
     const isA=m.role==='assistant';
     let eng='',rtClass='',rtStyle='';
@@ -1981,10 +2057,12 @@ function openDiscuss(vi){
   const v=DATA[vi];if(!v)return;
   D.open=true;D.collapsed=false;D.bookId=TID;D.sentI=vi;D.threadId=null;D.messages=[];
   D.roundtable=false;D.participants=[];D.armedPid=null;
+  D.scope='verse';D.scopeItems=[];D.scopeFidelity=null;D.scopeBusy=false;
   dq('discussPill').style.display='none';
   dq('discussPanel').style.display='flex';
   dq('dHistView').style.display='none';dq('dBody').style.display='flex';
   dq('dTitle').textContent=TID+' · '+(vi+1);
+  dUpdateScopeChip();
   dUpdateEngineTag();
   dRenderMessages();
   rtRenderChips();
@@ -1996,6 +2074,79 @@ function openDiscuss(vi){
       const t=(d.threads||[])[0];
       if(t)dLoadThread(t.id);
     }).catch(()=>{});
+  dLoadActionChips();
+  dq('dInput').focus();
+}
+/* ==== 260806c CP5：章/整書/跨書範圍討論——chip、item 浮層、三入口共用開啟函式。
+   verse 模式（openDiscuss 上面）完全零改動，只多了「進來時把 scope 狀態重置成
+   verse」一行——這是紅線①的落實處，不是這裡改共用邏輯讓兩邊都變。 */
+function scopeTypeLabel(scope){
+  const m={chapter:T.scopeChapter,book:T.scopeBook,set:T.scopeSet};
+  return m[scope]?m[scope][ui]:scope;
+}
+function scopeFidelityLabel(f){return f==='F1'?T.scopeF1[ui]:T.scopeF2[ui];}
+function fmtTok(n){return n>=1000?Math.round(n/1000)+'k':String(n||0);}
+function dUpdateScopeChip(){
+  const chip=dq('dScopeChip');if(!chip)return;
+  if(D.scope==='verse'){chip.style.display='none';dq('dScopePop').classList.remove('open');return;}
+  chip.style.display='inline-block';
+  chip.title=T.scopeChipTitle[ui]+(D.scopeSiteOk?'':'\n'+T.scopeSiteBlockedTitle[ui]);
+  chip.classList.toggle('busy',D.scopeBusy);
+  chip.textContent=D.scopeBusy
+    ?T.scopeBusyChip[ui](fmtTok(D.scopeTokens))
+    :`${scopeTypeLabel(D.scope)} · ${scopeFidelityLabel(D.scopeFidelity)} · ~${fmtTok(D.scopeTokens)} tok`;
+}
+function dScopePopRender(){
+  const body=dq('dScopePopBody');
+  if(!D.scopeItems.length){body.innerHTML=`<div style="color:var(--muted)">${esc(T.scopeEmpty[ui])}</div>`;return;}
+  body.innerHTML=D.scopeItems.map(it=>{
+    const src=it.kind==='source'?`<span class="dsp-src">${esc(T.scopeSourceTag[ui])}</span>`:'';
+    return `<div class="dsp-item"><span class="dsp-lab" title="${esc(it.label||it.book_id||'')}">${esc(it.label||it.book_id||'')}</span>${src}</div>`;
+  }).join('');
+}
+function dToggleScopePop(){
+  const pop=dq('dScopePop');
+  const open=pop.classList.toggle('open');
+  if(open){
+    dScopePopRender();
+    const chip=dq('dScopeChip'),r=chip.getBoundingClientRect();
+    pop.style.top=(r.bottom+6)+'px';pop.style.right=Math.max(8,window.innerWidth-r.right)+'px';
+  }
+}
+dq('dScopeChip').addEventListener('click',e=>{e.stopPropagation();dToggleScopePop();});
+document.addEventListener('click',e=>{
+  const pop=dq('dScopePop');
+  if(pop.classList.contains('open')&&!pop.contains(e.target)&&e.target.id!=='dScopeChip')pop.classList.remove('open');
+});
+// scope/items 端點回傳的行是 discussions.scope_items 的原始欄位（kind/book_id/
+// source_id/s/n/label），跟建線程時前端自己組的 item 字典形狀一致，兩邊都能
+//直接餵給 dScopePopRender／dUpdateScopeChip，不用轉換。
+async function openDiscussScope(scope,items,label,title){
+  D.open=true;D.collapsed=false;D.threadId=null;D.messages=[];
+  D.roundtable=false;D.participants=[];D.armedPid=null;
+  D.scope=scope;D.scopeLabel=label;D.scopeItems=items;D.scopeFidelity=null;D.scopeTokens=0;D.scopeSiteOk=true;D.scopeBusy=false;
+  D.bookId=(items[0]&&items[0].book_id)||'';D.sentI=-1;
+  dq('discussPill').style.display='none';
+  dq('discussPanel').style.display='flex';
+  dq('dHistView').style.display='none';dq('dBody').style.display='flex';
+  dq('dTitle').textContent=title||label;
+  dUpdateScopeChip();
+  dRenderMessages();
+  rtRenderChips();
+  dRefreshQuota();
+  dSyncCollapseState();
+  try{
+    const r=await fetch('/ai-demo/api/scope/thread',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({scope:scope,items:items,scope_label:label,title:title||label})});
+    const d=await r.json();
+    if(!r.ok||!d.ok)throw new Error(d.error||('HTTP '+r.status));
+    D.threadId=d.thread_id;
+    D.scopeFidelity=d.fidelity;D.scopeTokens=d.estimated_tokens;D.scopeSiteOk=d.site_ok;
+    dUpdateScopeChip();dUpdateEngineTag();
+  }catch(e){
+    D.messages.push({role:'assistant',content:T.discussErr[ui]+'：'+e.message});
+    dRenderMessages();
+  }
   dLoadActionChips();
   dq('dInput').focus();
 }
@@ -2298,6 +2449,10 @@ async function dSend(){
   if(!msg||D.sending)return;
   D.sending=true;
   dq('dSendBtn').disabled=true;
+  // 260806c CP5-9：範圍線程送出後 chip 轉「正在讀…」busy 態，跟 verse 模式的
+  // sending 態並存但各管各的（verse 沒有 chip，這裡不影響它）。
+  const scopeBusyThisSend=D.scope!=='verse';
+  if(scopeBusyThisSend){D.scopeBusy=true;dUpdateScopeChip();}
   D.messages.push({role:'user',content:msg});
   dRenderMessages();
   ta.value='';
@@ -2321,6 +2476,7 @@ async function dSend(){
       dRenderMessages();
     }
     D.sending=false;dq('dSendBtn').disabled=false;
+    if(scopeBusyThisSend){D.scopeBusy=false;dUpdateScopeChip();}
     return;
   }
   if(eng.path==='own'){
@@ -2340,6 +2496,7 @@ async function dSend(){
       dRenderMessages();
     }
     D.sending=false;dq('dSendBtn').disabled=false;
+    if(scopeBusyThisSend){D.scopeBusy=false;dUpdateScopeChip();}
     return;
   }
   if(eng.fallback){
@@ -2366,6 +2523,7 @@ async function dSend(){
     dRenderMessages();
   }
   D.sending=false;dq('dSendBtn').disabled=false;
+  if(scopeBusyThisSend){D.scopeBusy=false;dUpdateScopeChip();}
 }
 async function dLoadThread(threadId){
   try{
@@ -2375,10 +2533,22 @@ async function dLoadThread(threadId){
     D.threadId=d.thread.id;D.bookId=d.thread.book_id;D.sentI=d.thread.sent_i;
     D.participants=d.participants||[];D.roundtable=D.participants.length>0;D.armedPid=null;
     D.messages=(d.messages||[]).map(m=>({role:m.role,content:m.content,engine:m.engine,participant_id:m.participant_id}));
-    dq('dTitle').textContent=D.bookId+' · '+(D.sentI+1);
+    D.scope=d.thread.scope||'verse';D.scopeLabel=d.thread.scope_label||'';D.scopeBusy=false;
+    dq('dTitle').textContent=D.scope==='verse'?(D.bookId+' · '+(D.sentI+1)):(d.thread.title||D.scopeLabel);
     dRenderMessages();
     rtRenderChips();dUpdateEngineTag();
     dq('dHistView').style.display='none';dq('dBody').style.display='flex';
+    if(D.scope==='verse'){D.scopeItems=[];D.scopeFidelity=null;dUpdateScopeChip();}
+    else{
+      // 260806c CP5-2：重開既有範圍線程——重取 item 清單＋同一份 fidelity 計算，
+      // 不能讓 chip 顯示上次建線程時的舊快照（items 可能被 5-4 加/刪過）。
+      try{
+        const rs=await fetch('/ai-demo/api/scope/thread/'+D.threadId+'/items',{headers:{Accept:'application/json'}});
+        const ds=await rs.json();
+        D.scopeItems=ds.items||[];D.scopeFidelity=ds.fidelity;D.scopeTokens=ds.estimated_tokens||0;D.scopeSiteOk=!!ds.site_ok;
+      }catch(e2){D.scopeItems=[];}
+      dUpdateScopeChip();
+    }
   }catch(e){}
 }
 async function dShowHistory(){
@@ -2946,8 +3116,16 @@ chcbxQ.addEventListener('keydown',e=>{if(e.key==='Enter'){const it=chcbxList.que
 function chCbxItem(idx){
   const ch=CHAPTERS[idx],lab=stripLabel(ch.l);
   const d=document.createElement('div');d.className='item';
-  d.innerHTML=`<span class="id" style="font-family:var(--iast)">${esc(lab)}</span><span class="n">${ch.n.toLocaleString()}</span>`;
-  d.onclick=()=>{closeChCbx();gotoChapter(idx);};
+  // 260806c CP5-1 入口①：章節切換器每行的 💬——句行本身零改動（噪聲紀律），
+  // 這顆圖標掛在下拉清單的行上，不是句行。
+  d.innerHTML=`<span class="id" style="font-family:var(--iast)">${esc(lab)}</span>`+
+    `<button type="button" class="chdiscuss" title="${esc(T.discussChapterTitle[ui])}">${ICON_AI}</button>`+
+    `<span class="n">${ch.n.toLocaleString()}</span>`;
+  d.querySelector('.id').onclick=d.querySelector('.n').onclick=()=>{closeChCbx();gotoChapter(idx);};
+  d.querySelector('.chdiscuss').onclick=e=>{
+    e.stopPropagation();closeChCbx();
+    openDiscussScope('chapter',[{kind:'canon',book_id:TID,s:ch.s,n:ch.n,label:lab}],lab,lab);
+  };
   return d;
 }
 function renderChCbx(term){
