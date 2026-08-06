@@ -12,6 +12,11 @@ ExecStart=/opt/kosa/venv/bin/waitress-serve --listen=127.0.0.1:8000 --threads=4 
 Restart=on-failure
 RestartSec=3
 
+# ── 資源限制（260806 補：先前只有加固沙箱，沒設實際上限，MemoryMax 一直是
+#    infinity——現有進程常駐約 650MB，2G 留約 3 倍餘裕；同機 reverie/yinyun
+#    是純靜態站、沒有應用進程，不佔這個額度）──
+MemoryMax=2G
+
 # ── 加固：服務只能讀系統、只能寫 appdata ──
 NoNewPrivileges=true
 PrivateTmp=true

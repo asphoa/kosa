@@ -41,6 +41,29 @@ rsync -a homepage/index.html homepage/fonts_embed.css ovh-rise1:/tmp/kosa-home/
 ssh ovh-rise1 "sudo cp /tmp/kosa-home/* /var/www/kosa-homepage/"
 ```
 
+## 回滾（260806 補）
+
+`deploy/sync.sh code` 每次成功部署前都會自動打一個 `deploy-YYMMDD-HHMM` 標籤，並拒絕在
+工作樹不乾淨時執行（見腳本內註解）。出事時：
+
+```bash
+# 看有哪些部署標籤可以回
+git tag -l 'deploy-*' | tail -10
+
+# ① 應急：把工作區檔案改回某個舊標籤的內容，重新部署，不動 git 歷史/分支指標
+git checkout <舊 tag 名> -- .
+bash deploy/sync.sh code ovh
+# 確認伺服器正常後，把本機工作區恢復回最新（伺服器上跑的仍是剛回滾的舊版本）：
+git checkout main -- .
+
+# ② 事後定案：如果真的要讓 main 從此就是這個回退後的狀態（不是應急，是要長期採用），
+#   用 revert 疊一個新 commit 抵銷壞掉的改動，不要用 reset --hard 抹掉歷史：
+git revert <出問題的 commit>
+```
+
+只改代碼（`sync.sh code`）用得到 tag 回滾；`kosa.db` schema 出問題另有 A.4 那條
+「部署前先拍帶日期副本」的伺服器端備份可以還原，兩者是分開的兩條退路。
+
 ## 賬號
 - **開放自助註冊**：https://kosa.asphodelus.me/register 任何人可註冊，**無需邀請碼**
   （2026-07-06 改；面向 7/10 開學的學生）。首個註冊者自動成為管理員；線上已有管理員，
@@ -111,17 +134,25 @@ ssh ovh-rise1 "sudo cp /tmp/kosa-home/* /var/www/kosa-homepage/"
 
 ### C. 備份政策
 
-**分級**（備份什麼、多頻繁、為什麼）：
+**三條獨立防線，缺一不可**（260806 補：之前這裡只寫了政策，跟實際在跑的腳本
+對不上——`discussions.db`/`model_catalog.db`/`ai_cache.db` 曾經完全沒被任何一條
+線覆蓋到，見下表「涵蓋範圍」欄）：
 
-| 資料 | 級別 | 頻率 | 保留 |
-|---|---|---|---|
-| `/opt/kosa/appdata/kosa.db`（帳號、SRS/詞形操練/生詞本進度、站內私訊） | 不可再生 | 每小時 | 72 份小時快照 + 14 日 + 8 週 + 6 月 |
-| `/opt/kosa/appdata/` 其餘（audio_cache）、`/opt/kosa/{app,data,content}`、`/var/www/*`、Caddyfile、systemd 單元 | 可從本機源頭重建 | 每日鏡像 | 只留最新一份鏡像 |
-| `ai_cache.db`（AI 翻譯/朗讀快取，弄丟了重新呼叫 API 就有） | 快取，非數據 | 跟著每日鏡像走 | 不特別保留 |
+| 防線 | 腳本 | 觸發 | 對象 | 存放地 | 保留 |
+|---|---|---|---|---|---|
+| ① 伺服器→DMIT | `/usr/local/bin/backup_kosa_restic.sh`（伺服器上，root，`kosa-restic-backup.timer`） | 每小時 | 四庫（`.backup()` 快照＋integrity_check）+ `/opt/kosa/data` | DMIT（`<old-backup-host>`，restic） | keep-hourly 24 + daily 7 + weekly 4 + monthly 6 |
+| ② Mac→本機/Zeit（帳號庫專用） | `~/Claude/scripts/ovh_rise1_accountdb_hourly.sh`（launchd `me.asphodelus.ovhrise1accountdb`） | 每小時 | 只有 `kosa.db`（`.backup()` 快照＋users 計數校驗） | `~/Claude/backups/ovh-rise1-accountdb/`（+ Zeit 有掛載再多一份） | 72 份（3 天） |
+| ③ Mac→本機/Zeit（全站鏡像） | `~/Claude/scripts/ovh_rise1_backup.sh`（launchd `me.asphodelus.ovhrise1backup`） | 每日 09:15 | `kosa.db`（`.backup()`）+ `/opt/kosa/{app,data,content}` 鏡像 + 三個靜態站 + Caddyfile/systemd 單元 + restic 快照到 Zeit；順帶核對防線①的心跳檔新鮮度 | `~/Claude/backups/ovh-rise1-mirror/` + `/Volumes/Zeit/Claude/backups/restic-ovh-rise1` | restic：14 日 + 8 週 + 6 月 |
 
-**方法**：`sqlite3` 一致性快照（`.backup()` API，不要直接複製活著的 .db 檔）拉回
-本機（`/Volumes/Zeit` 有掛載再多存一份）。備份存放地必須跟 OVH 賬號本身物理獨立
-（Oracle 鎖死事故的教訓）。
+**涵蓋範圍**（哪條防線真的備到哪個庫，不是全部三條都覆蓋全部四庫）：
+`kosa.db` 三條都有；`discussions.db`/`model_catalog.db`/`ai_cache.db` 只有防線①覆蓋
+（appdata 目錄不在防線③的 rsync 範圍內，防線②只拉 kosa.db）——**這三個庫的異地備份
+完全依賴防線①**，防線①的心跳檔（`/opt/kosa/appdata/.backup-heartbeat`）新鮮度
+因此格外重要，見下方驗證第 2 層。
+
+**方法**：一律 `sqlite3` 一致性快照（`.backup()` API，不要直接複製活著的 .db 檔）。
+備份存放地必須跟 OVH 賬號本身物理獨立（Oracle 鎖死事故的教訓）——DMIT 與 Mac/Zeit
+都不在 OVH 底下，兩個供應商都掛只是巧合概率低，不是同一次事故能一起拖死的關係。
 
 **驗證（這是之前缺的一環）——三層，缺一層都不算數：**
 1. *快照當下*：每次拉快照都跑 `PRAGMA integrity_check` + `SELECT count(*) FROM users`

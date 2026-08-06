@@ -48,6 +48,24 @@ case "$TARGET" in
 esac
 
 sync_code() {
+  # 260806 補：把 RUNBOOK.md 部署政策 A.1「工作樹要乾淨」寫進腳本本身，不再只靠
+  # 人記得——工作樹不乾淨（不管是自己忘了 commit，還是混著別的 session 未提交
+  # 的改動）一律拒絕整棵樹一起推上去。
+  if [ -n "$(cd "$APP_DIR" && git status --porcelain)" ]; then
+    echo "✗ 工作樹不乾淨，拒絕部署。git status："
+    (cd "$APP_DIR" && git status --short)
+    echo "  自己的改動：commit 後重跑。別人（別的 session）的改動：協調一下，"
+    echo "  或改用 rsync 只推自己真正碰過的檔案，不要跑這支腳本。"
+    exit 1
+  fi
+
+  # 部署前打 tag，記住「上一個能用的版本是哪個」——出事時回滾靠這個，不是靠記憶。
+  local tag="deploy-$(date +%y%m%d-%H%M)"
+  local prev_tag
+  prev_tag=$(cd "$APP_DIR" && git describe --tags --match 'deploy-*' --abbrev=0 2>/dev/null || echo "（無，這是第一次打標籤）")
+  (cd "$APP_DIR" && git tag "$tag")
+  echo "▶ 已打部署標籤 $tag（上一個：$prev_tag）——回滾步驟見 RUNBOOK.md「回滾」一節"
+
   echo "▶ 同步應用代碼 → /opt/kosa/app/"
   # 注意：'/data/' 前導斜線錨定到倉庫根，只排除 kosa-site/data/（賬號庫、憑證，絕不上傳）。
   # 舊寫法 'data/' 無錨定，會連 static/learn/assets/data/（借詞 JSON 等）一併吞掉 → 線上 404。
