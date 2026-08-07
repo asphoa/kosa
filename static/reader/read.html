@@ -288,7 +288,8 @@
   #discussPanel .dactionchip:hover{background:#EEEDFE}
   #discussPanel .dactionchip:disabled{opacity:.5;cursor:wait}
   /* 260805b：多 AI 圓桌——席位 chip 常駐色塊（跟後端 RT_COLORS 對應），
-     armed=下一則發言指名這一位；退席 ✕ 是軟刪（後端保留舊訊息的名字/顏色）。 */
+     armed（260807起語義=持續選取）=勾選中、每次送出都會被點名；退席 ✕ 是軟刪
+     （後端保留舊訊息的名字/顏色）。 */
   #discussPanel .drtchips{display:flex;flex-wrap:wrap;gap:.35rem;padding:.4rem .7rem 0;flex:none;align-items:center}
   .drtchip{font-size:.74rem;border-radius:99px;padding:.25rem .35rem .25rem .65rem;cursor:pointer;
     color:#fff;opacity:.55;font-family:var(--sans);display:inline-flex;align-items:center;gap:.3rem;border:0}
@@ -2065,7 +2066,14 @@ async function vidyutMeterCheck(i,iastText){
 }
 /* ==== AI 逐頌討論浮動面板（260804a §2-3）==== */
 const D={open:false,collapsed:false,threadId:null,bookId:null,sentI:null,messages:[],sending:false,
-  roundtable:false,participants:[],armedPid:null,
+  // 260807 補（Opus 覆核 P2）：每次 D.messages 被整組換掉的地方都要遞增這個
+  // 世代號，rtSend 迴圈裡飛行中的回覆用它核對「面板還是不是原來那個」，
+  // 過期就靜默放棄，不寫進新討論串的訊息陣列裡。
+  _epoch:0,
+  // 260807 補：圓桌「點名」改成「持續多選」——selectedPids 是一個 Set，勾選哪幾位
+  // 就一直是那幾位，送出訊息後不清空，直到使用者自己取消勾選或移除該席位。
+  // 舊的 armedPid（單選、送出後自動清零）已不再使用。
+  roundtable:false,participants:[],selectedPids:new Set(),
   // 260806c CP5：範圍軸狀態——scope='verse' 是既有逐頌模式（零改動，紅線①）；
   // 'chapter'/'book'/'set' 時 scopeItems 是 UI 已知的逐項清單（跟 chip 浮層
   // 顯示的必須逐項一致，這是 5-2 的驗收核心，不能各顯示各的）。
@@ -2175,8 +2183,9 @@ function dUpdateEngineTag(){
 }
 function openDiscuss(vi){
   const v=DATA[vi];if(!v)return;
+  D._epoch++;
   D.open=true;D.collapsed=false;D.bookId=TID;D.sentI=vi;D.threadId=null;D.messages=[];
-  D.roundtable=false;D.participants=[];D.armedPid=null;
+  D.roundtable=false;D.participants=[];D.selectedPids=new Set();
   D.scope='verse';D.scopeItems=[];D.scopeFidelity=null;D.scopeBusy=false;D.goldAttach=null;
   dq('discussPill').style.display='none';
   dq('discussPanel').style.display='flex';
@@ -2392,8 +2401,9 @@ dq('dGoldPickerN').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventD
 // source_id/s/n/label），跟建線程時前端自己組的 item 字典形狀一致，兩邊都能
 //直接餵給 dScopePopRender／dUpdateScopeChip，不用轉換。
 async function openDiscussScope(scope,items,label,title){
+  D._epoch++;
   D.open=true;D.collapsed=false;D.threadId=null;D.messages=[];
-  D.roundtable=false;D.participants=[];D.armedPid=null;
+  D.roundtable=false;D.participants=[];D.selectedPids=new Set();
   D.scope=scope;D.scopeLabel=label;D.scopeItems=items;D.scopeFidelity=null;D.scopeTokens=0;D.scopeSiteOk=true;D.scopeBusy=false;
   D.bookId=(items[0]&&items[0].book_id)||'';D.sentI=-1;D.goldAttach=null;
   dq('discussPill').style.display='none';
@@ -2480,9 +2490,10 @@ dq('dActionChips').addEventListener('click',async e=>{
 });
 /* ==== 260805b：多 AI 圓桌討論 ====
    發言權紀律在後端（見 app/views_roundtable.py 頂部說明）；這裡只管 UI——
-   armed（點名中）的席位在下一次送出時被呼叫，未 armed 送出＝對全桌發言
-   （/say，零 AI 呼叫）。一期不做單 AI 討論串「升級」成圓桌，只從這裡開新的
-   或對既有圓桌追加席位。 */
+   260807 起改成持續多選（selectedPids）：勾選中的席位每次送出都會被依序
+   點名，直到使用者自己取消勾選或退席，不會送出一次就自動清空；一個都沒
+   選則送出＝對全桌發言（/say，零 AI 呼叫）。一期不做單 AI 討論串「升級」
+   成圓桌，只從這裡開新的或對既有圓桌追加席位。 */
 function rtDeriveDisplayName(spec){
   if(spec==='site:gemini')return 'Gemini';
   if(spec==='own:gemini')return 'Gemini (own key)';
@@ -2604,9 +2615,10 @@ dq('dRtStart').addEventListener('click',async()=>{
 function updateComposerPlaceholder(){
   const ta=dq('dInput');if(!ta)return;
   if(!D.roundtable){ta.placeholder=T.dInputPlaceholder[ui];return;}
-  if(D.armedPid==null){ta.placeholder=T.rtSayPh[ui];return;}
-  const p=D.participants.find(x=>x.id===D.armedPid);
-  ta.placeholder=p?T.rtCallPh[ui](p.name):T.dInputPlaceholder[ui];
+  const sel=D.participants.filter(p=>!p.removed&&D.selectedPids.has(p.id));
+  if(!sel.length){ta.placeholder=T.rtSayPh[ui];return;}
+  const names=sel.map(p=>p.name).join(ui==='zh'?'、':', ');
+  ta.placeholder=T.rtCallPh[ui](names);
 }
 function rtRenderChips(){
   const box=dq('dRtChips');
@@ -2615,7 +2627,7 @@ function rtRenderChips(){
   const active=D.participants.filter(p=>!p.removed);
   box.innerHTML=active.map(p=>{
     const color=RT_COLORS[p.color_idx%RT_COLORS.length];
-    const armed=D.armedPid===p.id;
+    const armed=D.selectedPids.has(p.id);
     return `<span class="drtchip${armed?' armed':''}" style="background:${color}" data-pid="${p.id}">${esc(p.name)}<span class="x" data-rm="${p.id}" title="${esc(T.dCloseTitle[ui])}">✕</span></span>`;
   }).join('')+(active.length<5?`<button type="button" class="drtaddchip" id="dRtAddMore" title="${esc(T.rtAddMoreTitle[ui])}">+</button>`:'');
   updateComposerPlaceholder();
@@ -2627,21 +2639,24 @@ dq('dRtChips').addEventListener('click',e=>{
     const pid=+rm.dataset.rm;
     fetch(`/ai-demo/api/roundtable/${D.threadId}/participants/${pid}`,{method:'DELETE'}).then(()=>{
       const p=D.participants.find(x=>x.id===pid);if(p)p.removed=true;
-      if(D.armedPid===pid)D.armedPid=null;
+      D.selectedPids.delete(pid);
       rtRenderChips();dUpdateEngineTag();
     });
     return;
   }
   const chip=e.target.closest('.drtchip');if(!chip)return;
   const pid=+chip.dataset.pid;
-  D.armedPid=D.armedPid===pid?null:pid;
+  // 260807：改成持續多選——點一下加入選取、再點一下移出，送出後不自動清空，
+  // 直到使用者自己取消勾選或用 ✕ 移除該席位（見上面 rm 分支）。
+  if(D.selectedPids.has(pid))D.selectedPids.delete(pid);else D.selectedPids.add(pid);
   rtRenderChips();
 });
 async function rtSend(){
   const ta=dq('dInput');
   const msg=ta.value.trim();
   if(D.sending)return;
-  if(D.armedPid==null){
+  const targets=D.participants.filter(p=>!p.removed&&D.selectedPids.has(p.id));
+  if(!targets.length){
     if(!msg)return;
     D.sending=true;dq('dSendBtn').disabled=true;
     D.messages.push({role:'user',content:msg});dRenderMessages();ta.value='';
@@ -2650,42 +2665,76 @@ async function rtSend(){
     D.sending=false;dq('dSendBtn').disabled=false;
     return;
   }
-  const p=D.participants.find(x=>x.id===D.armedPid);
-  if(!p){D.armedPid=null;rtRenderChips();return;}
   D.sending=true;dq('dSendBtn').disabled=true;
   if(msg)D.messages.push({role:'user',content:msg});
   ta.value='';
-  const pendingIdx=D.messages.length;
-  D.messages.push({role:'assistant',content:T.rtThinking[ui],participant_id:p.id,_pending:true});
   dRenderMessages();
+  // 260807：選中幾位就依序點名幾位、逐一 await——不是平行送出。這樣後一位
+  // 呼叫時，前一位剛落下的回覆已經進了 transcript，後一位看得到、能真的接話，
+  // 這才是圓桌該有的樣子。
+  //
+  // pendingMsg（Opus 覆核 P1）：訊息落不落庫是「呼叫成功之後」才發生的事
+  // （伺服器端 if message: add_message，且是在拿到回覆之後才寫），不是送出
+  //當下就確定的。如果綁在迴圈索引上（「第一位固定帶字」），第一位一旦失敗
+  // （配額用盡/金鑰缺失/上游 502），這句話就會對後面所有人憑空消失——使用者
+  // 問了問題、看到後面幾位煞有介事地接著討論，資料庫裡卻永遠沒有那句提問。
+  // 改成「還沒成功就繼續往下一位帶」，哪一位先成功就是哪一位帶到。
+  //
+  // myEpoch/myThread（Opus 覆核 P2）：送出途中如果面板被關閉、換了討論串，
+  // D.messages 會被換成全新陣列，飛行中的 D.messages[pendingIdx]=... 寫的是
+  // 舊索引，可能在新陣列裡開一個洞、冒出上一個討論串的殘留氣泡。每次重置
+  // D.messages 的地方（dClose/openDiscuss/openDiscussScope/dLoadThread/
+  // dNewBtn）都會遞增 D._epoch；每次要回寫結果前先核對世代與討論串 id 沒變。
+  const myEpoch=D._epoch,myThread=D.threadId;
+  let pendingMsg=msg;
   try{
-    if(p.engine_spec==='site:gemini'){
-      const d=await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/call`,{participant_id:p.id,message:msg,ui:ui});
-      D.messages[pendingIdx]={role:'assistant',content:d.reply,participant_id:p.id};
-      dSetQuota(d.remaining_today);
-    }else if(p.engine_spec==='own:gemini'){
-      const key=kosaGetGeminiKey();
-      if(!key)throw new Error(T.rtNoKeyForSeat[ui](p.name));
-      const prep=await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/prepare_own`,{participant_id:p.id,message:msg,ui:ui});
-      const data=await kosaCallGemini(prep,key);
-      await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/commit`,
-        {participant_id:p.id,message:msg,reply:data.text,engine:'own:gemini',usage:data.usage||null});
-      D.messages[pendingIdx]={role:'assistant',content:data.text,participant_id:p.id};
-    }else{
-      const key=localStorage.getItem('kosa_or_key');
-      if(!key)throw new Error(T.rtNoKeyForSeat[ui](p.name));
-      const prep=await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/prepare`,{participant_id:p.id,message:msg,ui:ui});
-      const data=await kosaCallOpenRouter(prep,key);
-      await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/commit`,
-        {participant_id:p.id,message:msg,reply:data.text,engine:'or:'+data.model,usage:data.usage||null});
-      D.messages[pendingIdx]={role:'assistant',content:data.text,participant_id:p.id};
+    for(let idx=0;idx<targets.length;idx++){
+      const p=targets[idx];
+      // Opus 覆核 P3：等待期間使用者可能取消勾選、或按 ✕ 讓這席退席——
+      // targets 是送出當下的快照，這裡重新核一次目前真的還選著、還沒退席。
+      if(p.removed||!D.selectedPids.has(p.id))continue;
+      const outMsg=pendingMsg;
+      const pendingIdx=D.messages.length;
+      D.messages.push({role:'assistant',content:T.rtThinking[ui],participant_id:p.id,_pending:true});
+      dRenderMessages();
+      try{
+        if(p.engine_spec==='site:gemini'){
+          const d=await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/call`,{participant_id:p.id,message:outMsg,ui:ui});
+          if(D._epoch!==myEpoch||D.threadId!==myThread)return;
+          D.messages[pendingIdx]={role:'assistant',content:d.reply,participant_id:p.id};
+          pendingMsg='';
+          dSetQuota(d.remaining_today);
+        }else if(p.engine_spec==='own:gemini'){
+          const key=kosaGetGeminiKey();
+          if(!key)throw new Error(T.rtNoKeyForSeat[ui](p.name));
+          const prep=await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/prepare_own`,{participant_id:p.id,message:outMsg,ui:ui});
+          const data=await kosaCallGemini(prep,key);
+          await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/commit`,
+            {participant_id:p.id,message:outMsg,reply:data.text,engine:'own:gemini',usage:data.usage||null});
+          if(D._epoch!==myEpoch||D.threadId!==myThread)return;
+          D.messages[pendingIdx]={role:'assistant',content:data.text,participant_id:p.id};
+          pendingMsg='';
+        }else{
+          const key=localStorage.getItem('kosa_or_key');
+          if(!key)throw new Error(T.rtNoKeyForSeat[ui](p.name));
+          const prep=await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/prepare`,{participant_id:p.id,message:outMsg,ui:ui});
+          const data=await kosaCallOpenRouter(prep,key);
+          await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/commit`,
+            {participant_id:p.id,message:outMsg,reply:data.text,engine:'or:'+data.model,usage:data.usage||null});
+          if(D._epoch!==myEpoch||D.threadId!==myThread)return;
+          D.messages[pendingIdx]={role:'assistant',content:data.text,participant_id:p.id};
+          pendingMsg='';
+        }
+      }catch(e){
+        if(D._epoch!==myEpoch||D.threadId!==myThread)return;
+        D.messages[pendingIdx]={role:'assistant',content:T.discussErr[ui]+'：'+e.message,participant_id:p.id};
+      }
+      dRenderMessages();
     }
-  }catch(e){
-    D.messages[pendingIdx]={role:'assistant',content:T.discussErr[ui]+'：'+e.message,participant_id:p.id};
+  }finally{
+    if(D._epoch===myEpoch&&D.threadId===myThread){rtRenderChips();}
+    D.sending=false;dq('dSendBtn').disabled=false;
   }
-  D.armedPid=null;
-  dRenderMessages();rtRenderChips();
-  D.sending=false;dq('dSendBtn').disabled=false;
 }
 function dCollapse(){
   D.collapsed=true;
@@ -2700,6 +2749,7 @@ function dExpand(){
   dSyncCollapseState();
 }
 function dClose(){
+  D._epoch++;
   D.open=false;D.collapsed=false;D.threadId=null;D.messages=[];D.goldAttach=null;
   dq('discussPanel').style.display='none';
   dq('discussPill').style.display='none';
@@ -2817,8 +2867,15 @@ async function dLoadThread(threadId){
     const r=await fetch('/ai-demo/api/discuss/thread/'+threadId,{headers:{Accept:'application/json'}});
     if(!r.ok)return;
     const d=await r.json();
+    D._epoch++;
     D.threadId=d.thread.id;D.bookId=d.thread.book_id;D.sentI=d.thread.sent_i;
-    D.participants=d.participants||[];D.roundtable=D.participants.length>0;D.armedPid=null;
+    D.participants=d.participants||[];D.roundtable=D.participants.length>0;
+    // 260807（Opus 覆核 P6）：不能無條件清空選取——「+ 加席位」也是走這條路徑
+    // 重新載入同一個討論串，若在這裡清空，剛選好的幾位會被無聲取消勾選，
+    // 直接違反「勾了就一直是那幾位」的需求。改成只保留在新參與者清單裡
+    // 仍然存在、未退席的 id；換到別的討論串時，舊 id 天然對不上新名單，
+    // 效果等同清空，行為並沒有變。
+    D.selectedPids=new Set([...D.selectedPids].filter(pid=>D.participants.some(p=>p.id===pid&&!p.removed)));
     D.messages=(d.messages||[]).map(m=>({role:m.role,content:m.content,engine:m.engine,participant_id:m.participant_id}));
     D.scope=d.thread.scope||'verse';D.scopeLabel=d.thread.scope_label||'';D.scopeBusy=false;D.goldAttach=null;
     dUpdateGoldRow();
@@ -2878,7 +2935,8 @@ dq('dCloseBtn').addEventListener('click',dClose);
 dq('dHistBtn').addEventListener('click',dShowHistory);
 dq('dNewBtn').addEventListener('click',()=>{
   if(D.sentI==null)return;
-  D.threadId=null;D.messages=[];D.roundtable=false;D.participants=[];D.armedPid=null;
+  D._epoch++;
+  D.threadId=null;D.messages=[];D.roundtable=false;D.participants=[];D.selectedPids=new Set();
   dRenderMessages();rtRenderChips();dUpdateEngineTag();
   dq('dHistView').style.display='none';dq('dBody').style.display='flex';
 });
