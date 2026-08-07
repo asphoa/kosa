@@ -43,7 +43,7 @@ case "$TARGET" in
     RSYNC+=(--rsync-path="sudo rsync")
     ;;
   *)
-    echo "未知目標: $TARGET（可選 ovh|do|oracle）"; exit 1
+    echo "未知目標: ${TARGET}（可選 ovh|do|oracle）"; exit 1
     ;;
 esac
 
@@ -64,7 +64,7 @@ sync_code() {
   local prev_tag
   prev_tag=$(cd "$APP_DIR" && git describe --tags --match 'deploy-*' --abbrev=0 2>/dev/null || echo "（無，這是第一次打標籤）")
   (cd "$APP_DIR" && git tag "$tag")
-  echo "▶ 已打部署標籤 $tag（上一個：$prev_tag）——回滾步驟見 RUNBOOK.md「回滾」一節"
+  echo "▶ 已打部署標籤 ${tag}（上一個：${prev_tag}）——回滾步驟見 RUNBOOK.md「回滾」一節"
 
   echo "▶ 同步應用代碼 → /opt/kosa/app/"
   # 注意：'/data/' 前導斜線錨定到倉庫根，只排除 kosa-site/data/（賬號庫、憑證，絕不上傳）。
