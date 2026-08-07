@@ -4,6 +4,27 @@
 kosa.asphodelus.me {
     encode zstd gzip
 
+    # 260807 安全審查 S5：全站安全標頭原本全缺（掃過 /login /credits /health
+    # /api/whoami 四個匿名可達端點，一個都沒有）。這裡只加不影響現有功能的：
+    #   · nosniff / Referrer-Policy：純粹加固，不可能造成任何頁面異常。
+    #   · X-Frame-Options + frame-ancestors 'self'：防點擊劫持（clickjacking）,
+    #     兩者給同一層防護,前者是給舊瀏覽器的相容寫法。這個站沒有任何頁面
+    #     被設計成要嵌在別的網站的 iframe 裡,不會誤傷正常功能。
+    #   · HSTS：max-age 先給短的（1 天）,觀察一陣子沒問題再拉長,暫不加
+    #     includeSubDomains（reverie/yinyun 是同一上層域名下的兄弟站,不是這裡的
+    #     子域名,對它們無意義）也暫不 preload（preload 名單基本不可逆,不要在
+    #     第一輪就上）。
+    # 刻意沒加的：完整 CSP（default-src 之類）。站上有大量內嵌 <script>,
+    # 貿然上會直接讓全站互動功能斷線,需要先盤點過（見安全審查報告 S5 建議
+    # 分階段先上 report-only）,不是這裡能一行加完的事,獨立排期。
+    header {
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        X-Frame-Options "SAMEORIGIN"
+        Content-Security-Policy "frame-ancestors 'self'"
+        Strict-Transport-Security "max-age=86400"
+    }
+
     # 根路徑：Caddy 直接服務 om 藝術落地頁（不經 Flask）
     # 260804：加 Cache-Control——之前完全沒設，瀏覽器/爬蟲會憑經驗法則長期快取這個
     # URL 不重新驗證，改名後有些訪客/link unfurler 一直吃到改名前「Sanskrit Corpus」

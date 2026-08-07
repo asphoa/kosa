@@ -535,7 +535,8 @@ STRINGS = {
     # ---- 登錄/註冊錯誤消息 ----
     "err_bad_credentials":  {"zh": "用戶名或密碼錯誤。", "en": "Incorrect username or password.", "th": "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง"},
     "err_username_format":  {"zh": "用戶名需 3–32 位，僅限字母、數字、下劃線、連字符。", "en": "Username must be 3–32 characters: letters, digits, underscore, hyphen.", "th": "ชื่อผู้ใช้ต้องมี 3–32 ตัวอักษร: ตัวอักษร ตัวเลข ขีดล่าง ยัติภังค์"},
-    "err_password_short":   {"zh": "密碼至少 8 位。", "en": "Password must be at least 8 characters.", "th": "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร"},
+    "err_password_short":   {"zh": "密碼至少 12 位。", "en": "Password must be at least 12 characters.", "th": "รหัสผ่านต้องมีอย่างน้อย 12 ตัวอักษร"},
+    "err_password_common":  {"zh": "這個密碼太常見，容易被猜到，請換一個。", "en": "That password is too common and easy to guess — please choose another.", "th": "รหัสผ่านนี้พบได้ทั่วไปและเดาง่าย กรุณาเลือกรหัสผ่านอื่น"},
     "err_password_mismatch":{"zh": "兩次輸入的密碼不一致。", "en": "The two passwords do not match.", "th": "รหัสผ่านทั้งสองครั้งไม่ตรงกัน"},
     "err_username_taken":   {"zh": "該用戶名已被占用。", "en": "That username is already taken.", "th": "ชื่อผู้ใช้นี้ถูกใช้แล้ว"},
     "err_invite_invalid":   {"zh": "邀請碼無效。", "en": "Invalid invite code.", "th": "รหัสเชิญไม่ถูกต้อง"},

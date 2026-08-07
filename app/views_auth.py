@@ -31,6 +31,18 @@ from .ratelimit import client_ip
 
 bp = Blueprint("auth", __name__)
 
+# 260807 安全審查 S3：登入時間側信道防護。固定的一份 scrypt 雜湊（跟真實帳號的
+# 雜湊同一套成本參數 N/R/P，見 auth.py），純粹用來在「帳號不存在」時也跑一次
+# 等成本的驗證——不對應任何真實密碼，本身洩漏也無意義。
+#
+# ⚠ 事故：login() 原本是 `user and user["is_active"] and verify_password(...)`，
+# 短路求值使得帳號不存在時完全不跑 scrypt（成本明顯的雜湊函式）。實測：存在的
+# 用戶名＋錯誤密碼中位 22.2ms，不存在的用戶名中位 1.1ms，20 倍差距、零重疊樣本，
+# 可穩定拿來離線枚舉有效帳號——回應文案本身其實完全一致，純粹是耗時洩的密。
+_DUMMY_PASSWORD_HASH = ("scrypt$16384$8$1"
+                        "$da804f2934c180299c42e30c76f48af6"
+                        "$b998dd9dd534eef9028e201943655cbe34874ff901d086c2417d01089cfd81c5")
+
 # 新帳號註冊成功後自動寫入的第一封站內信。純站方自訂文案（非 i18n key），
 # 站長要改文字直接改這兩個常量即可，不用碰 i18n.py。
 _WELCOME_SUBJECT = "歡迎 · Welcome · ยินดีต้อนรับ"
@@ -45,6 +57,25 @@ _REG_LOCK = threading.Lock()
 _REG_HITS: dict[str, list[float]] = {}   # "reg:<ip>" / "login:<ip>" -> 最近嘗試時間戳
 _REG_WINDOW = 600      # 統計窗口（秒）＝10 分鐘
 _REG_MAX = 60          # 每 key 每窗口最多嘗試數；60 遠超一個班的量，只擋機器人洪水
+
+# 260807 安全審查 S7：密碼規則原本只驗長度 ≥8，`12345678` 這種能直接通過。
+# 配合 S3 修復前的帳號枚舉側信道，等於「猜帳號＋猜密碼」被壓縮成只需猜密碼。
+# 提到 12 位＋一份離線常見密碼黑名單（不呼叫外部 API，純本地比對）。刻意不加
+# 大小寫/符號的強制組合規則——那類規則實證上會把使用者推向更容易被猜的模式
+# （如 Password1!），對防禦沒有實質幫助。
+_MIN_PASSWORD_LEN = 12
+_COMMON_PASSWORDS = frozenset({
+    "password", "password1", "password123", "123456789", "1234567890",
+    "12345678901", "123456789012", "qwertyuiop", "qwerty123", "letmein123",
+    "welcome123", "admin1234", "iloveyou1", "sunshine1", "princess1",
+    "football1", "baseball1", "dragon123", "monkey123", "abc123456",
+    "trustno1x", "superman1", "1qaz2wsx3e", "zaq1zaq123", "changeme1",
+    "passw0rd1", "p@ssw0rd12", "letmein1234", "sanskrit123", "wearemodern",
+})
+
+
+def _is_common_password(pw: str) -> bool:
+    return pw.lower() in _COMMON_PASSWORDS
 
 
 ## 260807：本檔案原本自己的 _client_ip() 已刪除，改用 ratelimit.client_ip()——
@@ -96,7 +127,14 @@ def login():
         conn = db.get_db()
         user = db.get_user_by_name(conn, username)
         conn.close()
-        if user and user["is_active"] and auth.verify_password(password, user["password_hash"]):
+        # 帳號存在才驗真實雜湊，不存在則驗證那份固定的假雜湊（見上面 _DUMMY_PASSWORD_HASH
+        # 的說明）——兩條路徑都跑一次等成本的 scrypt，耗時不再洩露帳號是否存在。
+        if user and user["is_active"]:
+            password_ok = auth.verify_password(password, user["password_hash"])
+        else:
+            auth.verify_password(password, _DUMMY_PASSWORD_HASH)
+            password_ok = False
+        if password_ok:
             # 登入追蹤：最後登入時間＋累計次數。只記成功，且刻意另開一條連接——
             # 上面讀完就 close 了，密碼雜湊驗證（慢）不該一路佔着資料庫連接。
             _c = db.get_db()
@@ -110,7 +148,18 @@ def login():
             # 那是「協議相對 URL」，瀏覽器會照當前協議跳去外站（開放重定向，
             # 可用於釣魚：登錄鏈接看着是本站的，登完卻落在仿冒頁上）。
             # "/\..." 在部分瀏覽器同樣被規範化成外站，一併攔。260804 安全體檢修復。
-            if not nxt.startswith("/") or nxt[1:2] in ("/", "\\"):
+            #
+            # ⚠ 260807 安全審查 S9 補強：下面 nxt[1:2] 只看第 2 個字元，
+            # `/\t//evil.com`（Tab 開頭）能通過這條檢查（第 2 字元是 Tab，不是
+            # `/` 或 `\`），沒被判為協議相對 URL。目前沒出事純粹是運氣——組 Location
+            # 標頭時 Werkzeug 會把控制字元剝掉，`/\t//evil.com` 變成同源的
+            # `/evil.com`；但這道防線不在我們自己手上，Werkzeug 換版本／換 WSGI 層
+            # 行為就可能不再兜底。這裡先把控制字元（Tab/CR/LF 等）擋在最前面，
+            # 不依賴下游替我們清理；含 CR/LF 的變體先前甚至會觸發未處理的 500，
+            # 現在統一收斂成正常回退首頁。
+            if any(ord(c) < 0x20 or ord(c) == 0x7f for c in nxt):
+                nxt = url_for("main.dashboard")
+            elif not nxt.startswith("/") or nxt[1:2] in ("/", "\\"):
                 nxt = url_for("main.dashboard")
             return redirect(nxt)
         _record_hit(f"login:{ip}")
@@ -142,8 +191,10 @@ def register():
             error = t("err_username_format")
         elif not auth.valid_email(email):
             error = t("err_email_format")
-        elif len(password) < 8:
+        elif len(password) < _MIN_PASSWORD_LEN:
             error = t("err_password_short")
+        elif _is_common_password(password):
+            error = t("err_password_common")
         elif password != password2:
             error = t("err_password_mismatch")
         # ⚠ 2026-08-04 安全體檢：不得註冊「白名單身份」。roles.is_admin() 按
@@ -163,6 +214,20 @@ def register():
             error = t("err_username_taken")
         elif db.get_user_by_email(conn, email):
             error = t("err_email_taken")
+            # ⚠ 260807 安全審查 S4，記錄為**已知、未程式修復**的殘餘風險：這句
+            # 明確回報「該電郵已被註冊」，構成查證「某個特定 email 是不是本站
+            # 用戶」的預言機。用戶名衝突（上面那句）report 判定可以維持現狀
+            # （開放註冊站點的常見取捨）；電郵這個相對麻煩，因為它讓外人能核對
+            # 一個特定信箱的持有人是不是這裡的學生。
+            # 真正的修法（report 的建議）是把「這個信箱是否已被使用」的判斷推到
+            # 郵件驗證環節——不管信箱有沒有被註冊過，一律回「請查收信箱完成驗證」
+            # 這類不區分的訊息，實際差異只有本人收不收得到信才看得出來。這需要
+            # 這個站目前沒有的東西：發信能力＋驗證 token 流程，是一個獨立的功能
+            # 需求，不是這輪安全修復的合理範圍（本輪其餘項目都是"改邏輯"，這項
+            # 是"加基礎設施"，量級不一樣）。光把這句文案換成跟用戶名衝突同一句
+            # 也治標不治本——固定一個確定不存在的用戶名、只改動信箱，能不能拿到
+            # 「已存在」的回應，本身就還是那個信號，不管文字寫什麼。
+            # 先如實記錄，留給你決定要不要另外排一個「郵箱驗證註冊流程」的任務。
 
         if error:
             conn.close()

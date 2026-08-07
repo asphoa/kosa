@@ -1,4 +1,5 @@
 """主站：首頁路由、進度儀表盤、文獻庫、單本閱讀、詞典庫、文件下載。全部需登錄。"""
+import logging
 import re
 import io
 import json
@@ -9,6 +10,7 @@ from . import config, content, markdown_render, sanskrit, roles, db, cost_data
 from .auth import login_required
 
 bp = Blueprint("main", __name__)
+log = logging.getLogger(__name__)
 
 _LANG_SUFFIX = {"zh": "", "en": ".en", "th": ".th"}
 
@@ -71,7 +73,11 @@ def health():
             finally:
                 conn.close()
         except Exception as e:
-            checks[name] = f"error: {e}"
+            # 260807 安全審查 S8：這裡曾把例外訊息原樣塞進回應——這個端點免登入,
+            # DB 出錯時可能把檔案路徑等內部細節回給匿名訪客。細節寫日誌,回應只給
+            # 狀態碼夠 Caddy/監控判斷用就好。
+            log.error("health check failed for %s: %s", name, e)
+            checks[name] = "error"
 
     ok = all(v == "ok" for v in checks.values())
     return jsonify({"status": "ok" if ok else "error", "db": checks}), (200 if ok else 503)

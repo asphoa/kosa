@@ -110,6 +110,12 @@ def _origin_ok() -> bool:
     而 host 就是區分網站的那一維；兄弟子域名 reverie/yinyun 的 host 不同，
     照樣被擋（這正是本輪要堵的那個缺口）。降級到 http 的攻擊面另由 Caddy 的
     HTTPS 跳轉與 HSTS 管，不歸這裏。
+
+    ⚠ 2026-08-07 安全審查 S5 更正：HTTPS 跳轉一直是真的（Caddy 對自己管憑證的
+    網域預設行為），但 HSTS 直到這次審查前**根本沒設**——`deploy/Caddyfile.kosa`
+    裡完全沒有這個標頭。這段話曾經是一個建立在不存在的配置上的論證，容易讓
+    後來的人以為那一面已經有人管了。現已在 Caddyfile 補上 HSTS，這段論證現在
+    才算真的成立；如果之後又把 HSTS 拿掉，這裏的推論要一併重新檢查。
     """
     from urllib.parse import urlsplit
 
