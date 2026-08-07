@@ -302,6 +302,10 @@ def main():
     bridge_rows = [(sid, rid) for sid, rids in sent_id_to_rows.items() for rid in rids]
     conn.executemany("INSERT INTO dcs_sent_id_map VALUES (?,?)", bridge_rows)
     conn.execute("CREATE INDEX idx_dcs_sent_id ON dcs_sent_id_map(dcs_sent_id)")
+    # reverse lookup for item 2's UI: reader (work, reader_i) -> sentence_id,
+    # used when a user is reading a specific position and wants parallels for
+    # THAT sentence (views_parallels.py's work/reader_i query params).
+    conn.execute("CREATE INDEX idx_sentence_work_reader ON sentence_stats(work, reader_i)")
     conn.commit()
 
     missing_rows = set(row_meta) - seen_rows

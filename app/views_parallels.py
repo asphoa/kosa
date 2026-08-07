@@ -113,13 +113,38 @@ def get_parallels(sentence_id: int, limit: int = MAX_RESULTS):
     return {"sentence_id": sentence_id, "results": final[:limit]}
 
 
+def _resolve_sentence_id(request):
+    """sentence_id directly, or (work, reader_i) - the Reader's own addressing
+    scheme (see static/reader/read.html's TID/popWord.vi) - resolved via the
+    idx_sentence_work_reader index. Returns None if neither resolves."""
+    raw = request.args.get("sentence_id")
+    if raw is not None:
+        try:
+            return int(raw)
+        except ValueError:
+            return None
+    work = request.args.get("work")
+    reader_i = request.args.get("reader_i")
+    if work is None or reader_i is None:
+        return None
+    try:
+        reader_i = int(reader_i)
+    except ValueError:
+        return None
+    conn = _lemma_conn()
+    row = conn.execute(
+        "SELECT sentence_id FROM sentence_stats WHERE work=? AND reader_i=?", (work, reader_i)
+    ).fetchone()
+    conn.close()
+    return row["sentence_id"] if row else None
+
+
 @bp.route("/api/parallels")
 @login_required
 def api_parallels():
-    try:
-        sentence_id = int(request.args.get("sentence_id", ""))
-    except (TypeError, ValueError):
-        return jsonify({"error": "sentence_id required", "results": []}), 400
+    sentence_id = _resolve_sentence_id(request)
+    if sentence_id is None:
+        return jsonify({"error": "sentence_id, or work+reader_i, required", "results": []}), 400
     try:
         limit = min(max(int(request.args.get("limit", MAX_RESULTS)), 1), 20)
     except ValueError:

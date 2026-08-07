@@ -3118,6 +3118,62 @@ function liveWord(w,isParent){
     openLive(popAnchorEl,w,{vi:popWord.vi,ctx:popWord.ctx,members:members,parent:parent});};
   return s;
 }
+/* item 5(260807c/d): grammar-tag deep links. Only the hand-curated,
+   audited-relevant tags (app/views_grammar_ref.py TAG_QUERIES) render as
+   clickable - an unmapped tag stays plain text, no dead-end click. Clicking
+   toggles an inline reference box right under the analysis line (fetched
+   from /api/grammar-ref, session-cached by tag so repeat clicks are free). */
+const GRAMMAR_LINKABLE=new Set(['Aorist','Imperfect','Optative','Future','Perfect','Desiderative','Causative','Intensive']);
+/* The PRIMARY word-click path (openPop, DCS gold-standard chips) carries its
+   own morph string (w.m, CoNLL-U FEATS format e.g. "Tense=Aor|Mood=Ind|...")
+   - a DIFFERENT, simpler tagset than the Heritage declension/conjugation
+   tables' System/Tense fields the openLive path uses (discovered by testing
+   both paths, not assumed). Only the overlap that maps cleanly onto
+   TAG_QUERIES's audited vocabulary is bridged here; DCS's tagset has no
+   direct Desiderative/Causative/Intensive equivalent in this simplified
+   client-side view, so those three stay reachable only via openLive. */
+function dcsGrammarTag(rawMorph){
+  if(!rawMorph)return null;
+  const feats={};
+  rawMorph.split('|').forEach(kv=>{const[k,v]=kv.split('=');if(k)feats[k]=v;});
+  const TENSE_MAP={Aor:'Aorist',Impf:'Imperfect',Fut:'Future',Perf:'Perfect'};
+  if(feats.Tense&&TENSE_MAP[feats.Tense])return TENSE_MAP[feats.Tense];
+  if(feats.Mood==='Opt')return 'Optative';
+  return null;
+}
+const GRAMMAR_REF_CACHE={};
+function grammarTagSpan(tag){
+  if(!GRAMMAR_LINKABLE.has(tag)){
+    return document.createTextNode(tag);
+  }
+  const s=document.createElement('span');s.className='gtag';s.textContent=tag;
+  s.style.cssText='text-decoration:underline dotted;text-decoration-color:var(--accent);cursor:pointer';
+  s.onclick=e=>{
+    e.stopPropagation();
+    const line=s.closest('.hana');
+    const gbox=line&&line.querySelector('.gref');
+    if(!gbox)return;
+    if(gbox.style.display!=='none'){gbox.style.display='none';return;}
+    gbox.style.display='block';
+    gbox.style.cssText='display:block;margin-top:.3em;padding:.4em .6em;font-size:.85em;'+
+      'background:var(--soft);border-radius:5px;line-height:1.5';
+    if(GRAMMAR_REF_CACHE[tag]){gbox.innerHTML=GRAMMAR_REF_CACHE[tag];return;}
+    gbox.textContent='…';
+    fetch(`/api/grammar-ref?tag=${encodeURIComponent(tag)}`).then(r=>r.json()).then(d=>{
+      let html;
+      if(d.result){
+        html=`<b>${esc(d.result.title||d.result.book||'')}</b>`+
+          (d.result.label?` <span style="opacity:.6">${esc(d.result.label)}</span>`:'')+
+          `<div style="margin-top:.2em;font-family:var(--iast)">${esc((d.result.text||'').slice(0,280))}</div>`;
+      }else{
+        html=`<span style="opacity:.7">${esc(d.reason||'—')}</span>`;
+      }
+      GRAMMAR_REF_CACHE[tag]=html;
+      gbox.innerHTML=html;
+    }).catch(()=>{gbox.textContent='—';});
+  };
+  return s;
+}
 function renderLive(d){
   const g=document.getElementById('pGloss');g.innerHTML='';
   if((popWord.members||[]).length>1){
@@ -3146,9 +3202,16 @@ function renderLive(d){
       const vals=a.type==='noun'?[a.gender,a.case,a.number]:
         [a.system,a.voice,a.tense,a.person&&('p'+a.person),a.number,a.vclass&&('cl.'+a.vclass)];
       line.appendChild(liveWord(a.lemma));
-      const hm=document.createElement('span');hm.className='hm';hm.textContent=' '+vals.filter(Boolean).join(' · ');
+      const hm=document.createElement('span');hm.className='hm';hm.textContent=' ';
+      vals.filter(Boolean).forEach((v,vi)=>{
+        if(vi>0)hm.appendChild(document.createTextNode(' · '));
+        hm.appendChild(grammarTagSpan(v));
+      });
       line.appendChild(hm);
-      box.appendChild(line);});
+      const gbox=document.createElement('div');gbox.className='gref';gbox.style.display='none';
+      line.appendChild(gbox);
+      box.appendChild(line);
+    });
     g.appendChild(box);
   }
   const inBank=lem=>SRS.bank.has(lem);
@@ -3170,6 +3233,89 @@ function renderLive(d){
     body.innerHTML=(gl.html||'').replace(/href="entry:\/\/[^"]*"/g,'');
     blk.appendChild(head);blk.appendChild(body);g.appendChild(blk);
   });
+  appendExtraTabs(g,d);
+  appendParallelsToggle(g);
+}
+/* item 1(260807c/d): word-click popup gets "real usage" (DCS corpus) and
+   "reference books" (/refs, PD-book subset for non-privileged users) tabs.
+   Scoped to ONE target lemma per popup (the first lemma with a resolved
+   analysis, or the first gloss's lemma) rather than one section per distinct
+   lemma candidate - a popup showing 3-4 lemma candidates x 2 tabs each would
+   be UI clutter; the primary/first-ranked lemma is what the existing
+   analyses+glosses sections already lead with, so this follows the same
+   convention. On-demand fetch (click to load), not always-on. */
+function appendExtraTabs(g,d){
+  const lemma=(d.analyses&&d.analyses[0]&&d.analyses[0].lemma)||(d.glosses&&d.glosses[0]&&d.glosses[0].lemma);
+  if(!lemma)return;
+  const pos=(d.analyses&&d.analyses[0]&&d.analyses[0].type)||'';
+  const wrap=document.createElement('div');wrap.className='hsec';wrap.style.marginTop='.5em';
+  const tabs=document.createElement('div');tabs.style.cssText='display:flex;gap:.6em;font-size:.85em';
+  const usageBtn=document.createElement('button');usageBtn.type='button';usageBtn.textContent='📖 real usage';
+  usageBtn.style.cssText='background:none;border:1px solid var(--soft);border-radius:4px;padding:.2em .6em;cursor:pointer';
+  const refsBtn=document.createElement('button');refsBtn.type='button';refsBtn.textContent='📚 reference books';
+  refsBtn.style.cssText=usageBtn.style.cssText;
+  const out=document.createElement('div');out.style.cssText='margin-top:.4em;font-size:.85em;line-height:1.55';
+  function loadTab(kind,btn){
+    out.textContent='…';
+    const url=kind==='usage'
+      ? `/api/word-usage?lemma=${encodeURIComponent(lemma)}&pos=${encodeURIComponent(pos)}&limit=5`
+      : `/api/word-refs?lemma=${encodeURIComponent(lemma)}&limit=5`;
+    fetch(url).then(r=>r.json()).then(j=>{
+      out.innerHTML='';
+      const results=j.results||[];
+      if(!results.length){out.innerHTML=`<span style="opacity:.6">${kind==='usage'?'no corpus examples found':'no reference entries visible for this account'}</span>`;return;}
+      results.forEach(r=>{
+        const row=document.createElement('div');row.style.marginBottom='.5em';
+        if(kind==='usage'){
+          let mid=esc(r.text||'');
+          if(r.char_start!=null&&r.char_end!=null){
+            mid=esc(r.text.slice(0,r.char_start))+'<mark>'+esc(r.text.slice(r.char_start,r.char_end))+'</mark>'+esc(r.text.slice(r.char_end));
+          }
+          row.innerHTML=`<span style="font-family:var(--iast)">${mid}</span><div style="opacity:.55;font-size:.85em">${esc(r.work||'')}${r.chapter?' · '+esc(r.chapter):''}</div>`;
+        }else{
+          row.innerHTML=`<b>${esc(r.title||r.book||'')}</b>${r.label?' <span style="opacity:.6">'+esc(r.label)+'</span>':''}`+
+            `<div style="font-family:var(--iast)">${esc((r.text||'').slice(0,200))}</div>`;
+        }
+        out.appendChild(row);
+      });
+    }).catch(()=>{out.innerHTML='<span style="opacity:.6">—</span>';});
+  }
+  usageBtn.onclick=e=>{e.stopPropagation();loadTab('usage',usageBtn);};
+  refsBtn.onclick=e=>{e.stopPropagation();loadTab('refs',refsBtn);};
+  tabs.appendChild(usageBtn);tabs.appendChild(refsBtn);
+  wrap.appendChild(tabs);wrap.appendChild(out);
+  g.appendChild(wrap);
+}
+/* item 2(260807c/d): parallel-passages panel, on-demand (collapsed by
+   default per Fable's Q4 decision - DCS is CC BY 4.0 so no access gate is
+   needed, the collapse is purely to avoid cluttering the popup for users who
+   don't do intertextual work). Keyed by the CURRENT sentence being read
+   (TID=work, popWord.vi=reader position), not by the clicked word. */
+function appendParallelsToggle(g){
+  if(typeof TID==='undefined'||typeof popWord==='undefined'||popWord.vi==null)return;
+  const btn=document.createElement('button');btn.type='button';btn.textContent='🔗 find parallel passages';
+  btn.style.cssText='margin-top:.5em;background:none;border:1px solid var(--soft);border-radius:4px;padding:.25em .7em;cursor:pointer;font-size:.85em';
+  const out=document.createElement('div');out.style.cssText='margin-top:.4em;font-size:.85em;line-height:1.55;display:none';
+  btn.onclick=e=>{
+    e.stopPropagation();
+    if(out.style.display!=='none'){out.style.display='none';return;}
+    out.style.display='block';
+    if(out.dataset.loaded){return;}
+    out.textContent='…';
+    fetch(`/api/parallels?work=${encodeURIComponent(TID)}&reader_i=${popWord.vi}&limit=6`).then(r=>r.json()).then(j=>{
+      out.innerHTML='';out.dataset.loaded='1';
+      const results=j.results||[];
+      if(!results.length){out.innerHTML='<span style="opacity:.6">no parallels above threshold</span>';return;}
+      results.forEach(r=>{
+        const row=document.createElement('div');row.style.marginBottom='.5em';
+        const formulaicNote=r.formulaic?' <span style="opacity:.5;font-size:.85em">(formulaic overlap, downranked)</span>':'';
+        row.innerHTML=`<span style="font-family:var(--iast)">${esc(r.text||'')}</span>${formulaicNote}`+
+          `<div style="opacity:.55;font-size:.85em">${esc(r.work||'')}${r.chapter?' · '+esc(r.chapter):''} · ${(r.adj_score||0).toFixed(3)}</div>`;
+        out.appendChild(row);
+      });
+    }).catch(()=>{out.innerHTML='<span style="opacity:.6">—</span>';});
+  };
+  g.appendChild(btn);g.appendChild(out);
 }
 function genderFromMorph(m){const x=/Gender=(Masc|Fem|Neut)/.exec(m||'');return x?({Masc:'Mas',Fem:'Fem',Neut:'Neu'})[x[1]]:'';}
 function declinableNoun(m){return /Case=(Nom|Acc|Ins|Dat|Abl|Gen|Loc|Voc)(\||$)/.test(m||'')&&/Gender=(Masc|Fem|Neut)/.test(m||'');}
@@ -3267,7 +3413,7 @@ function openPop(chip){
   document.querySelectorAll('.chip.on').forEach(c=>c.classList.remove('on'));
   chip.classList.add('on');
   const vi=+chip.dataset.vi,wi=+chip.dataset.wi,v=DATA[vi],w=v.w[wi];
-  popWord={lemma:w.l,form:w.f,morph:morphText(w.m),vi:vi,ctx:v.t,gender:genderFromMorph(w.m),declinable:declinableNoun(w.m)};
+  popWord={lemma:w.l,form:w.f,morph:morphText(w.m),vi:vi,ctx:v.t,gender:genderFromMorph(w.m),declinable:declinableNoun(w.m),rawMorph:w.m};
   stopWordAudio();
   applyModuleOrder();
   document.getElementById('pForm').textContent=w.f;
@@ -3462,6 +3608,24 @@ function renderGloss(){
     blk.appendChild(head);blk.appendChild(body);g.appendChild(blk);
   });
   if(!shown){const d=document.createElement('div');d.className='pblkb';d.textContent=T.notin[ui];g.appendChild(d);}
+  // items 1/2 (260807c/d): real-usage+refs tabs and parallels toggle. This is
+  // the PRIMARY word-click path (DCS gold-standard chips -> openPop() ->
+  // renderGloss(), not the openLive()/renderLive() fallback path used for
+  // unlemmatized/.dim chips and Vidyut comparisons) - discovered by actually
+  // testing in a real browser session, not assumed from reading the code:
+  // an earlier attempt wired these into renderLive() only, which is correct
+  // code but dead for the common case, since a real click never reaches it.
+  appendExtraTabs(g,{analyses:[{lemma:popWord.lemma,type:popWord.declinable?'noun':''}],glosses:[{lemma:popWord.lemma}]});
+  const gtag=dcsGrammarTag(popWord.rawMorph);
+  if(gtag){
+    const gline=document.createElement('div');gline.className='hana';gline.style.marginTop='.4em';
+    gline.appendChild(document.createTextNode('grammar: '));
+    gline.appendChild(grammarTagSpan(gtag));
+    const gbox=document.createElement('div');gbox.className='gref';gbox.style.display='none';
+    gline.appendChild(gbox);
+    g.appendChild(gline);
+  }
+  appendParallelsToggle(g);
 }
 function renderAdd(){
   const ok=document.getElementById('pOk');
