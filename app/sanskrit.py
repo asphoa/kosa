@@ -153,7 +153,13 @@ GLOSS_MAX = 4
 
 
 def _all_db_dicts():
-    """dict.sqlite 裡全部詞典 id（供用戶自由選任意詞典）。失敗回退空集。"""
+    """dict.sqlite 裡全部詞典 id。失敗回退空集。
+
+    ⚠ 這是**庫裏實際有什麼**，不是「可以給誰看什麼」——它同時裝着 Apte 1957、
+    Edgerton、Stchoupak 等在版權詞典。當白名單用會出事；它的兩個正當用途是
+    ① 與編目取交集（見 SELECTABLE_DICTS）、② 當黑名單的全集餵給
+    roles.blocked_slugs（見 ALL_DB_DICTS 與 views_main._blocked_dicts）。
+    """
     try:
         con = sqlite3.connect(f"file:{config.DICT_SQLITE}?mode=ro", uri=True)
         ds = {r[0] for r in con.execute("SELECT DISTINCT dict FROM entries")}
@@ -163,11 +169,35 @@ def _all_db_dicts():
         return set()
 
 
-# 用戶可在 Reader 界面自選的詞典全集（/api/analyze 的 dicts 參數白名單）：
-# 全庫任意詞典 + 固定別名，動態含未來新增的本。
-SELECTABLE_DICTS = (set(_GLOSS_BASE)
-                    | {"huet_heritage_aligned_en", "huet_heritage_aligned_th", "monier_williams_1899_th"}
-                    | _all_db_dicts())
+# dict.sqlite 裏實際存在的全部 dict id（黑名單全集用，見 blocked_slugs 的 universe）。
+ALL_DB_DICTS = frozenset(_all_db_dicts())
+
+
+def _catalogued_dicts():
+    """dict_catalog.json 裏已編目的詞典 id。讀不到時回空集（＝一本都不給選）。
+
+    刻意在**這一側**失敗閉合：編目讀不出來時 Reader 選擇器空着是可見的功能故障，
+    有人會來報；反過來「編目讀不到就全放行」則是無聲的泄漏。
+    """
+    try:
+        from . import content   # 延遲導入：避免 sanskrit 在模塊層拖進 content 的整條依賴鏈
+        return set(content._dict_catalog().get("dicts", {}))
+    except Exception:
+        return set()
+
+
+# 用戶可在 Reader 界面自選的詞典全集（/api/analyze 的 dicts 參數白名單）。
+#
+# ⚠ 2026-08-07：改成 allow-list，與 /dictionaries 頁面（content.list_dicts）同一道門。
+# 舊寫法是 `_GLOSS_BASE | 固定別名 | dict.sqlite 全庫`——即「庫裏有什麼就給什麼」，
+# 只靠下游扣掉明確 RESTRICTED 的那幾本（deny-list）。於是任何新灌進 dict.sqlite、
+# 還沒編目也沒過版權分類的詞典，當天就能被任何登入用戶在 Reader 裏選出來讀正文；
+# 而詞典頁那邊早就是「沒登記進 dict_catalog.json 就不上架」。兩條通道同一批數據、
+# 兩套規則，鬆的那條說了算。
+#
+# 現在的判準：**已編目 ∩ 庫裏眞有**。受限與否不在這裏判——那仍是逐用戶的事，
+# 由 views_main 用 roles.blocked_slugs("dict") 扣除，admin 照舊選得到在版權詞典。
+SELECTABLE_DICTS = _catalogued_dicts() & set(ALL_DB_DICTS)
 
 
 def _gloss_order(lang):

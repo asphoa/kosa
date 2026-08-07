@@ -42,7 +42,10 @@ def reader_lib_index():
 
 @bp.route("/credits")
 def credits():
-    # 公開頁（免登錄）：署名、引用格式、上游致謝、許可——便於他人引用與查證。
+    # 署名、引用格式、上游致謝、許可——便於他人引用與查證。
+    # ⚠ 260804 全站登入牆（access.enforce_login_wall）生效後這裡改為**需登入**：
+    # 本路由不在 _LOGIN_WALL_ENDPOINTS 白名單內，未登錄訪客會被導向登錄頁。
+    # 原本的「公開頁（免登錄）」設計已變更；此處沒有掛 @login_required 不代表免登錄。
     return render_template("credits.html")
 
 
@@ -239,7 +242,9 @@ def roadmap():
 
 @bp.route("/hindi")
 def hindi():
-    # 公開頁（免登錄）：面向印度訪客的印地語橋接構想引介，用於引起興趣，非完整教材。
+    # 面向印度訪客的印地語橋接構想引介，用於引起興趣，非完整教材。
+    # ⚠ 260804 全站登入牆生效後這裡改為**需登入**（原「公開頁（免登錄）」設計已變更）：
+    # 不在 access._LOGIN_WALL_ENDPOINTS 白名單內，未登錄訪客一律先被導向登錄頁。
     lang = g.get("lang", "zh")
     suffix = _LANG_SUFFIX.get(lang, "")
     path = config.CONTENT_DIR / f"hindi{suffix}.md"
@@ -519,8 +524,14 @@ def _blocked_dicts():
     Reader 的釋義來自 dict.sqlite，與 /dictionaries 的下載路由是**兩條獨立通道**；
     只攔下載不攔釋義等於沒攔——dict.sqlite 裏眞裝着 Apte 1957（9 萬條）、
     Edgerton、Stchoupak 等在版權詞典。
+
+    ⚠ 2026-08-07：餵 universe＝dict.sqlite 的全部 dict id。極性反轉後「受限」不再
+    等於「清冊裏標了 RESTRICTED」，未登記的詞典同樣該擋；黑名單要擋得住未登記的
+    東西，就必須拿到全集逐一判，光靠 RESTRICTED_SETS 那份已登記清單會漏。
+    這條黑名單同時餵給 sanskrit._glosses 的兜底分支，那裏正是靠它把庫裏
+    默認優先序之外的詞典擋掉的。
     """
-    return roles.blocked_slugs("dict")
+    return roles.blocked_slugs("dict", universe=sanskrit.ALL_DB_DICTS)
 
 
 @bp.route("/api/analyze")

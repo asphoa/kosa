@@ -99,7 +99,14 @@ def _read_provenance(book_dir: Path) -> dict:
 
 
 def list_books():
-    """返回所有可讀書的元數據列表（不渲染正文）。"""
+    """返回所有可讀書的元數據列表（不渲染正文）。
+
+    ⚠ 2026-08-07：補上 `d.name not in cat` 這一條，與 list_dicts() 對齊。
+    在此之前本函式是全站唯一「掃目錄有什麼就上架什麼」的地方——CONTENT_ROOT
+    指向 OCR 產線的即時輸出目錄（本機 ~/Claude/ocr/06_completed），只要一個目錄裏
+    出現 *_complete.md 就會被列出並可讀，不經任何編目、也不經版權分類。詞典那邊
+    早就是「先登記 dict_catalog.json 才上架」，整書這邊漏了同一道門。
+    """
     cat = _catalog()["books"]
     out = []
     root = config.CONTENT_ROOT
@@ -108,6 +115,8 @@ def list_books():
     for d in sorted(root.iterdir()):
         if not d.is_dir():
             continue
+        if d.name not in cat:
+            continue   # 只上架已編目整書（產線半成品/試跑目錄不外泄）
         if _hidden(d.name, "book"):     # 在版權整書：對 student/匿名不列出
             continue
         md = _main_md(d)

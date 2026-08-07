@@ -35,6 +35,23 @@ AI = "ai"
 
 STATUS_ORDER = [RESTRICTED, CLEAR, AI]
 
+# 「已審核、可放行」的狀態集合——**判斷極性的唯一開關**。
+#
+# 2026-08-07 極性反轉：舊邏輯是「只有 status == RESTRICTED 才擋」，於是
+#   ① 明確標成 UNCLASSIFIED 的、② 根本沒寫進本文件的 slug
+# 一律當成「已放行、任何登入用戶可見」——**預設放行**。版權審核是這個站的存續級
+# 風險，預設方向錯了：下一次 OCR 產線落一批新書進 CONTENT_ROOT，沒人記得補清冊，
+# 它們當天就對全體學生可讀，而且沒有任何一處會報錯。
+#
+# 現在反過來：**只有列在這裏且狀態命中 RELEASED 的才放行**，其餘（含未登記）一律受限。
+# 漏登記的後果從「悄悄泄出去」變成「看不到，去補清冊」——錯的方向從此是安全的那邊。
+#
+# ⚠ 為什麼是兩個狀態而不是一個：CLEAR＝第三方但版權沒問題（公有領域／開放授權），
+#   AI＝我們自製（原創教材、AI 翻譯、OCR 校理層）。兩者都是「審過、可公開」，
+#   只是來源不同——把 AI 漏掉會當場鎖掉 MW 泰譯、Héritage 英/泰對齊層、膠囊庫、
+#   /learn 全部課頁等 13 項自家內容。RESTRICTED 與 UNCLASSIFIED 都不在集合裏。
+RELEASED = frozenset({CLEAR, AI})
+
 # 三分類的展示標籤（zh / en / th），報表模板用。
 STATUS_LABELS = {
     RESTRICTED: {"zh": "有版權問題", "en": "Restricted", "th": "มีปัญหาลิขสิทธิ์"},
@@ -459,10 +476,35 @@ def all_project_ids():
     return frozenset(ids)
 
 
+def is_released(kind, slug) -> bool:
+    """該項是否**明確**被審核為可放行（status ∈ RELEASED）。
+
+    這是全站判「擋不擋」的權威謂詞，`roles.is_restricted()` 就是它的反面。
+    三種情況一律回 False（＝受限）：
+      ① 狀態是 RESTRICTED；
+      ② 狀態是 UNCLASSIFIED（或任何將來新增、未進 RELEASED 的狀態）；
+      ③ **清冊裏根本查不到這個 slug／這個 kind**——未登記即受限。
+
+    ③ 才是 2026-08-07 這次反轉的重點：它讓「忘了補清冊」變成一個看得見的
+    「東西不見了」，而不是一個看不見的泄漏。
+    """
+    e = _KIND_TABLES.get(kind, {}).get(slug)
+    return bool(e) and e["status"] in RELEASED
+
+
 def restricted_slugs(kind):
-    """該種類中被判為受限的 slug 集合——`roles.RESTRICTED_*` 由此派生。"""
+    """該種類中**已登記且未獲放行**的 slug 集合。
+
+    ⚠ 這**不是**完整的受限集合，2026-08-07 極性反轉後不可能是——未登記的 slug
+    同樣受限，而未登記的東西按定義枚舉不出來。本函式只回「清冊裏寫着、但沒放行」
+    的那些，供啓動日誌計數與需要一份具體黑名單的調用方（見 roles.blocked_slugs
+    的 `universe` 參數：那裏要另外餵一份「實際存在的東西」才算得完整）。
+
+    判「某個 slug 該不該擋」一律走 `is_released()` / `roles.is_restricted()`，
+    **不要**用 `slug in restricted_slugs(kind)` ——那樣寫等於把未登記的又放行了。
+    """
     return frozenset(s for s, e in _KIND_TABLES.get(kind, {}).items()
-                     if e["status"] == RESTRICTED)
+                     if e["status"] not in RELEASED)
 
 
 def lookup(kind, slug):

@@ -176,7 +176,10 @@ RESTRICTED_HTML_BOOKS = inventory.restricted_slugs("html_book")
 # 而不是在 access.py 裏另寫一條特例。
 RESTRICTED_RESOURCES = inventory.restricted_slugs("resource")
 
-# kind → 清單。access.enforce_restricted_item() 與 content.py 的列表過濾共用。
+# kind → **已登記的**受限清單（原供 access.enforce_restricted_item() 與 content.py 共用）。
+# ⚠ 2026-08-07 起這已**不是**判斷依據——判斷走 is_restricted()／inventory.is_released()，
+#   未登記的 slug 也一律受限，故本表恒為真實受限集的一個子集。留着只有兩個用途：
+#   啓動日誌計數，以及 blocked_slugs() 的起始池（那裏須另餵 universe 才算得完整）。
 RESTRICTED_SETS = {
     "dict": RESTRICTED_DICTS,
     "book": RESTRICTED_BOOKS,
@@ -186,8 +189,15 @@ RESTRICTED_SETS = {
 
 
 def is_restricted(slug, kind) -> bool:
-    """slug 是否屬於受限內容。kind ∈ {dict, book, html_book}。"""
-    return bool(slug) and slug in RESTRICTED_SETS.get(kind, frozenset())
+    """slug 是否屬於受限內容。kind ∈ {dict, book, html_book, resource}。
+
+    ⚠ 2026-08-07 極性反轉：舊實現是 `slug in RESTRICTED_SETS[kind]`——一份黑名單，
+    沒列到就放行。現在改判 `inventory.is_released()`：**清冊裏明確放行的才不擋**，
+    未登記的 slug、未知的 kind 一律受限（fail-closed）。理由見 inventory.RELEASED。
+
+    `RESTRICTED_SETS` 因此不再是判斷依據，只剩「已登記的受限項」這一個枚舉用途。
+    """
+    return bool(slug) and not inventory.is_released(kind, slug)
 
 
 # ============================================================
@@ -371,14 +381,25 @@ def can_view_item(slug, kind, user=None) -> bool:
     return bool(tags and (tags & projects_of(user)))
 
 
-def blocked_slugs(kind, user=None) -> frozenset:
-    """該用戶**看不到**的受限 slug 集合（admin 為空集；worker 已扣掉自己專案的）。
+def blocked_slugs(kind, user=None, universe=None) -> frozenset:
+    """該用戶**看不到**的 slug 集合（admin 為空集；worker 已扣掉自己專案的）。
 
     給需要「一次拿一整份黑名單」的調用方用（Reader 的 dict.sqlite 釋義過濾），
     語義與 can_view_item 完全一致——它就是逐項調 can_view_item 算出來的。
+
+    ⚠ `universe`（2026-08-07 新增，配合極性反轉）：**實際存在的全部 slug**。
+    起始池 RESTRICTED_SETS 只裝「清冊裏寫着受限」的那些，反轉後它不再等於真實受限
+    集——一本沒登記進 inventory.py 的詞典現在也該擋，卻不會出現在起始池裏，於是
+    這份黑名單漏掉它，而 sanskrit._glosses 的兜底分支正是靠「不在黑名單裏」放行的。
+    所以凡是拿本函式當黑名單用的調用方，都要把自己那一側的全集餵進來
+    （Reader ＝ dict.sqlite 裏實際有的 dict id，見 views_main._blocked_dicts）。
+    黑名單天生要求枚舉全集，這是不餵不行的——白名單式的調用方（列表頁）
+    則不必用本函式，直接逐項 can_view_item 即可。
     """
-    return frozenset(s for s in RESTRICTED_SETS.get(kind, frozenset())
-                     if not can_view_item(s, kind, user))
+    pool = set(RESTRICTED_SETS.get(kind, frozenset()))
+    if universe:
+        pool |= set(universe)
+    return frozenset(s for s in pool if not can_view_item(s, kind, user))
 
 
 # ============================================================
