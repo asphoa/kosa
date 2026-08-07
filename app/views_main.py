@@ -193,6 +193,11 @@ def cost():
         "cost.html", docs=docs,
         vendor_rows=vendor_rows,
         grand_total=cost_data.grand_total_usd(),
+        monthly_series=cost_data.monthly_series(),
+        cumulative=cost_data.cumulative_svg_points(),
+        committed_metered=cost_data.committed_vs_metered(),
+        run_rate=cost_data.run_rate(),
+        dup_flags=cost_data.duplicate_flags(),
         is_admin=roles.is_admin(g.get("user")),
     )
 

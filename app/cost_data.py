@@ -4,6 +4,14 @@
 金額、日期均取自發票本身（pdftotext 核對過），不是估算。
 """
 
+VENDOR_COLORS = {
+    "anthropic": "#6E2B2B",
+    "ovh": "#2D6E4E",
+    "deepseek": "#2B4C6E",
+    "openrouter": "#8A6D3B",
+    "perplexity": "#6B4A9E",
+}
+
 VENDORS = {
     "anthropic": {
         "name": "Anthropic",
@@ -13,6 +21,7 @@ VENDORS = {
             "th": "การสมัครสมาชิก Claude Pro/Max (รายเดือน)",
         },
         "currency": "USD",
+        "billing": "monthly",
         "invoices": [
             {"id": "BK4EELCO-0001", "date": "2026-04-23", "amount": 21.40,
              "desc": {"zh": "Claude Pro 月費", "en": "Claude Pro", "th": "Claude Pro รายเดือน"},
@@ -50,6 +59,7 @@ VENDORS = {
             "th": "เซิร์ฟเวอร์เฉพาะ RISE-1 (รายเดือน)",
         },
         "currency": "USD",
+        "billing": "monthly",
         "invoices": [
             {"id": "ASIA408142", "date": "2026-07-31", "amount": 89.00,
              "desc": {"zh": "RISE-1 伺服器租用", "en": "RISE-1 server rental", "th": "ค่าเช่าเซิร์ฟเวอร์ RISE-1"},
@@ -65,6 +75,7 @@ VENDORS = {
         },
         "currency": "CNY",
         "fx_to_usd": 7.1,
+        "billing": "metered",
         "invoices": [
             {"id": "26332000006657722296", "date": "2026-08-02", "amount": 690.00,
              "desc": {"zh": "技術服務費（電子發票）", "en": "Technical service fee (e-fapiao)",
@@ -80,6 +91,7 @@ VENDORS = {
             "th": "เติมเครดิต API",
         },
         "currency": "USD",
+        "billing": "metered",
         "invoices": [
             {"id": "5SL6RUPC-0003", "date": "2026-04-16", "amount": 5.83,
              "desc": {"zh": "額度儲值", "en": "Credit top-up", "th": "เติมเครดิต"},
@@ -103,6 +115,7 @@ VENDORS = {
             "th": "การสมัครสมาชิก Perplexity Pro (รายปี, ส่วนลดการศึกษา)",
         },
         "currency": "USD",
+        "billing": "annual",
         "invoices": [
             {"id": "IWRBRG75-0002", "date": "2026-05-08", "amount": 108.88,
              "desc": {"zh": "Perplexity Pro 年費（原價$200，教育折扣5折，含紐約州稅）",
@@ -124,18 +137,226 @@ def grand_total_usd() -> float:
     return round(sum(vendor_total_usd(k) for k in VENDORS), 2)
 
 
+def _median_interval_days(invoices):
+    """發票日期間隔中位數。少於 3 筆時樣本太小，回傳 None（模板顯示「—」）。"""
+    if len(invoices) < 3:
+        return None
+    from datetime import date as _date
+    dates = sorted(_date.fromisoformat(inv["date"]) for inv in invoices)
+    gaps = [(dates[i + 1] - dates[i]).days for i in range(len(dates) - 1)]
+    gaps.sort()
+    n = len(gaps)
+    mid = n // 2
+    return gaps[mid] if n % 2 else round((gaps[mid - 1] + gaps[mid]) / 2)
+
+
 def vendor_summary():
     """給首頁 Excel 式總覽表用：每家供應商一行。"""
+    grand = grand_total_usd()
     rows = []
     for key, v in VENDORS.items():
+        total = vendor_total_usd(key)
         rows.append({
             "key": key,
             "name": v["name"],
             "note": v["note"],
             "n_invoices": len(v["invoices"]),
-            "total_usd": vendor_total_usd(key),
+            "total_usd": total,
             "currency": v["currency"],
             "native_total": round(sum(inv["amount"] for inv in v["invoices"]), 2),
+            "pct_of_total": round(total / grand * 100, 1) if grand else 0,
+            "median_interval_days": _median_interval_days(v["invoices"]),
         })
     rows.sort(key=lambda r: r["total_usd"], reverse=True)
     return rows
+
+
+def _month_key(date_str: str) -> str:
+    return date_str[:7]
+
+
+def _months_between(start_key: str, end_key: str) -> int:
+    """兩個 'YYYY-MM' 之間相隔幾個月（含頭尾），start 不晚於 end。"""
+    y1, m1 = (int(x) for x in start_key.split("-"))
+    y2, m2 = (int(x) for x in end_key.split("-"))
+    return (y2 - y1) * 12 + (m2 - m1) + 1
+
+
+def _all_invoices():
+    """展平成單一列表，每筆帶上 vendor_key 與已換算 USD 金額。"""
+    out = []
+    for key, v in VENDORS.items():
+        fx = v.get("fx_to_usd", 1.0)
+        for inv in v["invoices"]:
+            out.append({
+                "vendor_key": key,
+                "vendor_name": v["name"],
+                "date": inv["date"],
+                "amount_usd": round(inv["amount"] / fx, 2),
+            })
+    out.sort(key=lambda i: i["date"])
+    return out
+
+
+def monthly_series():
+    """每月一欄，欄內按供應商分色堆疊。缺票的月份不補零之外的欄位——月份本身仍列出。"""
+    invs = _all_invoices()
+    if not invs:
+        return {"months": [], "vendors": [], "rows": [], "max_month_total": 0}
+    months = []
+    seen = set()
+    y, m = (int(x) for x in invs[0]["date"][:7].split("-"))
+    end_y, end_m = (int(x) for x in invs[-1]["date"][:7].split("-"))
+    while (y, m) <= (end_y, end_m):
+        key = f"{y:04d}-{m:02d}"
+        months.append(key)
+        seen.add(key)
+        m += 1
+        if m > 12:
+            m = 1
+            y += 1
+    vendor_order = [r["key"] for r in vendor_summary()]
+    rows = []
+    max_month_total = 0.0
+    for mk in months:
+        by_vendor = {vk: 0.0 for vk in vendor_order}
+        for inv in invs:
+            if _month_key(inv["date"]) == mk:
+                by_vendor[inv["vendor_key"]] = round(by_vendor[inv["vendor_key"]] + inv["amount_usd"], 2)
+        total = round(sum(by_vendor.values()), 2)
+        max_month_total = max(max_month_total, total)
+        segments = [{"vendor_key": vk, "amount": by_vendor[vk], "color": VENDOR_COLORS.get(vk, "#999")}
+                    for vk in vendor_order if by_vendor[vk] > 0]
+        rows.append({"month": mk, "total": total, "segments": segments})
+    return {
+        "months": months,
+        "vendors": [{"key": vk, "name": VENDORS[vk]["name"], "color": VENDOR_COLORS.get(vk, "#999")}
+                    for vk in vendor_order],
+        "rows": rows,
+        "max_month_total": max_month_total,
+    }
+
+
+def cumulative_svg_points(width=640, height=200, pad_left=8, pad_right=8, pad_top=16, pad_bottom=8):
+    """算好座標，模板只需吐出一條 <polyline points="...">，不必在 Jinja 裡做數學。"""
+    invs = _all_invoices()
+    if not invs:
+        return None
+    from datetime import date as _date
+    d0 = _date.fromisoformat(invs[0]["date"])
+    d1 = _date.fromisoformat(invs[-1]["date"])
+    span_days = max((d1 - d0).days, 1)
+    running = 0.0
+    pts = []
+    for inv in invs:
+        running = round(running + inv["amount_usd"], 2)
+        d = _date.fromisoformat(inv["date"])
+        x = pad_left + (width - pad_left - pad_right) * ((d - d0).days / span_days)
+        pts.append((x, running, inv["date"], running))
+    grand = running
+    plot_h = height - pad_top - pad_bottom
+    poly = []
+    # 起點補在最左、y=0，讓曲線從零開始
+    poly.append(f"{pad_left:.1f},{height - pad_bottom:.1f}")
+    for x, y, _, _ in pts:
+        y_px = height - pad_bottom - (plot_h * (y / grand) if grand else 0)
+        poly.append(f"{x:.1f},{y_px:.1f}")
+    return {
+        "points": " ".join(poly),
+        "width": width, "height": height,
+        "first_date": invs[0]["date"], "last_date": invs[-1]["date"],
+        "grand_total": grand,
+    }
+
+
+def committed_vs_metered():
+    committed = 0.0
+    metered = 0.0
+    for key, v in VENDORS.items():
+        total = vendor_total_usd(key)
+        if v.get("billing") == "metered":
+            metered += total
+        else:
+            committed += total
+    total = round(committed + metered, 2)
+    return {
+        "committed_usd": round(committed, 2),
+        "metered_usd": round(metered, 2),
+        "total_usd": total,
+        "committed_pct": round(committed / total * 100, 1) if total else 0,
+        "metered_pct": round(metered / total * 100, 1) if total else 0,
+    }
+
+
+def run_rate():
+    """粗估「現在這個花錢步調,一個月/一年大概多少」——非嚴謹預測,方法逐項透明标注。"""
+    from datetime import date as _date
+    today = _date.today()
+    cur_key = f"{today.year:04d}-{today.month:02d}"
+    per_vendor = []
+    for key, v in VENDORS.items():
+        fx = v.get("fx_to_usd", 1.0)
+        billing = v.get("billing", "metered")
+        invs = sorted(v["invoices"], key=lambda i: i["date"])
+        if not invs:
+            continue
+        if billing == "annual":
+            monthly_equiv = round(invs[-1]["amount"] / fx / 12, 2)
+            basis = "annual_amortized"
+        elif billing == "monthly":
+            monthly_equiv = round(invs[-1]["amount"] / fx, 2)
+            basis = "latest_invoice"
+        else:  # metered
+            complete = [i for i in invs if _month_key(i["date"]) < cur_key]
+            if not complete:
+                monthly_equiv = round(invs[-1]["amount"] / fx, 2)
+                basis = "single_point"
+            else:
+                first_month = _month_key(complete[0]["date"])
+                py, pm = (int(x) for x in cur_key.split("-"))
+                pm -= 1
+                if pm == 0:
+                    pm, py = 12, py - 1
+                last_complete = f"{py:04d}-{pm:02d}"
+                n_months = _months_between(first_month, last_complete)
+                total = sum(i["amount"] for i in complete) / fx
+                monthly_equiv = round(total / n_months, 2)
+                basis = "metered_avg"
+        per_vendor.append({"key": key, "name": v["name"], "monthly_equiv": monthly_equiv, "basis": basis})
+    monthly_total = round(sum(r["monthly_equiv"] for r in per_vendor), 2)
+    return {
+        "per_vendor": per_vendor,
+        "monthly_total": monthly_total,
+        "annual_projected": round(monthly_total * 12, 2),
+    }
+
+
+def duplicate_flags():
+    """同一供應商、同金額、間隔 ≤3 天的發票串成一組,提示去核對——不是自動判定真的重複。"""
+    from datetime import date as _date
+    flags = []
+    for key, v in VENDORS.items():
+        invs = sorted(v["invoices"], key=lambda i: i["date"])
+        cluster = []
+        for inv in invs:
+            if cluster and inv["amount"] == cluster[-1]["amount"] and \
+               (_date.fromisoformat(inv["date"]) - _date.fromisoformat(cluster[-1]["date"])).days <= 3:
+                cluster.append(inv)
+            else:
+                if len(cluster) >= 2:
+                    flags.append(_mk_dup_flag(v, cluster))
+                cluster = [inv]
+        if len(cluster) >= 2:
+            flags.append(_mk_dup_flag(v, cluster))
+    return flags
+
+
+def _mk_dup_flag(v, cluster):
+    return {
+        "vendor": v["name"],
+        "amount": cluster[0]["amount"],
+        "currency": v["currency"],
+        "count": len(cluster),
+        "dates": [c["date"] for c in cluster],
+        "ids": [c["id"] for c in cluster],
+    }

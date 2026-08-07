@@ -29,6 +29,42 @@
   table.cost-table td.num, table.cost-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
   table.cost-table tr.total-row td { font-weight: 700; border-top: 2px solid var(--ink-soft); border-bottom: none; }
   table.cost-table tr:hover td { background: var(--surface-2); }
+
+  .cost-subhead { font-size: 1.15rem; margin: 0 0 .3rem; }
+  .cost-sublede { font-size: .88rem; color: var(--muted); margin: 0 0 .9rem; max-width: 62ch; }
+
+  .cost-dup-warn { background: rgba(227,73,72,.08); border: 1px solid var(--spent); border-left: 4px solid var(--spent);
+                   border-radius: var(--radius); padding: 1rem 1.2rem; margin: 0 0 2rem; }
+  .cost-dup-h { font-weight: 700; color: var(--spent); margin-bottom: .4rem; }
+  .cost-dup-line { font-size: .88rem; color: var(--ink-soft); margin: .3rem 0; line-height: 1.5; }
+
+  .cost-runrate-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: .9rem 0 1rem; }
+  @media (max-width: 720px) { .cost-runrate-hero { grid-template-columns: 1fr; } }
+
+  .cm-split-bar { display: flex; height: 22px; border-radius: 6px; overflow: hidden; margin: .8rem 0 .7rem; }
+  .cm-seg.committed { background: var(--accent); }
+  .cm-seg.metered { background: var(--accent-2); }
+  .cm-split-labels { display: flex; gap: 1.6rem; font-size: .88rem; color: var(--ink-soft); flex-wrap: wrap; margin-bottom: 2.2rem; }
+  .cm-split-labels .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: .4rem; vertical-align: 1px; }
+  .cm-split-labels .dot.committed { background: var(--accent); }
+  .cm-split-labels .dot.metered { background: var(--accent-2); }
+
+  .cmc-wrap { margin: 1rem 0 .6rem; overflow-x: auto; }
+  .cost-monthly-chart { display: flex; align-items: flex-end; gap: 1.4rem; height: 200px; min-width: min-content;
+                         padding: 0 .3rem .8rem; border-bottom: 1px solid var(--line); }
+  .cmc-col { display: flex; flex-direction: column; align-items: center; flex: none; width: 64px; }
+  .cmc-bar { width: 44px; max-height: 160px; display: flex; flex-direction: column-reverse;
+             border-radius: 4px 4px 0 0; overflow: hidden; background: var(--line-soft); }
+  .cmc-seg { width: 100%; }
+  .cmc-total { margin-top: .4rem; font-size: .78rem; font-weight: 600; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .cmc-label { margin-top: .1rem; font-size: .76rem; color: var(--muted); }
+  .cmc-legend { display: flex; flex-wrap: wrap; gap: .6rem 1.3rem; margin: .8rem 0 2.4rem; font-size: .82rem; color: var(--ink-soft); }
+  .cmc-legend-item i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: .35rem; vertical-align: -1px; }
+
+  .cost-cum-wrap { margin: .8rem 0 .3rem; }
+  .cost-cum-line { fill: none; stroke: var(--spent); stroke-width: 2.5px; stroke-linejoin: round; stroke-linecap: round; }
+  .cost-cum-labels { display: flex; justify-content: space-between; font-size: .82rem; color: var(--muted); margin-top: .3rem; }
+  .cost-cum-labels .grand { color: var(--ink-soft); font-weight: 600; }
 </style>
 <div class="wrap cost-viz">
   <div class="page-head">
@@ -48,12 +84,59 @@
     </div>
   </div>
 
+  {% if dup_flags %}
+  <div class="cost-dup-warn">
+    <div class="cost-dup-h">{{ t('cost_dup_h') }}</div>
+    {% for f in dup_flags %}
+    <p class="cost-dup-line">{{ t('cost_dup_line').format(vendor=f.vendor, count=f.count, amount=('%.2f'|format(f.amount)), currency=f.currency, dates=(f.dates|join('、')), ids=(f.ids|join('、'))) }}</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <h2 class="cost-subhead">{{ t('cost_runrate_h') }}</h2>
+  <p class="cost-sublede">{{ t('cost_runrate_lede') }}</p>
+  <div class="cost-runrate-hero">
+    <div class="cost-stat" style="--c: var(--spent)">
+      <div class="v">${{ "%.0f"|format(run_rate.monthly_total) }}<span class="u">/mo</span></div>
+      <div class="l">{{ t('cost_runrate_monthly') }}</div>
+    </div>
+    <div class="cost-stat" style="--c: var(--accent-2)">
+      <div class="v">${{ "%.0f"|format(run_rate.annual_projected) }}<span class="u">/yr</span></div>
+      <div class="l">{{ t('cost_runrate_annual') }}</div>
+    </div>
+  </div>
+  <table class="cost-table" style="margin-bottom:2.4rem;">
+    <thead>
+      <tr><th>{{ t('cost_col_vendor') }}</th><th class="num">{{ t('cost_col_total') }}</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for r in run_rate.per_vendor %}
+      <tr>
+        <td>{{ r.name }}</td>
+        <td class="num">${{ "%.2f"|format(r.monthly_equiv) }}/mo</td>
+        <td style="color:var(--muted);font-size:.85em">{{ t('cost_runrate_basis_' + r.basis) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2 class="cost-subhead">{{ t('cost_committed_h') }}</h2>
+  <p class="cost-sublede">{{ t('cost_committed_lede') }}</p>
+  <div class="cm-split-bar">
+    <div class="cm-seg committed" style="width: {{ committed_metered.committed_pct }}%"></div>
+    <div class="cm-seg metered" style="width: {{ committed_metered.metered_pct }}%"></div>
+  </div>
+  <div class="cm-split-labels">
+    <span><i class="dot committed"></i>{{ t('cost_committed') }}: ${{ "%.2f"|format(committed_metered.committed_usd) }} ({{ committed_metered.committed_pct }}%)</span>
+    <span><i class="dot metered"></i>{{ t('cost_metered') }}: ${{ "%.2f"|format(committed_metered.metered_usd) }} ({{ committed_metered.metered_pct }}%)</span>
+  </div>
+
   <div class="cost-bars">
     {% set max_total = vendor_rows[0].total_usd if vendor_rows else 1 %}
     {% for row in vendor_rows %}
     {% set pct = (row.total_usd / max_total * 100) if max_total else 0 %}
     <div class="cost-bar-row">
-      <div class="name">{{ row.name }}</div>
+      <div class="name">{{ row.name }} <span style="color:var(--muted);font-size:.82em">· {{ row.pct_of_total }}%</span></div>
       <div class="cost-bar-track">
         <div class="cost-bar-fill{{ ' small' if pct < 18 else '' }}" style="width: {{ pct }}%">
           <span class="amt">${{ "%.2f"|format(row.total_usd) }}</span>
@@ -63,13 +146,51 @@
     {% endfor %}
   </div>
 
-  <table class="cost-table">
+  <h2 class="cost-subhead">{{ t('cost_monthly_h') }}</h2>
+  <div class="cmc-wrap">
+    <div class="cost-monthly-chart">
+      {% for row in monthly_series.rows %}
+      <div class="cmc-col">
+        <div class="cmc-bar" style="height: {{ (row.total / monthly_series.max_month_total * 160) if monthly_series.max_month_total else 0 }}px">
+          {% for seg in row.segments %}
+          <div class="cmc-seg" style="height: {{ (seg.amount / row.total * 100) if row.total else 0 }}%; background: {{ seg.color }}"
+               title="{{ seg.vendor_key }}: ${{ '%.2f'|format(seg.amount) }}"></div>
+          {% endfor %}
+        </div>
+        <div class="cmc-total">${{ "%.0f"|format(row.total) }}</div>
+        <div class="cmc-label">{{ row.month }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="cmc-legend">
+    {% for v in monthly_series.vendors %}
+    <span class="cmc-legend-item"><i style="background:{{ v.color }}"></i>{{ v.name }}</span>
+    {% endfor %}
+  </div>
+
+  {% if cumulative %}
+  <h2 class="cost-subhead">{{ t('cost_cumulative_h') }}</h2>
+  <div class="cost-cum-wrap">
+    <svg viewBox="0 0 {{ cumulative.width }} {{ cumulative.height }}" preserveAspectRatio="none" style="width:100%;height:180px;">
+      <polyline class="cost-cum-line" points="{{ cumulative.points }}" />
+    </svg>
+    <div class="cost-cum-labels">
+      <span>{{ cumulative.first_date }}</span>
+      <span class="grand">${{ "%.2f"|format(cumulative.grand_total) }}</span>
+      <span>{{ cumulative.last_date }}</span>
+    </div>
+  </div>
+  {% endif %}
+
+  <table class="cost-table" style="margin-top:2.4rem;">
     <thead>
       <tr>
         <th>{{ t('cost_col_vendor') }}</th>
         <th>{{ t('cost_col_note') }}</th>
         <th class="num">{{ t('cost_col_invoices') }}</th>
         <th class="num">{{ t('cost_col_total') }}</th>
+        <th class="num">{{ t('cost_col_interval') }}</th>
         <th></th>
       </tr>
     </thead>
@@ -86,12 +207,14 @@
           ${{ "%.2f"|format(row.total_usd) }}
           {% endif %}
         </td>
+        <td class="num" style="color:var(--muted)">{{ (row.median_interval_days ~ ' d') if row.median_interval_days is not none else '—' }}</td>
         <td><a href="{{ url_for('main.cost_vendor', vendor=row.key) }}">{{ t('cost_view_detail') }}</a></td>
       </tr>
       {% endfor %}
       <tr class="total-row">
         <td colspan="3">{{ t('cost_grand_total') }}</td>
         <td class="num">${{ "%.2f"|format(grand_total) }}</td>
+        <td></td>
         <td></td>
       </tr>
     </tbody>
