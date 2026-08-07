@@ -6,6 +6,10 @@ __pycache__/
 deploy/kosa.env
 deploy/.secret_key.txt
 
+# 本機 LaunchAgent 常駐開發伺服器(me.asphodelus.kosasite-dev)的日誌
+.dev-server.log
+.dev-server.err.log
+
 # 學生站 pāṭha 的 TTS 朗讀音頻——部署 rsync 同步，不入 git（reader 大數據同理走 static/reader/data）
 static/learn/**/audio/
 
