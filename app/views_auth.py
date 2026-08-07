@@ -27,6 +27,7 @@ from flask import (Blueprint, render_template, request, redirect, url_for,
                    session, flash, g)
 from . import db, auth, config
 from .i18n import t
+from .ratelimit import client_ip
 
 bp = Blueprint("auth", __name__)
 
@@ -46,19 +47,10 @@ _REG_WINDOW = 600      # 統計窗口（秒）＝10 分鐘
 _REG_MAX = 60          # 每 key 每窗口最多嘗試數；60 遠超一個班的量，只擋機器人洪水
 
 
-def _client_ip() -> str:
-    """取真實客戶端 IP。
-
-    ⚠ 2026-08-04 安全體檢修復：原實現取 X-Forwarded-For **首**元素。Caddy 反代
-    是把真客戶端 IP **追加**在該頭末尾——首元素是客戶端自己隨手放進請求頭的、
-    任意可偽造的字串，攻擊者每個請求換一個假 IP 即可讓每 IP 限流形同虛設。
-    取**最後一跳**（Caddy 追加的那個）才是反代實際看到的對端地址；
-    本地直連無此頭，照舊回退 remote_addr。
-    """
-    xff = request.headers.get("X-Forwarded-For", "")
-    if xff:
-        return xff.split(",")[-1].strip()
-    return request.remote_addr or "?"
+## 260807：本檔案原本自己的 _client_ip() 已刪除，改用 ratelimit.client_ip()——
+## 兩份手工解析 X-Forwarded-For 的實作取值方向還不一樣（這裡取末元素、
+## ratelimit.py 原本取首元素），是 260807 安全審查 S6 抓到的問題之一，
+## 詳細事故記錄見 ratelimit.client_ip() 的 docstring。
 
 
 def _over_limit(key: str) -> bool:
@@ -97,7 +89,7 @@ def login():
         # 成功登入不記帳，全班共用校園 NAT 同時上課不受影響；只有失敗流水
         # （猜密碼的形狀）會在 10 分鐘窗口內積滿 60 次然後被擋。
         # 超限時回的仍是通用錯誤文案，不向攻擊者確認「是限流擋的你」。
-        ip = _client_ip()
+        ip = client_ip()
         if _over_limit(f"login:{ip}"):
             flash(t("err_bad_credentials"), "error")
             return render_template("login.html")
@@ -140,7 +132,7 @@ def register():
         honeypot = (request.form.get("hp_field_9x") or "").strip()   # 蜜罐：真人看不見，機器人常填
 
         # 蜜罐命中 / 超限：一律回通用錯誤，不透露具體機制
-        if honeypot or not _rate_ok(_client_ip()):
+        if honeypot or not _rate_ok(client_ip()):
             conn.close()
             flash(t("err_reg_unavailable"), "error")
             return render_template("register.html", first_user=first_user)

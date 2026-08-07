@@ -8,7 +8,17 @@ User=kosa
 Group=kosa
 WorkingDirectory=/opt/kosa/app
 EnvironmentFile=/opt/kosa/kosa.env
-ExecStart=/opt/kosa/venv/bin/waitress-serve --listen=127.0.0.1:8000 --threads=4 wsgi:app
+# --trusted-proxy=127.0.0.1：只信任本機的 Caddy（唯一會連上這個埠的東西）。
+# 260807 補（安全審查 S2）：先前沒有這個旗標，waitress 預設
+# clear_untrusted_proxy_headers=True 會把 X-Forwarded-For 整個剝掉，於是
+# app 端看到的 REMOTE_ADDR 恒為 127.0.0.1（Caddy 自己）——所有按 IP 分的限流
+# （登入失敗、留言板、反饋、上傳）因此共用同一個水桶，任何匿名訪客都能讓
+# 全站登入癱瘓。加這個旗標後 waitress 自己核實並改寫 REMOTE_ADDR 為 Caddy
+# 回報的真實客戶端位址，應用層改用 request.remote_addr 即可，見
+# app/ratelimit.client_ip()。trusted-proxy-count 未寫 = 預設 1，只信最後一跳
+# （Caddy 追加的那個），攻擊者自己塞進請求的 X-Forwarded-For 值不受信任。
+ExecStart=/opt/kosa/venv/bin/waitress-serve --listen=127.0.0.1:8000 --threads=4 \
+    --trusted-proxy=127.0.0.1 --trusted-proxy-headers=x-forwarded-for wsgi:app
 Restart=on-failure
 RestartSec=3
 

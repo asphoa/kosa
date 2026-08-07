@@ -28,11 +28,37 @@ _SWEEP_AGE = 86400
 
 
 def client_ip() -> str:
-    """取請求來源 IP。跟原本兩個檔案裡的 `_client_ip` 逐字相同：信任 X-Forwarded-For
-    的第一段（本站前面固定有反向代理），沒有就退回 remote_addr。"""
-    xff = request.headers.get("X-Forwarded-For", "")
-    if xff:
-        return xff.split(",")[0].strip()
+    """取請求來源 IP——**唯一權威實作**，此站所有限流都該用這個，不要各自解析
+    X-Forwarded-For（260807 之前 views_auth.py 跟這裡各有一份，取值方向還不一樣
+    ——一個取首元素、一個取末元素，見下面的事故記錄）。
+
+    ⚠ 2026-08-07 架構修正：改成直接信任 `request.remote_addr`，不再自己解析
+    X-Forwarded-For。原因是這個站的 WSGI 伺服器（waitress）本身就有專門處理
+    這件事的機制——`deploy/kosa-site.service` 的 `--trusted-proxy=127.0.0.1
+    --trusted-proxy-headers=x-forwarded-for` 讓 waitress 自己核實並改寫
+    `REMOTE_ADDR`（同時也會清洗 X-Forwarded-For 本身，只留可信的那一段）。
+    用它做這件事比應用層手工解析更可靠：waitress 知道自己收到請求時實際的對端
+    位址是不是配置裡信任的那個反代（Caddy），應用層永遠不可能知道這件事，
+    只能盲信頭裡寫的字串——這正是下面事故的根本原因。
+
+    ⚠ 事故記錄（260807 安全審查 S2/S6）：
+      1. 生產的 waitress 啓動旗標當時**沒有** `--trusted-proxy`，於是預設
+         `clear_untrusted_proxy_headers=True` 把 X-Forwarded-For 整個剝掉,
+         `views_auth._client_ip()` 的 XFF 分支永遠走不到、一律回退
+         `remote_addr`——而 Caddy 與 Flask 同機，這個值恒為 127.0.0.1。
+         全站所有按 IP 分的限流（登入失敗、留言板、反饋、上傳）因此**共用同一個
+         水桶**，任何匿名訪客送 60 次錯誤密碼即可讓全站登入癱瘓 10 分鐘,
+         且可持續續杯——即使沒有一行代碼寫錯，光是「該加的旗標沒加」就等於
+         限流全數失效。
+      2. 這裡（ratelimit.py）取的是 XFF 的**首**元素，`views_auth.py` 取的是
+         **末**元素——兩者當時因為問題 1 都吃不到真實 XFF，行為上看不出差異；
+         一旦只修好問題 1（加上 --trusted-proxy）卻沒發現這裡沒對齊，Caddy 送出
+         的會是 `<客戶端可偽造值>, <真實IP>`，這裡取首元素＝直接信了攻擊者
+         自己填的值，等於限流器形同虛設卻不會有任何錯誤訊息提示。
+    兩個問題疊在一起才是完整故事：光修 1 不修 2 會把「無限流」換成「可被繞過
+    的限流」，兩者對使用者的後果一樣，都必須同一次改完。改用 `remote_addr`
+    後兩個檔案自然收斂成同一個答案，不必再維護兩份、也不必記得哪個該取
+    第幾個元素。"""
     return request.remote_addr or "?"
 
 

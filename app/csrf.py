@@ -99,8 +99,11 @@ def _origin_ok() -> bool:
 
     ⚠ 只比對 **host**，刻意不比對 scheme。這不是偷懶，是本站部署形態的硬要求：
     Caddy 終止 TLS 後以純 http 反代到 127.0.0.1:8000，而本應用**沒有掛
-    ProxyFix**、不解讀 X-Forwarded-Proto（同一個原因，`views_auth._client_ip`
-    才要手工解析 X-Forwarded-For）。於是伺服器眼中 `request.host_url` 是
+    ProxyFix**、不解讀 X-Forwarded-Proto（260807 之前，同一個「不信任反代頭」的
+    立場也是 `views_auth._client_ip` 要手工解析 X-Forwarded-For 的理由；該檔案
+    現已改用 waitress `--trusted-proxy` 讓伺服器自己核實 REMOTE_ADDR，見
+    `ratelimit.client_ip()`——但那是**只信任 IP 這一個維度**，X-Forwarded-Proto
+    仍未信任，下面這段比對邏輯的理由不受影響）。於是伺服器眼中 `request.host_url` 是
     `http://kosa.asphodelus.me/`，瀏覽器送來的 Origin 卻是 `https://…`——
     連 scheme 一起比會讓**線上每一個 POST 都被判成跨站**，整站寫入功能當場全掛。
     比 host 不比 scheme 沒有削弱防護：CSRF 要防的是「**別的網站**發起的請求」，
