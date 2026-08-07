@@ -30,6 +30,15 @@ def t(key: str) -> str:
     return m.get(lang) or m.get(DEFAULT_LANG) or key
 
 
+def unit_book(n: int) -> str:
+    """書籍單位量詞。英文有單複數之分（1 book / 2 books），中/泰文無此問題。"""
+    lang = getattr(g, "lang", DEFAULT_LANG)
+    if lang == "en":
+        return "book" if n == 1 else "books"
+    m = STRINGS.get("unit_book", {})
+    return m.get(lang) or m.get(DEFAULT_LANG) or "unit_book"
+
+
 def status_label(status: str) -> str:
     m = STATUS.get(status)
     if not m:
@@ -67,6 +76,13 @@ STATUS = {
 
 
 STRINGS = {
+    # ---- 品牌 ----
+    # 260807 QA 掃描發現：SITE_SUBTITLE 原本在 config.py 寫死中文，382 個頁面實例
+    # 不論語言一律顯示中文副標題，是掃描裡影響面最大的一條。वाणी（梵語「言語」）
+    # 保留原文不譯（品牌元素，同 logo 待遇），只譯後半的內容描述。
+    "site_subtitle": {"zh": "वाणी · 梵典語料庫", "en": "वाणी · Sanskrit Corpus",
+                       "th": "वाणी · คลังข้อมูลสันสกฤต"},
+
     # ---- 導航 / chrome ----
     "nav_progress":     {"zh": "進度", "en": "Progress", "th": "ความคืบหน้า"},
     "nav_library":      {"zh": "文獻庫", "en": "Library", "th": "คลังเอกสาร"},
@@ -472,6 +488,11 @@ STRINGS = {
                       "en": "Your account can currently access public content only. If your teacher gave you an invite code, register a new account with it to unlock, or contact the administrator.",
                       "th": "บัญชีของคุณเข้าถึงได้เฉพาะเนื้อหาสาธารณะ หากอาจารย์ให้รหัสเชิญ ลงทะเบียนบัญชีใหม่ด้วยรหัสนั้นเพื่อปลดล็อก หรือติดต่อผู้ดูแล"},
     "forbidden_back": {"zh": "← 返回", "en": "← Back", "th": "← กลับ"},
+    "notfound_h": {"zh": "找不到這個頁面", "en": "Page not found", "th": "ไม่พบหน้านี้"},
+    "notfound_msg": {"zh": "這個網址不存在，或你目前沒有權限查看。",
+                     "en": "This page doesn't exist, or you don't currently have access to it.",
+                     "th": "หน้านี้ไม่มีอยู่ หรือคุณยังไม่มีสิทธิ์เข้าถึง"},
+    "notfound_back": {"zh": "← 回首頁", "en": "← Back to home", "th": "← กลับหน้าแรก"},
     "nav_prefs":        {"zh": "偏好設置", "en": "Preferences", "th": "ตั้งค่า"},
     "logout":           {"zh": "登出", "en": "Log out", "th": "ออกจากระบบ"},
 

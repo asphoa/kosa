@@ -7,7 +7,6 @@
 - [Official Sanskrit Static Reader Library](/static/reader/) — 271 annotated corpora, approx. 750,000 sentences; word-by-word grammatical analysis (segmentation/lemma/morphology/gloss), Devanagari | IAST | Thai script switching, instant lookup in 6 dictionaries, trilingual (Chinese/English/Thai), vocabulary notebook and in-site review.
 - [Sanskrit Morphological Drill](/static/reader/drill.html) — Active production drill for declension/conjugation: scheduled by case/conjugation using FSRS spaced repetition, diacritic-tolerant grading, pre-sandhi example sentences from the Bhagavadgītā pop up after answering; validated by a rule generator (1.16 million noun declensions + 205,000 verb conjugations). Clicking a word in the reader links directly to its drill. ([Introduction](/about/09))
 - [Semantic Search for Full Corpus](/search) — Search Sanskrit original texts by English or concepts, covering approx. 750,000 sentences; sentence-level + paragraph-level + word-surface three-way fusion.
-- [Semantic Search for Secondary References](/refs) — Paragraph-level semantic search across 10 grammatical/etymological works.
 - [Thai-Sanskrit Loanword List (Online Browse)](/loanwords) — 5,556 correspondences, available for browsing and proofreading.
 
 ## Offline Dictionaries (MDX, Downloadable)

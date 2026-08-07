@@ -32,11 +32,13 @@
 {% endmacro %}
 
 {% macro sub_block(label, rule_th, examples) %}
+  {% if label or rule_th or examples %}
   <div class="kale-sub">
     {% if label %}<p class="kale-sub-label">{{ label }}</p>{% endif %}
     {% if rule_th %}<p class="kale-sub-rule">{{ rule_th }}</p>{% endif %}
     {{ examples_table(examples) }}
   </div>
+  {% endif %}
 {% endmacro %}
 
 {% macro grammar_card(p) %}

@@ -56,7 +56,7 @@ MT-style solution: release them as **morphologically frozen building blocks** ah
 ## IV. Impact on Existing Design
 
 - Capsules L00–P03 have already had the building-block section added per this table (2026-06-12); P04–P06 blocks will be added in the next batch of capsule revisions.
-- The fit grading of [[眞人原句池-RSS-L1-6]] will be recalculated according to the building-block layer (pending); RSS authentic sentences such as "mama nāma ___", "saḥ kaḥ?", and "rāmaḥ kutra asti?" can enter lessons immediately.
+- The fit grading of the authentic-sentence pool (RSS L1-6) will be recalculated according to the building-block layer (pending); RSS authentic sentences such as "mama nāma ___", "saḥ kaḥ?", and "rāmaḥ kutra asti?" can enter lessons immediately.
 - Crystallization Lesson One gains one line: santi and -anti return home together.
 - Relationship to the red line: building-block cards explicitly note "formal home at PXX," so this does not constitute omission of a grammar point — the Perry lower-bound commitment is unaffected (use-first, analyze-later = reordering the sequence of encounter, the same principle as drip-feed and crystallization).
 
@@ -84,5 +84,5 @@ MT-style solution: release them as **morphologically frozen building blocks** ah
 
 - [x] Add building-block sections for P04–P06 (api/eva pure indeclinables, bhavān/bhavatī; 2026-06-12)
 - [x] Grade Thai cognate hooks for building blocks (Section V of this document; front-line hooks already woven into L00/P01/P05/P06)
-- [x] Recalculate authentic-sentence-pool fit according to building-block layer (see [[眞人原句池-RSS-L1-6]] end of document, "Post-building-block-layer recalculation")
-- [x] Incorporate building blocks into the "displayable list" in the L1 prompt specification (see [[260612-L1對話層prompt規格]])
+- [x] Recalculate authentic-sentence-pool fit according to building-block layer (see the authentic-sentence pool (RSS L1-6), end of document, "Post-building-block-layer recalculation")
+- [x] Incorporate building blocks into the "displayable list" in the L1 prompt specification (see the L1 dialogue-layer prompt specification)

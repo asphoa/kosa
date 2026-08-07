@@ -34,10 +34,12 @@ MAP = [
     ("音變規則攤銷表", "decoder", "research"),
     ("README", "overview", "research"),
 ]
-# 翻譯方法文檔（僅中文，en/th 回退中文）
+# 翻譯方法文檔（正文僅中文；標題三語都給，否則列表頁英/泰版會漏翻只剩中文）
 METHOD = [
-    ("260619-膠囊庫翻譯-泰英雙語-說明", "translation-notes", "method", "翻譯說明與校驗記錄"),
-    ("260619-膠囊庫翻譯-術語表與凍結規則", "glossary", "method", "術語表與凍結規則"),
+    ("260619-膠囊庫翻譯-泰英雙語-說明", "translation-notes", "method",
+     "翻譯說明與校驗記錄", "Translation Notes & Verification Log", "หมายเหตุการแปลและบันทึกการตรวจสอบ"),
+    ("260619-膠囊庫翻譯-術語表與凍結規則", "glossary", "method",
+     "術語表與凍結規則", "Glossary & Term-Freeze Rules", "อภิธานศัพท์และกฎการตรึงศัพท์"),
 ]
 
 GROUPS = {
@@ -68,11 +70,11 @@ for stem, slug, group in MAP:
     docs.append({"slug": slug, "group": group,
                  "title": {l: fm_title(texts[l]) for l in ("zh", "en", "th")}})
 
-for stem, slug, group, title_zh in METHOD:
+for stem, slug, group, title_zh, title_en, title_th in METHOD:
     zh = (OB / f"{stem}.md").read_text("utf-8")
     (OUT / f"{slug}.md").write_text(zh, "utf-8")
     docs.append({"slug": slug, "group": group,
-                 "title": {"zh": title_zh, "en": None, "th": None}})
+                 "title": {"zh": title_zh, "en": title_en, "th": title_th}})
 
 CATALOG.write_text(json.dumps({"groups": GROUPS, "docs": docs}, ensure_ascii=False, indent=2), "utf-8")
 print(f"生成 {len(docs)} 個 doc → {OUT}")

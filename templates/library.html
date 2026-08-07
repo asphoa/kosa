@@ -24,7 +24,7 @@
   {% if html_books %}
   <div class="cat-block">
     <h3>{{ t('cat_STUDY') }}</h3>
-    <p class="cnt">{{ html_books|length }} {{ t('unit_book') }}</p>
+    <p class="cnt">{{ html_books|length }} {{ unit_book(html_books|length) }}</p>
     <div class="book-grid">
       {% for b in html_books %}
       <a class="book-card{{ restricted_class(b.slug, 'html_book') }}" href="{{ url_for('main.study_book', slug=b.slug) }}">
@@ -44,7 +44,7 @@
   {% for cat, books in groups.items() %}
   <div class="cat-block">
     <h3>{{ t('cat_' + cat) }}</h3>
-    <p class="cnt">{{ books|length }} {{ t('unit_book') }}</p>
+    <p class="cnt">{{ books|length }} {{ unit_book(books|length) }}</p>
     <div class="book-grid">
       {% for b in books %}
       <a class="book-card{{ restricted_class(b.slug, 'book') }}" href="{{ url_for('main.reader', slug=b.slug) }}">

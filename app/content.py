@@ -243,8 +243,13 @@ def html_book_entry(slug: str) -> str:
 
 # ---- 詞典目錄 ----
 
-def list_dicts():
-    """掃描 DICT_ROOT，返回所有有 .mdx 文件的詞典元數據列表。"""
+def list_dicts(lang: str | None = None):
+    """掃描 DICT_ROOT，返回所有有 .mdx 文件的詞典元數據列表。
+
+    `lang`：詞典簡介 note 用哪個語言。dict_catalog.json 裏 note 現在存
+    {zh, en, th} 三語物件（少數舊條目仍是純字串，一併相容）；不給 lang
+    時預設 zh。缺譯一律回退中文，永不報錯——與 i18n.t() 的慣例一致。
+    """
     cat = _dict_catalog().get("dicts", {})
     root = config.DICT_ROOT
     if not root.exists():
@@ -265,13 +270,18 @@ def list_dicts():
         mdx_size = mdx.stat().st_size
         mdd_size = mdd.stat().st_size if mdd.exists() else 0
         src = config.DICT_SOURCE_ROOT / d.name / "source.txt"
+        raw_note = meta.get("note")
+        if isinstance(raw_note, dict):
+            note = raw_note.get(lang or "zh") or raw_note.get("zh")
+        else:
+            note = raw_note   # 相容尚未三語化的舊資料（純字串或 None）
         dicts.append({
             "slug":        d.name,
             "title":       meta.get("title") or d.name.replace("_", " "),
             "author":      meta.get("author") or "—",
             "year":        meta.get("year"),
             "group":       meta.get("group", "SA-EN"),
-            "note":        meta.get("note"),
+            "note":        note,
             "has_mdd":     mdd.exists(),
             "total_size":  mdx_size + mdd_size,
             "source_size": src.stat().st_size if src.exists() else 0,

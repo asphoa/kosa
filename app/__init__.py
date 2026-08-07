@@ -113,6 +113,13 @@ def create_app():
     def _forbidden(e):
         return render_template("403.html"), 403
 
+    @app.errorhandler(404)
+    def _not_found(e):
+        # admin_required/admin_only/restricted_content_only 對非授權用戶一律
+        # abort(404)（刻意不暴露路徑存在性，見 app/roles.py），沒有這個
+        # handler 就會退回 Werkzeug 的預設醜陋錯誤頁。
+        return render_template("404.html"), 404
+
     @app.after_request
     def _persist_lang(resp):
         # 用 ?lang=xx 顯式切換時，把選擇寫入 cookie（一年）
@@ -137,7 +144,7 @@ def create_app():
             "unread_feedback_count": unread_feedback_count,
             "current_user": g.get("user"),
             "SITE_TITLE": config.SITE_TITLE,
-            "SITE_SUBTITLE": config.SITE_SUBTITLE,
+            "SITE_SUBTITLE": i18n.t("site_subtitle"),
             "SITE_AUTHOR": config.SITE_AUTHOR,
             "SITE_YEAR": config.SITE_YEAR,
             "SITE_URL": config.SITE_URL,
@@ -147,6 +154,7 @@ def create_app():
             "lang": g.get("lang", i18n.DEFAULT_LANG),
             "html_lang": i18n.HTML_LANG.get(g.get("lang", i18n.DEFAULT_LANG), "zh-Hant"),
             "status_label": i18n.status_label,
+            "unit_book": i18n.unit_book,
             "lang_switch": i18n.lang_switch,
             "can_see": access.can_see,   # 板塊導航門控：{% if can_see('library') %}
             # 角色門控：{% if is_admin %}…{% endif %}。將來 /reports 的導航入口

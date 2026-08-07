@@ -16,14 +16,22 @@
    "author": "ราชบัณฑิตยสภา (Royal Society of Thailand)",
    "year": "2011",
    "group": "thai",
-   "note": "泰泰詞典最新全本，梵源(ส.)紅、巴利(ป.)藍標記。源 chameleonTK/thai-dictionary"
+   "note": {
+    "zh": "泰泰詞典最新全本，梵源(ส.)紅、巴利(ป.)藍標記。源 chameleonTK/thai-dictionary",
+    "en": "The latest complete Thai-Thai dictionary; Sanskrit-derived entries (ส.) marked in red, Pali-derived entries (ป.) in blue. Source: chameleonTK/thai-dictionary.",
+    "th": "พจนานุกรมไทย-ไทยฉบับล่าสุดครบชุด คำที่มีรากศัพท์สันสกฤต (ส.) ทำเครื่องหมายสีแดง และคำที่มีรากศัพท์บาลี (ป.) ทำเครื่องหมายสีน้ำเงิน ที่มา: chameleonTK/thai-dictionary"
+   }
   },
   "monier_williams_1899": {
    "title": "A Sanskrit-English Dictionary (1899 rev. ed.)",
    "author": "Monier-Williams, Monier",
    "year": "1899",
    "group": "SA-EN",
-   "note": "現代梵英辭書標準本"
+   "note": {
+    "zh": "現代梵英辭書標準本",
+    "en": "The standard modern Sanskrit-English dictionary.",
+    "th": "พจนานุกรมสันสกฤต-อังกฤษมาตรฐานฉบับสมัยใหม่"
+   }
   },
   "monier_williams_1872": {
    "title": "A Sanskrit-English Dictionary",
@@ -42,14 +50,22 @@
    "author": "Apte, Vaman Shivram",
    "year": "1957",
    "group": "SA-EN",
-   "note": "增補修訂版"
+   "note": {
+    "zh": "增補修訂版",
+    "en": "Expanded and revised edition.",
+    "th": "ฉบับปรับปรุงและขยายความ"
+   }
   },
   "apte_practical_1957_th": {
    "title": "พจนานุกรมสันสกฤต–ไทย ฉบับ Apte (1957)",
-   "author": "Apte, Vaman Shivram (泰譯)",
+   "author": "Apte, Vaman Shivram (Thai tr.)",
    "year": "2026",
    "group": "thai",
-   "note": "Apte 1957 全本泰譯：Gemini 初譯 + DeepSeek‖Sonnet 雙血統校對 + Opus 裁定"
+   "note": {
+    "zh": "Apte 1957 全本泰譯：Gemini 初譯 + DeepSeek‖Sonnet 雙血統校對 + Opus 裁定",
+    "en": "Full Thai translation of Apte 1957 — Gemini initial draft, dual-lineage proofreading by DeepSeek and Sonnet in parallel, final adjudication by Opus.",
+    "th": "ฉบับแปลไทยฉบับสมบูรณ์ของ Apte 1957 — แปลร่างแรกด้วย Gemini ตรวจทานสองสายคู่ขนานโดย DeepSeek และ Sonnet ตัดสินขั้นสุดท้ายโดย Opus"
+   }
   },
   "cappeller_english_1891": {
    "title": "A Sanskrit-English Dictionary",
@@ -98,49 +114,77 @@
    "author": "Lanman, Charles Rockwell",
    "year": "1884",
    "group": "SA-EN",
-   "note": "隨附教材詞匯表"
+   "note": {
+    "zh": "隨附教材詞匯表",
+    "en": "Vocabulary appended to the textbook.",
+    "th": "คำศัพท์ท้ายเล่มของตำราเรียน"
+   }
   },
   "edgerton_buddhist_hybrid_1953": {
    "title": "Buddhist Hybrid Sanskrit Grammar and Dictionary",
    "author": "Edgerton, Franklin",
    "year": "1953",
    "group": "SA-EN",
-   "note": "佛教混合梵語專科詞典"
+   "note": {
+    "zh": "佛教混合梵語專科詞典",
+    "en": "Specialist dictionary of Buddhist Hybrid Sanskrit.",
+    "th": "พจนานุกรมเฉพาะทางภาษาสันสกฤตแบบผสมทางพุทธศาสนา (Buddhist Hybrid Sanskrit)"
+   }
   },
   "boehtlingk_roth_grosses_1855": {
    "title": "Sanskrit-Wörterbuch (Petersburger Wörterbuch)",
    "author": "Böhtlingk, Otto; Roth, Rudolf",
    "year": "1855–1875",
    "group": "SA-DE",
-   "note": "大彼得堡梵德詞典"
+   "note": {
+    "zh": "大彼得堡梵德詞典",
+    "en": "The Great St. Petersburg Sanskrit-German Dictionary.",
+    "th": "พจนานุกรมสันสกฤต-เยอรมันฉบับใหญ่แห่งเซนต์ปีเตอร์สเบิร์ก"
+   }
   },
   "boehtlingk_roth_grosses_1855_en": {
    "title": "Sanskrit-Wörterbuch (Petersburger Wörterbuch) — English",
-   "author": "Böhtlingk, Otto; Roth, Rudolf (英譯)",
+   "author": "Böhtlingk, Otto; Roth, Rudolf (Eng. tr.)",
    "year": "2026",
    "group": "SA-EN",
-   "note": "大彼得堡梵德詞典全本英譯 · 純英文版：Gemini 初譯 + DeepSeek QA 掃描 + Sonnet/Opus 裁定；梵語引文與文獻出處原樣保留"
+   "note": {
+    "zh": "大彼得堡梵德詞典全本英譯 · 純英文版：Gemini 初譯 + DeepSeek QA 掃描 + Sonnet/Opus 裁定；梵語引文與文獻出處原樣保留",
+    "en": "Full English translation of the Great St. Petersburg Sanskrit-German Dictionary — English-only edition. Gemini initial draft, DeepSeek QA scan, final adjudication by Sonnet/Opus; Sanskrit citations and bibliographic references retained as in the original.",
+    "th": "ฉบับแปลอังกฤษฉบับสมบูรณ์ของพจนานุกรมสันสกฤต-เยอรมันฉบับใหญ่แห่งเซนต์ปีเตอร์สเบิร์ก — ฉบับภาษาอังกฤษล้วน แปลร่างแรกด้วย Gemini ตรวจสอบคุณภาพด้วย DeepSeek ตัดสินขั้นสุดท้ายโดย Sonnet/Opus ข้อความอ้างอิงภาษาสันสกฤตและแหล่งอ้างอิงคงไว้ตามต้นฉบับ"
+   }
   },
   "boehtlingk_roth_grosses_1855_bi": {
    "title": "Sanskrit-Wörterbuch (Petersburger Wörterbuch) — Deutsch/English",
-   "author": "Böhtlingk, Otto; Roth, Rudolf (英譯)",
+   "author": "Böhtlingk, Otto; Roth, Rudolf (Eng. tr.)",
    "year": "2026",
    "group": "SA-multi",
-   "note": "大彼得堡梵德詞典全本英譯 · 德英對照版：德語原文與英譯並排，便於覆核譯文"
+   "note": {
+    "zh": "大彼得堡梵德詞典全本英譯 · 德英對照版：德語原文與英譯並排，便於覆核譯文",
+    "en": "Full English translation of the Great St. Petersburg Sanskrit-German Dictionary — bilingual German/English edition, with the original German text set side by side with the English translation for cross-checking.",
+    "th": "ฉบับแปลอังกฤษฉบับสมบูรณ์ของพจนานุกรมสันสกฤต-เยอรมันฉบับใหญ่แห่งเซนต์ปีเตอร์สเบิร์ก — ฉบับสองภาษาเยอรมัน-อังกฤษ วางต้นฉบับภาษาเยอรมันคู่กับคำแปลภาษาอังกฤษเพื่อสะดวกในการตรวจสอบ"
+   }
   },
   "boehtlingk_kuerzere_fassung_1879": {
    "title": "Sanskrit-Wörterbuch in kürzerer Fassung",
    "author": "Böhtlingk, Otto",
    "year": "1879–1889",
    "group": "SA-DE",
-   "note": "大詞典節縮本"
+   "note": {
+    "zh": "大詞典節縮本",
+    "en": "Abridged edition of the great dictionary.",
+    "th": "ฉบับย่อของพจนานุกรมฉบับใหญ่"
+   }
   },
   "boehtlingk_kvn_nachtraege_2022": {
    "title": "Nachträge zum Sanskrit-Wörterbuch (KVN)",
    "author": "Böhtlingk (KVN 整理)",
    "year": "2022",
    "group": "SA-DE",
-   "note": "補遺現代整理本"
+   "note": {
+    "zh": "補遺現代整理本",
+    "en": "Modern critical edition of the supplementary addenda.",
+    "th": "ฉบับชำระสมัยใหม่ของภาคผนวกเพิ่มเติม"
+   }
   },
   "cappeller_woerterbuch_1887": {
    "title": "Sanskrit-Wörterbuch",
@@ -153,7 +197,11 @@
    "author": "Grassmann, Hermann",
    "year": "1873",
    "group": "SA-DE",
-   "note": "梨俱吠陀專科詞典"
+   "note": {
+    "zh": "梨俱吠陀專科詞典",
+    "en": "Specialist dictionary of the Ṛgveda.",
+    "th": "พจนานุกรมเฉพาะทางฤคเวท"
+   }
   },
   "schmidt_nachtraege_1928": {
    "title": "Nachträge zum Sanskrit-Wörterbuch in kürzerer Fassung",
@@ -196,48 +244,76 @@
    "author": "Huet, Gérard",
    "year": "2022",
    "group": "heritage",
-   "note": "法英泰三語對齊版"
+   "note": {
+    "zh": "法英泰三語對齊版",
+    "en": "Trilingual (French/English/Thai) aligned edition.",
+    "th": "ฉบับเทียบสามภาษา (ฝรั่งเศส/อังกฤษ/ไทย)"
+   }
   },
   "huet_heritage_aligned_en": {
    "title": "Héritage du Sanskrit (EN aligned)",
    "author": "Huet, Gérard",
    "year": "2022",
    "group": "heritage",
-   "note": "英語對齊版"
+   "note": {
+    "zh": "英語對齊版",
+    "en": "English-aligned edition.",
+    "th": "ฉบับเทียบภาษาอังกฤษ"
+   }
   },
   "huet_heritage_aligned_th": {
    "title": "Héritage du Sanskrit (TH aligned)",
    "author": "Huet, Gérard",
    "year": "2022",
    "group": "heritage",
-   "note": "泰語對齊版"
+   "note": {
+    "zh": "泰語對齊版",
+    "en": "Thai-aligned edition.",
+    "th": "ฉบับเทียบภาษาไทย"
+   }
   },
   "huet_heritage_native": {
    "title": "Héritage du Sanskrit (native French)",
    "author": "Huet, Gérard",
    "year": "2022",
    "group": "heritage",
-   "note": "原始法語版"
+   "note": {
+    "zh": "原始法語版",
+    "en": "Original French edition.",
+    "th": "ฉบับภาษาฝรั่งเศสดั้งเดิม"
+   }
   },
   "bopp_glossarium_1847": {
    "title": "Glossarium Sanscritum",
    "author": "Bopp, Franz",
    "year": "1847",
    "group": "SA-multi",
-   "note": "梵語→拉丁語詞匯表"
+   "note": {
+    "zh": "梵語→拉丁語詞匯表",
+    "en": "Sanskrit-to-Latin glossary.",
+    "th": "อภิธานศัพท์สันสกฤต-ละติน"
+   }
   },
   "fris_sanskrit_czech_russian": {
    "title": "Sanskrit-Czech-Russian Dictionary",
    "author": "Friš, Oldřich",
    "group": "SA-multi",
-   "note": "梵→捷克→俄語"
+   "note": {
+    "zh": "梵→捷克→俄語",
+    "en": "Sanskrit to Czech to Russian.",
+    "th": "สันสกฤต-เช็ก-รัสเซีย"
+   }
   },
   "abhidhanacintamani": {
    "title": "Abhidhānacintāmaṇi",
    "author": "Hemacandra",
    "year": "12th c.",
    "group": "kosha",
-   "note": "海馬旃陀羅梵語同義詞典"
+   "note": {
+    "zh": "海馬旃陀羅梵語同義詞典",
+    "en": "Hemacandra's Sanskrit thesaurus of synonyms.",
+    "th": "พจนานุกรมคำพ้องความหมายภาษาสันสกฤตของเหมจันทระ"
+   }
   },
   "abhidhanacintamani_parisistha": {
    "title": "Abhidhānacintāmaṇi Pariśiṣṭha",
@@ -262,14 +338,22 @@
    "author": "Rādhākāntadeva",
    "year": "1886",
    "group": "kosha",
-   "note": "梵語大百科辭典"
+   "note": {
+    "zh": "梵語大百科辭典",
+    "en": "Comprehensive Sanskrit encyclopedic dictionary.",
+    "th": "พจนานุกรมสารานุกรมภาษาสันสกฤตฉบับใหญ่"
+   }
   },
   "vacaspatya_1873": {
    "title": "Vācaspatyam",
    "author": "Tārānātha Tarkavācaspati",
    "year": "1873",
    "group": "kosha",
-   "note": "梵語百科辭典"
+   "note": {
+    "zh": "梵語百科辭典",
+    "en": "Sanskrit encyclopedic dictionary.",
+    "th": "พจนานุกรมสารานุกรมภาษาสันสกฤต"
+   }
   },
   "vidyasagara_shabda_sagara_1900": {
    "title": "Śabdasāgara",
@@ -282,7 +366,11 @@
    "author": "Aufrecht, Theodor",
    "year": "1891",
    "group": "index",
-   "note": "梵語手稿目錄之目錄"
+   "note": {
+    "zh": "梵語手稿目錄之目錄",
+    "en": "A catalogue of catalogues of Sanskrit manuscripts.",
+    "th": "บัญชีรายชื่อของบัญชีต้นฉบับตัวเขียนภาษาสันสกฤต"
+   }
   },
   "dikshitar_purana_index_1951": {
    "title": "Purāṇa Index",
@@ -313,28 +401,44 @@
    "author": "Meulenbeld, G. J.",
    "year": "1974",
    "group": "index",
-   "note": "植物梵名與植物學名對照"
+   "note": {
+    "zh": "植物梵名與植物學名對照",
+    "en": "Correspondence table of Sanskrit plant names and botanical (Latin) names.",
+    "th": "ตารางเทียบชื่อพืชภาษาสันสกฤตกับชื่อวิทยาศาสตร์ทางพฤกษศาสตร์"
+   }
   },
   "ramasubba_sastri_krdantarupamala_1965": {
    "title": "Kṛdantarūpamālā",
    "author": "Rāmasubba Śāstri",
    "year": "1965",
    "group": "index",
-   "note": "kṛt 詞尾形態表"
+   "note": {
+    "zh": "kṛt 詞尾形態表",
+    "en": "Table of kṛt-suffix (verbal-derivative) forms.",
+    "th": "ตารางรูปคำปัจจัย kṛt (ปัจจัยสร้างคำจากรากศัพท์)"
+   }
   },
   "sharma_gupta_inscriptions_names_1978": {
    "title": "Inscriptions Names",
    "author": "Sharma; Gupta",
    "year": "1978",
    "group": "index",
-   "note": "碑銘專名索引"
+   "note": {
+    "zh": "碑銘專名索引",
+    "en": "Index of proper names in inscriptions.",
+    "th": "ดัชนีชื่อเฉพาะในจารึก"
+   }
   },
   "sircar_indian_epigraphical_glossary_1966": {
    "title": "Indian Epigraphical Glossary",
    "author": "Sircar, D. C.",
    "year": "1966",
    "group": "index",
-   "note": "印度碑銘術語詞匯"
+   "note": {
+    "zh": "印度碑銘術語詞匯",
+    "en": "Glossary of Indian epigraphical terminology.",
+    "th": "อภิธานศัพท์คำศัพท์ทางจารึกวิทยาของอินเดีย"
+   }
   },
   "soerensen_mahabharata_names_1904": {
    "title": "An Index to the Names in the Mahābhārata",
@@ -344,10 +448,14 @@
   },
   "monier_williams_1899_th": {
    "title": "พจนานุกรมสันสกฤต–ไทย (Monier-Williams 1899)",
-   "author": "Monier-Williams, Monier (泰譯)",
+   "author": "Monier-Williams, Monier (Thai tr.)",
    "year": "2026",
    "group": "thai",
-   "note": "MW 1899 全本泰譯：Gemini 初譯 + DeepSeek‖Sonnet 雙血統校對 + Opus 裁定"
+   "note": {
+    "zh": "MW 1899 全本泰譯：Gemini 初譯 + DeepSeek‖Sonnet 雙血統校對 + Opus 裁定",
+    "en": "Full Thai translation of Monier-Williams 1899 — Gemini initial draft, dual-lineage proofreading by DeepSeek and Sonnet in parallel, final adjudication by Opus.",
+    "th": "ฉบับแปลไทยฉบับสมบูรณ์ของ Monier-Williams 1899 — แปลร่างแรกด้วย Gemini ตรวจทานสองสายคู่ขนานโดย DeepSeek และ Sonnet ตัดสินขั้นสุดท้ายโดย Opus"
+   }
   }
  }
 }

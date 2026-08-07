@@ -123,7 +123,13 @@ def review():
 
 
 @bp.route("/loanwords/review/save", methods=["POST"])
-@login_required
+@admin_required
+# 260807 補：瀏覽頁（review()）維持 login_required 是有意的——上面模組註解已說明未來
+# worker 專案會需要看到這頁，敏感的 gloss_th 欄位也已經逐欄用 _may_see_th() 擋住。
+# 但「寫入」是另一回事：QA 測試時發現任何登錄帳號都能提交校對決定，實際把一筆空白
+# 借詞寫成「已核・edited」——這不是版權洩漏，是任何人都能污染校對紀錄。worker 角色
+# 目前（KOSA_PROJECTS 空）尚未接上寫入權限判斷，先收緊到 admin，之後真的要讓 worker
+# 也能寫，再比照 can_view_item() 的模式做逐項判斷，不要退回 login_required。
 def review_save():
     data = request.get_json(silent=True) or {}
     thai = (data.get("thai") or "").strip()

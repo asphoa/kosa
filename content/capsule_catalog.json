@@ -193,8 +193,8 @@
       "group": "method",
       "title": {
         "zh": "翻譯說明與校驗記錄",
-        "en": null,
-        "th": null
+        "en": "Translation Notes & Verification Log",
+        "th": "หมายเหตุการแปลและบันทึกการตรวจสอบ"
       }
     },
     {
@@ -202,8 +202,8 @@
       "group": "method",
       "title": {
         "zh": "術語表與凍結規則",
-        "en": null,
-        "th": null
+        "en": "Glossary & Term-Freeze Rules",
+        "th": "อภิธานศัพท์และกฎการตรึงศัพท์"
       }
     }
   ]

@@ -303,6 +303,19 @@
 (function(){
 "use strict";
 
+// 260807 QA 發現：這個靜態落地頁的「Learn Sanskrit」連結寫死指向 /learn/（中文版），
+// 不管訪客語言偏好。/learn 子站是路徑分流（/learn/en/、/learn/th/），不是 ?lang= 查詢
+// 參數，這裡讀站方 Flask 頁面設過的 lang cookie（首次訪客沒有這個 cookie，退回中文，
+// 跟站台預設語言一致，不算錯）。
+(function(){
+  var m = document.cookie.match(/(?:^|; )lang=([^;]+)/);
+  var lang = m && decodeURIComponent(m[1]);
+  if (lang === "en" || lang === "th") {
+    var a = document.getElementById("enter-alt");
+    if (a) a.href = "https://kosa.asphodelus.me/learn/" + lang + "/";
+  }
+})();
+
 var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var canvas = document.getElementById("field");
 var gl = reduced ? null : canvas.getContext("webgl2", {alpha:true, antialias:false, powerPreference:"low-power"});

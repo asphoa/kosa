@@ -15,7 +15,7 @@ translated_from: 膠囊庫/眞人原句池-RSS-L1-6.md
 > (source: archive.org sanskrit_teaching, lesson_N.mp4; see audio-cleaning pipeline survey for alignment recipe).
 > Envelope grading is based on the P01–P03 vocabulary and forms of this course; sentences marked "near-envelope" specify the single point of excess and have the highest value for lesson attachment.
 >
-> ✅ **Design signal adopted (user decision 2026-06-12)**: High-frequency building blocks such as saḥ/sā/tat/asti are introduced early into L00–P03 (use-first, analyze-later; formal grammatical home retained in original lesson sequence) — selection criteria and amortization schedule: see [[積木層研究-高頻即用塊]].
+> ✅ **Design signal adopted (user decision 2026-06-12)**: High-frequency building blocks such as saḥ/sā/tat/asti are introduced early into L00–P03 (use-first, analyze-later; formal grammatical home retained in original lesson sequence) — selection criteria and amortization schedule: see the building-block layer research (high-frequency ready-to-use blocks).
 > The fit-grading of this pool will be recalculated according to the building-block layer (pending); sentences such as "mama nāma," "saḥ kaḥ?," "rāmaḥ kutra asti?" may enter lessons immediately.
 
 ## One-Line Summary per Lesson
@@ -207,7 +207,7 @@ any "near-envelope" or "beyond-envelope" sentence whose single excess point is o
 - `bhavān kadā gacchati?` (kadā), `kaḥ samayaḥ?` (samaya), `bhavān uttiṣṭhati` (uttiṣṭhati),
  `bhavān pibati` (pibati, P02 range), `bhavān buddhimān bālakaḥ asti` (buddhimān), `tat kṛṣṇa phalakam` (phalakam).
 
-**Net effect**: P01-level actually lesson-attachable sentences rise from 25 to ~31 (+6 graduated); proportion of near-envelope sentences that are "one step away" increases significantly — most lack only one concrete noun that can serve as "sight-recognition," which is the quantified realization of the utilization-rate dividend described in clause five of [[積木層研究-高頻即用塊]].
+**Net effect**: P01-level actually lesson-attachable sentences rise from 25 to ~31 (+6 graduated); proportion of near-envelope sentences that are "one step away" increases significantly — most lack only one concrete noun that can serve as "sight-recognition," which is the quantified realization of the utilization-rate dividend described in clause five of the building-block layer research (high-frequency ready-to-use blocks).
 (Audio segmentation queue should prioritize graduated sentences.)
 
 ## To-Do
@@ -215,4 +215,4 @@ any "near-envelope" or "beyond-envelope" sentence whose single excess point is o
 - [ ] Audio alignment and segmentation (whisper forced alignment → sentence-level mp3; prioritize graduated sentences)
 - [ ] Second batch extraction L7–25
 - [ ] Attach sentences into the "listening" section of capsules P01–P06, one by one (prioritize graduated and near-envelope sentences)
-- [x] saḥ/asti early-introduction proposal: adopted (see "Fit Recalculation after Building-Block Layer" above and [[積木層研究-高頻即用塊]])
+- [x] saḥ/asti early-introduction proposal: adopted (see "Fit Recalculation after Building-Block Layer" above and the building-block layer research (high-frequency ready-to-use blocks))

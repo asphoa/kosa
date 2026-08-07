@@ -377,7 +377,7 @@ def study_book_file(slug, fname):
 @bp.route("/dictionaries")
 @login_required
 def dictionaries():
-    dicts = content.list_dicts()
+    dicts = content.list_dicts(g.lang)
     groups = {}
     for d in dicts:
         groups.setdefault(d["group"], []).append(d)

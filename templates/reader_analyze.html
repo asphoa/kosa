@@ -104,7 +104,11 @@
     var order = Object.keys(DGROUPS).filter(function (g) { return byG[g]; })
       .concat(Object.keys(byG).filter(function (g) { return !DGROUPS[g]; }));
     order.forEach(function (g) {
-      var gl = document.createElement('div'); gl.className = 'rd-dgrp'; gl.textContent = DGROUPS[g] || g; panel.appendChild(gl);
+      // 260807 QA 發現：DGROUPS[g] 是 /api/dicts 送的 {zh,en,th} 整包，直接塞進
+      // textContent 會被隱式轉字串成「[object Object]」——要按介面語言先挑出字串。
+      var gv = DGROUPS[g];
+      var glabel = (gv && typeof gv === 'object') ? (gv[PAGELANG] || gv.zh || g) : (gv || g);
+      var gl = document.createElement('div'); gl.className = 'rd-dgrp'; gl.textContent = glabel; panel.appendChild(gl);
       var row = document.createElement('div'); row.className = 'rd-drow';
       byG[g].forEach(function (d) { row.appendChild(dchip(d.id, d.title, dictSel.indexOf(d.id) >= 0, false)); });
       panel.appendChild(row);

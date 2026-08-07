@@ -60,7 +60,7 @@
     {% for cat, books in groups.items() %}
     <div class="cat-block">
       <h3>{{ t('cat_' + cat) }}</h3>
-      <p class="cnt">{{ books|length }} {{ t('unit_book') }}</p>
+      <p class="cnt">{{ books|length }} {{ unit_book(books|length) }}</p>
       <div class="book-grid">
         {% for b in books %}
         <a class="book-card" href="{{ url_for('main.reader', slug=b.slug) }}">

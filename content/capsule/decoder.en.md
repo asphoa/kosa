@@ -11,7 +11,7 @@ translated_from: 膠囊庫/音變規則攤銷表.md
 # Sound-Change Rule Amortization Schedule (Rules Travel with Words)
 
 > Cognate Constitution v2 (2026-06-12): each capsule teaches 1–2 Decoder rules through the words claimed in that lesson —
-> "the phonological rules are conveyed to students one step at a time, in a relatively straightforward way." Rule numbering see [[260611-DecoderCard-v1-內容稿]].
+> "the phonological rules are conveyed to students one step at a time, in a relatively straightforward way." Rule numbering see the Decoder Card v1 content draft.
 > Principle: **rules are always elicited from words, never taught in isolation**; Crystallization Lessons provide focused review of already-amortized rules.
 
 | Capsule | Rule | Carrier Word (คำนำกฎ) | Status |

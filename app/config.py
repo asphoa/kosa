@@ -153,7 +153,8 @@ CONTENT_GATING = bool(os.environ.get("KOSA_CONTENT_GATING"))
 
 # 站點標識
 SITE_TITLE = os.environ.get("KOSA_SITE_TITLE", "Kosa")
-SITE_SUBTITLE = "वाणी · 梵典語料庫"
+# 副標題三語文案改放 app/i18n.py 的 site_subtitle key（260807 QA 發現這裡寫死中文，
+# 全站不論語言都顯示中文副標題），此處不再保留常數，避免又被誰接回來繞過 i18n。
 
 # 署名 / 版權 / 許可（頁腳、致謝頁、作者元數據共用）
 SITE_AUTHOR = os.environ.get("KOSA_AUTHOR", "Khan")
