@@ -43,10 +43,11 @@
             {% if can_see('dictionaries') %}<a href="{{ url_for('main.dictionaries') }}" class="{{ 'active' if request.endpoint in ['main.dictionaries','main.dict_download'] }}">{{ t('nav_dictionaries') }}</a>{% endif %}
             {% if can_see('reader') %}<a href="{{ url_for('main.reader_tool') }}" class="{{ 'active' if request.endpoint=='main.reader_tool' }}">{{ t('nav_reader') }}</a>{% endif %}
             {% if can_see('search') %}<a href="{{ url_for('search.page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('search.') }}">{{ t('nav_search') }}</a>{% endif %}
-            {# 260803 晚：refs 版位留在這裏（Search 之後），但**不**開放給一般登入用戶——
-               can_see('refs') 已由 access.RESTRICTED_SECTIONS 接管，只對 admin 與被逐一
-               授予內容權限的帳號渲染。這個 if 是必須的：路由本身已 404，若這裏照舊渲染，
-               student 就會看到一條指向 404 的連結，等於洩露該功能存在。見 views_refs.py 頂部。 #}
+            {# 260807 晚：refs 已對一般登入用戶開放（10 部書裏 4 本公有領域可查，
+               6 本在版權的仍在檢索結果裏被過濾掉，見 views_refs.py 頂部）。
+               can_see('refs') 不再由 access.RESTRICTED_SECTIONS 攔——那個集合
+               260807 起已不含 'refs'，走一般 CONTENT_GATING 判斷，與 search 同級。
+               這個 if 仍保留是跟其餘導航項統一寫法，不是版權門控殘留。 #}
             {% if can_see('refs') %}<a href="{{ url_for('refs.page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('refs.') }}">{{ t('nav_refs') }}</a>{% endif %}
             {% if can_see('vidyut') %}<a href="{{ url_for('vidyut.page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('vidyut.') }}">{{ t('nav_vidyut') }}</a>{% endif %}
             {% if can_see('loanwords') %}<a href="{{ url_for('loanwords.browse') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('loanwords.') }}">{{ t('nav_loanwords') }}</a>{% endif %}

@@ -460,22 +460,24 @@ def admin_only(view):
 
 
 def restricted_content_only(view):
-    """整個板塊本身即在版權**內容**的路由（目前：/refs 三條）。判斷＝has_restricted_access()。
+    """整個板塊本身即在版權**內容**的路由（目前：0 條，260807 晚 /refs 改走書級判斷後
+    閒置，機制保留給未來真正整塊在版權、無 slug 可逐項判斷的新板塊）。
+    判斷＝has_restricted_access()。
 
     與 `admin_only` 只差一處，而那一處正是本裝飾器存在的理由：`admin_only` 寫死
     `is_admin()`，會把後台按下「給完整」的老師一併擋在門外——而那個旗標的全部
-    意義就是「這個人可以看在版權內容」。/refs 檢索命中的正是 Mayrhofer EWAia、
-    Salomon、Renou 這批在版權參考書的正文片段（逐本依據見 inventory.REFS_BOOKS），
-    屬於內容，故走內容判斷；掛 admin_only 會讓「授權老師」這件事對 /refs 失效。
+    意義就是「這個人可以看在版權內容」。掛 admin_only 會讓「授權老師」這件事
+    對這類板塊失效。
 
     反向也要守住：**不要**把這個裝飾器掛到 /admin 或 /reports/content 上。
     「內容判斷用 has_restricted_access、站務判斷用 is_admin」是這整套設計唯一的
     分界線（見 `_admin_gate` 的警告），掛錯裝飾器等於把分界線抹掉。
 
-    為什麼 /refs 是**板塊級**而非逐項（沒走 can_view_item）：檢索一次跨十本書返回
-    片段，請求裏沒有、也不可能有一個 slug 供逐項判斷；且十本中六本在版權，
-    另四本雖已 PD 也隨板塊一併鎖定。因此 worker 的專案分權在這裏無從施力——
-    worker 與 student 一樣 404，這是機制使然，不是漏掛。
+    ⚠ /refs 的歷史沿革：2026-08-03 晚起曾掛本裝飾器整塊鎖死十本參考書，理由是
+    「檢索一次跨十本書返回片段，沒有單一 slug 可逐項判斷」。260807 重新核對
+    inventory.REFS_BOOKS 發現十本裏其實四本本身已公有領域，前提不成立，改在
+    views_refs.py 內部逐本過濾（`_visible_books()`），三條路由現改掛
+    `auth.login_required`。見 views_refs.py 頂部與 80_reports/260807c/d。
 
     匿名一律 404（不跳登錄頁），與 `admin_only` 同一理由：連存在性都不泄露。
     這裏顯式判 `user is None`，不依賴 `has_restricted_access(None)` 的回退——

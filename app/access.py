@@ -88,26 +88,27 @@ SECTION_KEYS = [k for k, _ in SECTIONS]
 DEFAULT_VISIBILITY = "members"
 
 # ------------------------------------------------------------
-#  板塊級版權硬鎖（2026-08-03 晚）
+#  板塊級版權硬鎖（2026-08-03 晚起；260807 晚 refs 移出，改走書級判斷）
 # ------------------------------------------------------------
 # 這裏列的板塊**整個**都是在版權內容，且沒有 slug 可供逐項判斷，故只能整塊鎖。
 # 與 ② 層那個可配置的 public/members 分級**不是**一回事：它恒生效、不看
 # CONTENT_GATING、不受 /admin/visibility 影響，語義等同 ① 層的版權硬鎖。
 #
-#   refs：/refs 參考書語義檢索。10 部書中 6 部 all-rights-reserved
-#         （Mayrhofer EWAia I/II、Salomon、Renou…，見 inventory.REFS_BOOKS），
-#         檢索直接返回正文片段且無長度上限。
+# 🔴 260807 晚：refs 已移出這個集合。260709a 審計的前提原是「10 部參考書
+# 整塊都是版權內容」，但重新核對 inventory.REFS_BOOKS 發現其實只有 6 本
+# 真的 all-rights-reserved（Mayrhofer EWAia I/II、Salomon、Renou、
+# Wackernagel AiG II,2、Kale 校訂本），另外 4 本（Lanman 1884、Wackernagel
+# AiG I/II,1/III）本身已公有領域，此前只是隨板塊一併連坐鎖住——前提不成立，
+# 板塊級硬鎖不再適用。改為**書級**判斷（跟詞典/整書同一套模式）：一般登入
+# 用戶可查那 4 本 PD 書，另 6 本仍只對 has_restricted_access() 的帳號開放，
+# 判斷邏輯搬進 views_refs.py 本身逐本過濾檢索結果，不再靠這裏的板塊級
+# before_request 兜底。片段長度上限仍未實現，是那 6 本繼續留鎖的直接理由，
+# 見 80_reports/260807c、260807d 兩份報告。
 #
-# 這個集合**同時**餵給兩處，這是它存在的全部理由——讓「路由攔不攔」與
-# 「導航顯不顯」不可能各說各話：
-#   ① can_see()：導航入口對無權者直接不渲染。少了這一步，student 會看到一條
-#      指向 404 的連結，等於換個方式告訴他這個功能存在——正是 404-not-403
-#      那條原則要避免的事。
-#   ② enforce_restricted_item()：before_request 兜底，蓋住整個藍圖。路由上的
-#      `roles.restricted_content_only` 才是主守衛，這裏是防「將來往 refs 藍圖
-#      加了新路由卻忘了掛裝飾器」。兩者判斷同一個 has_restricted_access()，
-#      判準不可能分叉，只可能覆蓋面不同——而多一層只會更嚴。
-RESTRICTED_SECTIONS = frozenset({"refs"})
+# 這個集合目前為空，機制保留：將來若真的出現「整塊都是版權內容、無法逐項
+# 判斷」的新板塊，同樣加進來即可，餵給下面同一組 can_see()／
+# enforce_restricted_item()。
+RESTRICTED_SECTIONS = frozenset()
 
 # endpoint（精確名）→ 板塊
 _ENDPOINT_SECTION = {
@@ -285,9 +286,8 @@ def enforce_restricted_item():
     """
     user = g.get("user")
 
-    # 板塊級硬鎖（/refs）：主守衛是路由上的 roles.restricted_content_only，
-    # 這裏是兜底，蓋住整個藍圖——將來往 refs 加新路由忘了掛裝飾器也不會裸奔。
-    # 判斷與裝飾器同一個 has_restricted_access()，不是第二套身份系統。
+    # 板塊級硬鎖兜底（260807 起 RESTRICTED_SECTIONS 通常為空——refs 已改走
+    # 書級判斷，見上方定義處說明）。機制保留給未來真正整塊在版權的板塊。
     if section_for(request.endpoint, request.path) in RESTRICTED_SECTIONS:
         if user is None or not roles.has_restricted_access(user):
             abort(404)
