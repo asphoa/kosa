@@ -43,8 +43,28 @@
     「忘掛一個就裸奔」的形狀；這層改用白名單反著來：除非明確列出，否則一律要求登錄，
     以後新增路由不會被漏掉。
 """
+import posixpath
+
 from flask import g, request, abort, redirect, url_for
 from . import db, config, roles
+
+
+def _normalized_path() -> str:
+    """`request.path` 正規化後的版本——只給下面的路徑前綴比對用，不影響 Flask
+    路由派發本身（那個看的是原始 request.path，不受這個函式影響）。
+
+    ⚠ 2026-08-07：這是本檔案 260807 安全審查抓到的漏洞的根因修復。
+    enforce_login_wall()/enforce_restricted_item() 原本直接對**未正規化**的
+    request.path 做前綴比對，而 Flask 的 static 檔案處理器在解析實際檔案時
+    會先正規化路徑再找檔案——兩邊看到的不是同一個目標。
+    `/static/css/../preview/x.html` 對前綴比對是「白名單前綴 /static/css/」
+    （於是登入牆放行、版權硬鎖的 `_PREVIEW_PREFIX` 判斷也對不上而漏判），
+    對檔案伺服器卻真的解析成 /static/preview/x.html——版權詞典正文片段對
+    匿名訪客可讀，正式站上已確認可利用（260807 Fable 安全審查 S1，已回報）。
+    `..`／`.` 在這裡先摺平，讓兩邊看到的是同一個字串，此後兩層守衛才有意義。
+    百分號編碼（`%2e%2e`）不需要另外處理：WSGI 伺服器交給 Flask 之前就已經
+    解碼過 PATH_INFO，`request.path` 拿到的本來就是解碼後的明文。"""
+    return posixpath.normpath(request.path or "/")
 
 # 板塊目錄：(key, i18n_label)。順序＝管理頁與導航顯示順序。
 SECTIONS = [
@@ -279,7 +299,7 @@ def enforce_restricted_item():
         if not roles.can_view_item(slug, kind, user):
             abort(404)
 
-    path = request.path or ""
+    path = _normalized_path()
     if path.startswith(_PREVIEW_PREFIX) and path.endswith(".html"):
         slug = path[len(_PREVIEW_PREFIX):-len(".html")]
         if not roles.can_view_item(slug, "dict", user):
@@ -314,7 +334,7 @@ def enforce_login_wall():
         return None
     if request.endpoint in _LOGIN_WALL_ENDPOINTS:
         return None
-    path = request.path or ""
+    path = _normalized_path()
     if path.startswith(_LOGIN_WALL_PATH_PREFIXES):
         return None
     return redirect(url_for("auth.login", next=request.path))
