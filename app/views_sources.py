@@ -16,6 +16,7 @@ from flask import Blueprint, request, jsonify, g, send_file
 from .auth import login_required
 from . import db
 from . import user_sources as us
+from .ratelimit import rate_ok
 
 bp = Blueprint("sources", __name__)
 
@@ -65,6 +66,13 @@ def api_list_sources():
 @bp.route("/api/sources", methods=["POST"])
 @login_required
 def api_upload_source():
+    # 260807：抽取子行程隔離上線後，同時抽取數被壓到 1（見 user_sources 的記憶體
+    # 算式）——這解決了「4 個併發炸彈同時爆」的問題，但換來一個較輕的新面：
+    # 一個帳號用迴圈狂傳（每次都被拒收，不佔配額，因為失敗不落庫），排隊佇列
+    # 會被佔滿，讓其他人的正常上傳持續拿 503。這裡按帳號限流擋掉這條路徑；
+    # 一小時 20 次對正常「整理文庫」的使用節奏很寬裕，不影響真實使用。
+    if not rate_ok(f"upload_source:{g.user['id']}", 20, 3600):
+        return jsonify({"error": "上傳過於頻繁，請稍候再試。"}), 429
     f = request.files.get("file")
     if not f or not f.filename:
         return jsonify({"error": "沒有收到檔案"}), 400
@@ -123,10 +131,19 @@ def api_upload_source():
 
     if not result["ok"]:
         conn.close()
+        # 260807：抽取改在受限子行程裏跑（見 user_sources 頂部「受限子行程」一節），
+        # 多了一種新的失敗形態——「抽取通道正忙、根本還沒開始處理」。這一種是
+        # 暫時性的、重試會成功，語意上是 503 而不是 422（422 = 這個檔案本身不行，
+        # 重試沒有意義）。其餘失敗（記憶體封頂、逾時、被系統終止、格式不對）
+        # 一律 422，且訊息已經在 user_sources 那邊統一翻成人話，這裏不再加工。
+        if result.get("busy"):
+            resp = jsonify({"error": result["error"]})
+            resp.headers["Retry-After"] = "10"
+            return resp, 503
         return jsonify({"error": result["error"]}), 422
 
     full_text = result["full_text"]
-    chunks = us.build_chunks(full_text, result.get("pages"))
+    chunks = us.build_chunks(full_text, result.get("page_lens"))
     bytes_extracted = len(full_text.encode("utf-8"))
 
     # 抽取完成後用真實口徑（原件＋抽取物）再核一次配額——這才是 260806b §3.4

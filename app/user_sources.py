@@ -45,232 +45,281 @@ def read_extracted_slice(user_id: int, source_id: int, s: int, n: int) -> str:
 # ---- 抽取（260806b §2：PDF/Word → 純文字＋分塊索引）----
 
 import json
+import logging
+import os
 import shutil
-import unicodedata
+import subprocess
+import sys
+import tempfile
+import threading
 
-CHARS_PER_PAGE_BORN_DIGITAL_THRESHOLD = 100  # 低於此值判為掃描版/文字層損壞
-MAX_EXTRACTED_CHARS = 5_000_000              # 260806b §9.2：截斷「已抽出的文字」，屬事後上限
-CHUNK_TARGET_CHARS = 10_000                  # 目標每塊 8–12K 字符（260806b §3.1）
+from . import extract_worker as _ew
 
-# ---- 解壓/解析階段的資源上限（260807）----
+log = logging.getLogger(__name__)
+
+CHUNK_TARGET_CHARS = 10_000  # 目標每塊 8–12K 字符（260806b §3.1）
+
+# 真正的抽取邏輯與其閾值都在 extract_worker.py（跑在受限子行程裏）。這裏只
+# 轉出「訊息文案要用到」的那幾個常數，避免同一個數字寫兩遍。
+MAX_PDF_PAGES = _ew.MAX_PDF_PAGES
+MAX_EXTRACTED_CHARS = _ew.MAX_EXTRACTED_CHARS
+
+# ---- 受限子行程（260807）：不可信檔案的解析一律外包出去 ----
 #
-# 為甚麼 MAX_EXTRACTED_CHARS 不夠：它在「解壓/解析已經完成」之後才截斷輸出，
-# 完全不限制解壓過程本身的記憶體峰值。下面這幾個常數補的是那個缺口。
+# 上一輪只在 Python 層設閾值猜函式庫的記憶體用量，被構造出來的檔案繞過了
+# （10 頁 × 每頁一個 60MB 展開流，每個單流都低於 pypdf 的 75MB 上限，一個都
+# 不觸發，614KB 的來源檔卻能推到 +677MB）。現在改由作業系統封頂：解析跑在
+# extract_worker.py 的獨立行程裏，那個行程自己把 RLIMIT_AS 釘死。詳細理由與
+# 「為什麼不用 multiprocessing」見 extract_worker.py 頂部。
 #
-# 260807 本機實測（數字都是量出來的，不是估的）：
-#   · deflate 最壞膨脹比 ~1029:1 —— 204KB 的輸入可解出 200MB。
-#   · python-docx 走 zipfile.ZipFile.read() 一次性整個解壓；200MB 的部件量到
-#     峰值 +400MB（解出的位元組 ＋ 截斷時的複製，約 2 倍）。
-#   · 反過來把 zip 標頭裡的 file_size 偽造成「更小」，read() 仍然會先整個解壓
-#     （峰值一樣 +400MB）才在事後截斷並拋 CRC 錯 —— 所以「宣告值」只能當快篩，
-#     不能當唯一防線，真正可信的是下面的串流實測（同一個炸彈量到峰值 +0.4MB）。
+# ⚠ 本模組（父行程）此後不再直接解析任何不可信內容。views_sources.py 只對
+# 上傳的位元組做「魔數比對 ＋ sha256」——兩者都不需要理解檔案結構、成本與
+# 內容無關。要維持這條不變式：新增任何「先偷看一眼檔案內容」的邏輯，都應該
+# 加進 worker，而不是加在這裏。
+
+# 位址空間上限＝單次解析的記憶體天花板。
 #
-# 上限取值理由：伺服器 MemoryMax=2G、常駐約 650MB，只剩約 1.35GB 餘裕，且
-# waitress 只有 4 個工作執行緒共用同一個進程 —— 一次爆掉是全站 OOM，不是只影響
-# 上傳者自己。所以預算要按「4 個併發惡意上傳」算，不是按單次算。
-# 50MB 總量 × python-docx 的 2 倍係數 ≈ 單次 100MB，4 併發約 400MB。
-# 而 25MB 上傳上限下的正常學術文件：圖多的檔案因為圖片本身已壓縮、解壓後總量
-# 約等於原檔大小（≈25MB）—— 50MB 對真實檔案仍留了約 2 倍餘裕。
-MAX_DOCX_TOTAL_UNCOMPRESSED = 50 * 1024 * 1024
-# 單一 XML 部件另設更嚴的上限：只有 XML 會被 lxml 建成樹。260807 實測 lxml 樹的
-# 記憶體約是原始位元組的 12 倍（10MB→+126MB、29MB→+354MB），比一般說的 5–10 倍
-# 更高，所以這個數字必須量過再定：12MB × 12 ≈ 145MB，4 併發約 580MB，才進得了
-# 上面那個餘裕。
-# 另一條獨立的理由指向同一個量級：全文超過 MAX_EXTRACTED_CHARS（500 萬字）就會
-# 被截斷，而 10MB 的 document.xml 已經抽出 344 萬字 —— 比約 15MB 更大的
-# document.xml，多解出來的部分本來就會被丟掉，解它純屬浪費。
-MAX_DOCX_XML_PART = 12 * 1024 * 1024
-# 正常 .docx 約 10–50 個部件，圖片很多的也就數百個。2000 擋的是「大量微小部件」
-# 那種形態（成本在每部件的固定開銷，不在單一部件大小）。
-MAX_DOCX_ENTRIES = 2000
-_ZIP_READ_CHUNK = 64 * 1024  # 串流實測的分塊大小；實測峰值 0.4MB
+# 抓這個數字的依據（260807 本機實測，量的是 worker 子行程完整跑完一次的峰值
+# RSS，已含結果 JSON 的序列化）：
+#     18.7MB / 1057 頁（漢字密排）  → 254MB   ← 真實檔案裏量到的最壞值
+#     25.5MB /  泰文哲學史          → 130MB
+#     20.6MB /  巴利《清淨道論》    → 142MB
+#     21.9MB /  Sarvadarśana English → 88MB
+#     59.8MB /  844 頁（掃描版）    → 154MB
+#      6.4MB / 1064 頁（493 萬字）  → 123MB
+#   ── 對照組 ──
+#      614KB / 10 頁 × 60MB 展開流  → 706MB   ← 上一輪繞過所有 Python 層閾值的炸彈
+# 512MB 正好落在兩群之間：比真實檔案的最壞值高一倍，比已知的攻擊形態低。
+# 但要說清楚——這條線的作用**不是**分辨善意與惡意。一個刻意調到 500MB 的
+# 炸彈當然過得了，那沒關係：它被封在一個 512MB 的行程裏，爆不到別人。這條線
+# 要保證的只有兩件事：真實檔案不會被誤殺，以及任何檔案都吃不掉整台伺服器。
+# 位址空間（RLIMIT_AS 管的）會比實際佔用再高一截（Linux 單執行緒 CPython 約
+# +60~100MB），所以上面的 RSS 數字對這個上限來說已經是偏樂觀的下界。
+#
+# 為什麼不能再往上加：伺服器 MemoryMax=2G（cgroup 層級，子行程仍在同一個
+# cgroup 裏，所以 RLIMIT_AS 與 MemoryMax 是「兩層同時生效、取較嚴者」的關係
+# ——RLIMIT_AS 保證單一子行程不會超過 512MB，MemoryMax 保證整個服務的總和不
+# 超過 2G）。常駐約 650MB，父行程每個上傳請求另外持有原件位元組（≤25MB）與
+# 抽出的全文（≤500 萬字，天城體約 20MB）＋JSON 中間物，抓 100MB。於是
+#     650 ＋ 併發數 × 512 ＋ 併發數 × 100 ≤ 2048
+# 併發 1 → 1.26GB（餘 0.78GB，舒服）；併發 2 → 1.87GB（只餘 0.18GB，太緊）。
+# 所以預設把「同時進行的抽取」限制成 1 個（見 _EXTRACT_SEM）。要調高併發，
+# 必須同步調低這個上限，兩個數字是綁在一起的。
+EXTRACT_ADDRESS_SPACE_BYTES = int(
+    os.environ.get("KOSA_EXTRACT_MEM_MB", 512)) * 1024 * 1024
 
-# pypdf 自身有 FLATE_MAX_BUFFER_SIZE=75MB 的解壓上限（實測撞上時峰值 +143MB，
-# 可接受）；pdfminer.six 則完全沒有上限（同一個炸彈實測峰值 +420MB）。頁數上限
-# 主要防的是「頁很多、每頁都要抽文字」的累積成本。2000 頁遠超單卷學術書的常見
-# 規模（梵語詞典類的大部頭單卷約 1200–1400 頁），留了足夠餘裕。
-MAX_PDF_PAGES = 2000
+# 掛鐘逾時：與記憶體無關的獨立一層，擋的是「不吃記憶體但跑不完」——上一輪的
+# 預掃描原型正是踩到這種迴圈缺陷。子行程內另有 RLIMIT_CPU 作為同層的備份
+# （見 extract_worker.apply_rlimits），兩者都設是因為它們漏的東西不一樣：
+# RLIMIT_CPU 只算 CPU 時間，卡在 I/O 上不動的行程它管不着；掛鐘逾時管得着。
+#
+# 120 秒的依據：本機 1057 頁抽全文 18.7 秒（M5）；生產機 CPU 若慢 3 倍，
+# 頁數上限 2000 頁約需 110 秒。這是「合法檔案的最壞情況」，不是常見值——
+# 正常的三十頁論文在 1 秒內完成。
+# ⚠ 這個值必須小於反向代理的上游逾時（Caddy 預設不設上限，目前無衝突）。
+EXTRACT_TIMEOUT_SECONDS = int(os.environ.get("KOSA_EXTRACT_TIMEOUT", 120))
 
-# 給使用者看的訊息一律講人話，不吐內部實作細節（不說「解壓比超過閾值」之類）。
-# PDF 跟 docx 共用這一句，所以不能提「Word」——措辭要對兩種格式都成立。
+# 同時進行的抽取數。預設 1 的理由見上面的記憶體算式：它把「4 個併發惡意上傳
+# 一起爆」從「但願不會發生」變成算術上不可能。本站規模（單人維護、學生個位
+# 數）下序列化抽取的代價可以忽略。
+# ⚠ 這是 threading 層級的號誌，只在「單行程多執行緒」的部署下成立（waitress
+# --threads=4 正是如此）。哪天換成多行程 WSGI（gunicorn -w N），這個號誌會
+# 退化成「每個 worker 行程各 1 個」，上面的算式要重算。
+# max(1, …)：設成 0 會讓號誌永遠拿不到，等於整個上傳功能靜默失效——這種
+# 「一個環境變量打錯就悄悄壞掉」的形狀不留。
+EXTRACT_CONCURRENCY = max(1, int(os.environ.get("KOSA_EXTRACT_CONCURRENCY", 1)))
+# 排隊等不到就放棄，回 503 讓使用者稍後重試。上限存在的理由：不讓等待中的
+# 請求把 4 個 waitress 執行緒全佔住——那等於一次慢上傳就讓全站無法回應。
+EXTRACT_QUEUE_WAIT_SECONDS = 30
+# 結果檔的讀取上限（IPC 封頂）。worker 自己已先把全文截到 500 萬字，正常情況
+# 下最大約 20MB；這一層防的是 worker 因為某種我們沒想到的原因寫出巨檔，父
+# 行程傻傻整個讀進來又把記憶體吃掉一次。worker 那邊另有 RLIMIT_FSIZE=48MB
+# 讓「寫」這個動作本身也有硬上限。
+# ⚠ 這個 RLIMIT_FSIZE 比看起來重要：生產的 systemd unit 開了 PrivateTmp=true，
+# 而 PrivateTmp 給的 /tmp 是 tmpfs（記憶體支撐的檔案系統）。也就是說子行程寫
+# 進暫存目錄的位元組是**算進 cgroup 的 MemoryMax 額度的**，寫檔在這台機器上
+# 等同於吃記憶體，不能只靠 RLIMIT_AS 管。
+MAX_RESULT_BYTES = 32 * 1024 * 1024
+
+_EXTRACT_SEM = threading.BoundedSemaphore(EXTRACT_CONCURRENCY)
+_WORKER_PATH = os.path.abspath(_ew.__file__)
+
+# 給使用者看的訊息一律講人話，不吐內部實作細節（不說「解壓比超過閾值」「被
+# RLIMIT_AS 殺掉」之類）。PDF 跟 docx 共用其中幾句，所以措辭要對兩種格式都成立。
 _UNSAFE_ARCHIVE_MSG = ("檔案內部結構異常，無法安全處理。"
                        "請確認檔案未損壞，或用原始軟體另存新檔後重傳。")
 _BAD_DOCX_MSG = ("這不是有效的 Word .docx 檔（內部結構不完整）。"
                  "請確認檔案未損壞，或在 Word 裡另存新檔後重傳。")
 _TOO_MANY_PAGES_MSG = (f"這份 PDF 的頁數超過單檔上限（{MAX_PDF_PAGES} 頁）。"
                        "請拆分成多份後分次上傳。")
+_NO_TEXT_LAYER_MSG = "此 PDF 無可用文字層（掃描版）。目前無法接入討論；OCR 支援在計劃中。"
+# 資源類失敗（記憶體封頂／逾時／被系統終止）合用一句：對使用者而言這三者的
+# 補救動作是同一個，而區分它們只會洩漏內部實作。
+_TOO_HEAVY_MSG = ("這個檔案處理起來過於龐大或複雜，已超過單檔的處理上限。"
+                  "請改用頁數較少的版本，或拆分後分次上傳。")
+_BUSY_MSG = "伺服器正在處理另一份上傳，請稍候幾秒後重試。"
+
+_REASON_MSG = {
+    _ew.REASON_UNSAFE_ARCHIVE: _UNSAFE_ARCHIVE_MSG,
+    _ew.REASON_BAD_DOCX: _BAD_DOCX_MSG,
+    _ew.REASON_TOO_MANY_PAGES: _TOO_MANY_PAGES_MSG,
+    _ew.REASON_NO_TEXT_LAYER: _NO_TEXT_LAYER_MSG,
+}
 
 
-def _check_docx_archive(path: Path):
-    """在把檔案交給 python-docx 之前，先確認它的解壓規模在可控範圍內。
+def _fail(msg: str, busy: bool = False) -> dict:
+    return {"ok": False, "page_lens": None, "full_text": "", "error": msg, "busy": busy}
 
-    通過回傳 None；否則回傳一句給使用者看的人話錯誤訊息（呼叫端據此回 422）。
 
-    兩層檢查，順序有意義：
-      1. 宣告值快篩 —— 讀中央目錄裡的 file_size 加總，零解壓成本。誠實宣告的
-         炸彈在這裡就被擋掉，連一個位元組都不會解。
-      2. 串流實測 —— 用 ZipFile.open() 配固定分塊讀，邊讀邊丟、只累加長度，
-         超標即中止。這一層才是真正可信的：偽造成「更小」的 file_size 能騙過
-         第 1 層，但騙不過這裡（實測峰值 0.4MB）。
-    注意第 2 層必須用 fh.read(n) 帶正的 n —— zipfile 只有在 n 為正時才會把單次
-    解壓量限制在 n 以內；fh.read() 不帶參數走的是另一條分支，會整個解出來。
+def _run_worker(path: Path, kind: str) -> dict:
+    """在受限子行程裏解析 path，回傳與舊 extract_pdf/extract_docx 同形狀的 dict
+    （多一個 busy 欄位，呼叫端據此決定回 503 還是 422）。
+
+    父行程要能分辨四種結局，缺一不可：
+      ① 退出碼 0 且結果檔在      → 正常返回（內容可能仍是「可預期的拒收」）
+      ② 退出碼 EXIT_RESOURCE     → 子行程自己抓到 MemoryError（RLIMIT_AS 生效
+                                    的「乾淨」路徑）
+      ③ 退出碼為負               → 被信號殺死：-9 多半是 cgroup 的 OOM killer，
+                                    -24/-25 是撞上 RLIMIT_CPU/RLIMIT_FSIZE
+      ④ TimeoutExpired           → 掛鐘逾時，run() 已代為 SIGKILL 並回收
+    ②③④ 對使用者是同一句話，但日誌要分得開，否則出事時無從判斷是哪一層攔下的。
     """
-    import zipfile
+    if not _EXTRACT_SEM.acquire(timeout=EXTRACT_QUEUE_WAIT_SECONDS):
+        log.warning("extract: queue full, rejecting upload (kind=%s)", kind)
+        return _fail(_BUSY_MSG, busy=True)
     try:
-        with zipfile.ZipFile(path) as zf:
-            infos = zf.infolist()
-            if len(infos) > MAX_DOCX_ENTRIES:
-                return _UNSAFE_ARCHIVE_MSG
-            # 順帶擋掉「合法 zip 改副檔名」——魔數只驗了 PK\x03\x04，任何 zip 都能過。
-            if not any(i.filename == "word/document.xml" for i in infos):
-                return _BAD_DOCX_MSG
-            if sum(i.file_size for i in infos) > MAX_DOCX_TOTAL_UNCOMPRESSED:
-                return _UNSAFE_ARCHIVE_MSG
-
-            total = 0
-            for info in infos:
-                if info.is_dir():
-                    continue
-                is_xml = info.filename.lower().endswith((".xml", ".rels"))
-                part_cap = MAX_DOCX_XML_PART if is_xml else MAX_DOCX_TOTAL_UNCOMPRESSED
-                part = 0
-                with zf.open(info) as fh:
-                    while True:
-                        chunk = fh.read(_ZIP_READ_CHUNK)
-                        if not chunk:
-                            break
-                        part += len(chunk)
-                        total += len(chunk)
-                        if part > part_cap or total > MAX_DOCX_TOTAL_UNCOMPRESSED:
-                            return _UNSAFE_ARCHIVE_MSG
-    except Exception:
-        # 刻意 fail-closed 且刻意 catch 得寬：這是一道閘門，閘門本身出任何狀況都
-        # 該當成「不放行」。實際會走到這裡的包括 BadZipFile（含 CRC 校驗失敗——
-        # 偽造 file_size 的檔案會在串流讀到結尾時觸發）、加密 zip 的 RuntimeError、
-        # 不支援壓縮法的 NotImplementedError。
-        return _BAD_DOCX_MSG
-    return None
+        return _run_worker_locked(path, kind)
+    finally:
+        _EXTRACT_SEM.release()
 
 
-def _is_resource_limit_error(exc: BaseException) -> bool:
-    """這個例外是不是「函式庫撞到自身資源上限」——亦即檔案有敵意的正面證據。"""
-    if isinstance(exc, MemoryError):
-        return True
+def _run_worker_locked(path: Path, kind: str) -> dict:
+    workdir = tempfile.mkdtemp(prefix="kosa-extract-")
+    spec_path = os.path.join(workdir, "spec.json")
+    out_path = os.path.join(workdir, "out.json")
+    err_path = os.path.join(workdir, "err.txt")
     try:
-        from pypdf.errors import LimitReachedError
-    except ImportError:
-        return False
-    return isinstance(exc, LimitReachedError)
+        with open(spec_path, "w", encoding="utf-8") as fh:
+            json.dump({
+                "kind": kind,
+                "in": str(path),
+                "out": out_path,
+                "address_space_bytes": EXTRACT_ADDRESS_SPACE_BYTES,
+                "cpu_seconds": EXTRACT_TIMEOUT_SECONDS,
+                "file_size_bytes": 48 * 1024 * 1024,
+            }, fh)
+
+        try:
+            with open(err_path, "wb") as errfh:
+                # stderr 導到檔案而非 PIPE：PIPE 會把子行程吐出來的東西無上限地
+                # 收進父行程記憶體，那正是我們要避免的形狀（pdfminer 對畸形檔案
+                # 可以刷出非常多警告）。檔案這邊有子行程的 RLIMIT_FSIZE 兜底，
+                # 而且我們只讀尾巴幾 KB。
+                proc = subprocess.run(
+                    [sys.executable, _WORKER_PATH, spec_path],
+                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                    stderr=errfh, timeout=EXTRACT_TIMEOUT_SECONDS,
+                )
+        except subprocess.TimeoutExpired:
+            # run() 逾時後已代為 kill() 並 wait()，不會留下殭屍行程。
+            log.warning("extract: worker timed out after %ss (kind=%s)",
+                        EXTRACT_TIMEOUT_SECONDS, kind)
+            return _fail(_TOO_HEAVY_MSG)
+        except OSError as e:
+            # 連行程都起不來（venv 路徑錯、fd 耗盡…）——這是伺服器端故障，
+            # 不是檔案的問題，但對使用者只能給同一句「處理不了」。
+            log.error("extract: failed to spawn worker: %s", e)
+            return _fail(_TOO_HEAVY_MSG)
+
+        rc = proc.returncode
+        if rc != 0:
+            log.warning("extract: worker rc=%s (kind=%s) stderr=%r",
+                        rc, kind, _tail(err_path))
+            # rc < 0 ＝ 被信號殺死（-9 cgroup OOM killer／-24 RLIMIT_CPU／
+            # -25 RLIMIT_FSIZE）。這幾種與 EXIT_RESOURCE 對使用者是同一件事。
+            if rc == _ew.EXIT_RESOURCE or rc < 0:
+                return _fail(_TOO_HEAVY_MSG)
+            # EXIT_ERROR / EXIT_BAD_SPEC：解析真的壞了或我們自己的 bug。
+            return _fail(_BAD_DOCX_MSG if kind == "docx" else _NO_TEXT_LAYER_MSG)
+
+        try:
+            size = os.path.getsize(out_path)
+        except OSError:
+            log.error("extract: worker rc=0 but no result file (kind=%s)", kind)
+            return _fail(_TOO_HEAVY_MSG)
+        if size > MAX_RESULT_BYTES:
+            log.error("extract: result file too large (%s bytes)", size)
+            return _fail(_TOO_HEAVY_MSG)
+
+        try:
+            with open(out_path, "r", encoding="utf-8") as fh:
+                result = json.load(fh)
+        except Exception as e:
+            log.error("extract: unreadable result file: %s", e)
+            return _fail(_TOO_HEAVY_MSG)
+    finally:
+        shutil.rmtree(workdir, ignore_errors=True)
+
+    if result.get("status") != "ok":
+        reason = result.get("reason")
+        return _fail(_REASON_MSG.get(reason, _UNSAFE_ARCHIVE_MSG))
+    return {"ok": True, "page_lens": result.get("page_lens"),
+            "full_text": result.get("full_text", ""), "error": None,
+            "busy": False, "rlimits": result.get("rlimits")}
 
 
-def _extract_pdf_pypdf(path: Path):
-    """回傳 (per_page_texts, ok, refuse)。任何解析異常都收斂成 ok=False，交呼叫端
-    試備援，不讓單一格式詭異的 PDF 直接把整個上傳請求拖垮。
-
-    refuse 非 None 時是給使用者看的人話訊息，且額外代表一個指令：**不要退回
-    pdfminer**。見 extract_pdf 裡的說明。"""
+def _tail(path: str, n: int = 2000) -> str:
+    """讀錯誤輸出的尾巴。刻意有上限——這是日誌，不該讓它變成第二個記憶體洞。"""
     try:
-        import pypdf
-        reader = pypdf.PdfReader(str(path))
-        if len(reader.pages) > MAX_PDF_PAGES:
-            return [], False, _TOO_MANY_PAGES_MSG
-        return [(page.extract_text() or "") for page in reader.pages], True, None
-    except Exception as e:
-        # pypdf 撞到自身的解壓上限 = 這個檔案有敵意的正面證據，不是格式詭異。
-        return [], False, (_UNSAFE_ARCHIVE_MSG if _is_resource_limit_error(e) else None)
-
-
-def _extract_pdf_pdfminer(path: Path):
-    """pdfminer.six 備援——260806b §2.1：pypdf 對某些排版的抽取順序出錯時，
-    這個常能救。用 extract_pages 依頁物件邊界切，非它的原生逐頁 API（沒有）。
-
-    ⚠ pdfminer 沒有任何解壓上限（260807 實測：204KB 的惡意 PDF 能讓它吃掉
-    420MB），所以呼叫端必須先確認 pypdf 沒有以「撞到資源上限」為由失敗。
-    maxpages 只擋得住頁數維度，擋不住單一巨大內容流。"""
-    from pdfminer.high_level import extract_pages
-    from pdfminer.layout import LTTextContainer
-    pages = []
-    for page_layout in extract_pages(str(path), maxpages=MAX_PDF_PAGES):
-        texts = [el.get_text() for el in page_layout if isinstance(el, LTTextContainer)]
-        pages.append("".join(texts))
-    return pages
+        with open(path, "rb") as fh:
+            fh.seek(0, os.SEEK_END)
+            fh.seek(max(0, fh.tell() - n))
+            return fh.read().decode("utf-8", "replace")
+    except OSError:
+        return ""
 
 
 def extract_pdf(path: Path) -> dict:
-    """回傳 {ok, pages, full_text, error}。born-digital 判定失敗（掃描版/文字層
-    損壞）時 ok=False 帶人話 error——誠實拒收，不靜默收下空文字讓 AI 對着它
-    胡答（260806b §2.1 MVP 裁決）。"""
-    pages, ok1, refuse = _extract_pdf_pypdf(path)
-    # 260807：pypdf 若是撞到資源上限（或頁數超標）才失敗，絕不能退回 pdfminer。
-    # 原本的邏輯正好相反——pypdf 一失敗就退，而解壓炸彈保證會讓 pypdf 失敗，
-    # 於是炸彈被精準地路由進唯一沒有上限的那條路徑。這裡讓 pypdf 兼任
-    # pdfminer 的篩選層：它撞上限 = 有敵意，直接拒收。
-    if refuse:
-        return {"ok": False, "pages": [], "full_text": "", "error": refuse}
+    """回傳 {ok, page_lens, full_text, error, busy}。
 
-    chars = sum(len(p) for p in pages) if ok1 else 0
-    avg = chars / max(len(pages) or 1, 1)
-
-    if not ok1 or avg < CHARS_PER_PAGE_BORN_DIGITAL_THRESHOLD:
-        try:
-            pages_mine = _extract_pdf_pdfminer(path)
-            chars_mine = sum(len(p) for p in pages_mine)
-            if chars_mine > chars:
-                pages, chars = pages_mine, chars_mine
-        except Exception:
-            pass
-
-    avg = chars / max(len(pages) or 1, 1)
-    if avg < CHARS_PER_PAGE_BORN_DIGITAL_THRESHOLD:
-        return {"ok": False, "pages": [], "full_text": "",
-                "error": "此 PDF 無可用文字層（掃描版）。目前無法接入討論；OCR 支援在計劃中。"}
-
-    pages = [unicodedata.normalize("NFC", p) for p in pages]
-    full_text = "\n\n".join(pages)
-    if len(full_text) > MAX_EXTRACTED_CHARS:
-        full_text = full_text[:MAX_EXTRACTED_CHARS]
-        pages = None  # 截斷後頁邊界不可靠，chunking 退化成簡單切段
-    return {"ok": True, "pages": pages, "full_text": full_text, "error": None}
+    260807 起真正的解析在 extract_worker.py 的受限子行程裏；本函式只負責派工與
+    把原因碼翻成人話。回傳的是 page_lens（每頁字元數）而不是每頁全文——
+    build_chunks 只用得到長度，傳全文等於在 IPC 上把同一份文字送兩遍。"""
+    return _run_worker(path, "pdf")
 
 
 def extract_docx(path: Path) -> dict:
     """python-docx（MIT）抽段落文字——260806b §2.2：無「掃描版」問題，無版面歧義。
 
-    260807：先過 _check_docx_archive 再交給 python-docx。python-docx 內部走
-    ZipFile.read()，是一次性整個解壓進記憶體的（見 _ZipPkgReader.blob_for），
-    自身沒有任何上限，所以上限必須在它拿到檔案之前就先卡好。"""
-    guard_error = _check_docx_archive(path)
-    if guard_error:
-        return {"ok": False, "pages": None, "full_text": "", "error": guard_error}
-    try:
-        import docx
-        d = docx.Document(str(path))
-        full_text = unicodedata.normalize("NFC", "\n".join(p.text for p in d.paragraphs))
-        if len(full_text) > MAX_EXTRACTED_CHARS:
-            full_text = full_text[:MAX_EXTRACTED_CHARS]
-        return {"ok": True, "pages": None, "full_text": full_text, "error": None}
-    except Exception:
-        # 原本這裡把例外訊息原樣回給使用者（f"…：{e}"），會漏內部實作細節。
-        return {"ok": False, "pages": None, "full_text": "", "error": _BAD_DOCX_MSG}
+    260807：docx 也一併走子行程隔離。上一輪的串流預檢（現在在
+    extract_worker.check_docx_archive）本身是有效的、實測峰值只有 0.4MB，予以
+    保留；但它擋的是「解壓總量」，而解壓之後 lxml 建樹的膨脹係數（實測約 12 倍）
+    仍然是一個估出來的數字。判斷是：預檢留着當便宜的第一道閘門（錯誤訊息精準），
+    RLIMIT_AS 當不依賴任何係數估算的底線。兩層漏的東西不一樣，不算疊床架屋。"""
+    return _run_worker(path, "docx")
 
 
-def build_chunks(full_text: str, pages) -> list:
+def build_chunks(full_text: str, page_lens) -> list:
     """分塊索引：PDF 有頁邊界時按頁聚合至 ~CHUNK_TARGET_CHARS 字符一塊，頁碼進
     label；無頁邊界（Word／截斷過的 PDF）退化成按字符數簡單切段。回傳
     [{"l":"pp.1-12","s":<字符偏移>,"n":<長度>}, ...]，與 chapters.json 的
-    {l,s,n} 同構（260806b §3.1）。"""
+    {l,s,n} 同構（260806b §3.1）。
+
+    260807：第二個參數由「每頁全文的 list」改成「每頁字元數的 list」。本函式
+    從來只用得到長度，而讓子行程把每頁全文也傳回來，等於在 IPC 上把同一份文字
+    送兩遍（500 萬字的天城體＝多 15MB）。"""
     chunks = []
-    if pages:
+    if page_lens:
         offset = 0
         buf_start_page = 1
         buf_start_offset = 0
         buf_len = 0
-        n_pages = len(pages)
-        for i, page_text in enumerate(pages, start=1):
+        n_pages = len(page_lens)
+        for i, page_len in enumerate(page_lens, start=1):
             # +2 為 "\n\n".join(pages) 的頁間分隔符——但只在「後面還有頁」時才真的
             # 存在（join 不會在最後一個元素後面加分隔符），最後一頁必須不加，
             # 否則塊長度總和會比 full_text 實際長度多 2（260806c CP3-2 實測抓到）。
-            plen = len(page_text) + (2 if i < n_pages else 0)
+            plen = page_len + (2 if i < n_pages else 0)
             buf_len += plen
             if buf_len >= CHUNK_TARGET_CHARS or i == n_pages:
                 chunks.append({"l": f"pp.{buf_start_page}-{i}",
