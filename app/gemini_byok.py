@@ -53,11 +53,11 @@ def prepare_own_discuss_request(history: list, context_block: str, ui_lang: str 
 
 
 def prepare_own_discuss_request_scope(history: list, context_block: str, ui_lang: str,
-                                       has_gold: bool, has_source: bool) -> dict:
-    """260806c CP4-2：範圍版姊妹函式，跟 openai_compat.prepare_discuss_request_scope
+                                       has_gold: bool, has_source: bool, has_digest: bool = False) -> dict:
+    """260806c CP4-2／CP8-3：範圍版姊妹函式，跟 openai_compat.prepare_discuss_request_scope
     同一份 system prompt 邏輯，只是包成 Gemini 形狀。verse 線程繼續走
     prepare_own_discuss_request，不共用。"""
-    system_prompt = llm_chat.build_scope_system_prompt(context_block, ui_lang, has_gold, has_source)
+    system_prompt = llm_chat.build_scope_system_prompt(context_block, ui_lang, has_gold, has_source, has_digest)
     contents = llm_chat.openai_to_gemini_contents(history)
     return {
         "url": GENERATE_URL,
@@ -81,6 +81,25 @@ def prepare_own_action_request(action: dict, text: str, context: str = "", ui_la
             "generationConfig": {
                 "temperature": params.get("temperature", 0.4),
                 "maxOutputTokens": params.get("max_tokens", 800),
+            },
+        },
+    }
+
+
+def prepare_own_tts_request(text: str) -> dict:
+    """260807:雲端朗讀改成強制 BYOK——不再有站方共用金鑰的朗讀路徑,使用者必須
+    自己接 Gemini 免費層金鑰才能用雲端朗讀,沒接就退回瀏覽器原生朗讀(read.html
+    speakText() 那邊處理)。跟 prepare_own_translate_request 同一個安全模型:
+    這裡只組裝請求規格(TTS_URL + body),不碰任何金鑰,呼叫端(byok.js
+    kosaCallGeminiTTS)在瀏覽器端把用戶自己的金鑰用 ?key= 帶上去。"""
+    return {
+        "url": gemini_client.TTS_URL,
+        "model": gemini_client.TTS_MODEL,
+        "body": {
+            "contents": [{"role": "user", "parts": [{"text": text}]}],
+            "generationConfig": {
+                "responseModalities": ["AUDIO"],
+                "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": gemini_client.TTS_VOICE}}},
             },
         },
     }

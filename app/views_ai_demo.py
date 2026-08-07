@@ -39,10 +39,12 @@ bp = Blueprint("ai_demo", __name__)
 # 就能把後端資源刷乾。兩種後果不一樣,但都是真的:
 #   · Modal 上的四個 GPU 後端(dots.ocr / ByT5 / MITRA / Matcha / Vāgdhenu)按 GPU
 #     秒數實際計費,刷的是站方的錢。
-#   · api_translate_gemini 與 api_tts_cloud 走 gemini_client,而 llm_chat._key()
-#     就是 `return gemini_client._key()`——**跟 /ai-demo/api/discuss 共用同一把**
-#     個人免費層金鑰(~/.gemini_key)。刷爆這兩個端點會連帶讓全站的 AI 討論功能
-#     一起 429。這是加配額最急的理由。
+#   · api_translate_gemini 260807 起走 Vertex AI(見 gemini_client.translate),
+#     不再吃 ~/.gemini_key;原本共用同一把金鑰的雲端朗讀(api_tts_cloud)同日
+#     退役,改成強制 BYOK(api_prepare_own_tts,見該路由 docstring)。目前唯一
+#     還在用 ~/.gemini_key 的是 /ai-demo/api/discuss(經 llm_chat._key() →
+#     gemini_client._key()),刷爆它一樣會讓全站 AI 討論功能 429——這仍是加配額
+#     的理由,只是範圍比 260805 寫這段時窄了。
 #
 # 沿用 discussions.py 既有的 daily_usage 那一套(DEFAULT_DAILY_QUOTA=30),不另開
 # 一個配額系統:對使用者來說「今天還剩幾次 AI」本來就該是一個數字,而不是討論一個
@@ -395,29 +397,21 @@ def api_iast2ipa():
         return jsonify({"error": str(e)}), 400
 
 
-@bp.route("/ai-demo/api/tts_cloud", methods=["POST"])
+@bp.route("/ai-demo/api/prepare_own_tts", methods=["POST"])
 @login_required
-def api_tts_cloud():
-    """260805 補：AI 討論面板的進階朗讀——瀏覽器 speechSynthesis 唸起來生硬，
-    用戶要求換雲端 TTS。用站方自己的 Gemini 免費金鑰（零計費，不是新服務、
-    不用另申請）。不快取：每則 AI 回覆文字都不同，沒有重用意義（跟 Vāgdhenu/
-    MITRA 那種「同一頌重複播放」的快取場景不同）。"""
+def api_prepare_own_tts():
+    """260807:雲端朗讀改成強制 BYOK,退役了原本 api_tts_cloud 那條走站方共用
+    Gemini 金鑰的路徑——那把金鑰的免費額度太緊張,站方翻譯已經改走 Vertex AI
+    (見 gemini_client.translate),但朗讀沒有一併搬,決定改成使用者自己接
+    Gemini 免費層金鑰才能用,沒接就在前端(read.html speakText())退回瀏覽器
+    原生朗讀,不再有任何共用金鑰的雲端朗讀後備路徑。
+    跟 api_prepare_own_translate 同一個安全模型:伺服器只組裝請求規格,不碰
+    使用者的金鑰明文,實際呼叫 Gemini 由瀏覽器端帶自己的金鑰直接發出。"""
     data = request.get_json(silent=True) or {}
     text = (data.get("text") or "").strip()[:2000]
     if not text:
         return jsonify({"error": "請提供要朗讀的文字"}), 400
-    # 同 api_translate_gemini:共用站方那把 Gemini 金鑰。而且這條路徑刻意不快取
-    # (見上方 docstring),每次都是一次真實呼叫,故算 _W_UNCACHED。
-    blocked = _quota_block()
-    if blocked:
-        return blocked
-    try:
-        wav_bytes = gemini_client.synthesize_speech(text)
-        b64 = base64.b64encode(wav_bytes).decode("ascii")
-    except Exception as e:
-        return jsonify({"error": f"雲端朗讀失敗：{e.__class__.__name__}: {e}"}), 502
-    return jsonify({"audio_wav_base64": b64,
-                    "remaining_today": _quota_bump(_W_UNCACHED)})
+    return jsonify(gemini_byok.prepare_own_tts_request(text))
 
 
 @bp.route("/ai-demo/api/matcha", methods=["POST"])

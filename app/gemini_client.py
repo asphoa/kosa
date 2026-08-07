@@ -10,10 +10,13 @@ SYSTEM_PROMPT 上——這是這次「充分利用 Gemini」的核心，不是�
 一個函式服務全部語言方向（en/th/zh），呼叫端傳 target_lang 決定輸出語言，不用
 像 MITRA（只做→英）+ Typhoon（只做英→泰）那樣為每個方向另開一個模型/端點。
 
-金鑰：~/.gemini_key（用戶個人帳號的免費額度，Google AI Studio 發的 key，非 Vertex/
-計費 GCP）。⚠ 260804：這是用戶個人帳號、額度不多，僅供暫時試驗，之後額度用完/不夠
-需要另外想辦法（例如换一把、或評估要不要開計費）——這裡刻意選最省 token 的模型，
-不要因為「反正能打通」就換更貴的。
+金鑰：翻譯（translate）260807 起改走 Vertex AI 服務帳戶（見下方 _vertex_token()），
+不再用免費層 AI Studio key——站方共用免費額度太緊張，改用計費但有 spend cap 硬上限
+保護的 Vertex 通道（kosa-gemini-flash 項目，服務帳戶 kosa-vertex-flash，金鑰存
+KOSA_VERTEX_SA_KEY 環境變數指向的路徑，本機預設 ~/Claude/.config/kosa_vertex_sa_key.json）。
+TTS（synthesize_speech）暫時還留在舊的 ~/.gemini_key 免費層路徑，沒有一併搬——
+這是 260807 刻意的範圍選擇，不是漏改：只提供 Flash-Lite 翻譯，TTS 要不要也搬
+到 Vertex 是後續另外的決定。
 
 模型：260804 實測比較過（見同日 Obsidian 260804b 選型記錄），這把 key 目前只能打
 *-latest 別名，具名版本（gemini-2.0-flash 系列、gemini-2.5-pro 系列）不是 404
@@ -31,9 +34,37 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-_KEY_PATH = Path(os.path.expanduser("~/.gemini_key"))
+_KEY_PATH = Path(os.path.expanduser("~/.gemini_key"))  # TTS 仍用這把，見上方檔案說明
 MODEL = "gemini-flash-lite-latest"
-BASE_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
+
+# ── Vertex AI 認證（translate() 專用，260807）───────────────────────────────
+# 跟 AI Studio 的 `?key=` 認證不同，Vertex 要用服務帳戶換一個短效 OAuth token，
+# 每次呼叫帶 Authorization: Bearer <token>。google-auth 的 Credentials 物件會
+# 自己記住 token 有沒有過期，_vertex_token() 只在真的過期時才 refresh，不用
+# 自己管快取邏輯。
+VERTEX_PROJECT = os.environ.get("KOSA_VERTEX_PROJECT", "kosa-gemini-flash")
+VERTEX_REGION = os.environ.get("KOSA_VERTEX_REGION", "global")
+VERTEX_SA_KEY_PATH = Path(os.environ.get(
+    "KOSA_VERTEX_SA_KEY", os.path.expanduser("~/Claude/.config/kosa_vertex_sa_key.json")))
+
+BASE_URL = (f"https://aiplatform.googleapis.com/v1/projects/{VERTEX_PROJECT}"
+            f"/locations/{VERTEX_REGION}/publishers/google/models/{MODEL}:generateContent")
+
+_vertex_creds = None  # 模組級快取，第一次呼叫才讀金鑰檔／建 Credentials 物件
+
+
+def _vertex_token() -> str:
+    global _vertex_creds
+    from google.auth.transport.requests import Request
+    from google.oauth2 import service_account
+    if _vertex_creds is None:
+        if not VERTEX_SA_KEY_PATH.exists():
+            raise RuntimeError(f"找不到 Vertex 服務帳戶金鑰檔：{VERTEX_SA_KEY_PATH}")
+        _vertex_creds = service_account.Credentials.from_service_account_file(
+            str(VERTEX_SA_KEY_PATH), scopes=["https://www.googleapis.com/auth/cloud-platform"])
+    if not _vertex_creds.valid:
+        _vertex_creds.refresh(Request())
+    return _vertex_creds.token
 
 # 目標語言代碼 → 英文語言名稱（給 prompt 用，Gemini 對標準英文語言名的理解比
 # ISO 代碼或該語言自己的原文名稱都更穩定可靠）。
@@ -136,8 +167,10 @@ def translate(text: str, target_lang: str, context: str = "", timeout: int = 60)
         "generationConfig": {"temperature": 0.3, "maxOutputTokens": 2000},
     }).encode("utf-8")
     req = urllib.request.Request(
-        f"{BASE_URL}?key={_key()}", data=body,
-        headers={"Content-Type": "application/json"}, method="POST",
+        BASE_URL, data=body,
+        headers={"Content-Type": "application/json",
+                 "Authorization": f"Bearer {_vertex_token()}"},
+        method="POST",
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:

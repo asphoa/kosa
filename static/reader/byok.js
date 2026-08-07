@@ -102,10 +102,60 @@
     };
   }
 
+  // ⑤ 260807:雲端朗讀改 BYOK——prep.url 是 gemini_client.TTS_URL(不含
+  // key),同 kosaCallGemini 的模式在瀏覽器端帶用戶自己的金鑰。跟文字回覆不同,
+  // TTS 回應是裸 PCM(24kHz/16bit/單聲道)base64,瀏覽器 <audio> 不能直接播,
+  // 原本 gemini_client._pcm_to_wav 那段「包 WAV 檔頭」邏輯搬到這裡用 JS 重寫
+  // ——沒有現成函式庫,44 bytes 的 RIFF/WAVE 檔頭手動組,不是新發明,是照 WAV
+  // 格式規格抄的定值。
+  function pcmB64ToWavB64(pcmB64, sampleRate, channels, bytesPerSample) {
+    sampleRate = sampleRate || 24000; channels = channels || 1; bytesPerSample = bytesPerSample || 2;
+    var pcmBinary = atob(pcmB64);
+    var pcmLen = pcmBinary.length;
+    var pcmBytes = new Uint8Array(pcmLen);
+    for (var i = 0; i < pcmLen; i++) pcmBytes[i] = pcmBinary.charCodeAt(i);
+    var blockAlign = channels * bytesPerSample;
+    var byteRate = sampleRate * blockAlign;
+    var buf = new ArrayBuffer(44 + pcmLen);
+    var view = new DataView(buf);
+    function writeStr(off, s) { for (var j = 0; j < s.length; j++) view.setUint8(off + j, s.charCodeAt(j)); }
+    writeStr(0, 'RIFF'); view.setUint32(4, 36 + pcmLen, true); writeStr(8, 'WAVE');
+    writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+    view.setUint16(22, channels, true); view.setUint32(24, sampleRate, true);
+    view.setUint32(28, byteRate, true); view.setUint16(32, blockAlign, true); view.setUint16(34, bytesPerSample * 8, true);
+    writeStr(36, 'data'); view.setUint32(40, pcmLen, true);
+    new Uint8Array(buf, 44).set(pcmBytes);
+    var wavBytes = new Uint8Array(buf);
+    var binary = ''; for (var k = 0; k < wavBytes.length; k++) binary += String.fromCharCode(wavBytes[k]);
+    return btoa(binary);
+  }
+
+  async function kosaCallGeminiTTS(prep, key) {
+    var res = await fetch(prep.url + '?key=' + encodeURIComponent(key), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(prep.body),
+    });
+    var raw = await res.text();
+    var data;
+    try { data = JSON.parse(raw); }
+    catch (e) { throw new Error('HTTP ' + res.status + '，回應不是 JSON：' + raw.slice(0, 150)); }
+    if (!res.ok) {
+      throw new Error((data.error && (data.error.message || data.error)) || ('HTTP ' + res.status));
+    }
+    var cand = (data.candidates || [])[0];
+    var inline = cand && cand.content && cand.content.parts && cand.content.parts[0] && cand.content.parts[0].inlineData;
+    if (!inline || !inline.data) {
+      var reason = (cand && cand.finishReason) || 'unknown';
+      throw new Error('Gemini 未返回可用音頻（finishReason=' + reason + '）');
+    }
+    return pcmB64ToWavB64(inline.data);
+  }
+
   global.kosaResolveEngine = kosaResolveEngine;
   global.kosaFetchJson = kosaFetchJson;
   global.kosaCallOpenRouter = kosaCallOpenRouter;
   global.kosaCallGemini = kosaCallGemini;
+  global.kosaCallGeminiTTS = kosaCallGeminiTTS;
   global.kosaGetAiEngines = getAiEngines;
   global.kosaGetGeminiKey = function () { return localStorage.getItem(GEMINI_KEY); };
 })(window);

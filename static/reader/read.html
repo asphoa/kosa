@@ -2093,18 +2093,27 @@ function speakBrowserFallback(txt){
   window.speechSynthesis.speak(u);
 }
 // 260805 補：進階雲端朗讀——瀏覽器 speechSynthesis 唸起來生硬，用戶要求換掉。
-// 站方 Gemini TTS 失敗（額度/網路/服務異常）就靜默退回瀏覽器朗讀，不讓「朗讀」
-// 這個功能因為新路徑不穩就整個失效。
+// 260807:改成強制 BYOK——不再有站方共用金鑰的雲端朗讀後備路徑(見
+// app/views_ai_demo.py api_prepare_own_tts 的說明)，沒接自己的 Gemini 金鑰
+// 就直接退回瀏覽器朗讀，不再嘗試打一個註定失敗(或吃掉共用配額)的站方請求。
 async function speakText(txt,btn){
   if(window.speechSynthesis)window.speechSynthesis.cancel();
   if(_cloudTtsAudio){_cloudTtsAudio.pause();_cloudTtsAudio=null;}
   if(btn){btn.classList.add('loading');}
+  const gkey=window.kosaGetGeminiKey&&window.kosaGetGeminiKey();
+  if(!gkey){
+    console.info('[kosa] 雲端朗讀需要你自己的 Gemini 金鑰（設定頁可連接），目前退回瀏覽器朗讀');
+    speakBrowserFallback(txt);
+    if(btn){btn.classList.remove('loading');}
+    return;
+  }
   try{
-    const r=await fetch('/ai-demo/api/tts_cloud',{method:'POST',headers:{'Content-Type':'application/json'},
+    const r=await fetch('/ai-demo/api/prepare_own_tts',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({text:txt})});
-    const d=await r.json();
-    if(!r.ok||!d.audio_wav_base64)throw new Error(d.error||'HTTP '+r.status);
-    const url=b64ToBlobUrl(d.audio_wav_base64,'audio/wav');
+    const prep=await r.json();
+    if(!r.ok)throw new Error(prep.error||'HTTP '+r.status);
+    const wavB64=await window.kosaCallGeminiTTS(prep,gkey);
+    const url=b64ToBlobUrl(wavB64,'audio/wav');
     _cloudTtsAudio=new Audio(url);
     _cloudTtsAudio.onended=()=>URL.revokeObjectURL(url);
     _cloudTtsAudio.onerror=()=>URL.revokeObjectURL(url);
