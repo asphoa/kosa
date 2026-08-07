@@ -3626,6 +3626,41 @@ function renderGloss(){
     g.appendChild(gline);
   }
   appendParallelsToggle(g);
+  appendSenseRankButton(g,shown);
+}
+/* item 7(260807c/d, built on explicit owner override - Fable's plan
+   recommended deferring this): rank which dictionary sense to show first by
+   embedding similarity to the sentence being read. Framed as a HINT the user
+   opts into (button, not automatic reordering on open) - per this feature's
+   own backend docstring, a wrong ranking is worse than the neutral order,
+   so this must never silently reorder without the user asking for it. Only
+   shown when there's more than one sense block to meaningfully rank. */
+function appendSenseRankButton(g,senseCount){
+  if(!senseCount||senseCount<2)return;
+  const btn=document.createElement('button');btn.type='button';btn.textContent='🔍 rank by context';
+  btn.style.cssText='margin-top:.5em;background:none;border:1px solid var(--soft);border-radius:4px;padding:.25em .7em;cursor:pointer;font-size:.85em';
+  const note=document.createElement('div');note.style.cssText='margin-top:.3em;font-size:.78em;opacity:.6;display:none';
+  btn.onclick=e=>{
+    e.stopPropagation();
+    btn.disabled=true;btn.textContent='…';
+    const ctx=(popWord&&popWord.ctx)||'';
+    fetch(`/api/sense-rank?lemma=${encodeURIComponent(popWord.lemma)}&context=${encodeURIComponent(ctx)}`)
+      .then(r=>r.json()).then(d=>{
+        btn.disabled=false;btn.textContent='🔍 rank by context';
+        note.style.display='block';
+        if(!d.ranked){note.textContent=d.reason||'—';return;}
+        note.textContent=d.reason||d.note||'';
+        // reorder existing .pblk blocks to match the ranked dict order
+        const blocks=[...g.querySelectorAll('.pblk')];
+        const byDict={};blocks.forEach(b=>{const t=b.querySelector('.pblkd');if(t)byDict[t.textContent]=b;});
+        d.ranked.forEach(r=>{
+          const nm=(DICTS.find(x=>x[0]===r.dict)||[,{}])[1][ui]||r.dict;
+          const b=byDict[nm];
+          if(b)g.insertBefore(b,btn);
+        });
+      }).catch(()=>{btn.disabled=false;btn.textContent='🔍 rank by context';note.style.display='block';note.textContent='—';});
+  };
+  g.appendChild(btn);g.appendChild(note);
 }
 function renderAdd(){
   const ok=document.getElementById('pOk');
