@@ -201,6 +201,8 @@ def create_app():
     from .views_refs import bp as refs_bp
     from .views_wordusage import bp as wordusage_bp
     from .views_quoteid import bp as quoteid_bp
+    from .views_grammar_ref import bp as grammarref_bp
+    from .views_parallels import bp as parallels_bp
     from .views_drill import bp as drill_bp
     from .views_learn import bp as learn_bp
     from .views_progress import bp as progress_bp
@@ -228,6 +230,8 @@ def create_app():
     app.register_blueprint(refs_bp)
     app.register_blueprint(wordusage_bp)
     app.register_blueprint(quoteid_bp)
+    app.register_blueprint(grammarref_bp)
+    app.register_blueprint(parallels_bp)
     app.register_blueprint(drill_bp)
     app.register_blueprint(learn_bp)
     app.register_blueprint(progress_bp)
