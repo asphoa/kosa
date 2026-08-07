@@ -120,14 +120,31 @@ def _migrate(conn: sqlite3.Connection) -> None:
 
 
 def get_conn() -> sqlite3.Connection:
+    """只開連接、設 PRAGMA，**不建表也不遷移**（同 discussions.get_conn 的理由）。
+
+    ⚠ 這裏原本每次呼叫都跑 _migrate() + executescript(SCHEMA)，而本模組的
+    get_conn 是逐句翻譯/朗讀快取的熱路徑（一頁閱讀器可能觸發幾十次）。更糟的是
+    _migrate() 在舊結構上會做 RENAME TABLE + 建表 + 搬資料 + DROP——那是一次性
+    結構搬遷，放在每請求路徑上等於把它暴露在並發下。改成 init_db() 啓動時一次。"""
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA busy_timeout=5000")
-    _migrate(conn)
-    conn.executescript(SCHEMA)
     return conn
+
+
+def init_db() -> None:
+    """遷移＋建表，**只在 create_app() 啓動時跑一次**（對照 db.init_db）。
+    順序不可調換：_migrate 要在舊表還叫原名時先把它搬遷成新結構，
+    executescript 才在缺表時補建（_migrate 對全新庫是直接 return）。"""
+    conn = get_conn()
+    try:
+        _migrate(conn)
+        conn.executescript(SCHEMA)
+        conn.commit()
+    finally:
+        conn.close()
 
 
 # ---- 翻譯（MITRA 英譯 engine='mitra_en' ／ Typhoon 泰譯 engine='typhoon_th'）----

@@ -105,6 +105,12 @@ def login():
         user = db.get_user_by_name(conn, username)
         conn.close()
         if user and user["is_active"] and auth.verify_password(password, user["password_hash"]):
+            # 登入追蹤：最後登入時間＋累計次數。只記成功，且刻意另開一條連接——
+            # 上面讀完就 close 了，密碼雜湊驗證（慢）不該一路佔着資料庫連接。
+            _c = db.get_db()
+            with _c:
+                db.record_login(_c, user["id"])
+            _c.close()
             session.clear()
             session["uid"] = user["id"]
             nxt = request.args.get("next") or url_for("main.dashboard")

@@ -101,6 +101,8 @@
           <th>{{ t('admin_th_cohort') }}</th>
           <th>{{ t('admin_th_status') }}</th>
           <th>{{ t('admin_th_created') }}</th>
+          <th>{{ t('admin_th_last_login') }}</th>
+          <th>{{ t('admin_th_login_count') }}</th>
           <th>{{ t('admin_th_actions') }}</th>
         </tr>
       </thead>
@@ -130,6 +132,10 @@
             {% else %}<span class="badge review">{{ t('admin_badge_disabled') }}</span>{% endif %}
           </td>
           <td class="muted">{{ u.created_at[:10] }}</td>
+          {# 登入追蹤自 2026-08-07 起才有：既有帳號在此之前的登入沒有記錄，
+             所以「—／0」是「本功能上線後沒登入過」，不是「從來沒登入過」。 #}
+          <td class="muted">{{ u.last_login_at[:10] if u.last_login_at else '—' }}</td>
+          <td class="muted">{{ u.login_count or 0 }}</td>
           <td class="action-cell">
             {# 帳號管理類操作（停用／改資料／改密碼／刪除）對「另一個管理員」只有
                creator 能做——admin 這一層之間互不干涉，論證見 views_admin.py 頂部。

@@ -1,40 +1,22 @@
 """Contact / 問題回報留言板：登錄用戶可留言報告站點問題，公開列表按時間倒序給全體登錄用戶看。
-防濫用：同 views_auth 的兩道——表單蜜罐隱藏欄 + 每 IP 輕量限流（各檔獨立限流器，互不共用狀態）。
+防濫用：同 views_auth 的兩道——表單蜜罐隱藏欄 + 每 IP 輕量限流。
+
+260807：限流實作搬到 app/ratelimit.py 與 views_feedback.py 共用（原本兩邊各抄一份
+逐字相同的 `_rate_ok`）。「各檔獨立限流器，互不共用狀態」這個原有語義沒有變——現在
+靠 key 的 `contact:` 命名空間前綴維持，不再靠各自持有一個字典。
 """
-import time
-import threading
 from flask import Blueprint, render_template, request, redirect, url_for, flash, g
 from . import db
 from .auth import login_required, admin_required
 from .i18n import t
+from .ratelimit import client_ip, rate_ok
 
 bp = Blueprint("contact", __name__)
 
-_LOCK = threading.Lock()
-_HITS: dict[str, list[float]] = {}   # ip -> 最近發帖時間戳
 _WINDOW = 600     # 10 分鐘
 _MAX = 20         # 每 IP 每窗口最多 20 條，遠超正常手速，只攔腳本洪水
 
 _BODY_MAX = 2000  # 單條留言字數上限
-
-
-def _client_ip() -> str:
-    xff = request.headers.get("X-Forwarded-For", "")
-    if xff:
-        return xff.split(",")[0].strip()
-    return request.remote_addr or "?"
-
-
-def _rate_ok(ip: str) -> bool:
-    now = time.time()
-    with _LOCK:
-        hits = [ts for ts in _HITS.get(ip, []) if now - ts < _WINDOW]
-        if len(hits) >= _MAX:
-            _HITS[ip] = hits
-            return False
-        hits.append(now)
-        _HITS[ip] = hits
-        return True
 
 
 @bp.route("/contact", methods=["GET", "POST"])
@@ -43,7 +25,7 @@ def board():
     if request.method == "POST":
         honeypot = (request.form.get("hp_note_2y") or "").strip()
         body = (request.form.get("body") or "").strip()
-        if honeypot or not _rate_ok(_client_ip()):
+        if honeypot or not rate_ok(f"contact:{client_ip()}", _MAX, _WINDOW):
             flash(t("contact_err_generic"), "error")
             return redirect(url_for("contact.board"))
         if not body:

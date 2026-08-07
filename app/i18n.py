@@ -285,6 +285,21 @@ STRINGS = {
     "admin_sources_del":    {"zh": "刪除", "en": "Delete", "th": "ลบ"},
     "admin_sources_empty":  {"zh": "目前沒有任何用戶文獻。", "en": "No user sources currently.", "th": "ไม่มีเอกสารผู้ใช้ในขณะนี้"},
 
+    # ---- 管理後台：操作審計 ----
+    "audit_log_title": {"zh": "操作記錄", "en": "Audit Log", "th": "บันทึกการดำเนินการ"},
+    "audit_log_lede":  {"zh": "管理員對其他帳號做過的破壞性／敏感操作：刪號、刪文獻、任免、授權、停用、重置密碼。只讀。",
+                         "en": "Destructive or sensitive admin actions on other accounts: deletions, takedowns, role and access changes, deactivation, password resets. Read-only.",
+                         "th": "การดำเนินการที่มีผลกระทบของผู้ดูแลต่อบัญชีอื่น: ลบบัญชี ลบเอกสาร เปลี่ยนสิทธิ์ ระงับบัญชี รีเซ็ตรหัสผ่าน (อ่านอย่างเดียว)"},
+    "audit_log_empty": {"zh": "目前沒有任何記錄。", "en": "No entries yet.", "th": "ยังไม่มีบันทึก"},
+    "audit_log_limit": {"zh": "只顯示最近 200 筆。", "en": "Showing the 200 most recent entries.", "th": "แสดง 200 รายการล่าสุด"},
+    "audit_col_time":   {"zh": "時間（UTC）", "en": "Time (UTC)", "th": "เวลา (UTC)"},
+    "audit_col_admin":  {"zh": "操作者", "en": "Admin", "th": "ผู้ดำเนินการ"},
+    "audit_col_action": {"zh": "動作", "en": "Action", "th": "การกระทำ"},
+    "audit_col_target": {"zh": "對象", "en": "Target", "th": "เป้าหมาย"},
+    "audit_admin_gone": {"zh": "帳號已刪", "en": "account deleted", "th": "บัญชีถูกลบแล้ว"},
+    "admin_th_last_login":  {"zh": "最後登入", "en": "Last login", "th": "เข้าสู่ระบบล่าสุด"},
+    "admin_th_login_count": {"zh": "登入次數", "en": "Logins", "th": "จำนวนครั้ง"},
+
     # ---- 訊息(站方 → 用戶私訊,含註冊歡迎信)----
     "nav_messages": {"zh": "訊息", "en": "Messages", "th": "ข้อความ"},
     "msg_h":        {"zh": "訊息", "en": "Messages", "th": "ข้อความ"},

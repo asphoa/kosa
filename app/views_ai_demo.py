@@ -19,7 +19,7 @@ import time
 import urllib.error
 import urllib.request
 
-from flask import Blueprint, render_template, request, jsonify
+from flask import Blueprint, render_template, request, jsonify, g
 
 from .auth import login_required
 from .iast2ipa import iast2ipa
@@ -29,8 +29,87 @@ from . import gemini_client
 from . import openai_compat
 from . import gemini_byok
 from . import model_catalog
+from . import discussions
 
 bp = Blueprint("ai_demo", __name__)
+
+# ---------------------------------------------------------------------------
+# 每日配額（260807 補）
+#
+# 在此之前這批端點只有 @login_required,沒有任何用量上限——任何一個學生寫個迴圈
+# 就能把後端資源刷乾。兩種後果不一樣,但都是真的:
+#   · Modal 上的四個 GPU 後端(dots.ocr / ByT5 / MITRA / Matcha / Vāgdhenu)按 GPU
+#     秒數實際計費,刷的是站方的錢。
+#   · api_translate_gemini 與 api_tts_cloud 走 gemini_client,而 llm_chat._key()
+#     就是 `return gemini_client._key()`——**跟 /ai-demo/api/discuss 共用同一把**
+#     個人免費層金鑰(~/.gemini_key)。刷爆這兩個端點會連帶讓全站的 AI 討論功能
+#     一起 429。這是加配額最急的理由。
+#   (api_translate_th 走 typhoon_client,金鑰 ~/.typhoon_key,是獨立的一把。)
+#
+# 沿用 discussions.py 既有的 daily_usage 那一套(DEFAULT_DAILY_QUOTA=30),不另開
+# 一個配額系統:對使用者來說「今天還剩幾次 AI」本來就該是一個數字,而不是討論一個
+# 額度、朗讀另一個額度。
+#
+# 權重口徑——既有的參照是 views_discuss/views_actions/views_roundtable 的
+# 「範圍類型」表(頌=1、章=2,見 260806a §4.1),那是按「模型一次要吃多少上下文」
+# 計的。這裡的端點沒有範圍概念,改用一條對這批端點真正成立的判準:
+#
+#   **結果會不會落進 ai_cache 給後來的人共用。**
+#
+# 會落快取的(api_translate / api_translate_th / api_translate_gemini /
+# api_vagdhenu,帶 book+i 時),第一個讀者付的那一次是替所有後來的讀者付的——同一頌
+# 第二個人來讀是零成本(而且下面的實作在快取命中時完全不扣額)。這種攤提掉的成本
+# 算 1。
+#
+# 不會落快取的(api_ocr / api_matcha / api_tts_cloud,以及 api_analyze),每一次呼叫
+# 都是一次獨立的、不會被重用的後端計算,算 2。api_analyze 是例外中的例外:雖然不
+# 快取,但 ByT5 是個小模型、吃的是 2000 字以內的純文字,成本量級跟一次翻譯相當,
+# 給 1。
+#
+# 這跟派工說明裡「OCR 算文字操作給 1、GPU 類給 2」的建議有兩處刻意不同,理由如下:
+#   · api_ocr 給 2 而非 1:dots.ocr 是跑在 GPU 上的視覺模型,吃的是最大 8MB 的整頁
+#     圖,而且 _post_json_with_retry 為了戳醒冷啟動最長會佔用 280 秒——它是這批
+#     端點裡單次最貴的一個,不是「文字操作」。
+#   · api_vagdhenu 給 1 而非 2:它雖然是 GPU 語音合成,但**結果會存成 wav 落盤**
+#     (ai_cache.put_audio),而且 read.html 的「整章朗讀」批次會逐句呼叫它。給 2
+#     的話一章 15 頌就直接把 30 的額度歸零,把一個正常的閱讀動作變成配額事故;
+#     給 1 至少讓一章走得完,且第二個讀者完全不再消耗。
+# 兩處都不是「怎樣都行」的取捨,若日後 Modal 帳單顯示 Vāgdhenu 才是大頭,改的是
+# 這張表,不是散在八個函式裡的數字。
+# ---------------------------------------------------------------------------
+_W_CACHED = 1     # 結果進 ai_cache,成本由後續讀者攤提
+_W_UNCACHED = 2   # 每次呼叫都是一次性的後端計算
+
+
+def _quota_block():
+    """配額檢查。放行回 None;用盡則回傳一個可以直接 `return` 的 (response, 429)。
+
+    連線用完就關(仿本檔其餘寫法與 views_actions.py 的 dconn 收尾)。這裡刻意每次
+    自己開關一個短連線、而不是把連線一路傳到 _quota_bump,是因為這批端點的每個
+    函式都有五六條 return 路徑(參數錯、快取命中、後端 502...),把一個要手動關的
+    連線穿過去,漏關只是遲早的事。SQLite 開關連線很便宜,拿它換「不可能漏關」。
+    """
+    conn = discussions.get_conn()
+    try:
+        if discussions.remaining_today(conn, g.user["id"]) <= 0:
+            return jsonify({
+                "error": "QUOTA_EXCEEDED",
+                "message": "今日 AI 額度已用盡，明日重置。",
+            }), 429
+    finally:
+        conn.close()
+    return None
+
+
+def _quota_bump(by=1) -> int:
+    """計入用量,回傳扣完後的剩餘額度。只在後端**真的被呼叫成功**之後才叫——
+    快取命中、參數錯、後端 502 都不扣(使用者沒拿到東西就不該付錢)。"""
+    conn = discussions.get_conn()
+    try:
+        discussions.bump_usage(conn, g.user["id"], by=by)
+        return discussions.remaining_today(conn, g.user["id"])
+    finally:
+        conn.close()
 
 
 @bp.before_request
@@ -98,6 +177,9 @@ def api_ocr():
     img_bytes = f.read()
     if len(img_bytes) > 8 * 1024 * 1024:
         return jsonify({"error": "圖片超過 8MB 上限"}), 400
+    blocked = _quota_block()
+    if blocked:
+        return blocked
     b64 = base64.b64encode(img_bytes).decode("ascii")
     mime = f.mimetype or "image/png"
     prompt = (request.form.get("prompt") or DEFAULT_OCR_PROMPT).strip()[:2000]
@@ -116,9 +198,9 @@ def api_ocr():
     try:
         out = _post_json_with_retry(DOTS_OCR_URL, body)
         text = out["choices"][0]["message"]["content"]
-        return jsonify({"text": text})
     except Exception as e:
         return jsonify({"error": f"dots.ocr 呼叫失敗：{e.__class__.__name__}: {e}"}), 502
+    return jsonify({"text": text, "remaining_today": _quota_bump(_W_UNCACHED)})
 
 
 @bp.route("/ai-demo/api/analyze", methods=["POST"])
@@ -128,14 +210,18 @@ def api_analyze():
     text = (data.get("text") or "").strip()[:2000]
     if not text:
         return jsonify({"error": "請輸入梵語句子（IAST）"}), 400
+    blocked = _quota_block()
+    if blocked:
+        return blocked
     try:
         out = _post_json(BYT5_URL, {
             "texts": [text],
             "mode": "segmentation-lemma-morphosyntax",
         })
-        return jsonify({"result": out["results"][0]})
+        result = out["results"][0]
     except Exception as e:
         return jsonify({"error": f"ByT5 呼叫失敗：{e.__class__.__name__}: {e}"}), 502
+    return jsonify({"result": result, "remaining_today": _quota_bump(_W_CACHED)})
 
 
 @bp.route("/ai-demo/api/translate", methods=["POST"])
@@ -157,10 +243,16 @@ def api_translate():
     force = bool(data.get("force"))
     cacheable = bool(book and sent_i is not None)
 
+    # 快取命中不計配額,也不做配額檢查:沒有打任何後端,成本為零,額度用盡的人
+    # 仍該讀得到別人已經生成過的譯文(整章批次因此不會在快取暖起來後還一直扣額)。
     if cacheable and not force:
         cached = ai_cache.get_translation(book, sent_i, text)
         if cached is not None:
             return jsonify({"translation": cached, "cached": True})
+
+    blocked = _quota_block()
+    if blocked:
+        return blocked
 
     try:
         out = _post_json(MITRA_URL, {"text": text, "target_language": "English"})
@@ -170,7 +262,8 @@ def api_translate():
 
     if cacheable:
         ai_cache.put_translation(book, sent_i, text, translation)
-    return jsonify({"translation": translation, "cached": False})
+    return jsonify({"translation": translation, "cached": False,
+                    "remaining_today": _quota_bump(_W_CACHED)})
 
 
 @bp.route("/ai-demo/api/translate_th", methods=["POST"])
@@ -200,6 +293,10 @@ def api_translate_th():
         if cached is not None:
             return jsonify({"translation": cached, "cached": True})
 
+    blocked = _quota_block()
+    if blocked:
+        return blocked
+
     try:
         translation = typhoon_client.translate_to_thai(text)
     except Exception as e:
@@ -207,7 +304,8 @@ def api_translate_th():
 
     if cacheable:
         ai_cache.put_translation(book, sent_i, text, translation, engine="typhoon_th")
-    return jsonify({"translation": translation, "cached": False})
+    return jsonify({"translation": translation, "cached": False,
+                    "remaining_today": _quota_bump(_W_CACHED)})
 
 
 @bp.route("/ai-demo/api/translate_gemini", methods=["POST"])
@@ -246,6 +344,13 @@ def api_translate_gemini():
         if cached is not None:
             return jsonify({"translation": cached, "cached": True})
 
+    # ⚠ 這一條打的是站方那把 ~/.gemini_key,跟 /ai-demo/api/discuss 是同一把
+    # (llm_chat._key() 直接 return gemini_client._key())——沒有這道檢查,刷這個
+    # 端點就能把全站 AI 討論一起打掛。
+    blocked = _quota_block()
+    if blocked:
+        return blocked
+
     try:
         translation = gemini_client.translate(text, target_lang, context=context)
     except Exception as e:
@@ -253,7 +358,8 @@ def api_translate_gemini():
 
     if cacheable:
         ai_cache.put_translation(book, sent_i, text, translation, engine=engine)
-    return jsonify({"translation": translation, "cached": False})
+    return jsonify({"translation": translation, "cached": False,
+                    "remaining_today": _quota_bump(_W_CACHED)})
 
 
 @bp.route("/ai-demo/api/prepare_or_translate", methods=["POST"])
@@ -344,12 +450,18 @@ def api_tts_cloud():
     text = (data.get("text") or "").strip()[:2000]
     if not text:
         return jsonify({"error": "請提供要朗讀的文字"}), 400
+    # 同 api_translate_gemini:共用站方那把 Gemini 金鑰。而且這條路徑刻意不快取
+    # (見上方 docstring),每次都是一次真實呼叫,故算 _W_UNCACHED。
+    blocked = _quota_block()
+    if blocked:
+        return blocked
     try:
         wav_bytes = gemini_client.synthesize_speech(text)
         b64 = base64.b64encode(wav_bytes).decode("ascii")
-        return jsonify({"audio_wav_base64": b64})
     except Exception as e:
         return jsonify({"error": f"雲端朗讀失敗：{e.__class__.__name__}: {e}"}), 502
+    return jsonify({"audio_wav_base64": b64,
+                    "remaining_today": _quota_bump(_W_UNCACHED)})
 
 
 @bp.route("/ai-demo/api/matcha", methods=["POST"])
@@ -359,15 +471,20 @@ def api_matcha():
     ipa = (data.get("ipa") or "").strip()[:500]
     if not ipa:
         return jsonify({"error": "請輸入 IPA 音素字串"}), 400
+    blocked = _quota_block()
+    if blocked:
+        return blocked
     try:
         out = _post_json(MATCHA_URL, {"ipa": ipa, "length_scale": 1.3}, timeout=200)
-        return jsonify({
+        resp = {
             "audio_wav_base64": out["audio_wav_base64"],
             "sample_rate": out.get("sample_rate"),
             "duration_s": out.get("duration_s"),
-        })
+        }
     except Exception as e:
         return jsonify({"error": f"Matcha-TTS 呼叫失敗：{e.__class__.__name__}: {e}"}), 502
+    resp["remaining_today"] = _quota_bump(_W_UNCACHED)
+    return jsonify(resp)
 
 
 @bp.route("/ai-demo/api/vagdhenu", methods=["POST"])
@@ -396,6 +513,12 @@ def api_vagdhenu():
                 "cached": True,
             })
 
+    # 快取命中(上面那條 return)一樣不檢查、不計額——read.html 的「整章朗讀」
+    # 批次是逐句呼叫這裡的,第二次聽同一章必須是零消耗,否則配額會被重聽吃光。
+    blocked = _quota_block()
+    if blocked:
+        return blocked
+
     try:
         out = _post_json(VAGDHENU_URL, {
             "text": text, "meter": None, "seed": 60, "speed": None,
@@ -412,6 +535,7 @@ def api_vagdhenu():
         "duration_sec": duration_sec,
         "meter_used": meter_used,
         "cached": False,
+        "remaining_today": _quota_bump(_W_CACHED),
     }
     if cacheable and b64:
         # 首次生成：解碼成真正的 WAV 落盤（不再永久用 base64-in-JSON 供應），

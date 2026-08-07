@@ -1484,7 +1484,9 @@ async function fetchAiTranslation(i,force){
   const r=await fetch('/ai-demo/api/translate',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({text:v.t||'',book:TID,i:i,force:!!force})});
   const d=await r.json().catch(()=>({}));
-  if(!r.ok||d.error)throw new Error(d.error||('HTTP '+r.status));
+  // 260807：message 優先——配額用盡回 {error:'QUOTA_EXCEEDED', message:'今日…'}，
+  // 只讀 error 會把內部代碼當錯誤訊息顯示給讀者（同 byok.js kosaFetchJson 口徑）。
+  if(!r.ok||d.error)throw new Error(d.message||d.error||('HTTP '+r.status));
   // 260803 補：session 過期／未登錄時 fetch 會被 302 導去 /login，瀏覽器預設會跟隨導向，
   // 最後拿到的是登錄頁 HTML（status 200），r.json() 解析失敗被吞成 {}——不補這條檢查，
   // 上面 !r.ok||d.error 兩個條件都測不出來，會靜默回傳一個看似成功、實則空的物件。
@@ -1497,7 +1499,7 @@ async function fetchAiAudio(i,force){
   const r=await fetch('/ai-demo/api/vagdhenu',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({text,book:TID,i:i,force:!!force})});
   const d=await r.json().catch(()=>({}));
-  if(!r.ok||d.error)throw new Error(d.error||('HTTP '+r.status));
+  if(!r.ok||d.error)throw new Error(d.message||d.error||('HTTP '+r.status));
   if(!d.audio_url&&!d.audio_wav_base64)throw new Error('empty response (not signed in?)');
   return d;
 }
@@ -1556,7 +1558,7 @@ async function byokOrSiteTranslate(text,targetLang,context,sentI,force){
   const r=await fetch('/ai-demo/api/translate_gemini',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({text,target_lang:targetLang,context,book:TID,i:sentI,force:!!force})});
   const d=await r.json().catch(()=>({}));
-  if(!r.ok||d.error||typeof d.translation!=='string')throw new Error((d&&d.error)||'HTTP '+r.status);
+  if(!r.ok||d.error||typeof d.translation!=='string')throw new Error((d&&(d.message||d.error))||'HTTP '+r.status);
   return {translation:d.translation,cached:!!d.cached,engineLabel:eng.fallback?T.aiFallbackTitle[ui]:null};
 }
 function renderTrErrorBox(row,msg){
@@ -1883,7 +1885,7 @@ async function translateVerse(btn){
     const r=await fetch('/ai-demo/api/translate_gemini',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({text:btn.dataset.en,target_lang:tgt,context:TID,book:TID,i:vi})});
     const d=await r.json().catch(()=>({}));
-    if(!r.ok||d.error||typeof d.translation!=='string')throw new Error((d&&d.error)||'HTTP '+r.status);
+    if(!r.ok||d.error||typeof d.translation!=='string')throw new Error((d&&(d.message||d.error))||'HTTP '+r.status);
     res.textContent=d.translation;res.dataset.lang=tgt;
   }catch(err){res.textContent=T.trErr[ui];res.dataset.lang='';}
   btn.classList.remove('loading');btn.innerHTML=ICON_AI;

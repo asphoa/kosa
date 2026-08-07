@@ -100,6 +100,14 @@ def _migrate(conn):
 
 
 def get_conn() -> sqlite3.Connection:
+    """只開連接、設 PRAGMA，**不建表也不遷移**。
+
+    ⚠ 這裏原本每次呼叫（＝每個請求，討論面板一個請求可能開好幾次）都跑一遍
+    executescript(SCHEMA) + _migrate()。那意味着每個請求都在對 sqlite_master 做
+    十幾次 CREATE TABLE IF NOT EXISTS、對每張表跑 PRAGMA table_info，還可能在
+    並發下同時試圖 ALTER TABLE——白花錢，且把一件本該只發生一次的結構變更
+    暴露在多線程競態裏。照 db.py 的既定分工改正：建表/遷移歸 init_db()，
+    由 create_app() 在單線程啓動時跑一次；get_conn() 只負責連接。"""
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
@@ -107,10 +115,18 @@ def get_conn() -> sqlite3.Connection:
     # 260806 補：討論/圓桌功能是本站並發寫入密度最高的一張表，不開 WAL 首當其衝。
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA busy_timeout=5000")
-    with conn:
-        conn.executescript(SCHEMA)
-        _migrate(conn)
     return conn
+
+
+def init_db() -> None:
+    """建表＋冪等遷移，**只在 create_app() 啓動時跑一次**（對照 db.init_db）。"""
+    conn = get_conn()
+    try:
+        with conn:
+            conn.executescript(SCHEMA)
+            _migrate(conn)
+    finally:
+        conn.close()
 
 
 def _today() -> str:
@@ -200,6 +216,37 @@ def list_all_threads(conn, user_id, limit=200):
 def delete_thread(conn, user_id, thread_id):
     with conn:
         conn.execute("DELETE FROM threads WHERE id=? AND user_id=?", (thread_id, user_id))
+
+
+def delete_all_for_user(conn, user_id) -> dict:
+    """刪號時清掉這個用戶在 discussions.db 的全部資料。由 db.delete_user() 呼叫。
+
+    discussions.db 是獨立檔案，kosa.db 刪掉 users 那一行**不會**、也不可能連帶
+    影響到這裏（跨檔案沒有外鍵）。不清就是永久孤兒：線程、對話全文、席位、
+    範圍引用、每日配額計數，全部留着，而且 user_id 還可能被日後新註冊的帳號
+    重用（AUTOINCREMENT 只保證單調，不保證不重用已刪 id 之外的號段——實際上
+    users 表用的就是 AUTOINCREMENT，重用風險低，但「舊帳號的私人對話掛在新
+    帳號名下」這種事不能靠運氣避免）。
+
+    子表（messages/participants/scope_items）在 SCHEMA 裏確實有
+    `REFERENCES threads(id) ON DELETE CASCADE`，且 get_conn 有開 foreign_keys，
+    照理刪 threads 就會連帶清掉——但這裏仍**顯式**各刪一次：cascade 依賴
+    「連接上 PRAGMA 有開」這個運行期條件，一旦哪天有人開了條沒設 PRAGMA 的
+    連接來呼叫本函式，靜默漏刪不會有任何症狀。刪乾淨這件事不值得押在一個
+    運行期開關上，多幾句 DELETE 的代價是零。
+
+    回傳各表刪除行數，供呼叫端記錄/核對。
+    """
+    counts = {}
+    sub = "SELECT id FROM threads WHERE user_id = ?"
+    with conn:
+        for table in ("messages", "participants", "scope_items"):
+            cur = conn.execute(f"DELETE FROM {table} WHERE thread_id IN ({sub})", (user_id,))
+            counts[table] = cur.rowcount
+        for table in ("threads", "daily_usage", "byok_usage"):
+            cur = conn.execute(f"DELETE FROM {table} WHERE user_id = ?", (user_id,))
+            counts[table] = cur.rowcount
+    return counts
 
 
 def add_message(conn, thread_id, role, content, engine=None, participant_id=None):

@@ -223,9 +223,13 @@ def delete_user(uid):
         return bad
     username = row["username"]
     with conn:
+        # ⚠ db.delete_user() 不只刪 kosa.db 一張表——它同時清 discussions.db 的
+        # 孤兒資料與磁碟上的用戶文庫檔案，三處缺一就是永久殘留。細節見該函式。
         db.delete_user(conn, uid)
+        db.log_admin_action(conn, g.user["id"], g.user["username"],
+                            "delete_user", f"刪除用戶 {username}(uid={uid})")
     conn.close()
-    flash(f"用戶 {username} 已刪除。", "info")
+    flash(f"用戶 {username} 已刪除（含討論記錄與已上傳文獻）。", "info")
     return redirect(url_for("admin.index"))
 
 
@@ -236,12 +240,17 @@ def toggle_active(uid):
         flash("不能停用自己的帳號。", "error")
         return redirect(url_for("admin.index"))
     conn = db.get_db()
-    bad = _guard_target(db.get_user_by_id(conn, uid), "停用")
+    row = db.get_user_by_id(conn, uid)
+    bad = _guard_target(row, "停用")
     if bad is not None:
         conn.close()
         return bad
+    disabled = bool(row["is_active"])   # row 是改動前的快照：本來啓用 → 這次是停用
     with conn:
         db.toggle_active(conn, uid)
+        db.log_admin_action(
+            conn, g.user["id"], g.user["username"], "toggle_active",
+            f"{'停用' if disabled else '啓用'}用戶 {row['username']}(uid={uid})")
     conn.close()
     return redirect(url_for("admin.index"))
 
@@ -276,9 +285,12 @@ def toggle_access(uid):
         conn.close()
         flash("管理員的權限由 KOSA_ADMINS 白名單決定，此開關對其無效。", "error")
         return redirect(url_for("admin.index"))
+    granted = not roles.has_content_grant(row)   # row 是改動前的快照
     with conn:
         db.toggle_full_access(conn, uid)
-    granted = not roles.has_content_grant(row)   # row 是改動前的快照
+        db.log_admin_action(
+            conn, g.user["id"], g.user["username"], "toggle_access",
+            f"{'授予' if granted else '取消'}用戶 {row['username']}(uid={uid}) 的完整內容權限")
     conn.close()
     flash(f"已{'授予' if granted else '取消'}用戶 {row['username']} 的完整內容權限"
           f"（僅內容，不含後台）。", "info")
@@ -322,9 +334,12 @@ def toggle_admin(uid):
         flash(f"用戶 {row['username']} 在 KOSA_ADMINS 配置白名單裏（配置鎖定），"
               f"此開關對其無效；要除名請改服務器 kosa.env 並重啓。", "error")
         return redirect(url_for("admin.index"))
+    granted = not roles.is_db_admin(row)   # row 是改動前的快照
     with conn:
         db.toggle_admin(conn, uid)
-    granted = not roles.is_db_admin(row)   # row 是改動前的快照
+        db.log_admin_action(
+            conn, g.user["id"], g.user["username"], "toggle_admin",
+            f"{'任命' if granted else '免去'}用戶 {row['username']}(uid={uid}) 的管理員身分")
     conn.close()
     flash(f"已{'任命' if granted else '免去'}用戶 {row['username']} 的管理員身分"
           f"（{'即時生效，含後台全部站務能力' if granted else '即時生效，其內容授權（full_access）不受影響'}）。", "info")
@@ -355,6 +370,12 @@ def reset_password(uid):
         return redirect(url_for("admin.index"))
     with conn:
         db.set_password(conn, uid, hash_password(new_pw))
+        # 改自己的密碼也記——這條路徑同時服務「自助改密」與「重置別人的密碼」，
+        # 分開判斷只會多一個會漏的分支；target_desc 本身已寫清楚對象是誰。
+        db.log_admin_action(
+            conn, g.user["id"], g.user["username"], "reset_password",
+            f"重置用戶 {row['username']}(uid={uid}) 的密碼"
+            + ("（本人自助）" if uid == g.user["id"] else ""))
     conn.close()
     flash(f"用戶 {row['username']} 的密碼已重置。", "info")
     return redirect(url_for("admin.index"))
@@ -505,11 +526,31 @@ def delete_source(source_id):
         flash("找不到這份文獻（可能已被刪除）。", "error")
         return redirect(url_for("admin.sources"))
     owner_id = row["user_id"]
+    owner = db.get_user_by_id(conn, owner_id)
+    owner_name = owner["username"] if owner else "?"
     with conn:
         db.delete_user_source_admin(conn, source_id)
+        # 這是本後台唯一「動別人私人資料」的操作，最需要留痕：管理員只看得到
+        # 元數據就按了刪除，事後至少要查得出是誰、刪的是哪一份、屬於誰。
+        db.log_admin_action(
+            conn, g.user["id"], g.user["username"], "delete_source",
+            f"刪除文獻 #{source_id}（{row['title']}，擁有者 {owner_name} uid={owner_id}）")
     conn.close()
     # 260806b §8.3：物理刪檔即時執行，跟用戶自己刪除走同一份邏輯——不能後台軟刪
     # 完就以為結束了，原件還躺在磁碟上就是沒真的下架。
     us.delete_source_files(owner_id, source_id)
     flash("已刪除。", "info")
     return redirect(url_for("admin.sources"))
+
+
+@bp.route("/audit-log")
+@admin_required
+def audit_log():
+    """管理員操作審計：誰、何時、對誰、做了什麼（最近 200 筆，倒序）。
+
+    只讀，沒有任何刪除/編輯入口——審計記錄能被管理員自己抹掉的話就不是審計了。
+    （真要清理只能上伺服器直接動庫；這是刻意的摩擦。）"""
+    conn = db.get_db()
+    entries = db.list_admin_audit_log(conn, limit=200)
+    conn.close()
+    return render_template("admin_audit_log.html", entries=entries)

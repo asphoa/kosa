@@ -133,7 +133,9 @@ async function postJSON(url, body, statusId){
     const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
     const data = await r.json();
     if (!r.ok || data.error) {
-      setStatus(statusId, data.error || ('HTTP ' + r.status), true);
+      // message 優先於 error：配額用盡回的是 {error:'QUOTA_EXCEEDED', message:'今日…'}，
+      // 直接顯示 error 會把內部代碼丟到使用者臉上（同 byok.js kosaFetchJson 的既有口徑）。
+      setStatus(statusId, data.message || data.error || ('HTTP ' + r.status), true);
       return null;
     }
     setStatus(statusId, STR.done + ' · ' + ((performance.now()-t0)/1000).toFixed(1) + 's');
@@ -180,7 +182,7 @@ async function callOcr(){
   try {
     const r = await fetch('{{ url_for("ai_demo.api_ocr") }}', {method:'POST', body: fd});
     const data = await r.json();
-    if (!r.ok || data.error) { setStatus('ocr-status', data.error || ('HTTP '+r.status), true); return; }
+    if (!r.ok || data.error) { setStatus('ocr-status', data.message || data.error || ('HTTP '+r.status), true); return; }
     setStatus('ocr-status', STR.done + ' · ' + ((performance.now()-t0)/1000).toFixed(1) + 's');
     showText('ocr-result', data.text);
   } catch(e) {

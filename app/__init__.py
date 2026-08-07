@@ -2,7 +2,8 @@
 import logging
 
 from flask import Flask, g, request, make_response, render_template
-from . import config, db, auth, csrf, i18n, access, roles, inventory
+from . import (config, db, auth, csrf, i18n, access, roles, inventory,
+               discussions, ai_cache)
 
 
 def create_app():
@@ -25,7 +26,15 @@ def create_app():
         TEMPLATES_AUTO_RELOAD=True,
     )
 
+    # 三個庫的建表/遷移都在這裏跑**一次**（單線程、請求進來之前）。
+    # discussions/ai_cache 原本是在各自的 get_conn() 裏每次呼叫都重跑一遍
+    # （＝每個請求好幾次 executescript + PRAGMA table_info，還把一次性的
+    # ALTER/RENAME 結構遷移暴露在多線程並發下），已改成與 db.py 同一分工：
+    # 建表歸 init_db()、開連接歸 get_conn()。⚠ 之後若有新的獨立 SQLite 模組，
+    # 照這個形狀加一行，別再把 schema 放回 get_conn。
     db.init_db()
+    discussions.init_db()
+    ai_cache.init_db()
 
     # ⚠ 260806c CP3-3 發現：CSRF 的 _check() 會存取 request.form 來取送出的
     # token（app/csrf.py:_submitted_token），這個存取本身就觸發 Werkzeug 對

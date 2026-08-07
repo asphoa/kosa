@@ -3,7 +3,14 @@
 為擬引入的外部開放語料（VedaWeb、SuttaCentral、CBETA、Vidyut-Prakriya…）預留
 導航欄目與『籌備中』卡位。內容數據走 content/hub_catalog.json（三語），與代碼分離。
 
-公開頁（免登錄）——只是路線圖式的資源介紹，無版權內容；便於引用與對外展示。
+本欄目內容只是路線圖式的資源介紹，無版權內容。
+⚠ 260804 全站登入牆（access.enforce_login_wall）生效後，本藍圖**全部路由都需登入**
+——vedic / buddhist / grammar / grammar_kale / grammar_kale_chapter / pali_index /
+pali_reader 一個不例外，未登錄訪客會被導向登錄頁。原本「公開頁（免登錄）、便於引用與
+對外展示」的設計已變更；這些路由沒有掛 @login_required，是因為登入牆在 before_request
+統一擋，不是因為它們免登錄。
+（access.py 的②層板塊分級仍照舊：這幾個路由歸 vedic/buddhist/grammar 板塊，
+決定的是「登入之後看不看得到」，與登入牆是兩回事。）
 資源眞正接入後，把對應卡片 status 改為 partial/live 並在 blurb 補上入口鏈接即可。
 """
 import json

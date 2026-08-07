@@ -1,4 +1,5 @@
 """SQLite 封裝：建表、連接、帳號 / 邀請碼讀寫。整個站的持久數據都在一個 .db 文件裡。"""
+import logging
 import os
 import sqlite3
 import secrets
@@ -20,7 +21,9 @@ CREATE TABLE IF NOT EXISTS users (
     full_access   INTEGER NOT NULL DEFAULT 0, -- 1=管理員逐一授予的「看全部受限（在版權）內容」；0=一般帳號。
                                               -- 只管內容可見性，不含任何站務能力；唯一寫入路徑=後台 toggle_access。
                                               -- 讀取方只有 roles.has_content_grant()，見 app/roles.py 頂部。
-    created_at    TEXT NOT NULL
+    created_at    TEXT NOT NULL,
+    last_login_at TEXT,                        -- 最後一次登入成功的時間（ISO，UTC）；從未登入過為 NULL
+    login_count   INTEGER NOT NULL DEFAULT 0   -- 累計登入成功次數；唯一寫入路徑=db.record_login()
 );
 CREATE TABLE IF NOT EXISTS invites (
     code       TEXT PRIMARY KEY,
@@ -112,7 +115,11 @@ CREATE TABLE IF NOT EXISTS feedback (
     share_ok     INTEGER NOT NULL DEFAULT 0,
     in_reply_to  INTEGER REFERENCES feedback(id),
     status       TEXT NOT NULL DEFAULT 'open',      -- 'open' | 'read' | 'resolved'
-    handled_by   INTEGER REFERENCES users(id),
+    -- ON DELETE SET NULL 與同表 user_id 一致：處理過反饋的管理員被刪號時，反饋本身
+    -- 要留着（誰處理的變成未知，但記錄不能連坐消失）。⚠ 這一行只對**新建的**庫生效
+    -- （CREATE TABLE IF NOT EXISTS 對既有表無效，SQLite 也無法 ALTER 既有欄位的約束）；
+    -- 既有伺服器庫靠 delete_user() 裏那句 UPDATE feedback SET handled_by=NULL 兜住。
+    handled_by   INTEGER REFERENCES users(id) ON DELETE SET NULL,
     replied_message_id INTEGER,
     created_at   TEXT NOT NULL
 );
@@ -150,6 +157,15 @@ CREATE TABLE IF NOT EXISTS user_sources (
     deleted_at      TEXT                        -- 軟刪；硬刪見 260806b §8.3
 );
 CREATE INDEX IF NOT EXISTS idx_user_sources_user ON user_sources(user_id);
+CREATE TABLE IF NOT EXISTS admin_audit_log (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    admin_id    INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    admin_name  TEXT NOT NULL,   -- 操作者用戶名快照：帳號日後被刪，記錄仍讀得懂是誰做的
+    action      TEXT NOT NULL,   -- 'delete_user' | 'delete_source' | 'toggle_admin' | 'toggle_access' | 'toggle_active' | 'reset_password'
+    target_desc TEXT NOT NULL,   -- 人類可讀的目標描述，如 "用戶 alice(uid=42)"
+    created_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_audit_created ON admin_audit_log(created_at DESC);
 """
 
 
@@ -183,6 +199,13 @@ def migrate(conn) -> None:
         conn.execute("ALTER TABLE users ADD COLUMN full_access INTEGER NOT NULL DEFAULT 0")
     if "email" not in usr:
         conn.execute("ALTER TABLE users ADD COLUMN email TEXT")
+    # 登入追蹤：既有帳號補列後 last_login_at=NULL（＝本次改動上線前的登入無記錄，
+    # 不假造一個時間）、login_count=0（是「自本功能上線起」的計數，不是歷史總數——
+    # 後台顯示時要記得這一點，別把 0 讀成「從沒登入過」）。
+    if "last_login_at" not in usr:
+        conn.execute("ALTER TABLE users ADD COLUMN last_login_at TEXT")
+    if "login_count" not in usr:
+        conn.execute("ALTER TABLE users ADD COLUMN login_count INTEGER NOT NULL DEFAULT 0")
 
     # ---- 一次性遷移（PRAGMA user_version 作標記，每個庫只跑一次）----
     # v1（2026-08-03）：作廢所有**歷史遺留**的 full_access=1。
@@ -386,13 +409,75 @@ def list_users(conn):
 
 
 def delete_user(conn, uid):
-    # 先摘除邀請碼對該用戶的 used_by 引用：該 FK 無 ON DELETE（舊庫），直接刪會 IntegrityError。
+    """刪除帳號，並清乾淨這個帳號在**三個**存儲層留下的東西。
+
+    刪號不是「DELETE FROM users」一句話——這個站的用戶資料散在三處，只清第一處
+    等於留下兩批永久孤兒：
+
+      ① kosa.db：本表＋一堆 ON DELETE CASCADE 的子表（srs/drill/prefs/learn/
+         messages/ai_pins/user_ai_actions/user_sources 行）。**沒有** ON DELETE
+         的兩個引用（invites.used_by、feedback.handled_by）必須先手動摘掉，
+         否則 PRAGMA foreign_keys=ON 之下直接 IntegrityError。
+      ② discussions.db：獨立 SQLite 檔，跨檔案沒有外鍵，SQLite 也不可能幫你
+         cascade 過去——線程/訊息/席位/範圍/配額全部得自己刪（見
+         discussions.delete_all_for_user）。
+      ③ 磁碟：/…/user_sources/<uid>/ 下的原件與抽取文字。user_sources 的 DB 行
+         被 cascade 帶走之後就再也查不到該刪哪些目錄，所以 id 必須**在刪之前**撈。
+
+    ⚠ 呼叫端（views_admin.delete_user）是 `with conn: db.delete_user(...)`，
+    所以本函式全程在 kosa.db 的那個事務裏。②是另一個檔案的獨立事務、③是檔案系統，
+    兩者都無法與①原子化——選擇的順序是「①②先做（任一失敗就整個拋出、kosa.db
+    回滾，重試冪等），③放最後且吞掉自身錯誤」：磁碟殘留是可事後掃除的小問題，
+    而「檔案已刪、帳號卻因後續失敗而回滾復活」是不可回復的資料損失。
+    """
+    # ③ 的前置：趁 user_sources 行還在，把目錄 id 撈出來。含軟刪的行（deleted_at
+    # 非空）——那些行的檔案照理已被實體刪過，但 delete_source_files 對不存在的
+    # 目錄是 no-op，寧可多刪一次也不要漏掉「軟刪了但刪檔那步當時失敗」的殘留。
+    source_ids = [r["id"] for r in
+                  conn.execute("SELECT id FROM user_sources WHERE user_id = ?", (uid,))]
+
+    # ① 先摘除兩個無 ON DELETE 的外鍵引用（既有伺服器庫的欄位約束改不了，
+    #    見 SCHEMA 裏 feedback.handled_by 的說明），直接刪會 IntegrityError。
     conn.execute("UPDATE invites SET used_by = NULL WHERE used_by = ?", (uid,))
+    conn.execute("UPDATE feedback SET handled_by = NULL WHERE handled_by = ?", (uid,))
     conn.execute("DELETE FROM users WHERE id = ?", (uid,))
+
+    # ② discussions.db 的孤兒清理。獨立連接、獨立事務。
+    from . import discussions
+    dconn = discussions.get_conn()
+    try:
+        discussions.delete_all_for_user(dconn, uid)
+    finally:
+        dconn.close()
+
+    # ③ 磁碟檔案。逐個 try：單一目錄刪不掉（權限/被佔用）不該讓整個刪號回滾。
+    from . import user_sources as _us
+    for sid in source_ids:
+        try:
+            _us.delete_source_files(uid, sid)
+        except OSError:
+            logging.getLogger(__name__).warning(
+                "[delete_user] uid=%s source=%s 的實體檔案刪除失敗，已留下孤兒目錄", uid, sid)
+    try:
+        _us.delete_user_dir(uid)   # 收尾：連該用戶的空殼目錄一起移除
+    except OSError:
+        logging.getLogger(__name__).warning("[delete_user] uid=%s 的文庫目錄未能移除", uid)
 
 
 def set_password(conn, uid, password_hash):
     conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (password_hash, uid))
+
+
+def record_login(conn, uid):
+    """登入成功後記一次：更新最後登入時間、累計次數 +1。
+
+    唯一呼叫方是 views_auth.login 的驗證通過分支——**只記成功**，失敗嘗試不進這裏
+    （失敗流水由 views_auth 的限流器管，那是另一回事）。login_count 是「自本功能
+    上線起」的計數，既有帳號從 0 開始，不是歷史總數。"""
+    conn.execute(
+        "UPDATE users SET last_login_at = ?, login_count = login_count + 1 WHERE id = ?",
+        (now(), uid),
+    )
 
 
 def update_profile(conn, uid, email, cohort):
@@ -818,3 +903,28 @@ def delete_user_source_admin(conn, source_id):
     conn.execute(
         "UPDATE user_sources SET deleted_at=? WHERE id=?", (now(), source_id)
     )
+
+
+# ---- 管理員操作審計（誰、何時、對誰、做了什麼）----
+# 動機：admin 對**別人**的破壞性操作（刪號、刪別人上傳的文獻、任免、重置密碼）
+# 原本一件都沒留下痕跡。單人維護時無所謂，現在 admin 這一層可能不只一個人，
+# 「事後查得出是誰按的」是這一層互不干涉那套規矩（見 views_admin.py 頂部）的
+# 配套——規矩只約束了「能不能做」，審計才回答「做了沒有」。
+#
+# admin_name 存快照而非只存 id：操作者本人日後被刪號時 admin_id 會被 SET NULL，
+# 若不留名字，那條記錄就退化成「某個已消失的人做了某事」，等於沒記。
+
+def log_admin_action(conn, admin_id, admin_name, action, target_desc):
+    """記一筆管理員操作。呼叫端一律在操作**成功之後**才呼叫——失敗/被守衛擋下的
+    嘗試不進審計表（那會讓「表裏有這行」不再等於「這件事真的發生了」）。"""
+    conn.execute(
+        "INSERT INTO admin_audit_log (admin_id, admin_name, action, target_desc, created_at)"
+        " VALUES (?,?,?,?,?)",
+        (admin_id, admin_name, action, target_desc, now()),
+    )
+
+
+def list_admin_audit_log(conn, limit=200):
+    return conn.execute(
+        "SELECT * FROM admin_audit_log ORDER BY id DESC LIMIT ?", (limit,)
+    ).fetchall()

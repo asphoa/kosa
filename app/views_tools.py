@@ -1,12 +1,16 @@
 """「工具介紹」欄目——配置梵語學習工具的教程（作者自製，泰語講解）。
 
-公開頁（免登錄，所有人可見）：介紹如何裝好 GoldenDict、Anki 等學習工具並接入站上數據。
+介紹如何裝好 GoldenDict、Anki 等學習工具並接入站上數據。
 - 落地頁 /tools：每個工具一張卡（視頻＋簡介＋「看圖文教程」入口）。
 - 詳情頁 /tools/<slug>：視頻 ＋ 三語圖文教程（正文走 content/tools/<slug>.md，照 capsule_doc 慣例）。
 
 數據走 content/tools_catalog.json（三語，與代碼分離）；教程正文走 content/tools/ 下的 markdown。
-此欄目不入 access.py 的分級板塊目錄，故 section_for() 恆返回 None、enforce() 放行——
-與「梵語學堂」一樣對所有人常駐可見。
+此欄目不入 access.py 的分級板塊目錄，故 section_for() 恆返回 None、enforce()（②層板塊
+分級）放行——對**所有已登入用戶**常駐可見，不分權限層級。
+
+⚠ 260804 全站登入牆（access.enforce_login_wall）生效後，本藍圖全部路由**需登入**：
+不在 _LOGIN_WALL_ENDPOINTS 白名單內，未登錄訪客會被導向登錄頁。原本「公開頁（免登錄，
+所有人可見）」的設計已變更；②層放行只代表登入後人人可見，不代表免登錄。
 """
 import json
 from flask import Blueprint, render_template, abort, g
@@ -37,6 +41,7 @@ def _pick(val, lang):
 
 @bp.route("/tools")
 def index():
+    """工具落地頁。需登入（260804 起由全站登入牆統一擋，見模組 docstring）。"""
     cat = _catalog()
     lang = g.get("lang", "zh")
     tools = []

@@ -92,6 +92,7 @@
             <a href="{{ url_for('admin.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin.') }}">{{ t('nav_admin') }}</a>
             <a href="{{ url_for('admin.inbox') }}" class="{{ 'active' if request.endpoint=='admin.inbox' }}">{{ t('nav_inbox') }}{% if unread_feedback_count %}<span class="badge review nav-badge">{{ unread_feedback_count }}</span>{% endif %}</a>
             <a href="{{ url_for('admin.sources') }}" class="{{ 'active' if request.endpoint=='admin.sources' }}">{{ t('admin_sources_title') }}</a>
+            <a href="{{ url_for('admin.audit_log') }}" class="{{ 'active' if request.endpoint=='admin.audit_log' }}">{{ t('audit_log_title') }}</a>
             <a href="{{ url_for('reports.content_status') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('reports.') }}">{{ t('nav_reports') }}</a>
             {# 成本頁 2026-08-04 起搬進管理選單——不只是限制可見性，導航位置本身也歸在 admin 底下。#}
             <a href="{{ url_for('main.cost') }}" class="{{ 'active' if _cost_active }}">{{ t('nav_cost') }}</a>
@@ -108,6 +109,10 @@
           <button class="btn-link" type="submit">{{ t('logout') }}</button>
         </form>
       {% else %}
+        {# 未登入時的精簡導航。⚠ 260804 全站登入牆生效後，這批連結（/learn/、/tools、
+           /hindi、/static/reader/、/static/reader/srs.html、/credits）點下去都會被
+           access.enforce_login_wall 導回登錄頁——它們不再是「免登錄可看」的入口，
+           只是登錄/註冊頁上留着的站點目錄。這是刻意的產品決定，不是漏掛裝飾器。#}
         <a href="/learn/{% if lang != 'zh' %}{{ lang }}/{% endif %}">{{ t('nav_learn') }}</a>
         <a href="{{ url_for('tools.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('tools.') }}">{{ t('nav_tools') }}</a>
         <a href="{{ url_for('main.hindi') }}" class="{{ 'active' if request.endpoint=='main.hindi' }}">{{ t('nav_hindi') }}</a>

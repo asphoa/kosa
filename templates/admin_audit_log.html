@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ t('audit_log_title') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <div class="page-head">
+    <p class="kicker">{{ t('admin_only_kicker') }}</p>
+    <h1>{{ t('audit_log_title') }}</h1>
+    <p class="lede">{{ t('audit_log_lede') }}</p>
+  </div>
+
+  {% if not entries %}
+  <p class="meta">{{ t('audit_log_empty') }}</p>
+  {% else %}
+  <table class="admin-table">
+    <thead><tr>
+      <th>{{ t('audit_col_time') }}</th>
+      <th>{{ t('audit_col_admin') }}</th>
+      <th>{{ t('audit_col_action') }}</th>
+      <th>{{ t('audit_col_target') }}</th>
+    </tr></thead>
+    <tbody>
+      {% for e in entries %}
+      <tr>
+        <td class="muted">{{ e['created_at']|replace('T', ' ') }}</td>
+        <td>{{ e['admin_name'] }}{% if not e['admin_id'] %} <span class="badge review">{{ t('audit_admin_gone') }}</span>{% endif %}</td>
+        <td><code>{{ e['action'] }}</code></td>
+        <td>{{ e['target_desc'] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="meta" style="margin-top:.8rem">{{ t('audit_log_limit') }}</p>
+  {% endif %}
+</div>
+{% endblock %}
