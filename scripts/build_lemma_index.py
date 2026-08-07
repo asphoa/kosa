@@ -33,9 +33,12 @@ share that range's surface span (the fusion is real - a form like
 sentences) to equal the space-joined FORMs (range-fused where present, else
 per-token), which is what makes left-to-right span reconstruction reliable.
 
-Usage: .venv/bin/python scripts/build_lemma_index.py [--limit N] [--verify-sample N]
-Runtime: full 754726-sentence corpus, expect a single-digit number of minutes
-on M5 (I/O bound: ~76K small .conllu files under CONLLU_ROOT).
+Usage: python3 scripts/build_lemma_index.py [--limit N] [--verify-sample N]
+⚠ Run with a numpy-capable Python (e.g. system python3), NOT kosa-site's own
+.venv - that venv deliberately stays numpy-free (this is a build-time-only
+script, its output is a plain SQLite file with no runtime dependency on numpy).
+Runtime: full 754726-sentence corpus, ~50s on M5 (I/O bound over 15,900 small
+.conllu files under CONLLU_ROOT).
 """
 import argparse
 import glob
@@ -47,6 +50,8 @@ import re
 import sqlite3
 import sys
 import time
+
+import numpy as np
 
 CONLLU_ROOT = "/Volumes/Zeit/Claude/corpora/sanskrit/dcs-oliverhellwig/dcs/data/conllu/files"
 FROZEN_JSONL = "/Volumes/Zeit/Claude/dcs_embeddings/dcs_corpus.jsonl"
@@ -202,6 +207,10 @@ def main():
     freq_band = load_lemma_df_bands(BM25_PKL)
     print(f"  {len(freq_band):,} lemmas banded", flush=True)
 
+    row2reader_path = os.path.join(os.path.dirname(FROZEN_JSONL), "row2reader.npy")
+    row2reader = np.load(row2reader_path)
+    print(f"  row2reader loaded, {len(row2reader):,} entries", flush=True)
+
     os.makedirs(os.path.dirname(OUT_DB), exist_ok=True)
     if os.path.exists(OUT_DB):
         os.remove(OUT_DB)
@@ -213,7 +222,8 @@ def main():
     )""")
     conn.execute("""CREATE TABLE sentence_stats (
         sentence_id INTEGER PRIMARY KEY, token_count INTEGER NOT NULL,
-        text TEXT NOT NULL, work TEXT, chapter TEXT, min_freq_band INTEGER
+        text TEXT NOT NULL, work TEXT, chapter TEXT, min_freq_band INTEGER,
+        reader_i INTEGER
     )""")
     # Per-lemma frequency band, persisted so app/readability.py can do a cheap
     # per-token lookup at request time without needing lemma_bm25.pkl (which
@@ -260,17 +270,19 @@ def main():
                 for ti, (tok, sp) in enumerate(zip(tokens, spans)):
                     occ_buf.append((tok["lemma"], tok["upos"], tok["feats"], row_id, ti,
                                      sp[0] if sp else None, sp[1] if sp else None))
-                stat_buf.append((row_id, len(tokens), row_surface, work, chapter, min_band))
+                ri = int(row2reader[row_id]) if row_id < len(row2reader) else -1
+                stat_buf.append((row_id, len(tokens), row_surface, work, chapter, min_band,
+                                  ri if ri >= 0 else None))
         if len(occ_buf) > 200_000:
             conn.executemany("INSERT INTO occurrences VALUES (?,?,?,?,?,?,?)", occ_buf)
-            conn.executemany("INSERT INTO sentence_stats VALUES (?,?,?,?,?,?)", stat_buf)
+            conn.executemany("INSERT INTO sentence_stats VALUES (?,?,?,?,?,?,?)", stat_buf)
             conn.commit()
             occ_buf.clear()
             stat_buf.clear()
 
     if occ_buf:
         conn.executemany("INSERT INTO occurrences VALUES (?,?,?,?,?,?,?)", occ_buf)
-        conn.executemany("INSERT INTO sentence_stats VALUES (?,?,?,?,?,?)", stat_buf)
+        conn.executemany("INSERT INTO sentence_stats VALUES (?,?,?,?,?,?,?)", stat_buf)
         conn.commit()
 
     print("Building indices ...", flush=True)
