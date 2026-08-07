@@ -28,6 +28,9 @@
 依據來源＝Obsidian `000_Claude/40_網站與平台/260709a-kosa版権審計-分級清單與處置.md`。
 本文件只負責落地，不重做法律判斷；審計改判時同步改這裏。
 """
+import json
+
+from . import config
 
 RESTRICTED = "restricted"
 CLEAR = "clear"
@@ -505,6 +508,87 @@ def restricted_slugs(kind):
     """
     return frozenset(s for s, e in _KIND_TABLES.get(kind, {}).items()
                      if e["status"] not in RELEASED)
+
+
+# ============================================================
+#  磁碟 × 清冊對賬（診斷用，**刻意繞開所有既有的過濾函式**）
+# ============================================================
+#  2026-08-07 極性反轉的副作用：`content.list_books()` 現在會先濾掉未編目的目錄
+#  （與 `list_dicts()` 對齊），於是「磁碟上有、但沒登記」的東西兩邊都看不到了——
+#  不外泄是對的，但報表原本靠它撐起的「④ 未分類」提醒也隨之失效：漏登記的書從
+#  「看得見的一行提醒」變成「什麼都沒有」。
+#
+#  這裏補回那條提醒，但走另一條路：**直接 iterdir() 掃原始目錄**，不經過
+#  content.py 的任何列表函式（那些都帶 catalog + 權限過濾，正是要繞開的東西）。
+#  對賬的兩份登記是彼此獨立的：
+#    ① `content/catalog.json` / `dict_catalog.json`＝「上不上架」的編目；
+#    ② 本文件的 BOOKS / DICTS＝「版權判過沒有」的清冊。
+#  兩份都可能單獨漏，所以逐項分別標記，而不是合成一個布林——只登記了一邊的
+#  情況（編目了沒判版權／判了版權沒編目）恰恰是最需要被看見的。
+#
+#  ⚠ 本函式只做診斷、不參與任何存取決策。判「擋不擋」一律走 `is_released()`。
+
+# 「這個目錄看起來像個成品」的判準，與 content.py 上架時用的一致：
+# 整書要有 `*_complete.md`，詞典要有同名 `.mdx`。判準相同才對得上賬。
+def _looks_like_book(d):
+    return any(d.glob("*_complete.md"))
+
+
+def _looks_like_dict(d):
+    return (d / f"{d.name}.mdx").exists()
+
+
+def _catalog_keys(filename, key):
+    """讀編目文件的某個鍵，回 slug 集合。讀不到／格式壞了回空集（診斷頁不該因此 500）。"""
+    try:
+        with open(config.CONTENT_DIR / filename, encoding="utf-8") as f:
+            return set(json.load(f).get(key) or {})
+    except (OSError, ValueError):
+        return set()
+
+
+def _reconcile(key, label_key, root, predicate, catalog_slugs, register):
+    """掃 `root` 一層子目錄，與編目、清冊三方對賬。"""
+    out = {
+        "key": key, "label_key": label_key, "root": str(root),
+        "root_missing": not root.is_dir(),
+        "dirs": 0, "on_disk": 0,
+        "in_catalog": len(catalog_slugs), "in_register": len(register),
+        "gaps": [], "orphans": [],
+    }
+    if out["root_missing"]:
+        return out
+
+    on_disk = []
+    for d in sorted(root.iterdir()):
+        if not d.is_dir():
+            continue
+        out["dirs"] += 1
+        if predicate(d):
+            on_disk.append(d.name)
+    out["on_disk"] = len(on_disk)
+
+    seen = set(on_disk)
+    out["gaps"] = [
+        {"slug": s, "in_catalog": s in catalog_slugs, "in_register": s in register}
+        for s in on_disk if s not in catalog_slugs or s not in register
+    ]
+    # 反方向：登記了、磁碟上卻沒有。多半是改名或搬走後忘了收尾，同樣算對不上賬。
+    out["orphans"] = sorted((catalog_slugs | set(register)) - seen)
+    return out
+
+
+def disk_vs_register():
+    """磁碟目錄 × 編目 × 版權清冊的三方對賬清單（`/reports/content` 用）。
+
+    回一個 list（展示順序：整書、詞典），每項見 `_reconcile()` 的結構。
+    """
+    return [
+        _reconcile("books", "rep_g_books", config.CONTENT_ROOT, _looks_like_book,
+                   _catalog_keys("catalog.json", "books"), BOOKS),
+        _reconcile("dicts", "rep_g_dicts", config.DICT_ROOT, _looks_like_dict,
+                   _catalog_keys("dict_catalog.json", "dicts"), DICTS),
+    ]
 
 
 def lookup(kind, slug):

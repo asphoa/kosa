@@ -42,10 +42,10 @@ def reader_lib_index():
 
 @bp.route("/credits")
 def credits():
-    # 署名、引用格式、上游致謝、許可——便於他人引用與查證。
-    # ⚠ 260804 全站登入牆（access.enforce_login_wall）生效後這裡改為**需登入**：
-    # 本路由不在 _LOGIN_WALL_ENDPOINTS 白名單內，未登錄訪客會被導向登錄頁。
-    # 原本的「公開頁（免登錄）」設計已變更；此處沒有掛 @login_required 不代表免登錄。
+    # 署名、引用格式、上游致謝、許可——便於他人引用與查證，這正是需要對匿名
+    # 訪客開放的頁面（外部引用者/查證者本來就不會先登入）。260804 全站登入牆
+    # 上線時曾漏掉這條，導致連 /credits 都被導向登錄頁；260807 補回
+    # access._LOGIN_WALL_ENDPOINTS 的 "main.credits" 白名單項，此頁免登錄。
     return render_template("credits.html")
 
 

@@ -87,5 +87,60 @@
   {{ section(S.CLEAR, 'clear', 'rep_clear_h', 'rep_clear_lede') }}
   {{ section(S.AI, 'ai', 'rep_ai_h', 'rep_ai_lede') }}
   {{ section(S.UNCLASSIFIED, 'unclassified', 'rep_unclassified_h', 'rep_unclassified_lede') }}
+
+  {#
+    ⑤ 磁碟與清冊落差。資料來自 inventory.disk_vs_register()——那支函式直接
+    iterdir() 掃原始目錄，刻意不經過 content.list_*()（那些帶 catalog 過濾，
+    正是要繞開的東西）。這裏同樣只排版，別在模板裏補判斷。
+  #}
+  <section class="rep-section unclassified">
+    <h2>{{ t('rep_gap_h') }} <span class="meta">{{ gap_total }}</span></h2>
+    <p class="sec-lede">{{ t('rep_gap_lede') }}</p>
+    {% for g in gaps %}
+    <div class="rep-group">
+      <h3>{{ t(g.label_key) }} <span class="cnt">· {{ g.gaps|length }}</span></h3>
+      <p class="note-line">
+        <code>{{ g.root }}</code>
+        {%- if not g.root_missing %}
+        · {{ t('rep_gap_counts') }} {{ g.dirs }}
+        · {{ t('rep_gap_ondisk') }} {{ g.on_disk }}
+        · {{ t('rep_gap_cat') }} {{ g.in_catalog }}
+        · {{ t('rep_gap_reg') }} {{ g.in_register }}
+        {%- endif %}
+      </p>
+      {% if g.root_missing %}
+        <p class="muted">{{ t('rep_gap_missing_root') }}</p>
+      {% elif not g.gaps %}
+        <p class="muted">{{ t('rep_gap_none') }}</p>
+      {% else %}
+      <table class="rep-table">
+        <thead>
+          <tr>
+            <th class="c-item">{{ t('rep_gap_th_slug') }}</th>
+            <th class="c-basis">{{ t('rep_gap_th_where') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in g.gaps %}
+          <tr>
+            <td class="c-item"><code class="slug">{{ r.slug }}</code></td>
+            <td class="c-basis">
+              catalog.json：{{ t('rep_gap_yes') if r.in_catalog else t('rep_gap_no') }}
+              · app/inventory.py：{{ t('rep_gap_yes') if r.in_register else t('rep_gap_no') }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+      {% if g.orphans %}
+      <p class="note-line">
+        {{ t('rep_gap_orphans') }}（{{ g.orphans|length }}）：
+        <code class="slug">{{ g.orphans|join(' · ') }}</code>
+      </p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
 </div>
 {% endblock %}

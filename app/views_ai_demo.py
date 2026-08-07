@@ -24,7 +24,6 @@ from flask import Blueprint, render_template, request, jsonify, g
 from .auth import login_required
 from .iast2ipa import iast2ipa
 from . import ai_cache
-from . import typhoon_client
 from . import gemini_client
 from . import openai_compat
 from . import gemini_byok
@@ -44,7 +43,6 @@ bp = Blueprint("ai_demo", __name__)
 #     就是 `return gemini_client._key()`——**跟 /ai-demo/api/discuss 共用同一把**
 #     個人免費層金鑰(~/.gemini_key)。刷爆這兩個端點會連帶讓全站的 AI 討論功能
 #     一起 429。這是加配額最急的理由。
-#   (api_translate_th 走 typhoon_client,金鑰 ~/.typhoon_key,是獨立的一把。)
 #
 # 沿用 discussions.py 既有的 daily_usage 那一套(DEFAULT_DAILY_QUOTA=30),不另開
 # 一個配額系統:對使用者來說「今天還剩幾次 AI」本來就該是一個數字,而不是討論一個
@@ -56,7 +54,7 @@ bp = Blueprint("ai_demo", __name__)
 #
 #   **結果會不會落進 ai_cache 給後來的人共用。**
 #
-# 會落快取的(api_translate / api_translate_th / api_translate_gemini /
+# 會落快取的(api_translate / api_translate_gemini /
 # api_vagdhenu,帶 book+i 時),第一個讀者付的那一次是替所有後來的讀者付的——同一頌
 # 第二個人來讀是零成本(而且下面的實作在快取命中時完全不扣額)。這種攤提掉的成本
 # 算 1。
@@ -266,56 +264,14 @@ def api_translate():
                     "remaining_today": _quota_bump(_W_CACHED)})
 
 
-@bp.route("/ai-demo/api/translate_th", methods=["POST"])
-@login_required
-def api_translate_th():
-    """英→泰第二段翻譯（Typhoon）。260804 為 Reading Library 泰語功能新增。
-    text 可以是書本身既有的英譯（v.tr），也可以是 MITRA 剛翻出來的英文——
-    呼叫端自己決定丟哪段英文進來，這裡不管來源，只管英→泰。
-    快取鍵沿用 (book, i)，但用獨立的 engine='typhoon_th'，跟 MITRA 的
-    engine='mitra_en' 互不覆蓋（見 ai_cache.py）；text_hash 是對「傳進來的這段
-    英文」算的，所以書本身英譯跟 MITRA 英譯即使用同一個 (book,i) 也不會混用
-    到彼此的快取——上游英文換了，hash 對不上，自動當未命中重新生成。"""
-    data = request.get_json(silent=True) or {}
-    text = (data.get("text") or "").strip()[:2000]
-    if not text:
-        return jsonify({"error": "請提供要翻譯的英文文字"}), 400
-    book = (data.get("book") or "").strip()[:200]
-    try:
-        sent_i = int(data.get("i"))
-    except (TypeError, ValueError):
-        sent_i = None
-    force = bool(data.get("force"))
-    cacheable = bool(book and sent_i is not None)
-
-    if cacheable and not force:
-        cached = ai_cache.get_translation(book, sent_i, text, engine="typhoon_th")
-        if cached is not None:
-            return jsonify({"translation": cached, "cached": True})
-
-    blocked = _quota_block()
-    if blocked:
-        return blocked
-
-    try:
-        translation = typhoon_client.translate_to_thai(text)
-    except Exception as e:
-        return jsonify({"error": f"Typhoon 呼叫失敗：{e.__class__.__name__}: {e}"}), 502
-
-    if cacheable:
-        ai_cache.put_translation(book, sent_i, text, translation, engine="typhoon_th")
-    return jsonify({"translation": translation, "cached": False,
-                    "remaining_today": _quota_bump(_W_CACHED)})
-
-
 @bp.route("/ai-demo/api/translate_gemini", methods=["POST"])
 @login_required
 def api_translate_gemini():
     """Gemini 翻譯——260804 用戶實測比較後要求接入，取代/補充 Typhoon 在古典文本上
     偏生硬的問題。一個端點服務全部語言方向（en/th/zh），target_lang 決定輸出語言。
 
-    text 可以是梵語原文（IAST），也可以是 MITRA/書本身已有的英譯再轉譯——跟
-    api_translate_th 一樣不管來源，只管「翻成 target_lang」。context 可選，
+    text 可以是梵語原文（IAST），也可以是 MITRA/書本身已有的英譯再轉譯——不管
+    來源，只管「翻成 target_lang」。context 可選，
     傳書名/章節資訊給 gemini_client 調語域用（見該檔案 SYSTEM_PROMPT 的說明）。
 
     快取鍵沿用 (book, i)，engine=f"gemini_{target_lang}"，跟 mitra_en/typhoon_th

@@ -487,6 +487,27 @@ STRINGS = {
                       "en": "The whole /refs section is locked to creator/admin and to accounts individually granted content access (including both APIs). Four of the ten are themselves public domain and are locked along with the section, not on their own account.",
                       "th": "ส่วน /refs ทั้งหมดถูกล็อกไว้สำหรับ creator/admin และบัญชีที่ได้รับสิทธิ์เข้าถึงเนื้อหาเป็นรายบุคคล"},
 
+    # ---- ⑤ 磁碟與清冊落差（繞開 catalog 過濾的直掃對賬）----
+    "rep_gap_h":    {"zh": "⑤ 磁碟與清冊落差", "en": "⑤ Disk vs register", "th": "⑤ ดิสก์เทียบทะเบียน"},
+    "rep_gap_lede": {"zh": "上面四區的資料來自「已編目」的內容，所以連編目都沒有的東西在那裏是看不見的。這一區直接掃原始目錄（CONTENT_ROOT／DICT_ROOT），把磁碟上存在、但沒登記進 catalog.json 或 app/inventory.py 的 slug 列出來。列在這裏不等於有問題——技術性目錄（試點版、中間產物）本來就不該上架；這一區只負責讓「對不上賬」這件事本身看得見。",
+                     "en": "The four sections above only see catalogued content, so anything missing from the catalogue is invisible there. This section scans the raw directories (CONTENT_ROOT / DICT_ROOT) directly and lists slugs that exist on disk but are absent from catalog.json or app/inventory.py. Being listed here is not by itself a problem — technical directories (pilots, intermediates) are not meant to be published; the point is simply to make the mismatch visible.",
+                     "th": "สี่ส่วนด้านบนเห็นเฉพาะเนื้อหาที่ลงทะเบียนแล้ว ส่วนนี้สแกนไดเรกทอรีต้นทางโดยตรง และแสดง slug ที่มีอยู่บนดิสก์แต่ไม่มีใน catalog.json หรือ app/inventory.py การอยู่ในรายการนี้ไม่ได้แปลว่ามีปัญหาเสมอไป"},
+    "rep_gap_none":   {"zh": "（磁碟與兩份登記完全對得上）", "en": "(disk matches both registers)", "th": "(ดิสก์ตรงกับทะเบียนทั้งสอง)"},
+    "rep_gap_missing_root": {"zh": "⚠ 這個目錄在本機不存在，無法對賬。",
+                             "en": "⚠ This directory does not exist on this host — nothing to reconcile.",
+                             "th": "⚠ ไม่พบไดเรกทอรีนี้บนเครื่องนี้ จึงตรวจสอบไม่ได้"},
+    "rep_gap_counts": {"zh": "掃到子目錄", "en": "Subdirectories scanned", "th": "ไดเรกทอรีย่อยที่สแกน"},
+    "rep_gap_ondisk": {"zh": "其中像成品的", "en": "look publishable", "th": "ที่ดูเป็นฉบับสมบูรณ์"},
+    "rep_gap_cat":    {"zh": "編目登記", "en": "in catalogue", "th": "ในสารบัญ"},
+    "rep_gap_reg":    {"zh": "版權清冊登記", "en": "in copyright register", "th": "ในทะเบียนลิขสิทธิ์"},
+    "rep_gap_th_slug":  {"zh": "磁碟上的 slug", "en": "Slug on disk", "th": "slug บนดิสก์"},
+    "rep_gap_th_where": {"zh": "登記情況", "en": "Registration", "th": "การลงทะเบียน"},
+    "rep_gap_yes": {"zh": "有", "en": "yes", "th": "มี"},
+    "rep_gap_no":  {"zh": "沒有", "en": "no", "th": "ไม่มี"},
+    "rep_gap_orphans": {"zh": "反向：登記了、但磁碟上找不到",
+                        "en": "Reverse: registered but not found on disk",
+                        "th": "ย้อนกลับ: ลงทะเบียนแล้วแต่ไม่พบบนดิสก์"},
+
     # ---- 內容可見性（管理面板 + 403）----
     "vis_h":       {"zh": "內容可見性", "en": "Content visibility", "th": "การเข้าถึงเนื้อหา"},
     "vis_lede":    {"zh": "設定哪些板塊所有登錄用戶都能看，哪些只給憑邀請碼註冊的用戶。未設的板塊默認「僅邀請碼」。管理員始終能看全部。",

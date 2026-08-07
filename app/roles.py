@@ -196,8 +196,12 @@ def is_restricted(slug, kind) -> bool:
     未登記的 slug、未知的 kind 一律受限（fail-closed）。理由見 inventory.RELEASED。
 
     `RESTRICTED_SETS` 因此不再是判斷依據，只剩「已登記的受限項」這一個枚舉用途。
+
+    ⚠ 2026-08-07 補：空字串 slug 曾經 `bool(slug) and ...` 短路成 False（=不受限，
+    也就是放行）——這正是這個函式最不該犯的錯：fail-closed 精神在最基本的邊界
+    情況上倒退成 fail-open。空 slug 不可能對應任何已登記項，理應恒受限。
     """
-    return bool(slug) and not inventory.is_released(kind, slug)
+    return (not slug) or not inventory.is_released(kind, slug)
 
 
 # ============================================================
