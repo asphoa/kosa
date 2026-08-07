@@ -105,6 +105,9 @@ VENDORS = {
             {"id": "5SL6RUPC-0004", "date": "2026-08-02", "amount": 21.10,
              "desc": {"zh": "額度儲值", "en": "Credit top-up", "th": "เติมเครดิต"},
              "file": "Invoice-5SL6RUPC-0004.pdf"},
+            {"id": "5SL6RUPC-0006", "date": "2026-08-07", "amount": 10.80,
+             "desc": {"zh": "額度儲值", "en": "Credit top-up", "th": "เติมเครดิต"},
+             "file": "Invoice-5SL6RUPC-0006.pdf"},
         ],
     },
     "perplexity": {
