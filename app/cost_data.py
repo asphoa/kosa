@@ -95,6 +95,22 @@ VENDORS = {
              "file": "Invoice-5SL6RUPC-0004.pdf"},
         ],
     },
+    "perplexity": {
+        "name": "Perplexity",
+        "note": {
+            "zh": "Perplexity Pro 訂閱（年繳，含教育折扣）",
+            "en": "Perplexity Pro subscription (annual, education discount)",
+            "th": "การสมัครสมาชิก Perplexity Pro (รายปี, ส่วนลดการศึกษา)",
+        },
+        "currency": "USD",
+        "invoices": [
+            {"id": "IWRBRG75-0002", "date": "2026-05-08", "amount": 108.88,
+             "desc": {"zh": "Perplexity Pro 年費（原價$200，教育折扣5折，含紐約州稅）",
+                      "en": "Perplexity Pro annual (list $200, 50% education discount, incl. NY tax)",
+                      "th": "Perplexity Pro รายปี (ราคาปกติ $200, ส่วนลดการศึกษา 50%, รวมภาษี NY)"},
+             "file": "Invoice-IWRBRG75-0002.pdf"},
+        ],
+    },
 }
 
 
