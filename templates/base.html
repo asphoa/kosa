@@ -35,7 +35,7 @@
       {% if current_user %}
         <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if request.endpoint=='main.dashboard' }}">{{ t('nav_progress') }}</a>
 
-        {% set _research_active = request.endpoint in ['main.library','main.reader','main.book_download','main.dictionaries','main.dict_download','main.reader_tool','main.hindi'] or (request.endpoint and (request.endpoint.startswith('search.') or request.endpoint.startswith('refs.') or request.endpoint.startswith('vidyut.') or request.endpoint.startswith('loanwords.') or request.endpoint.startswith('tools.'))) or request.endpoint in ['hub.vedic','hub.buddhist','hub.grammar','hub.grammar_kale','hub.grammar_kale_chapter','hub.pali_index','hub.pali_reader'] %}
+        {% set _research_active = request.endpoint in ['main.library','main.reader','main.book_download','main.dictionaries','main.dict_download','main.reader_tool','main.hindi'] or (request.endpoint and (request.endpoint.startswith('search.') or request.endpoint.startswith('refs.') or request.endpoint.startswith('quoteid.') or request.endpoint.startswith('vidyut.') or request.endpoint.startswith('loanwords.') or request.endpoint.startswith('tools.'))) or request.endpoint in ['hub.vedic','hub.buddhist','hub.grammar','hub.grammar_kale','hub.grammar_kale_chapter','hub.pali_index','hub.pali_reader'] %}
         <div class="nav-group">
           <button type="button" class="nav-group-toggle{{ ' active' if _research_active }}">{{ t('nav_grp_research') }}</button>
           <div class="nav-dropdown"><div class="nav-dropdown-inner">
@@ -49,6 +49,7 @@
                260807 起已不含 'refs'，走一般 CONTENT_GATING 判斷，與 search 同級。
                這個 if 仍保留是跟其餘導航項統一寫法，不是版權門控殘留。 #}
             {% if can_see('refs') %}<a href="{{ url_for('refs.page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('refs.') }}">{{ t('nav_refs') }}</a>{% endif %}
+            <a href="{{ url_for('quoteid.page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('quoteid.') }}">{{ t('nav_qid') }}</a>
             {% if can_see('vidyut') %}<a href="{{ url_for('vidyut.page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('vidyut.') }}">{{ t('nav_vidyut') }}</a>{% endif %}
             {% if can_see('loanwords') %}<a href="{{ url_for('loanwords.browse') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('loanwords.') }}">{{ t('nav_loanwords') }}</a>{% endif %}
             {# 主題欄目：外部開放語料的預留入口（吠陀 / 佛典 / 文法）#}

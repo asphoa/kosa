@@ -290,6 +290,20 @@ def main():
     conn.execute("CREATE INDEX idx_occ_sentence ON occurrences(sentence_id)")
     conn.commit()
 
+    # dcs_sent_id -> row_id bridge: DCS's own search backend (~/dcs_search)
+    # returns results keyed by ITS sent_id field (the original DCS database
+    # id, e.g. "714553"), a completely different id space from this script's
+    # row_id (= line index in dcs_corpus.jsonl). views_quoteid.py needs to
+    # translate between them to fuse dense-search hits with this index's
+    # lexical hits into one ranked list. Cheap to build since we already have
+    # sent_id_to_rows in memory from load_row_id_map() above.
+    print("Building dcs_sent_id -> row_id bridge table ...", flush=True)
+    conn.execute("CREATE TABLE dcs_sent_id_map (dcs_sent_id TEXT, sentence_id INTEGER)")
+    bridge_rows = [(sid, rid) for sid, rids in sent_id_to_rows.items() for rid in rids]
+    conn.executemany("INSERT INTO dcs_sent_id_map VALUES (?,?)", bridge_rows)
+    conn.execute("CREATE INDEX idx_dcs_sent_id ON dcs_sent_id_map(dcs_sent_id)")
+    conn.commit()
+
     missing_rows = set(row_meta) - seen_rows
     print(f"\nDone in {time.time()-t0:.0f}s.")
     print(f"  sentences matched:      {len(seen_rows):,} / {len(row_meta):,}")

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ t('qid_pagetitle') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <div class="page-head">
+    <p class="kicker">{{ t('qid_kicker') }}</p>
+    <h1>{{ t('qid_h') }}</h1>
+    <p class="lede">{{ t('qid_lede') }}</p>
+  </div>
+
+  <section class="block">
+    <form id="qform" onsubmit="return doQuote(event)">
+      <textarea id="qq" required minlength="6" maxlength="1000" rows="3"
+                placeholder="{{ t('qid_placeholder') }}"
+                style="width:100%;font-size:1.05em;padding:.6em .8em;box-sizing:border-box"></textarea>
+      <div style="margin-top:.6em">
+        <button type="submit" class="dl-btn" id="qbtn">{{ t('qid_btn') }}</button>
+      </div>
+    </form>
+
+    <div id="qstatus" style="margin-top:1em;opacity:.8"></div>
+    <ol id="qresults" style="margin-top:1em;padding-left:1.4em"></ol>
+  </section>
+</div>
+
+<script>
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+function readerLink(work, readerI){
+  if(readerI===null || readerI===undefined) return null;
+  return `/static/reader/read.html?t=${encodeURIComponent(work)}&i=${readerI}`;
+}
+
+function render(data){
+  const ol = document.getElementById('qresults'); ol.innerHTML = '';
+  const results = data.results || [];
+  document.getElementById('qstatus').textContent =
+    results.length ? `${results.length} ${'{{ t("qid_nres") }}'}` : '{{ t("qid_none") }}';
+  for(const h of results){
+    const li = document.createElement('li'); li.style.marginBottom = '1.1em';
+    const badges = (h.in_lexical ? '<span title="matched by exact/near-exact text" style="font-size:.7em;border:1px solid currentColor;border-radius:3px;padding:0 .35em;opacity:.7">text</span> ' : '') +
+                   (h.in_dense ? '<span title="matched by semantic similarity" style="font-size:.7em;border:1px solid currentColor;border-radius:3px;padding:0 .35em;opacity:.7">semantic</span>' : '');
+    const link = readerLink(h.work, h.reader_i);
+    const locus = link ? `<a href="${link}" target="_blank">${esc(h.work)}${h.chapter ? ', ' + esc(h.chapter) : ''}</a>`
+                        : `${esc(h.work)}${h.chapter ? ', ' + esc(h.chapter) : ''}`;
+    li.innerHTML =
+      `<div><b>${locus}</b> ${badges}` +
+      ` <span style="opacity:.5;font-size:.82em;float:right">${(h.score||0).toFixed(4)}</span></div>` +
+      `<div style="margin-top:.25em;line-height:1.55;white-space:pre-wrap">${esc(h.text || '')}</div>`;
+    ol.appendChild(li);
+  }
+}
+
+async function doQuote(ev){
+  ev.preventDefault();
+  const q = document.getElementById('qq').value.trim();
+  const btn = document.getElementById('qbtn'); btn.disabled = true;
+  document.getElementById('qstatus').textContent = '{{ t("qid_running") }}';
+  document.getElementById('qresults').innerHTML = '';
+  try{
+    const r = await fetch('/api/quote-search', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({q: q, limit: 10}),
+    });
+    const data = await r.json();
+    if(data.error){ document.getElementById('qstatus').textContent = data.error; }
+    else render(data);
+  }catch(e){
+    document.getElementById('qstatus').textContent = '{{ t("qid_err") }}';
+  }finally{ btn.disabled = false; }
+  return false;
+}
+</script>
+{% endblock %}

@@ -93,6 +93,7 @@ STRINGS = {
     "nav_search":       {"zh": "語義檢索", "en": "Search", "th": "ค้นหา"},
     "nav_vidyut":       {"zh": "Vidyut 斷詞", "en": "Vidyut", "th": "Vidyut"},
     "nav_refs":         {"zh": "參考書", "en": "Reference", "th": "หนังสืออ้างอิง"},
+    "nav_qid":          {"zh": "引文溯源", "en": "Find Quote", "th": "ค้นหาที่มา"},
 
     # ---- 語義檢索 ----
     "search_pagetitle":  {"zh": "語義檢索", "en": "Semantic Search", "th": "ค้นหาเชิงความหมาย"},
@@ -145,6 +146,17 @@ STRINGS = {
     "refs_nres":       {"zh": "條結果", "en": "results", "th": "ผลลัพธ์"},
     "refs_none":       {"zh": "沒有找到結果(換個說法試試)", "en": "No results (try rephrasing)", "th": "ไม่พบผลลัพธ์"},
     "refs_err":        {"zh": "檢索服務暫不可用", "en": "Search service unavailable", "th": "บริการค้นหาไม่พร้อมใช้งาน"},
+    # ---- 引文溯源(quotation identifier) ----
+    "qid_pagetitle":  {"zh": "引文溯源", "en": "Quotation Identifier", "th": "ค้นหาที่มาของคำคม"},
+    "qid_kicker":     {"zh": "貼上半記得的偈頌 · 找出處", "en": "Paste a half-remembered verse · find its source", "th": "วางบทกลอนที่จำได้บางส่วน · หาที่มา"},
+    "qid_h":          {"zh": "引文溯源", "en": "Quotation Identifier", "th": "ค้นหาที่มาของคำคม"},
+    "qid_lede":       {"zh": "跟語義檢索不同：這裏找的是原文出處,不是意思相近的段落。天城體、IAST(帶不帶變音符皆可)、Harvard-Kyoto 都能貼。就算引文有訛變、漏字、詞序調換也能試着找。", "en": "Different job from semantic search: this finds the SOURCE passage, not passages with similar meaning. Paste Devanagari, IAST (with or without diacritics), or Harvard-Kyoto. Tolerates some corruption, missing words, or reordering.", "th": "ต่างจากการค้นหาเชิงความหมาย: นี่คือการหาต้นฉบับ ไม่ใช่ข้อความที่มีความหมายคล้ายกัน วางได้ทั้งเทวนาครี, IAST (มีหรือไม่มีเครื่องหมายเสียงก็ได้), หรือ Harvard-Kyoto รองรับข้อความที่คลาดเคลื่อน ขาดคำ หรือสลับลำดับคำได้บ้าง"},
+    "qid_placeholder": {"zh": "貼上偈頌…", "en": "Paste a verse…", "th": "วางบทกลอน…"},
+    "qid_btn":        {"zh": "查出處", "en": "Find source", "th": "ค้นหาที่มา"},
+    "qid_running":    {"zh": "搜尋中…", "en": "Searching…", "th": "กำลังค้นหา…"},
+    "qid_nres":       {"zh": "個候選出處", "en": "candidate sources", "th": "แหล่งที่มาที่เป็นไปได้"},
+    "qid_none":       {"zh": "沒有找到候選出處", "en": "No candidate sources found", "th": "ไม่พบแหล่งที่มาที่เป็นไปได้"},
+    "qid_err":        {"zh": "檢索服務暫不可用", "en": "Search service unavailable", "th": "บริการค้นหาไม่พร้อมใช้งาน"},
     "nav_achievements": {"zh": "成果", "en": "Achievements", "th": "ผลงาน"},
     "nav_cost":         {"zh": "成本", "en": "Cost", "th": "ต้นทุน"},
     "lw_allconf":       {"zh": "— 全部置信 —", "en": "— All confidence —", "th": "— ทุกระดับความเชื่อมั่น —"},
