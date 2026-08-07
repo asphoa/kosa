@@ -45,6 +45,31 @@ def hash_password(password: str) -> str:
     return f"scrypt${_N}${_R}${_P}${salt.hex()}${key.hex()}"
 
 
+def _check_matches_app_auth() -> None:
+    """260807 安全審查：這份雜湊是刻意複製自 app/auth.py 的獨立實作（見檔頭
+    說明，為了不依賴 Flask），但「兩份實作」正是這次審查真的咬到人的形狀——
+    當時本地測試帳號用另一套雜湊建的，格式不同、任何密碼都登不進去,而且不會
+    有任何錯誤訊息,純粹靜默失敗。這份腳本本身沒辦法在不 import app 的前提下
+    自動防這件事,只能退而求其次:**如果**這次剛好是在有完整環境（venv 裝了
+    Flask）的機器上跑,就順手比對一次雙方參數／輸出是否一致,不一致就直接
+    中止,別讓一批帳號悄悄產生成登不進去的密碼;**如果**是在沒有 Flask 的
+    受限環境跑（腳本原本設計要撐的那個場景），比對不了就跳過,不強求。"""
+    try:
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+        from app.auth import hash_password as app_hash_password, verify_password as app_verify
+    except ImportError:
+        return  # 沒有 Flask 環境，這份腳本本來就該在這種情況下照跑，不比對
+    test_pw = "cross-check-260807-" + secrets.token_hex(4)
+    mine = hash_password(test_pw)
+    if not app_verify(test_pw, mine):
+        raise SystemExit(
+            "make_students.py 的雜湊實作跟 app/auth.py 對不上了——這份腳本產出的密碼"
+            "會讓學生登不進去。請先同步兩邊的 scrypt 參數（_N/_R/_P/_DKLEN），"
+            "確認後再重新產帳號。"
+        )
+
+
 def gen_password() -> str:
     a, b = secrets.choice(_WORDS), secrets.choice(_WORDS)
     return f"{a}{secrets.randbelow(90) + 10}{b}"       # 例：soma42agni，恆 ≥10 位
@@ -61,6 +86,7 @@ def sql_quote(s: str) -> str:
 
 
 def main():
+    _check_matches_app_auth()
     ap = argparse.ArgumentParser()
     ap.add_argument("--count", type=int, default=30)
     ap.add_argument("--prefix", default="student")

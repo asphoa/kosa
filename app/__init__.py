@@ -1,5 +1,6 @@
 """Flask 應用工廠。"""
 import logging
+from datetime import timedelta
 
 from flask import Flask, g, request, make_response, render_template
 from . import (config, db, auth, csrf, i18n, access, roles, inventory,
@@ -14,6 +15,12 @@ def create_app():
         SESSION_COOKIE_SAMESITE="Lax",
         # 上線走 HTTPS 時由環境變量打開，本地 http 調試保持關閉
         SESSION_COOKIE_SECURE=bool(__import__("os").environ.get("KOSA_HTTPS")),
+        # 260807 安全審查：原本沒設這個值，取 Flask 預設 31 天——簽名 cookie 即使
+        # 使用者按了登出（session.clear() 只是叫瀏覽器換一張新的，簽發時的舊那張
+        # 在伺服器眼裡照樣簽名有效），只要被竊取過就能被重放到期滿為止。縮到 14
+        # 天不是修復（那件事是 session_epoch，見 auth.load_current_user），是縮小
+        # 重放窗口的第二層——兩件事都做，理由不同、缺一不夠。
+        PERMANENT_SESSION_LIFETIME=timedelta(days=14),
         MAX_CONTENT_LENGTH=1 * 1024 * 1024,
         # 2026-08-03 的教訓：debug=False 時 Jinja 的 auto_reload 預設是 False，
         # 模板只在進程首次渲染時編譯一次、之後常駐記憶體。於是「rsync 新模板上線、

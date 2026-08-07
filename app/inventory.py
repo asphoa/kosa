@@ -550,7 +550,11 @@ def _catalog_keys(filename, key):
 def _reconcile(key, label_key, root, predicate, catalog_slugs, register):
     """掃 `root` 一層子目錄，與編目、清冊三方對賬。"""
     out = {
-        "key": key, "label_key": label_key, "root": str(root),
+        # 260807 安全審查發現：這裡曾放 str(root)，把伺服器上的絕對路徑
+        # （/Users/asphodelus/Claude/... 或線上的 /opt/kosa/...）原樣印給管理員
+        # 看——這頁是拿來截圖/匯出的報表，路徑跟着一起走。只留最後一段目錄名
+        # 當標籤，診斷價值（掃的是哪個目錄）不減，不再帶出完整伺服器佈局。
+        "key": key, "label_key": label_key, "root": root.name,
         "root_missing": not root.is_dir(),
         "dirs": 0, "on_disk": 0,
         "in_catalog": len(catalog_slugs), "in_register": len(register),

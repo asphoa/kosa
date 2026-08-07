@@ -60,22 +60,10 @@ _REG_MAX = 60          # 每 key 每窗口最多嘗試數；60 遠超一個班�
 
 # 260807 安全審查 S7：密碼規則原本只驗長度 ≥8，`12345678` 這種能直接通過。
 # 配合 S3 修復前的帳號枚舉側信道，等於「猜帳號＋猜密碼」被壓縮成只需猜密碼。
-# 提到 12 位＋一份離線常見密碼黑名單（不呼叫外部 API，純本地比對）。刻意不加
-# 大小寫/符號的強制組合規則——那類規則實證上會把使用者推向更容易被猜的模式
+# 提到 12 位＋一份離線常見密碼黑名單。權威定義在 auth.py（管理員重置密碼那條
+# 路徑也要用同一份，見 views_admin.py），這裡不重複維護一份。刻意不加大小寫/
+# 符號的強制組合規則——那類規則實證上會把使用者推向更容易被猜的模式
 # （如 Password1!），對防禦沒有實質幫助。
-_MIN_PASSWORD_LEN = 12
-_COMMON_PASSWORDS = frozenset({
-    "password", "password1", "password123", "123456789", "1234567890",
-    "12345678901", "123456789012", "qwertyuiop", "qwerty123", "letmein123",
-    "welcome123", "admin1234", "iloveyou1", "sunshine1", "princess1",
-    "football1", "baseball1", "dragon123", "monkey123", "abc123456",
-    "trustno1x", "superman1", "1qaz2wsx3e", "zaq1zaq123", "changeme1",
-    "passw0rd1", "p@ssw0rd12", "letmein1234", "sanskrit123", "wearemodern",
-})
-
-
-def _is_common_password(pw: str) -> bool:
-    return pw.lower() in _COMMON_PASSWORDS
 
 
 ## 260807：本檔案原本自己的 _client_ip() 已刪除，改用 ratelimit.client_ip()——
@@ -143,6 +131,7 @@ def login():
             _c.close()
             session.clear()
             session["uid"] = user["id"]
+            session["epoch"] = user["session_epoch"]
             nxt = request.args.get("next") or url_for("main.dashboard")
             # 只接受站內**相對**路徑。單判 startswith("/") 攔不住 "//evil.com"——
             # 那是「協議相對 URL」，瀏覽器會照當前協議跳去外站（開放重定向，
@@ -191,9 +180,9 @@ def register():
             error = t("err_username_format")
         elif not auth.valid_email(email):
             error = t("err_email_format")
-        elif len(password) < _MIN_PASSWORD_LEN:
+        elif len(password) < auth.MIN_PASSWORD_LEN:
             error = t("err_password_short")
-        elif _is_common_password(password):
+        elif auth.is_common_password(password):
             error = t("err_password_common")
         elif password != password2:
             error = t("err_password_mismatch")
@@ -246,6 +235,7 @@ def register():
         conn.close()
         session.clear()
         session["uid"] = uid
+        session["epoch"] = 0   # 新帳號 session_epoch 預設 0（見 db.SCHEMA），跟這裡一致
         return redirect(url_for("main.dashboard"))
 
     conn.close()

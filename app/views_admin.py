@@ -26,7 +26,7 @@ creator 是唯一能管 admin 帳號本身的人。
 """
 from datetime import datetime, timezone, timedelta
 from flask import Blueprint, render_template, redirect, url_for, request, flash, g
-from . import db, access, config, roles
+from . import db, access, config, roles, auth
 from .auth import admin_required, hash_password, valid_email
 from .roles import creator_required
 from .i18n import t
@@ -350,8 +350,15 @@ def toggle_admin(uid):
 @admin_required
 def reset_password(uid):
     new_pw = request.form.get("new_password", "")
-    if len(new_pw) < 8:
-        flash("新密碼至少 8 位。", "error")
+    # 260807：長度門檻改跟 views_auth.py 註冊路徑同一份規則（auth.MIN_PASSWORD_LEN
+    # /auth.is_common_password），別讓兩個「密碼夠不夠強」的判斷各自維護、悄悄
+    # 走鐘——這正是這次審查另外抓到的 make_students.py 密碼雜湊重複實作同一個
+    # 錯誤形狀。
+    if len(new_pw) < auth.MIN_PASSWORD_LEN:
+        flash(f"新密碼至少 {auth.MIN_PASSWORD_LEN} 位。", "error")
+        return redirect(url_for("admin.index"))
+    if auth.is_common_password(new_pw):
+        flash("這個密碼太常見，容易被猜到，請換一個。", "error")
         return redirect(url_for("admin.index"))
     conn = db.get_db()
     row = db.get_user_by_id(conn, uid)
@@ -527,6 +534,19 @@ def delete_source(source_id):
         return redirect(url_for("admin.sources"))
     owner_id = row["user_id"]
     owner = db.get_user_by_id(conn, owner_id)
+    # 260807 安全審查：這裡原本沒有任何對象檢查，跟 delete_user/toggle_active/
+    # reset_password/toggle_admin 四條「規矩只寫了一半」——一個管理員能刪掉另一個
+    # 管理員（甚至 creator 自己）私人上傳的文獻,即使帳號層面的操作彼此互相動不了。
+    # 補上跟那四條一樣的 _guard_target,取「能毀掉同層的人＝能任命同層的人，兩者
+    # 是同一種權力，一起收」這條既有原則,把它從只覆蓋帳號延伸到覆蓋內容。
+    # 目前站上 KOSA_ADMINS 是空白名單、資料庫任命的 admin 也還沒有第二人，這個
+    # 缺口暫時沒有第二個管理員可以拿來利用——這裡先把設計原則對齊，不用等真的
+    # 出現第二個管理員才補。owner 為 None（帳號已被刪但文獻孤兒殘留）時
+    # _guard_target 的「用戶不存在」分支會擋下，維護者可用其他管道另行處理孤兒檔。
+    bad = _guard_target(owner, "刪除")
+    if bad is not None:
+        conn.close()
+        return bad
     owner_name = owner["username"] if owner else "?"
     with conn:
         db.delete_user_source_admin(conn, source_id)

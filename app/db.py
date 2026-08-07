@@ -23,7 +23,11 @@ CREATE TABLE IF NOT EXISTS users (
                                               -- 讀取方只有 roles.has_content_grant()，見 app/roles.py 頂部。
     created_at    TEXT NOT NULL,
     last_login_at TEXT,                        -- 最後一次登入成功的時間（ISO，UTC）；從未登入過為 NULL
-    login_count   INTEGER NOT NULL DEFAULT 0   -- 累計登入成功次數；唯一寫入路徑=db.record_login()
+    login_count   INTEGER NOT NULL DEFAULT 0,  -- 累計登入成功次數；唯一寫入路徑=db.record_login()
+    session_epoch INTEGER NOT NULL DEFAULT 0   -- 260807 安全審查：改密碼/重置密碼時 +1，逼既有 session
+                                              -- 全部失效（見 auth.load_current_user）。唯一寫入路徑=
+                                              -- db.set_password()。登入時把當下這個值寫進 session，
+                                              -- 每個請求跟資料庫裡的當前值比對，對不上就當未登入。
 );
 CREATE TABLE IF NOT EXISTS invites (
     code       TEXT PRIMARY KEY,
@@ -206,6 +210,8 @@ def migrate(conn) -> None:
         conn.execute("ALTER TABLE users ADD COLUMN last_login_at TEXT")
     if "login_count" not in usr:
         conn.execute("ALTER TABLE users ADD COLUMN login_count INTEGER NOT NULL DEFAULT 0")
+    if "session_epoch" not in usr:
+        conn.execute("ALTER TABLE users ADD COLUMN session_epoch INTEGER NOT NULL DEFAULT 0")
 
     # ---- 一次性遷移（PRAGMA user_version 作標記，每個庫只跑一次）----
     # v1（2026-08-03）：作廢所有**歷史遺留**的 full_access=1。
@@ -465,7 +471,11 @@ def delete_user(conn, uid):
 
 
 def set_password(conn, uid, password_hash):
-    conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (password_hash, uid))
+    """⚠ 260807 安全審查發現：改密碼原本不會讓既有 session 失效——帳號被盜時
+    管理員重置密碼,攻擊者手上的 session cookie 照樣能用到 Flask 預設的 31 天
+    到期。這裡把 session_epoch 一併 +1；session 端見 auth.py 的寫入/比對。"""
+    conn.execute("UPDATE users SET password_hash = ?, session_epoch = session_epoch + 1 "
+                "WHERE id = ?", (password_hash, uid))
 
 
 def record_login(conn, uid):
