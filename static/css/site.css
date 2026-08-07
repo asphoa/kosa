@@ -26,16 +26,37 @@
   --shadow: 0 1px 2px rgba(60,46,24,.06), 0 6px 18px rgba(60,46,24,.06);
   --maxw: 1120px;
 
-  --serif-latin: "Gentium Plus", "Gentium Book Plus", Georgia, "Times New Roman", serif;
+  /* 260807 字型整改：拉丁 serif 由 Gentium Plus 換成 Noto Serif（用戶審美否決 Gentium；
+     Noto Serif latin-ext 實測完整涵蓋 IAST 變音符 U+1E00-1E9F，學術字體不再是必要條件，
+     Charis SIL 留作本機後備）。UI sans 由 Inter 換成 Noto Sans（英文以 Noto 為主的
+     整站決策），漢字後備 PingFang SC → Noto Sans KR/PingFang TC（KR 字形＝用戶
+     既定審美偏好；lang 標記仍照內容真實語言，不因字體標 ko）。 */
+  /* ⚠ 串接規則：--serif-latin 不帶泛型結尾——泛型 serif 出現在字族鏈「中間」時，
+     瀏覽器會按文種預設字型把字符就地消化（漢字被系統宋體接走，永遠輪不到後面的
+     Noto Serif KR）——260807 實測證實此前 --font-body 正是這樣被短路的。
+     泛型只放在整條鏈的最末端（--serif-cjk 結尾）；單獨使用 --serif-latin 的地方
+     要自己補 «, serif»。 */
+  --serif-latin: "Noto Serif", "Charis SIL", Georgia, "Times New Roman";
   --serif-deva:  "Noto Serif Devanagari";
   --serif-thai:  "Noto Serif Thai", "Noto Sans Thai";
   --serif-cjk:   "Noto Serif KR", "Noto Serif CJK KR", "Songti TC", "Source Han Serif K", serif;
-  --font-body:   var(--serif-latin), var(--serif-deva), var(--serif-thai), var(--serif-cjk);
-  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  /* 260807b 正文改 sans（標題/梵語 serif、正文 sans 的雙 register 制）：
+     Jinja 頁內容以 UI/卡片/表格/說明文字為主，serif 小字號 CJK 在螢幕上筆畫糊；
+     閱讀器本就是 sans 基調＋serif 留給源語文本，站台跟進後全站成一套語義：
+     sans＝介面與散文，serif（--font-serif）＝標題、梵語源文本、書名。
+     Devanagari 刻意留在正文鏈裡用 Serif——站台頁面上的天城體永遠是梵語
+     源文本，不跟 UI 換 register。行內 <strong> 維持 sans bold（段落中換
+     字族看起來像字型載入出錯，強調的 serif 語義交給標題與梵語詞）。 */
+  --font-serif:  var(--serif-latin), var(--serif-deva), var(--serif-thai), var(--serif-cjk);
+  --font-body:   "Noto Sans", "Noto Serif Devanagari", "Noto Sans Thai", "Noto Sans KR", "Noto Sans CJK KR", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", sans-serif;
+  --sans: "Noto Sans", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", sans-serif;
 }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
+/* 標題一律 serif register（各模板裡明確標 var(--sans) 的 UI 小標題靠 class
+   特異性自然勝出，不受此規則影響）。 */
+h1, h2, h3, h4, h5 { font-family: var(--font-serif); }
 body {
   margin: 0;
   background: var(--bg);
@@ -65,7 +86,7 @@ a:hover { color: var(--link-hover); text-decoration: underline; text-underline-o
   flex-wrap: wrap; row-gap: .15rem;   /* 項目整個換行，絕不在項目內部折行疊壓 */
 }
 .brand { display: flex; align-items: baseline; gap: .6rem; white-space: nowrap; }
-.brand .logo { font-size: 1.35rem; font-weight: 700; letter-spacing: .02em; color: var(--ink); }
+.brand .logo { font-family: var(--font-serif); font-size: 1.35rem; font-weight: 700; letter-spacing: .02em; color: var(--ink); }
 .brand .sub  { font-size: .82rem; color: var(--muted); }
 .brand a { color: inherit; }
 .brand a:hover { text-decoration: none; }
@@ -443,7 +464,7 @@ section.block > h2 .meta { font-size: .82rem; color: var(--muted); font-weight: 
   gap: 1rem; padding: 1rem 1.2rem .7rem;
   border-bottom: 1px solid var(--line-soft);
 }
-.pv-title { font-family: var(--font-body); font-size: 1.05rem; color: var(--ink); font-weight: 600; }
+.pv-title { font-family: var(--font-serif); /* 書名＝標題 register */ font-size: 1.05rem; color: var(--ink); font-weight: 600; }
 .pv-sub   { font-size: .82rem; color: var(--muted); margin-top: .25rem; }
 .pv-close {
   flex: none; width: 30px; height: 30px; line-height: 1;
@@ -466,7 +487,7 @@ section.block > h2 .meta { font-size: .82rem; color: var(--muted); font-weight: 
 .rd-label { display:block; font-family:var(--sans); font-size:.8rem; color:var(--muted); margin-bottom:.35rem; }
 .rd-text {
   width:100%; box-sizing:border-box; padding:.7rem .85rem;
-  font-family:var(--font-body); font-size:1.08rem; line-height:1.7; color:var(--ink);
+  font-family:var(--font-serif); /* 梵語輸入框＝源文本 */ font-size:1.08rem; line-height:1.7; color:var(--ink);
   background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); resize:vertical;
 }
 .rd-text:focus { outline:none; border-color:var(--accent); }
@@ -514,7 +535,7 @@ section.block > h2 .meta { font-size: .82rem; color: var(--muted); font-weight: 
 }
 
 .rd-passage {
-  font-family:var(--font-body); font-size:1.25rem; line-height:2.1; color:var(--ink);
+  font-family:var(--font-serif); /* 解析段落＝梵語源文本 */ font-size:1.25rem; line-height:2.1; color:var(--ink);
   background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
   padding:1.1rem 1.25rem; min-height:160px;
 }
@@ -533,20 +554,20 @@ section.block > h2 .meta { font-size: .82rem; color: var(--muted); font-weight: 
   padding:1rem 1.1rem; max-height:78vh; overflow:auto;
 }
 .rd-head { border-bottom:1px solid var(--line-soft); padding-bottom:.5rem; margin-bottom:.6rem; }
-.rd-surface { font-family:var(--font-body); font-size:1.4rem; color:var(--accent); font-weight:600; }
+.rd-surface { font-family:var(--font-serif); font-size:1.4rem; color:var(--accent); font-weight:600; }
 .rd-sec-t { font-family:var(--sans); font-size:.72rem; letter-spacing:.05em; text-transform:uppercase;
             color:var(--muted); margin:.8rem 0 .35rem; }
 .rd-analyses { list-style:none; margin:0; padding:0; }
 .rd-analyses li { display:flex; justify-content:space-between; gap:.6rem; align-items:baseline;
                   padding:.28rem 0; border-bottom:1px dotted var(--line-soft); }
-.rd-lem { font-family:var(--font-body); font-size:1.05rem; color:var(--ink); }
+.rd-lem { font-family:var(--font-serif); font-size:1.05rem; color:var(--ink); }
 .rd-gram { font-family:var(--sans); font-size:.8rem; color:var(--ink-soft); text-align:right; }
 .rd-note { font-size:.86rem; color:var(--muted); line-height:1.55; }
 .rd-loading { color:var(--muted); font-size:1.4rem; text-align:center; padding:1rem; }
 
 .rd-gloss { margin:.5rem 0 .7rem; }
 .rd-gloss-h { display:flex; justify-content:space-between; align-items:baseline; gap:.5rem; margin-bottom:.18rem; }
-.rd-gloss-lem { font-family:var(--font-body); font-size:1.02rem; color:var(--ink); font-weight:600; }
+.rd-gloss-lem { font-family:var(--font-serif); font-size:1.02rem; color:var(--ink); font-weight:600; }
 .rd-gloss-d { font-family:var(--sans); font-size:.7rem; color:var(--muted); }
 .rd-gloss-b { font-family:var(--font-body); font-size:.95rem; line-height:1.55; color:var(--ink-soft); }
 /* dict.sqlite body 用 CDSL 原始標記，給最小樣式 */
@@ -575,7 +596,7 @@ section.block > h2 .meta { font-size: .82rem; color: var(--muted); font-weight: 
 .rd-gloss-b .entry-header { display:flex; align-items:baseline; flex-wrap:wrap; gap:.15rem .5rem;
     padding-bottom:.28rem; margin-bottom:.32rem; border-bottom:1px dashed var(--line); }
 .rd-gloss-b .hw-deva { font-family:var(--serif-deva); font-size:1.4rem; line-height:1.05; color:var(--accent); }
-.rd-gloss-b .hw-iast { font-family:var(--serif-latin); font-style:italic; font-weight:600; font-size:1.05rem;
+.rd-gloss-b .hw-iast { font-family:var(--serif-latin),serif; font-style:italic; font-weight:600; font-size:1.05rem;
     color:var(--accent); letter-spacing:.01em; }
 .rd-gloss-b .hw-hom { display:inline-block; font-family:var(--sans); font-size:.6rem; font-weight:700;
     color:var(--surface-2); background:var(--accent); border-radius:99px; min-width:1.25em; height:1.25em;

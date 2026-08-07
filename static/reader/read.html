@@ -6,17 +6,57 @@
 <title>Kosa Reader</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Serif+Thai:wght@400;600&family=Noto+Sans:wght@400;600&family=Noto+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<!-- 260807 字型系統整改：Gentium Plus 退場（用戶審美判斷 + 實測 Noto Serif latin-ext
+     完整涵蓋 U+1E00-1E9F 全部 IAST 變音符，技術上不再必要）。拉丁 serif 統一 Noto Serif，
+     UI sans 統一 Noto Sans（拉丁）+ Noto Sans KR（漢字，KR 字形是用戶既定審美偏好，
+     lang 標記仍照內容真實語言）。十種延伸轉寫文字（藏緬高棉峇里爪哇格蘭塔夏拉達悉曇
+     婆羅米蒙古）+ 九種印度系文字全部改為明載 Noto 字族——此前完全依賴系統字型，
+     非 Mac 平台大概率 tofu。字族名稱已逐一對 Google Fonts metadata API 核驗
+     （藏文只有 Serif；爪哇/夏拉達/悉曇/婆羅米/蒙古只有 Sans；其餘 Sans/Serif 齊備）。
+     繼續走 Google Fonts CDN 而非自架：css2 回應按 unicode-range 切子集，字型檔只在
+     頁面真的出現該文字時才下載，掛 20+ 個 family 的成本只是 CSS 文本；reader 本就
+     依賴外部服務，不引入新的依賴類別。 -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400;1,600&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Serif+Thai:wght@400;600&family=Noto+Sans+Thai:wght@400;600&family=Noto+Sans:wght@400;600&family=Noto+Sans+KR:wght@400;600&family=Noto+Serif+Tibetan&family=Noto+Serif+Myanmar&family=Noto+Serif+Khmer&family=Noto+Serif+Balinese&family=Noto+Sans+Javanese&family=Noto+Serif+Grantha&family=Noto+Sans+Sharada&family=Noto+Sans+Siddham&family=Noto+Sans+Brahmi&family=Noto+Sans+Mongolian&family=Noto+Serif+Bengali:wght@400;600&family=Noto+Serif+Gujarati:wght@400;600&family=Noto+Serif+Gurmukhi:wght@400;600&family=Noto+Serif+Kannada:wght@400;600&family=Noto+Serif+Malayalam:wght@400;600&family=Noto+Serif+Oriya:wght@400;600&family=Noto+Serif+Telugu:wght@400;600&family=Noto+Serif+Tamil:wght@400;600&family=Noto+Serif+Sinhala:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#faf7f0;--panel:#fff;--ink:#2b2722;--muted:#8a8175;--line:#e3dccd;
     --accent:#7a5230;--soft:#f0e6d6;--hi:#c8442b;--gold:#0F6E56;--goldbg:#E1F5EE;
     --deva:"Noto Serif Devanagari","Kohinoor Devanagari","Devanagari Sangam MN",serif;
     --thai:"Noto Serif Thai","Sarabun","Thonburi",serif;
-    --iast:"Gentium Plus","Charis SIL","Brill","Times New Roman",serif;
+    --thai-sans:"Noto Sans Thai","Sarabun","Thonburi",sans-serif;
+    /* IAST：Noto Serif 的 latin-ext 子集完整涵蓋 U+1E00-1E9F（ṛ ṝ ḷ ḹ ṃ ḥ ṭ ḍ ṇ ṣ）
+       與 U+0100-（ā ī ū ś ñ ṅ），變音符渲染實測正常；Charis SIL/Brill 留作本機後備。
+       Gentium Plus 已整條退出（用戶審美否決，技術上亦非必要）。 */
+    --iast:"Noto Serif","Charis SIL","Brill",serif;
     --iast-txt:"Noto Sans","Noto Sans KR","Helvetica Neue",system-ui,sans-serif;
-    --read:"Seravek","Gentium Plus","Charis SIL","Brill",sans-serif;
-    --sans:"Noto Sans KR","Noto Sans CJK KR","PingFang TC","Helvetica Neue",system-ui,sans-serif;
+    /* 翻譯文字保留 Seravek（Mac/iOS 系統字型，用戶指定保留）；非 Apple 平台後備
+       改 Noto Sans（原後備 Gentium Plus 是 serif，跟 Seravek 的人文 sans 氣質不合）。 */
+    --read:"Seravek","Noto Sans","Charis SIL",sans-serif;
+    /* 拉丁字母優先取 Noto Sans 本族，漢字落到 Noto Sans KR（KR 字形＝用戶審美偏好）。 */
+    --sans:"Noto Sans","Noto Sans KR","Noto Sans CJK KR","PingFang TC","Helvetica Neue",system-ui,sans-serif;
+    /* 中文 serif：目前 reader 內尚無明確該用 serif 排中文的位置，變數先立起來
+       （站台 Jinja 頁的 --serif-cjk 已有同款），要啓用時記得往上面 <link> 補
+       family=Noto+Serif+KR，否則只有裝了本機字型的人看得到。 */
+    --cjk-serif:"Noto Serif KR","Noto Serif CJK KR","Songti TC",serif;
+    /* 十種延伸轉寫文字（命名對應 app/views_translit.py ALLOWED_TARGETS）。
+       首選＝Google Fonts 實際存在的 Noto 切割（藏文只有 Serif；爪哇/夏拉達/悉曇/
+       婆羅米/蒙古只有 Sans），後備＝各平台常見系統字型。
+       ⚠ 這批變數刻意**不帶**泛型結尾（serif/sans-serif）：泛型出現在字族鏈中間
+       會被瀏覽器按文種預設字型就地消化（如 Windows 上藏文被 Microsoft Himalaya
+       接走、輪不到 Noto Serif Tibetan），使用處（.txt.* 與 .sc-d）自己補泛型收尾。 */
+    --tibetan:"Noto Serif Tibetan","Jomolhari","Kailasa";
+    --burmese:"Noto Serif Myanmar","Noto Sans Myanmar","Myanmar MN";
+    --khmer:"Noto Serif Khmer","Noto Sans Khmer","Khmer MN";
+    --balinese:"Noto Serif Balinese","Noto Sans Balinese";
+    --javanese:"Noto Sans Javanese","Javanese Text";
+    --grantha:"Noto Serif Grantha","Noto Sans Grantha","Grantha Sangam MN";
+    --sharada:"Noto Sans Sharada";
+    --siddham:"Noto Sans Siddham";
+    --brahmi:"Noto Sans Brahmi";
+    --mongolian:"Noto Sans Mongolian","Mongolian Baiti";
+    /* 十族合併清單：給「文字系統選擇器」的示範字形用——font-family 是逐字符匹配的，
+       示範字形（ཀ မ ក ᬩ ꦗ 𑌗 𑆯 𑖭 𑀩 ᠮ）各自落到含該字符的字族。同樣無泛型結尾。 */
+    --xscripts:var(--tibetan),var(--burmese),var(--khmer),var(--balinese),var(--javanese),var(--grantha),var(--sharada),var(--siddham),var(--brahmi),var(--mongolian);
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6}
@@ -139,7 +179,8 @@
   .tr-btn:hover{background:var(--accent);color:#fff}
   .tr-btn.loading{opacity:.5;cursor:default}
   .tr-res,.tr-res-th{display:block;margin-top:.3rem;font-size:.93rem;font-style:normal;color:#555;font-family:var(--sans);line-height:1.5;white-space:pre-wrap}
-  .tr-res-th{font-family:var(--thai);font-size:1rem}
+  /* 泰文機翻結果：周邊 UI（.tr-res）是 sans，泰文版跟着用 sans 切割，不再借閱讀用的 serif。 */
+  .tr-res-th{font-family:var(--thai-sans);font-size:1rem}
   .chips{display:flex;flex-wrap:wrap;gap:.4rem}
   .chip{font-family:var(--iast);font-size:.95rem;background:var(--bg);border:1px solid var(--line);
         border-radius:7px;padding:.18rem .6rem;cursor:pointer;user-select:none}
@@ -403,8 +444,8 @@
      （.pgram-rule）是整段一起塞成純文字（見 renderGrammarHint 的
      `rule.textContent = ruleTxt`），梵語詞（rāma、sup、Pāṇini 這類）跟英文
      散文夾雜在同一段文字節點裡，沒有另外包 span——沒辦法只挑梵語詞單獨換
-     字體，只能整段一起換。Gentium Plus 本身也是通用 Unicode 字型，英文照樣
-     讀得清楚，不是犧牲英文換梵語。*/
+     字體，只能整段一起換。--iast（現為 Noto Serif）本身也是通用 Unicode 字型，
+     英文照樣讀得清楚，不是犧牲英文換梵語。*/
   .pgram-rule{font-size:.8rem;color:var(--ink);margin-top:.2rem;line-height:1.4;font-family:var(--iast)}
   .pgram-ex{margin-top:.3rem;display:flex;flex-direction:column;gap:.15rem}
   .pgram-ex-row{font-size:.76rem;color:var(--ink);line-height:1.4}
@@ -475,10 +516,18 @@
   .txt.te{font-family:"Noto Serif Telugu","Noto Sans Telugu",sans-serif;font-size:1.35rem;line-height:2.1}
   .txt.ta{font-family:"Noto Serif Tamil","Noto Sans Tamil",sans-serif;font-size:1.3rem;line-height:2}
   .txt.si{font-family:"Noto Serif Sinhala","Noto Sans Sinhala",sans-serif;font-size:1.3rem;line-height:2}
-  .txt.gran{font-family:"Noto Sans Grantha","Noto Serif","serif";font-size:1.4rem;line-height:2.1}
+  .txt.gran{font-family:var(--grantha),serif;font-size:1.4rem;line-height:2.1}
   .txt.hk,.txt.slp1,.txt.itrans,.txt.vel{font-family:var(--iast);font-size:1.12rem;line-height:1.85}
-  .txt.tib_u{font-family:"Noto Serif Tibetan","Noto Sans Tibetan","Jomolhari",serif;font-size:1.35rem;line-height:2.5}
+  .txt.tib_u{font-family:var(--tibetan),serif;font-size:1.35rem;line-height:2.5}
   .txt.my,.txt.km,.txt.ba,.txt.jv,.txt.mn_t,.txt.sharada,.txt.brahmi,.txt.siddham{font-size:1.3rem;line-height:2.1}
+  .txt.my{font-family:var(--burmese),serif}
+  .txt.km{font-family:var(--khmer),serif}
+  .txt.ba{font-family:var(--balinese),serif}
+  .txt.jv{font-family:var(--javanese),sans-serif}
+  .txt.mn_t{font-family:var(--mongolian),sans-serif}
+  .txt.sharada{font-family:var(--sharada),sans-serif}
+  .txt.brahmi{font-family:var(--brahmi),sans-serif}
+  .txt.siddham{font-family:var(--siddham),sans-serif}
   /* 齒輪按鈕 */
   .gear-btn{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;padding:.3rem .65rem;cursor:pointer;font-size:.95rem;line-height:1;transition:color .12s,border-color .12s}
   .gear-btn:hover{border-color:var(--accent);color:var(--accent)}
@@ -500,7 +549,10 @@
   .smod-opt:hover{border-color:var(--accent)}
   .smod-opt.sel{border-color:var(--accent);background:var(--soft)}
   .smod-opt input[type=radio]{accent-color:var(--accent);width:11px;height:11px;margin:0;cursor:pointer}
-  .smod-opt .sc-d{font-family:var(--iast)}
+  /* 示範字形逐字符匹配：拉丁(IAST)→Noto Serif，天城/泰→各自 Noto Serif 家族，
+     十種延伸文字→--xscripts；不能直接引用 --iast/--deva/--thai——它們帶泛型結尾，
+     泛型卡在鏈中間會把後面的延伸文字字族全部短路掉。 */
+  .smod-opt .sc-d{font-family:"Noto Serif","Charis SIL","Noto Serif Devanagari","Noto Serif Thai",var(--xscripts),serif}
   .smod-opt .sc-n{font-size:.68rem;color:var(--muted);margin-left:.15em}
   .smod-opt.async-sc .sc-n::after{content:" *";color:#b09060}
   .smod-wcmrow{display:flex;align-items:center;gap:.6rem;padding:.4rem 0;border-bottom:1px solid var(--line)}

@@ -12,7 +12,11 @@
   <title>{% block title %}{{ SITE_TITLE }}{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Serif+Thai:wght@400;600&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet">
+  {# 260807 字型整改（260807b 二階段）：Gentium Plus→Noto Serif、Inter→Noto Sans。
+     全站雙 register：正文/UI＝sans（Noto Sans + Sans KR + Sans Thai），
+     標題/梵語源文本/書名＝serif（--font-serif：Noto Serif + Serif KR + Serif
+     Devanagari/Thai）。Serif KR 與 Sans KR 並載是刻意的，各屬一個 register。 #}
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+KR:wght@400;600;700&family=Noto+Sans+Thai:wght@400;600&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Serif+Thai:wght@400;600&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
 </head>
 <body>
