@@ -32,6 +32,7 @@ import os
 
 from flask import Blueprint, g, jsonify, request
 
+from . import readability
 from .auth import login_required
 from .views_refs import BACKEND as REFS_BACKEND, _visible_books
 
@@ -122,6 +123,74 @@ def word_usage():
     except ValueError:
         limit = 5
     return jsonify({"lemma": lemma, "results": _sample_usage(lemma, pos_hint, limit)})
+
+
+@bp.route("/api/example-sentence")
+@login_required
+def example_sentence():
+    """Item 3 (000_Claude/80_reports/260807c/d): a single readability-gated
+    corpus example sentence for an FSRS card, shown at review time in place of
+    (alongside) the card's static saved context. Unlike /api/word-usage (open
+    to everyone, no gate - scholars and confident readers want the raw
+    corpus), this endpoint applies app.readability.score() against the
+    CALLING user's own known-lemma set, because it is specifically feeding a
+    review flow aimed at beginners reinforcing a word they are still
+    learning - an ungated result here risks exactly the "kāvya sentence with
+    three compounds" failure mode the panel and Fable both flagged.
+
+    Design simplification vs. Fable's original spec, noted honestly: the plan
+    called for persisting {sentence_id, span} INTO the FSRS card itself
+    (static/reader/srs-core.js's cards.all() blob) for cross-device stability.
+    Not done here - the card schema is client-owned and feeds a merge-on-sync
+    algorithm (srs-core.js sync.merge()); changing its shape risks subtle
+    breakage in that merge logic without dedicated testing of that path,
+    which is out of scope for this pass. Fetching fresh each review session
+    is the safer simplification: no persisted-schema risk, and the gate can
+    only get MORE accurate over time as the user's known-lemma set grows, so
+    a fresh fetch is arguably better than a stale persisted one anyway."""
+    lemma = (request.args.get("lemma") or "").strip()
+    if not lemma or len(lemma) > 60:
+        return jsonify({"lemma": lemma, "example": None})
+    pos_hint = (request.args.get("pos") or "").strip().lower()
+
+    user = g.get("user")
+    known = readability.known_lemmas(user["id"]) if user else set()
+
+    # _sample_usage() (item 1's endpoint) doesn't expose sentence_id in its
+    # return dict - re-query directly here so the gate can look each
+    # candidate up by id (readability.score() needs it).
+    conn = _lemma_conn()
+    rows = conn.execute(
+        """SELECT o.char_start, o.char_end, o.pos,
+                  s.sentence_id, s.text, s.work, s.chapter, s.reader_i, s.token_count
+           FROM occurrences o JOIN sentence_stats s ON s.sentence_id = o.sentence_id
+           WHERE o.lemma = ? AND s.token_count BETWEEN 3 AND 20
+           ORDER BY s.token_count ASC LIMIT ?""",
+        (lemma, CANDIDATE_POOL),
+    ).fetchall()
+    conn.close()
+
+    pos_set = _POS_HINT.get(pos_hint or "")
+    if pos_set:
+        filtered = [r for r in rows if r["pos"] in pos_set]
+        if filtered:
+            rows = filtered
+
+    gate_conn = readability._lemma_conn()
+    try:
+        for r in rows:
+            passed, reasons = readability.score(r["sentence_id"], known, target_lemma=lemma, conn=gate_conn)
+            if passed:
+                return jsonify({"lemma": lemma, "example": {
+                    "sentence_id": r["sentence_id"], "text": r["text"], "work": r["work"],
+                    "chapter": r["chapter"], "char_start": r["char_start"], "char_end": r["char_end"],
+                    "reader_i": r["reader_i"],
+                }})
+    finally:
+        gate_conn.close()
+    # gate-empty: card stays sentence-less per the plan, not a bug - see
+    # Fable's Q3 discussion of the expected zero-result rate for rare lemmas
+    return jsonify({"lemma": lemma, "example": None})
 
 
 @bp.route("/api/word-refs")

@@ -61,21 +61,30 @@ def known_lemmas(user_id) -> set:
         return set()
 
 
-def score(sentence_id: int, known: set, target_lemma: str = None):
+def score(sentence_id: int, known: set, target_lemma: str = None, conn=None):
     """Evaluate whether a DCS sentence (by lemma_index row_id) is appropriate
     to show a learner with the given known-lemma set, as an example sentence
     for target_lemma (excluded from the coverage requirement - it is the word
     being taught, not assumed already known).
 
+    conn: optional existing sqlite3 connection to reuse (e.g. a caller
+    iterating many candidate sentence_ids for one lemma should open one
+    connection and pass it in - opening a fresh connection per call is real
+    overhead in that hot-loop use, see views_wordusage.example_sentence()).
+    When not passed, opens and closes its own connection as before.
+
     Returns (passed: bool, reasons: list[str]) - reasons is always populated
     with the checks performed, even on pass (useful for the gate-audit script
     and for production pass-rate logging per the plan's verification step)."""
-    conn = _lemma_conn()
+    own_conn = conn is None
+    if own_conn:
+        conn = _lemma_conn()
     stat = conn.execute(
         "SELECT token_count, text FROM sentence_stats WHERE sentence_id = ?", (sentence_id,)
     ).fetchone()
     if stat is None:
-        conn.close()
+        if own_conn:
+            conn.close()
         return False, ["sentence_id not found in lemma index"]
 
     occ_rows = conn.execute(
@@ -120,7 +129,8 @@ def score(sentence_id: int, known: set, target_lemma: str = None):
     else:
         reasons.append("sentence has no non-target lemmas to check (trivially passes coverage)")
 
-    conn.close()
+    if own_conn:
+        conn.close()
     return passed, reasons
 
 
