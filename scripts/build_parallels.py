@@ -48,10 +48,30 @@ import torch
 VECS_PATH = "/Volumes/Zeit/Claude/dcs_embeddings/dcs_vecs_all_v3.npy"
 OUT_DB = os.path.join(os.path.dirname(__file__), "..", "data", "parallels.sqlite")
 
-TOP_K = 20
-COSINE_THRESHOLD = 0.82   # tuned against the recall/flooding audit, see this
-                          # item's verification run - not a first-guess value
+TOP_K = 50   # raised from 20 (260808 recalibration) - the known-genuine test
+             # pair ranked 41st/26th under the old k=20 lists, so a serve-time
+             # threshold could never recover it; k=50 gives headroom. Storage
+             # cost only (bounded 50 rows/sentence), not compute cost.
 BATCH_SIZE = 1000
+
+# 260808: this script NO LONGER filters by threshold at write time. The first
+# run shipped with COSINE_THRESHOLD=0.82 baked in here, discarding anything
+# below it during the ~3.7h MPS computation - which meant the discovery that
+# 0.82 was wrong (only 25.5% sentence coverage; a known genuine cross-work
+# parallel, Skandapurana echoing the Bhagavadgita's opening line, scored only
+# 0.569 raw cosine) required re-running the ENTIRE job just to try a different
+# number. That 0.82 was also never empirically validated before the first
+# full run - it was carried over from the design doc as a plausible-sounding
+# figure, not measured (see 000_Claude/80_reports/260807e's honest writeup).
+#
+# Fix: write ALL top-K raw scores now, unfiltered. The cosine cutoff moves to
+# app/views_parallels.py (COSINE_THRESHOLD there), where changing it costs a
+# code edit, not a multi-hour recompute. See
+# 000_Claude/80_reports/260808a-mitra-e-similarity-calibration.md for the
+# measured score geometry this threshold is now based on (random pairs mean
+# 0.319/p99 0.486/p99.9 0.567; thematic neighbours 0.60-0.63) and for why a
+# single fixed number here would just repeat 0.82's mistake if the corpus or
+# model ever changes.
 
 
 def main():
@@ -125,10 +145,10 @@ def main():
                 nid = int(nid)
                 if nid == sid:
                     continue
-                if score < COSINE_THRESHOLD:
-                    break  # topk is sorted descending, nothing further will pass
                 buf.append((sid, nid, float(score), rank))
                 rank += 1
+                if rank >= TOP_K:
+                    break  # self-match (if present) consumed one extra slot from the k+1 fetch
         if len(buf) > 500_000:
             conn.executemany("INSERT INTO neighbors VALUES (?,?,?,?)", buf)
             conn.commit()
@@ -149,8 +169,9 @@ def main():
     conn.commit()
     total = conn.execute("SELECT COUNT(*) FROM neighbors").fetchone()[0]
     conn.close()
-    print(f"\nDone in {time.time()-t0:.0f}s. {total:,} neighbour edges written above threshold {COSINE_THRESHOLD} "
-          f"(query rows processed: {n_queries:,}).")
+    print(f"\nDone in {time.time()-t0:.0f}s. {total:,} neighbour edges written (top-{TOP_K} per sentence, "
+          f"unfiltered - cosine cutoff applied at serve time in app/views_parallels.py). "
+          f"Query rows processed: {n_queries:,}.")
 
 
 if __name__ == "__main__":

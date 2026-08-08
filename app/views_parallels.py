@@ -1,10 +1,25 @@
-"""Item 2 (000_Claude/80_reports/260807c/d): serves the precomputed parallel-
-passages panel in the Reader. Raw neighbour candidates come from
-data/parallels.sqlite (scripts/build_parallels.py, offline batch job); this
-endpoint does the CHEAP per-request filtering that script's docstring
+"""Item 2 (000_Claude/80_reports/260807c/d, recalibrated 260808): serves the
+precomputed "similar passages" panel in the Reader (renamed from "parallel
+passages" - see the 260808 note below on why). Raw neighbour candidates come
+from data/parallels.sqlite (scripts/build_parallels.py, offline batch job);
+this endpoint does the CHEAP per-request filtering that script's docstring
 deferred here on purpose - formulaic-filler downranking and near-duplicate
-dedup only need to run over the ~20 rows for one query, not all ~15M
+dedup only need to run over the ~50 rows for one query, not all ~15M
 candidate pairs computed at build time.
+
+260808 recalibration (000_Claude/80_reports/260808a-mitra-e-similarity-
+calibration.md): the first build shipped with an unvalidated 0.82 cosine
+threshold baked into the BUILD script, giving only 25.5% sentence coverage
+and missing a known genuine cross-work parallel (0.569 raw score). Two
+changes: (1) the threshold now lives HERE, at serve time, as
+COSINE_THRESHOLD below - the build script writes all top-50 raw scores
+unfiltered, so recalibrating is a code edit, not a multi-hour recompute;
+(2) this panel is deliberately NOT the tool for verbatim quotation/near-
+duplicate detection - that job belongs to item 6's lexical trigram matcher
+(app/views_quoteid.py), which already found the test case this panel
+missed. This panel answers a different, honest question: "what else reads
+as thematically similar", not "what did this quote". Renamed in the UI
+(static/reader/read.html) to match.
 
 Open to all logged-in users (Fable's Q4 decision, 260807d): DCS content is
 CC BY 4.0, a role gate here would encode taste not licensing, and would cut
@@ -36,6 +51,21 @@ FORMULAIC_SHARE_THRESHOLD = 0.8
 FORMULAIC_MIN_SHARED = 2          # below this shared-lemma count the ratio is too noisy to judge
 FORMULAIC_SCORE_MULT = 0.4        # downrank, don't hard-drop - a formulaic phrase can still anchor a real parallel
 MAX_RESULTS = 8
+MIN_NEIGHBOR_TOKENS = 4    # below this, a match is near-meaningless regardless of score - e.g.
+                           # a bare "iti" scoring 1.0 against another bare "iti" (found live-testing
+                           # this recalibration, 260808). ~8% of DCS sentences are <=3 tokens.
+
+# 260808 recalibration - replaces the old build-time 0.82. Set just above the
+# measured random-pair noise ceiling (p99=0.486, p99.9=0.567) and at the low
+# edge of the measured thematic-neighbour band (0.60-0.63), both from
+# data/parallels.sqlite's own score distribution - not an imported number
+# (see 000_Claude/80_reports/260808a-mitra-e-similarity-calibration.md).
+# The one known genuine parallel used to catch the old 0.82's failure (the
+# Skandapurana/Bhagavadgita pair, 0.569) sits BELOW this cutoff - that is
+# expected, not a regression: that pair is a near-verbatim quotation, which
+# this panel deliberately no longer targets (see module docstring). It is
+# correctly surfaced instead by item 6's lexical matcher.
+COSINE_THRESHOLD = 0.60
 
 
 def _lemma_conn():
@@ -63,7 +93,8 @@ def get_parallels(sentence_id: int, limit: int = MAX_RESULTS):
     pconn = sqlite3.connect(PARALLELS_DB)
     pconn.row_factory = sqlite3.Row
     rows = pconn.execute(
-        "SELECT neighbor_id, score FROM neighbors WHERE sentence_id=? ORDER BY rank", (sentence_id,)
+        "SELECT neighbor_id, score FROM neighbors WHERE sentence_id=? AND score>=? ORDER BY rank",
+        (sentence_id, COSINE_THRESHOLD)
     ).fetchall()
     pconn.close()
     if not rows:
@@ -72,13 +103,14 @@ def get_parallels(sentence_id: int, limit: int = MAX_RESULTS):
     lconn = _lemma_conn()
     query_lemmas, _ = _sentence_lemma_bands(lconn, sentence_id)
 
+    scored = []      # all candidates surviving the threshold, before near-dup dedup
     seen_keys = {}  # search_key -> best-scoring result kept so far (near-dup dedup)
     for r in rows:
         nid, score = r["neighbor_id"], r["score"]
         stat = lconn.execute(
-            "SELECT text, work, chapter, reader_i FROM sentence_stats WHERE sentence_id=?", (nid,)
+            "SELECT text, work, chapter, reader_i, token_count FROM sentence_stats WHERE sentence_id=?", (nid,)
         ).fetchone()
-        if stat is None:
+        if stat is None or stat["token_count"] < MIN_NEIGHBOR_TOKENS:
             continue
 
         neighbor_lemmas, neighbor_bands = _sentence_lemma_bands(lconn, nid)

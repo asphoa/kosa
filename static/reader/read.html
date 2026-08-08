@@ -3286,14 +3286,20 @@ function appendExtraTabs(g,d){
   wrap.appendChild(tabs);wrap.appendChild(out);
   g.appendChild(wrap);
 }
-/* item 2(260807c/d): parallel-passages panel, on-demand (collapsed by
-   default per Fable's Q4 decision - DCS is CC BY 4.0 so no access gate is
-   needed, the collapse is purely to avoid cluttering the popup for users who
-   don't do intertextual work). Keyed by the CURRENT sentence being read
-   (TID=work, popWord.vi=reader position), not by the clicked word. */
+/* item 2(260807c/d, relabelled 260808): "similar passages" panel, on-demand
+   (collapsed by default per Fable's Q4 decision - DCS is CC BY 4.0 so no
+   access gate is needed, the collapse is purely to avoid cluttering the
+   popup for users who don't do intertextual work). Keyed by the CURRENT
+   sentence being read (TID=work, popWord.vi=reader position), not by the
+   clicked word.
+   Renamed from "parallel passages": this panel surfaces thematically
+   similar sentences by embedding similarity, not verbatim quotations - that
+   is item 6's (/quote-id) job, using lexical matching, which this panel's
+   own recalibration confirmed embeddings are structurally worse at (see
+   app/views_parallels.py's module docstring). */
 function appendParallelsToggle(g){
   if(typeof TID==='undefined'||typeof popWord==='undefined'||popWord.vi==null)return;
-  const btn=document.createElement('button');btn.type='button';btn.textContent='🔗 find parallel passages';
+  const btn=document.createElement('button');btn.type='button';btn.textContent='🔗 find similar passages';
   btn.style.cssText='margin-top:.5em;background:none;border:1px solid var(--soft);border-radius:4px;padding:.25em .7em;cursor:pointer;font-size:.85em';
   const out=document.createElement('div');out.style.cssText='margin-top:.4em;font-size:.85em;line-height:1.55;display:none';
   btn.onclick=e=>{
@@ -3305,7 +3311,7 @@ function appendParallelsToggle(g){
     fetch(`/api/parallels?work=${encodeURIComponent(TID)}&reader_i=${popWord.vi}&limit=6`).then(r=>r.json()).then(j=>{
       out.innerHTML='';out.dataset.loaded='1';
       const results=j.results||[];
-      if(!results.length){out.innerHTML='<span style="opacity:.6">no parallels above threshold</span>';return;}
+      if(!results.length){out.innerHTML='<span style="opacity:.6">no similar passages found</span>';return;}
       results.forEach(r=>{
         const row=document.createElement('div');row.style.marginBottom='.5em';
         const formulaicNote=r.formulaic?' <span style="opacity:.5;font-size:.85em">(formulaic overlap, downranked)</span>':'';
