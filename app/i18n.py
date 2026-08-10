@@ -566,6 +566,7 @@ STRINGS = {
                      "th": "หน้านี้ไม่มีอยู่ หรือคุณยังไม่มีสิทธิ์เข้าถึง"},
     "notfound_back": {"zh": "← 回首頁", "en": "← Back to home", "th": "← กลับหน้าแรก"},
     "nav_prefs":        {"zh": "偏好設置", "en": "Preferences", "th": "ตั้งค่า"},
+    "nav_modules":      {"zh": "AI 模組", "en": "AI Modules", "th": "โมดูล AI"},
     "logout":           {"zh": "登出", "en": "Log out", "th": "ออกจากระบบ"},
 
     # ---- 登錄/註冊錯誤消息 ----
@@ -857,4 +858,15 @@ STRINGS = {
         "en": "The original parts of this site (the website, OCR-edited texts, multilingual translations) are released under {lic}: free to share and adapt, with attribution, non-commercially, and derivatives under the same licence. Upstream materials (CDSL, Héritage, etc.) remain under their own licences.",
         "th": "ส่วนที่เป็นงานต้นฉบับของเว็บไซต์นี้ (ตัวเว็บ ข้อความ OCR คำแปลหลายภาษา) เผยแพร่ภายใต้ {lic}: แบ่งปันและดัดแปลงได้ โดยต้องให้เครดิต ไม่ใช่เชิงพาณิชย์ และงานต่อยอดต้องใช้สัญญาเดียวกัน ส่วนวัสดุต้นทาง (CDSL, Héritage ฯลฯ) ยังอยู่ภายใต้สัญญาของตน"},
     "credits_back": {"zh": "← 返回", "en": "← Back", "th": "← กลับ"},
+
+    # ---- AI 模組（260811 Phase 2）：templates/modules.html 靜態殼層字串。
+    # 動態渲染的清單項目/表單內文字（含錯誤訊息、按鈕態）走頁面自己的 JS 端
+    # T 字典（同 static/reader/read.html 既有做法：AI 面板高頻互動內容用
+    # 客戶端 T，不是每個狀態切換都跑一趟 Jinja），這裡只收伺服器渲染一次的殼。
+    "modules_h1": {"zh": "AI 模組", "en": "AI Modules", "th": "โมดูล AI"},
+    "modules_hint": {
+        "zh": "模組＝一段指令＋一或多位 AI 參與者。建一個模組，之後就能在閱讀器裡一鍵對當前段落或範圍觸發它——單人模組像一次翻譯／討論，多人模組就是一場圓桌。",
+        "en": "A module is an instruction plus one or more AI participants. Once created, trigger it with one click from the reader against the current passage or scope — a single-participant module behaves like a translate/discuss action, a multi-participant one is a roundtable.",
+        "th": "โมดูลคือคำสั่งบวกกับผู้ร่วมสนทนา AI หนึ่งคนขึ้นไป เมื่อสร้างแล้วสามารถกดใช้งานได้ทันทีจากตัวอ่านกับข้อความหรือขอบเขตปัจจุบัน — โมดูลผู้ร่วมคนเดียวทำงานเหมือนการแปล/อภิปราย ส่วนหลายคนก็คือโต๊ะกลม"},
+    "modules_new_btn": {"zh": "＋ 新增模組", "en": "＋ New module", "th": "＋ สร้างโมดูลใหม่"},
 }

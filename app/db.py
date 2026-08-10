@@ -106,6 +106,32 @@ CREATE TABLE IF NOT EXISTS user_ai_actions (
     updated_at     TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_user_ai_actions_user ON user_ai_actions(user_id, sort_order);
+CREATE TABLE IF NOT EXISTS ai_modules (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id        INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name           TEXT NOT NULL,               -- ≤24 字元，跟 user_ai_actions.name 同一上限（views_modules.py _NAME_MAX）
+    instruction    TEXT NOT NULL,                -- system prompt 核心，≤8000 字元
+    trigger_kind   TEXT NOT NULL DEFAULT 'verse'
+                   CHECK(trigger_kind IN ('verse','word','scope','general')),
+    attach_context INTEGER NOT NULL DEFAULT 1,
+    attach_cite    INTEGER NOT NULL DEFAULT 1,
+    params_json    TEXT,                         -- {"temperature":0.3,"max_tokens":800}
+    template_key   TEXT,                         -- 出處：從哪個內建範本複製而來（app/module_templates.py），無則 NULL
+    pinned         INTEGER NOT NULL DEFAULT 0,
+    sort_order     INTEGER NOT NULL DEFAULT 0,
+    created_at     TEXT NOT NULL,
+    updated_at     TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_ai_modules_user ON ai_modules(user_id, sort_order);
+CREATE TABLE IF NOT EXISTS ai_module_participants (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    module_id   INTEGER NOT NULL REFERENCES ai_modules(id) ON DELETE CASCADE,
+    name        TEXT NOT NULL,                   -- 席位顯示名
+    engine_spec TEXT,                             -- NULL=跟隨使用者主力模型（/start 時由前端 resolved_specs 解析）；
+                                                   -- 否則 'or:<model-id>' 或 'local:codex'
+    sort_order  INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_ai_module_participants ON ai_module_participants(module_id, sort_order);
 CREATE TABLE IF NOT EXISTS feedback (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id      INTEGER REFERENCES users(id) ON DELETE SET NULL,
@@ -389,6 +415,14 @@ def migrate(conn) -> None:
         "WHERE origin = 'roundtable' AND delivered_at IS NULL "
         "AND status IN ('pending','running')"
     )
+
+    # 260811 Phase 2 T2.1：user_ai_actions → ai_modules 一次性遷移。守衛列本身
+    # 也要冪等補齊（新建庫的 SCHEMA 沒有這一列——它只存在於 user_ai_actions，
+    # 不是遷移目標表，所以不在 SCHEMA 字串裡，得靠這裡的 ALTER 補上）。
+    uaa = _columns(conn, "user_ai_actions")
+    if "migrated_module_id" not in uaa:
+        conn.execute("ALTER TABLE user_ai_actions ADD COLUMN migrated_module_id INTEGER")
+    migrate_actions_to_modules(conn)
 
 
 def _migrate_agent_tasks_v2(conn) -> None:
@@ -936,6 +970,113 @@ def set_ai_action_pinned(conn, user_id, action_id, pinned):
         "UPDATE user_ai_actions SET pinned = ?, updated_at = ? WHERE id = ? AND user_id = ?",
         (int(pinned), now(), action_id, user_id),
     )
+
+
+# ---- 通用 AI 模組（260811 Phase 2：把 translate／單 AI 討論／自訂動作／圓桌
+#      四個舊概念收斂成一個——指令＋觸發方式＋一或多位參與者。模組本身零
+#      AI 調用，見 app/views_modules.py 的 /start 端點）----
+
+def create_module(conn, user_id, name, instruction, trigger_kind, attach_context, attach_cite,
+                   params_json=None, template_key=None, pinned=0, sort_order=0):
+    ts = now()
+    cur = conn.execute(
+        """INSERT INTO ai_modules
+             (user_id, name, instruction, trigger_kind, attach_context, attach_cite,
+              params_json, template_key, pinned, sort_order, created_at, updated_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (user_id, name, instruction, trigger_kind, int(attach_context), int(attach_cite),
+         params_json, template_key, int(pinned), sort_order, ts, ts),
+    )
+    return cur.lastrowid
+
+
+def list_modules(conn, user_id):
+    """按最近更新排序（新建/剛編輯過的模組排最前）——列表頁與範本下拉都吃這個順序。"""
+    return conn.execute(
+        "SELECT * FROM ai_modules WHERE user_id = ? ORDER BY updated_at DESC, id DESC",
+        (user_id,),
+    ).fetchall()
+
+
+def get_module(conn, user_id, module_id):
+    return conn.execute(
+        "SELECT * FROM ai_modules WHERE id = ? AND user_id = ?",
+        (module_id, user_id),
+    ).fetchone()
+
+
+def update_module(conn, user_id, module_id, **fields):
+    """fields 只含要更新的欄位（見呼叫端白名單），updated_at 一律自動蓋新值。"""
+    if not fields:
+        return
+    fields["updated_at"] = now()
+    cols = ", ".join(f"{k} = ?" for k in fields)
+    conn.execute(
+        f"UPDATE ai_modules SET {cols} WHERE id = ? AND user_id = ?",
+        (*fields.values(), module_id, user_id),
+    )
+
+
+def delete_module(conn, user_id, module_id):
+    """ai_module_participants 靠 ON DELETE CASCADE 跟著清掉（同 user_ai_actions
+    刪除時不用另外清子表的既定手法）。"""
+    conn.execute("DELETE FROM ai_modules WHERE id = ? AND user_id = ?", (module_id, user_id))
+
+
+def list_module_participants(conn, module_id):
+    return conn.execute(
+        "SELECT * FROM ai_module_participants WHERE module_id = ? ORDER BY sort_order, id",
+        (module_id,),
+    ).fetchall()
+
+
+def create_module_participant(conn, module_id, name, engine_spec, sort_order=0):
+    cur = conn.execute(
+        "INSERT INTO ai_module_participants (module_id, name, engine_spec, sort_order) VALUES (?,?,?,?)",
+        (module_id, name, engine_spec, sort_order),
+    )
+    return cur.lastrowid
+
+
+def replace_module_participants(conn, module_id, participants):
+    """整批替換（PUT 語意，供 views_modules.py 的建立／編輯端點用）。
+    participants: [{"name":str, "engine_spec":str|None}, ...]，呼叫端已核過
+    數量上限（discussions.MAX_RT_PARTICIPANTS）與 engine_spec 白名單。"""
+    conn.execute("DELETE FROM ai_module_participants WHERE module_id = ?", (module_id,))
+    for idx, p in enumerate(participants):
+        create_module_participant(conn, module_id, p["name"][:40], p.get("engine_spec"), idx)
+
+
+def migrate_actions_to_modules(conn) -> int:
+    """把每一筆尚未遷移的 user_ai_actions 轉成一個單參與者的 ai_modules（260811
+    Phase 2 T2.1）。冪等：以 migrated_module_id IS NULL 為守衛，對已遷移過的
+    行重複呼叫是 no-op（回傳 0，不會產生第二個模組）。user_ai_actions 本身
+    原樣保留、繼續正常運作——這只是「多一份等價的模組」，不是搬家。
+
+    scope→trigger_kind：user_ai_actions.scope 的值域 {'verse','word','general'}
+    是 ai_modules.trigger_kind 值域 {'verse','word','scope','general'} 的子集，
+    原樣帶過去；'scope' 是模組獨有的新值，舊資料不會出現。
+
+    回傳本次新遷移的筆數（供呼叫端／測試核對）。"""
+    rows = conn.execute(
+        "SELECT * FROM user_ai_actions WHERE migrated_module_id IS NULL"
+    ).fetchall()
+    n = 0
+    for r in rows:
+        trigger_kind = r["scope"] if r["scope"] in ("verse", "word", "general") else "verse"
+        module_id = create_module(
+            conn, r["user_id"], r["name"], r["prompt_text"], trigger_kind,
+            attach_context=r["attach_context"], attach_cite=r["attach_cite"],
+            params_json=r["params_json"], template_key=None,
+            pinned=r["pinned"], sort_order=r["sort_order"],
+        )
+        create_module_participant(conn, module_id, r["name"][:40], r["engine_spec"], 0)
+        conn.execute(
+            "UPDATE user_ai_actions SET migrated_module_id = ? WHERE id = ?",
+            (module_id, r["id"]),
+        )
+        n += 1
+    return n
 
 
 # ---- 反饋收件匣（260804d S1）----

@@ -757,6 +757,7 @@
   <div id="dBody" class="dbody"></div>
   <div id="dHistView" class="dhistview" style="display:none"></div>
   <div id="dActionChips" class="dactionchips" style="display:none"></div>
+  <div id="dModuleChips" class="dactionchips" style="display:none"></div>
   <div id="dRtChips" class="drtchips" style="display:none"></div>
   <div class="dfoot">
     <span id="dQuota" class="dquota"></span>
@@ -1015,6 +1016,14 @@ const T={
   actNoEngine:{zh:'這個自訂動作需要 AI 引擎——請到偏好設置連接 OpenRouter',
     en:'This custom action needs an AI engine — connect an OpenRouter model in Preferences',
     th:'การกระทำนี้ต้องใช้เอนจิน AI — เชื่อมต่อโมเดล OpenRouter ในหน้าตั้งค่า'},
+  // 260811 Phase 2 T2.4：模組 chip 專屬措辭——跟 actNoEngine/discussNoEngine
+  // 各自獨立一份，不共用同一句（同檔案既有紀律：每個介面各自量身寫錯誤文案，
+  // 不建一個共用的錯誤渲染元件）。模組可能有多位參與者，「沒有可解析引擎」
+  // 指的是其中至少一位沒指定模型、且這台瀏覽器也沒有可用的預設引擎。
+  modNoEngine:{zh:'這個模組有參與者沒指定模型，且這台瀏覽器沒有可用的預設引擎——請到偏好設置連接 OpenRouter',
+    en:'A participant in this module has no model set, and this browser has no default engine — connect an OpenRouter model in Preferences',
+    th:'ผู้ร่วมในโมดูลนี้ไม่ได้กำหนดโมเดล และเบราว์เซอร์นี้ไม่มีเอนจินเริ่มต้น — เชื่อมต่อโมเดล OpenRouter ในหน้าตั้งค่า'},
+  modStartErr:{zh:'啟動模組失敗',en:'Failed to start module',th:'เริ่มโมดูลไม่สำเร็จ'},
   discussNoHistory:{zh:'還沒有任何討論記錄',en:'No discussions yet',th:'ยังไม่มีประวัติการสนทนา'},
   dCopy:{zh:'複製',en:'Copy',th:'คัดลอก'},dSpeak:{zh:'朗讀',en:'Read aloud',th:'อ่านออกเสียง'},
   dPin:{zh:'收藏',en:'Pin',th:'ปักหมุด'},dPinned:{zh:'已收藏',en:'Pinned',th:'ปักหมุดแล้ว'},
@@ -2333,6 +2342,7 @@ function openDiscuss(vi){
       if(t)dLoadThread(t.id);
     }).catch(()=>{});
   dLoadActionChips();
+  dLoadModuleChips();
   dq('dInput').focus();
 }
 /* ==== 260806c CP5：章/整書/跨書範圍討論——chip、item 浮層、三入口共用開啟函式。
@@ -2559,6 +2569,7 @@ async function openDiscussScope(scope,items,label,title){
     dRenderMessages();
   }
   dLoadActionChips();
+  dLoadModuleChips();
   dq('dInput').focus();
 }
 // 260804f §4.4/4.5：釘選的自訂動作以 chips 列出（最多 3 個，260804a 噪聲紀律），
@@ -2596,6 +2607,63 @@ dq('dActionChips').addEventListener('click',async e=>{
   }
   D.messages.push({role:'assistant',content:T.actNoEngine[ui]});
   dRenderMessages();
+  chip.disabled=false;chip.textContent=old;
+});
+// 260811 Phase 2 T2.4：釘選模組 chips——跟上面的自訂動作 chips 同一顯示上限
+// （3 個），視覺上共用 .dactionchip/.dactionchips 樣式,但走各自的端點
+// （/api/modules 而非 /api/ai-actions）,點擊後一律走 /api/modules/<id>/start
+// 建出一個圓桌線程,再用既有的 dLoadThread() 打開既有的圓桌面板驅動——
+// 不論這個模組只有一位還是多位參與者，UI 呈現完全相同（單參與者的模組
+// 「長得像」一次翻譯/討論，多參與者就是一場圓桌，兩者背後是同一個
+// dLoadThread 渲染路徑，不是兩套 UI）。
+let MODULE_CHIPS=[];
+function dLoadModuleChips(){
+  const box=dq('dModuleChips');
+  fetch('/api/modules',{headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():{modules:[]}).then(d=>{
+    const pinned=(d.modules||[]).filter(m=>m.pinned).slice(0,3);
+    MODULE_CHIPS=pinned;
+    if(!pinned.length){box.style.display='none';box.innerHTML='';return;}
+    box.style.display='flex';
+    box.innerHTML=pinned.map(m=>`<button type="button" class="dactionchip" data-id="${m.id}">☆ ${esc(m.name)}</button>`).join('');
+  }).catch(()=>{box.style.display='none';});
+}
+// 每位 engine_spec=NULL 的參與者（＝跟隨使用者主力模型）在瀏覽器這一端解析
+// 一次——伺服器沒有金鑰、也不知道是哪台瀏覽器在按這個按鈕，這一步天生只能
+// 在這裡做（見 app/views_modules.py _resolve_participants_for_start 的
+// docstring）。回傳 {resolved:{participant_id:'or:model'}, allOk:bool}——
+// allOk=false 時至少一位參與者解析不出引擎，呼叫端據此決定要不要真的送
+// /start（不送一個註定被伺服器拒絕的請求）。
+function dModuleResolvedSpecs(m){
+  const resolved={};let allOk=true;
+  for(const p of m.participants){
+    if(p.engine_spec)continue;
+    const eng=kosaResolveEngine('general');
+    if(eng.path==='or')resolved[String(p.id)]='or:'+eng.model;
+    else allOk=false;
+  }
+  return {resolved,allOk};
+}
+dq('dModuleChips').addEventListener('click',async e=>{
+  const chip=e.target.closest('.dactionchip');if(!chip||chip.disabled)return;
+  const m=MODULE_CHIPS.find(x=>String(x.id)===chip.dataset.id);if(!m)return;
+  chip.disabled=true;const old=chip.textContent;chip.textContent=T.loading[ui];
+  const {resolved,allOk}=dModuleResolvedSpecs(m);
+  if(!allOk){
+    D.messages.push({role:'assistant',content:T.modNoEngine[ui]});
+    dRenderMessages();
+    chip.disabled=false;chip.textContent=old;
+    return;
+  }
+  try{
+    const body=D.scope==='verse'
+      ?{book:D.bookId,i:D.sentI,resolved_specs:resolved}
+      :{scope:D.scope,items:D.scopeItems,scope_label:D.scopeLabel,resolved_specs:resolved};
+    const d=await kosaFetchJson('/api/modules/'+m.id+'/start',body);
+    await dLoadThread(d.thread_id);
+  }catch(err){
+    D.messages.push({role:'assistant',content:T.modStartErr[ui]+'：'+err.message});
+    dRenderMessages();
+  }
   chip.disabled=false;chip.textContent=old;
 });
 /* ==== 260805b：多 AI 圓桌討論 ====

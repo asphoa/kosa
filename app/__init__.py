@@ -220,6 +220,7 @@ def create_app():
     from .views_feedback import bp as feedback_bp
     from .views_actions import bp as actions_bp
     from .views_roundtable import bp as roundtable_bp
+    from .views_modules import bp as modules_bp
     from .views_sources import bp as sources_bp
     from .views_scope import bp as scope_bp
     from .views_agent import bp as agent_bp
@@ -252,6 +253,7 @@ def create_app():
     app.register_blueprint(feedback_bp)
     app.register_blueprint(actions_bp)
     app.register_blueprint(roundtable_bp)
+    app.register_blueprint(modules_bp)
     app.register_blueprint(sources_bp)
     app.register_blueprint(scope_bp)
     app.register_blueprint(agent_bp)

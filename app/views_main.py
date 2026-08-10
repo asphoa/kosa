@@ -274,6 +274,15 @@ def preferences():
     return render_template("preferences.html")
 
 
+@bp.route("/modules")
+@login_required
+def modules():
+    """260811 Phase 2 T2.4：通用「模組」管理頁——列表/建立/編輯/刪除，資料全走
+    app/views_modules.py 的 JSON API，這裡只出殼（同 preferences 的既定作法：
+    路由只 render_template，狀態與互動邏輯留給頁面自己的 JS）。"""
+    return render_template("modules.html")
+
+
 @bp.route("/")
 def index():
     if g.get("user") is None:

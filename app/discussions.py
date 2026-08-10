@@ -113,6 +113,15 @@ def _migrate(conn):
     # app/roundtable.py 的 _reconcile）。
     if "failure_kind" not in cols:
         conn.execute("ALTER TABLE messages ADD COLUMN failure_kind TEXT")
+    # 260811 Phase 2 T2.1：模組發起的線程──module_id 是純溯源（跨庫指到
+    # kosa.db 的 ai_modules.id，兩個獨立 SQLite 檔案無法建外鍵，孤兒引用容忍
+    # 由應用層處理，同 agent_tasks.thread_id 那條既有先例）；module_instruction
+    # 是**快照**，不是活引用——寫入時機是 /start 那一刻，之後模組被編輯或刪除
+    # 都不會回頭改動已經開始的線程（見 app/views_modules.py 的 /start 端點與
+    # tests/test_modules.py 的快照不變式測試）。
+    if "module_id" not in tcols:
+        conn.execute("ALTER TABLE threads ADD COLUMN module_id INTEGER")
+        conn.execute("ALTER TABLE threads ADD COLUMN module_instruction TEXT")
 
 
 def get_conn() -> sqlite3.Connection:
@@ -354,6 +363,18 @@ def create_roundtable(conn, user_id, book_id, sent_i, title, participants,
                  it["s"], it["n"], it["label"], ts),
             )
     return thread_id
+
+
+def set_thread_module(conn, thread_id, module_id, module_instruction):
+    """260811 Phase 2 T2.3：模組發起的線程──寫入來源模組 id（純溯源）與
+    **快照**指令（見上方 _migrate 對這兩欄的說明）。呼叫端是
+    app/views_modules.py 的 /start 端點，且只在建線程當下呼叫一次——沒有任何
+    路徑會在線程建立後回頭更新這一欄，這正是「快照不是活引用」不變式的落實處。"""
+    with conn:
+        conn.execute(
+            "UPDATE threads SET module_id=?, module_instruction=? WHERE id=?",
+            (module_id, module_instruction, thread_id),
+        )
 
 
 def add_participant(conn, thread_id, name, engine_spec):

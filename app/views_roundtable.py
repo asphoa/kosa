@@ -28,6 +28,7 @@ from flask import Blueprint, request, jsonify, g
 from .auth import login_required
 from . import config, db, roles
 from . import discussions
+from . import engines as _engines
 from . import llm_chat
 from . import openai_compat
 from . import agent_tasks as at
@@ -43,22 +44,23 @@ _CODEX_PROMPT_SOFT_MAX = 500_000
 
 
 def _engine_spec_ok(spec: str) -> bool:
-    """全站唯一的席位引擎白名單，兩個入口共用（api_create_roundtable 建圓桌、
-    api_add_participant 追加席位）。
+    """全站席位引擎白名單——薄殼，兩個入口共用（api_create_roundtable 建圓桌、
+    api_add_participant 追加席位）。260811 Task 2.3：判斷邏輯本身已抽到
+    app/engines.py（app/views_modules.py 的模組參與者需要同一份驗證，見該檔案
+    docstring），這裡只是保留呼叫端零改動的同名薄殼。
 
-    260809 新增 'local:codex'——本機 codex 席位，**只有 creator 能建**（燒的
-    是站長個人的 ChatGPT Plus 訂閱額度，不是 is_admin() 三源合流裡任何一種
-    admin 都能動用的東西）。⚠ 前端藏起選單按鈕不算權限控制——直接 POST 一份
-    帶 local:codex 的 participants 陣列繞過 UI 是零門檻的事，閘門必須在這裡。
-
-    260810：'site:gemini'／'own:gemini' 從白名單拿掉——站方 Gemini 金鑰已吊銷，
-    整條路徑退役（見 app/retired.py）；新席位只能是 local:codex 或 or:*
-    （OpenRouter BYOK）。既有圓桌裡存量的 site:gemini/own:gemini 席位不受這道
-    白名單影響（它們是舊資料，不會被這個函式重新核驗），但點名它們的端點
-    （/call、/prepare_own）本身已經整條 410。"""
+    ⚠ `g.get("user")` 只在 spec=='local:codex' 分支才求值——不是圖省事，是
+    延續原本實作的短路特性：`g` 是 Flask 的請求期 proxy，在沒有 app/request
+    context 的地方（例如 tests/test_engine_retired.py 直接 import 這個函式、
+    在模組層級呼叫）連 `g.get(...)` 這個表達式本身都會拋
+    RuntimeError('Working outside of application context')，不只是拋在
+    「真的用到那個值」的時候。site:gemini／own:gemini／or:* 三種 spec 從不
+    走到這個分支，維持這條線不去碰 g，那幾個呼叫點才能繼續在無 context 環境
+    下正常運作（260811 T2.3 抽出共用函式時第一版誤把它改成無條件求值，
+    被這個既有測試當場抓到）。"""
     if spec == "local:codex":
-        return bool(config.AGENT_ENABLED and roles.is_creator(g.get("user")))
-    return spec.startswith("or:")
+        return _engines.engine_spec_ok(spec, g.get("user"))
+    return _engines.engine_spec_ok(spec, None)
 
 
 def _require_creator():
@@ -270,25 +272,36 @@ def _build_roundtable_system_prompt(conn, thread, participant_name, others, ui_l
     範圍線程走 build_context_for_thread+is_scope=True。回傳
     (system_prompt, fidelity_or_None, None) 或
     (None, None, (json_response, status)) 表示要直接回應拒絕。fidelity 供
-    呼叫端算配額權重（verse 固定 None，呼叫端當作權重 1 處理）。"""
+    呼叫端算配額權重（verse 固定 None，呼叫端當作權重 1 處理）。
+
+    260811 Phase 2 T2.3：模組（app/views_modules.py）發起的線程在 threads.
+    module_instruction 存了一份**快照**指令——非 NULL 時前置在核心 system
+    prompt 之前，是這個函式唯一新增的分支；座位機制本身（intro/rules/
+    CITE_DISCIPLINE，見 app/roundtable.py）一個字不改，跟範圍軸正交接入
+    （260806c CP4-4）同一個做法。"""
     if thread["scope"] == "verse":
         context_block = llm_chat.assemble_context(thread["book_id"], thread["sent_i"])
         prompt = rt.build_roundtable_system_prompt(participant_name, others, context_block, ui_lang)
-        return prompt, None, None
+        fidelity = None
+    else:
+        built = views_scope.build_context_for_thread(conn, thread, site_tier=site_tier)
+        if not built["ok"]:
+            r = built["rejection"]
+            return None, None, (jsonify({
+                "error": "SCOPE_TOO_LARGE",
+                "message": f"此範圍約 {r['estimated_tokens']} token，超出直讀上限（{r['budget']} token）。",
+                "estimated_tokens": r["estimated_tokens"], "budget": r["budget"],
+            }), 413)
+        prompt = rt.build_roundtable_system_prompt(
+            participant_name, others, built["context"], ui_lang,
+            is_scope=True, has_gold=built["has_gold"], has_source=built["has_source"],
+            has_digest=built["has_digest"])
+        fidelity = built["fidelity"]
 
-    built = views_scope.build_context_for_thread(conn, thread, site_tier=site_tier)
-    if not built["ok"]:
-        r = built["rejection"]
-        return None, None, (jsonify({
-            "error": "SCOPE_TOO_LARGE",
-            "message": f"此範圍約 {r['estimated_tokens']} token，超出直讀上限（{r['budget']} token）。",
-            "estimated_tokens": r["estimated_tokens"], "budget": r["budget"],
-        }), 413)
-    prompt = rt.build_roundtable_system_prompt(
-        participant_name, others, built["context"], ui_lang,
-        is_scope=True, has_gold=built["has_gold"], has_source=built["has_source"],
-        has_digest=built["has_digest"])
-    return prompt, built["fidelity"], None
+    module_instruction = thread["module_instruction"] if "module_instruction" in thread.keys() else None
+    if module_instruction:
+        prompt = f"{module_instruction}\n\n{prompt}"
+    return prompt, fidelity, None
 
 
 @bp.route("/ai-demo/api/roundtable/<int:thread_id>/call", methods=["POST"])
