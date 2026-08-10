@@ -80,7 +80,8 @@ def api_discuss():
     try:
         if is_scope:
             reply, truncated = llm_chat.chat_scope(history, built["context"], ui_lang,
-                                                    built["has_gold"], built["has_source"])
+                                                    built["has_gold"], built["has_source"],
+                                                    built["has_digest"])
         else:
             context_block = llm_chat.assemble_context(book, sent_i)
             reply, truncated = llm_chat.chat(history, context_block, ui_lang)
@@ -180,7 +181,8 @@ def api_discuss_prepare():
         return ctx  # (response, status) 錯誤元組
     if is_scope:
         spec = openai_compat.prepare_discuss_request_scope(
-            history, ctx["context"], ui_lang, ctx["has_gold"], ctx["has_source"], model_id=model_id)
+            history, ctx["context"], ui_lang, ctx["has_gold"], ctx["has_source"], model_id=model_id,
+            has_digest=ctx["has_digest"])
     else:
         spec = openai_compat.prepare_discuss_request(history, ctx, ui_lang, model_id=model_id)
     return jsonify(spec)
@@ -198,7 +200,7 @@ def api_discuss_prepare_own():
         return ctx
     if is_scope:
         spec = gemini_byok.prepare_own_discuss_request_scope(
-            history, ctx["context"], ui_lang, ctx["has_gold"], ctx["has_source"])
+            history, ctx["context"], ui_lang, ctx["has_gold"], ctx["has_source"], ctx["has_digest"])
     else:
         spec = gemini_byok.prepare_own_discuss_request(history, ctx, ui_lang)
     return jsonify(spec)

@@ -103,12 +103,13 @@ def prepare_discuss_request(history: list, context_block: str, ui_lang: str = "e
 
 
 def prepare_discuss_request_scope(history: list, context_block: str, ui_lang: str,
-                                   has_gold: bool, has_source: bool, model_id: str = None) -> dict:
-    """260806c CP4-2：prepare_discuss_request 的範圍版姊妹函式——章/整書/跨書
+                                   has_gold: bool, has_source: bool, model_id: str = None,
+                                   has_digest: bool = False) -> dict:
+    """260806c CP4-2／CP8-3：prepare_discuss_request 的範圍版姊妹函式——章/整書/跨書
     線程的 BYOK 討論走這個，system prompt 換用 llm_chat.build_scope_system_prompt
     （三態金標紀律），其餘（模型解析、溫度、max_tokens）跟 verse 版一致，不另設
     一套經濟學。verse 線程繼續呼叫 prepare_discuss_request，兩者不共用函式。"""
-    system_prompt = llm_chat.build_scope_system_prompt(context_block, ui_lang, has_gold, has_source)
+    system_prompt = llm_chat.build_scope_system_prompt(context_block, ui_lang, has_gold, has_source, has_digest)
     model = _resolve_model(model_id)
     return {
         "url": CHAT_COMPLETIONS_URL,

@@ -143,11 +143,11 @@ def chat(history, context_block: str, ui_lang: str, timeout: int = 60):
 
 
 def chat_scope(history, context_block: str, ui_lang: str, has_gold: bool, has_source: bool,
-               timeout: int = 60):
-    """260806c CP4-2：chat() 的範圍版姊妹函式——章/整書/跨書線程用這個，verse
+               has_digest: bool = False, timeout: int = 60):
+    """260806c CP4-2／CP8-3：chat() 的範圍版姊妹函式——章/整書/跨書線程用這個，verse
     線程繼續呼叫 chat()，兩條路徑完全不共用這個函式（紅線①：verse 輸出不因
     本次改動變化半個字節）。回傳 (回覆文字, 是否被截斷)。"""
-    system_prompt = build_scope_system_prompt(context_block, ui_lang, has_gold, has_source)
+    system_prompt = build_scope_system_prompt(context_block, ui_lang, has_gold, has_source, has_digest)
     contents = openai_to_gemini_contents(history)
     return _generate(system_prompt, contents, max_output_tokens=1000, timeout=timeout)
 
@@ -223,6 +223,15 @@ def assemble_context(book_id: str, sent_i: int) -> str:
 CHARS_PER_TOKEN_F1 = 2.44   # 含金標（[VERSE]/[DEVANAGARI]/[GOLD]/[TRANSLATION]）
 CHARS_PER_TOKEN_F2 = 3.00   # 原文＋譯文，無金標；用戶來源文字密度視同此檔
 
+F3_CHAPTER_THRESHOLD_TOKENS = 3_000  # 260806c CP8-1：canon item 超過這個 F2 估值才當「大範圍」
+# 走骨架＋摘要；低於它的（單章或用戶手動聚焦進來的小範圍）直接當 F2 直讀塊——
+# 用這個門檻取代另建一套「誰是骨架/誰是聚焦」的旗標：聚焦章本來就是使用者透過
+# 既有 add_scope_item 加進來的小範圍 item，天然落在門檻以下，不需要碰 scope_items.focus
+# 欄位語意（該欄位留給 8-2 之後如果要做更細的 UI 才用，這裡不提前決定它的最終形狀）。
+F3_DIGEST_TOKENS_PER_CHAPTER = 90  # 骨架可行性估算用的純常數（非真實生成內容）——
+# 一行英文摘要＋章節標籤，經驗量級；跟真正摘要長度略有出入沒關係，這只決定「要不要
+# 降到 F3」，不是精確計費。
+
 F1_BUDGET_TOKENS = 16_000
 # 260806c CP0-2 補充發現：用校準後的真實比率量測，Nala 全書 F2 實測 69,119 token
 # ——超過 260806a 原估的 64K 上限（那個數字是校準前的佔位值，出自未經 countTokens
@@ -250,12 +259,59 @@ def _canon_item_chars(book_id: str, s: int, n: int, fidelity: str) -> int:
     return total
 
 
+_chapters_cache = {}
+
+
+def _load_chapters(book_id: str):
+    """跟 _load_book 同款快取；沒有章節結構（單篇/無 chapters.json）的書回 []——
+    F3 骨架天然無法對這種書成立（沒有章可列），呼叫端據空列表自然拒絕降級。"""
+    if book_id in _chapters_cache:
+        return _chapters_cache[book_id]
+    path = _READER_DATA / f"{book_id}.chapters.json"
+    if not path.exists():
+        _chapters_cache[book_id] = []
+        return []
+    data = json.loads(path.read_text(encoding="utf-8"))
+    chapters = data if isinstance(data, list) else []
+    _chapters_cache[book_id] = chapters
+    return chapters
+
+
+def _is_large_canon_item(it: dict) -> bool:
+    """260806c CP8-1：F3 骨架/直讀的分界——item 本身在 F2 口徑下超過
+    F3_CHAPTER_THRESHOLD_TOKENS 才當「大範圍」走骨架＋摘要；聚焦章（用戶透過
+    既有 add_scope_item 加進來的單章小範圍）天然落在門檻以下，直接當 F2 直讀塊，
+    不需要另一套「誰是骨架/誰是聚焦」的旗標。"""
+    return _canon_item_chars(it["book_id"], it["s"], it["n"], "F2") / CHARS_PER_TOKEN_F2 > F3_CHAPTER_THRESHOLD_TOKENS
+
+
+def _f3_skeleton_tokens_for_item(it: dict) -> int:
+    """一個大範圍 canon item 若走骨架，骨架本身要多少 token——按它覆蓋到的章節數估，
+    純常數乘法，不生成任何真實摘要內容（那是 assemble 階段才做、而且會走快取）。"""
+    chapters = _load_chapters(it["book_id"])
+    covered = [ch for ch in chapters if ch["s"] < it["s"] + it["n"] and ch["s"] + ch["n"] > it["s"]]
+    return len(covered) * F3_DIGEST_TOKENS_PER_CHAPTER
+
+
 def estimate_scope_tokens(items: list, fidelity: str = "F2") -> int:
-    """260806c CP2-1：純函式，字符數÷校準係數，不打 API、不讀 user_sources 之外的
-    任何東西。items：scope_items 行轉出的字典列表，每個至少帶
+    """260806c CP2-1／CP8-1：純函式，字符數÷校準係數，不打 API、不讀 user_sources
+    之外的任何東西（F3 分支一樣不生成真實摘要，只用骨架的常數估算，見
+    _f3_skeleton_tokens_for_item）。items：scope_items 行轉出的字典列表，每個至少帶
     {kind, book_id?, s, n}；source 項的 n 本身就是字符數（schema 定義），
     直接用，不需要另外讀 extracted.txt 或 user_sources.est_tokens——那個欄位是
     整份文獻的估值，範圍可能只選了其中一段，字符數才是這裡唯一準的口徑。"""
+    if fidelity == "F3":
+        canon_tok = 0
+        for it in items:
+            if it["kind"] != "canon":
+                continue
+            if _is_large_canon_item(it):
+                canon_tok += _f3_skeleton_tokens_for_item(it)
+            else:
+                canon_tok += int(_canon_item_chars(it["book_id"], it["s"], it["n"], "F2") / CHARS_PER_TOKEN_F2)
+        source_chars = sum(it["n"] for it in items if it["kind"] == "source")
+        return canon_tok + int(source_chars / CHARS_PER_TOKEN_F2)
+
     canon_chars = sum(
         _canon_item_chars(it["book_id"], it["s"], it["n"], fidelity)
         for it in items if it["kind"] == "canon"
@@ -263,6 +319,17 @@ def estimate_scope_tokens(items: list, fidelity: str = "F2") -> int:
     source_chars = sum(it["n"] for it in items if it["kind"] == "source")
     canon_ratio = CHARS_PER_TOKEN_F1 if fidelity == "F1" else CHARS_PER_TOKEN_F2
     return int(canon_chars / canon_ratio) + int(source_chars / CHARS_PER_TOKEN_F2)
+
+
+# 260806c CP8-4：Gate A 品質閘——F3（摘要樹）批跑前必須先過 5 章人眼／裁決驗貨
+# （260806a §2.5「先生成 5 章人眼驗貨再放行批跑」）。這個旗標就是那道閘的代碼
+# 落實：False 時 resolve_scope_fidelity 對超出 F2 預算的範圍一律直接拒絕，不會
+# 降級提供 F3——F3 的組裝/生成函式本身在這一輪就寫好，但「線上真的會用到它」
+# 這件事被鎖死在這一個布林值上，改它本身就是通過 Gate A 這件事的記錄點。
+# 260808 第一輪驗貨（GPT-5.4-pro 代裁，Harivaṃśa 前 5 章）結果 FAIL——摘要會
+# 編造連接性細節、混淆不同情節、提前解決還沒解決的懸念，見裁決記錄；旗標維持
+# False，摘要生成 prompt 待修嚴後重測。
+F3_GATE_A_PASSED = False
 
 
 def resolve_scope_fidelity(items: list, site_tier: bool = False):
@@ -285,6 +352,14 @@ def resolve_scope_fidelity(items: list, site_tier: bool = False):
     if f2_tok <= f2_budget:
         return "F2", None
 
+    # 260806a §4.1：F3（摘要樹）站方檔也開放——它的骨架體積遠小於整書直讀，多半能
+    # 塞進站方硬頂；只有整書/跨書「直讀」才是 BYOK 專屬，F3 不在那條限制裡。
+    if F3_GATE_A_PASSED and not has_source:
+        f3_tok = estimate_scope_tokens(items, "F3")
+        f3_budget = min(F2_BUDGET_TOKENS, cap) if cap else F2_BUDGET_TOKENS
+        if f3_tok <= f3_budget:
+            return "F3", None
+
     return None, {"estimated_tokens": f2_tok, "budget": f2_budget}
 
 
@@ -300,6 +375,88 @@ def _source_block(item, ui_lang: str) -> str:
     return f"[SOURCE: {item['label']}]\n{text}"
 
 
+# 260806c CP8-1：章摘要生成——懶生成＋快取（ai_cache.digests，CP1 已建表）。
+# 一份英文（260806a §2.5：不按 ui_lang 乘三，回答語言由對話 prompt 另管）。
+# 260808 修訂（Gate A 第一輪 FAIL 後）：明確禁止編造連接性細節／混淆不同情節／
+# 提前解決懸念——這三條是裁決報告點名的具體失敗模式，逐條寫進規則而不是籠統說
+# 「要準確」，理由同站上其他 prompt 紀律的一貫做法：具體規則比抽象要求更管用。
+_DIGEST_SYSTEM_PROMPT = (
+    "You compress a chapter of a classical Sanskrit/Pāli text into a short digest for "
+    "a scope-tree table of contents used by a moderator deciding whether to load this "
+    "chapter in full. Write ONE paragraph, under 80 words, in English. State what "
+    "happens/what is discussed — names, events, arguments — as neutrally and concretely "
+    "as possible.\n\n"
+    "Hard rules, each catching a specific failure mode seen in earlier drafts:\n"
+    "1. Do not invent connective or causal details not stated in the source (e.g. do "
+    "not add a resolution, a reason, or a follow-up event the text doesn't narrate).\n"
+    "2. Do not merge or conflate two distinct questions/events/motifs into one — if the "
+    "chapter poses two separate things, name both, don't collapse them into a single "
+    "paraphrase.\n"
+    "3. Do not resolve a scene the chapter leaves open. If a conflict, request, or "
+    "question is still pending at the chapter's end, say it is pending — do not narrate "
+    "an ending the text hasn't reached yet.\n"
+    "4. If the chapter is largely a list (genealogy, epithets, names), say so plainly "
+    "rather than inventing narrative connective tissue between list items.\n"
+    "Do not add interpretation or hedging filler (\"this chapter explores...\"), do not "
+    "repeat the chapter label."
+)
+
+
+def _chapter_f2_text(book_id: str, s: int, n: int) -> str:
+    """F2 口徑（原文＋既有譯文，無金標）的章節純文字——摘要生成的輸入，跟
+    assemble_scope_context 的 F2 分支同一份口徑，不另外定義一套。"""
+    data = _load_book(book_id)
+    if not data:
+        return ""
+    lo, hi = max(0, s), min(s + n, len(data))
+    parts = []
+    for i in range(lo, hi):
+        v = data[i]
+        line = v.get("t", "")
+        if v.get("tr"):
+            line += f" — {v['tr']}"
+        parts.append(line)
+    return "\n".join(parts)
+
+
+def generate_chapter_digest(book_id: str, ch_label: str, s: int, n: int, timeout: int = 60) -> str:
+    """真的打一次 Gemini 生成這一章的摘要——不查快取、不寫快取，純生成。呼叫端
+    （get_or_generate_digest）負責快取讀寫，這裡保持單一職責，方便 CP8-4 的樣本
+    可以直接呼叫這個函式逐章生成，不用先假裝建一個 discussion 線程。"""
+    text = _chapter_f2_text(book_id, s, n)
+    if not text:
+        return "(no text available for this chapter)"
+    digest, _truncated = _generate(_DIGEST_SYSTEM_PROMPT, [{"role": "user", "parts": [{"text": text}]}],
+                                    max_output_tokens=200, timeout=timeout)
+    return digest
+
+
+def get_or_generate_digest(book_id: str, ch_label: str, s: int, n: int) -> str:
+    """懶生成＋快取的組合入口——F3 組裝走這個，不直接呼叫 generate_chapter_digest。
+    快取鍵含章節原文 hash（ai_cache.get_digest 內部處理），原文改版自動失效重生。"""
+    from . import ai_cache
+    text = _chapter_f2_text(book_id, s, n)
+    cached = ai_cache.get_digest(book_id, ch_label, text)
+    if cached is not None:
+        return cached
+    digest = generate_chapter_digest(book_id, ch_label, s, n)
+    ai_cache.put_digest(book_id, ch_label, text, digest)
+    return digest
+
+
+def _f3_skeleton_block(it: dict) -> str:
+    """一個大範圍 canon item 的 F3 骨架——章目錄＋每章一段摘要（懶生成＋快取）。
+    260806a §2.5 誠實標色：呼叫端（system prompt）另外聲明這是 AI 生成的壓縮，
+    這裡只管組裝文字本身。"""
+    chapters = _load_chapters(it["book_id"])
+    covered = [ch for ch in chapters if ch["s"] < it["s"] + it["n"] and ch["s"] + ch["n"] > it["s"]]
+    lines = [f"[{it['label']} — chapter-digest skeleton, {len(covered)} chapters]"]
+    for ch in covered:
+        digest = get_or_generate_digest(it["book_id"], ch["l"], ch["s"], ch["n"])
+        lines.append(f"[DIGEST {ch['l']}]\n{digest}")
+    return "\n\n".join(lines)
+
+
 def assemble_scope_context(items: list, fidelity: str) -> str:
     """260806c CP2-2：跟 assemble_context 並列——組出多 item（canon 與/或 source
     混合）的上下文字串。呼叫端須先用 resolve_scope_fidelity 選好 fidelity 並確認
@@ -312,6 +469,9 @@ def assemble_scope_context(items: list, fidelity: str) -> str:
     blocks = []
     for it in items:
         if it["kind"] == "canon":
+            if fidelity == "F3" and _is_large_canon_item(it):
+                blocks.append(_f3_skeleton_block(it))
+                continue
             data = _load_book(it["book_id"])
             if not data:
                 blocks.append(f"[{it['label']}]\n(book data unavailable)")
@@ -365,6 +525,18 @@ _SCOPE_SOURCE_NOTE = (
     "authority as the gold-annotated canon. When citing it, note the page/label it "
     "came from."
 )
+# 260806c CP8-3：誠實標色的 prompt 端——摘要塊（[DIGEST ...]）本身是 AI 生成的壓縮，
+# 不是原文；要求討論模型在轉述時明確區分「原文說」跟「摘要顯示」，不能把壓縮過的
+# 內容當原文逐字引用。
+_SCOPE_DIGEST_NOTE = (
+    "\n\nSome material below is marked [DIGEST ...] — an AI-generated one-paragraph "
+    "compression of a chapter, not the original text, produced for navigation in a "
+    "large book's table of contents. When discussing it, say plainly that you are "
+    "relaying a digest, not the primary text (e.g. \"the digest for this chapter "
+    "says...\" rather than stating it as what the text itself says). If the learner "
+    "needs the actual verses, tell them the moderator can load that chapter directly "
+    "via the chapter list."
+)
 
 _SCOPE_SYSTEM_TEMPLATE = """You are an expert tutor in classical Sanskrit and Pāli, helping a learner who already has some grounding in the language. You can discuss sandhi, compound analysis (samāsa), syntax, metre (chandas), and the intellectual/historical context of the passage(s) below.
 
@@ -378,15 +550,19 @@ Ground rules:
 5. When you refer to a specific line above, cite its exact bracketed tag verbatim, e.g. "[VERSE 12]" — do not paraphrase it into prose (not "verse 12" or "the twelfth verse"). This lets the reader jump straight to it."""
 
 
-def build_scope_system_prompt(context_block: str, ui_lang: str, has_gold: bool, has_source: bool) -> str:
-    """260806c CP2-3：範圍版 system prompt 三態——has_gold 決定規則 1 的措辭，
-    has_source 決定要不要附非權威聲明。"""
+def build_scope_system_prompt(context_block: str, ui_lang: str, has_gold: bool, has_source: bool,
+                               has_digest: bool = False) -> str:
+    """260806c CP2-3／CP8-3：範圍版 system prompt——has_gold 決定規則 1 的措辭，
+    has_source/has_digest 決定要不要附非權威聲明／摘要誠實聲明（兩者可同時成立：
+    一個 F3 跨書線程可能同時有大書骨架跟用戶文獻）。"""
     lang_name = _LANG_NAMES.get(ui_lang, "English")
     gold_note = _SCOPE_GOLD_PRESENT_NOTE if has_gold else _SCOPE_GOLD_ABSENT_NOTE
     prompt = _SCOPE_SYSTEM_TEMPLATE.format(
         context_block=context_block, lang_name=lang_name, gold_note=gold_note)
     if has_source:
         prompt += _SCOPE_SOURCE_NOTE
+    if has_digest:
+        prompt += _SCOPE_DIGEST_NOTE
     return prompt
 
 

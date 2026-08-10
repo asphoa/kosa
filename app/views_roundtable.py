@@ -276,7 +276,8 @@ def _build_roundtable_system_prompt(conn, thread, participant_name, others, ui_l
         }), 413)
     prompt = rt.build_roundtable_system_prompt(
         participant_name, others, built["context"], ui_lang,
-        is_scope=True, has_gold=built["has_gold"], has_source=built["has_source"])
+        is_scope=True, has_gold=built["has_gold"], has_source=built["has_source"],
+        has_digest=built["has_digest"])
     return prompt, built["fidelity"], None
 
 

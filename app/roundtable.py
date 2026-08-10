@@ -56,7 +56,7 @@ _ROUNDTABLE_RULES = """Roundtable rules — the spirit is vāda (truth-seeking d
 
 def build_roundtable_system_prompt(name: str, others: list, context_block: str, ui_lang: str,
                                     is_scope: bool = False, has_gold: bool = True,
-                                    has_source: bool = False) -> str:
+                                    has_source: bool = False, has_digest: bool = False) -> str:
     """others：同席其他參與者的「名（引擎）」字串列表，如
     ['Gemini (site engine)', 'DeepSeek (deepseek/deepseek-v4 via OpenRouter)']——
     260805b §8.4 誠實原則：prompt 內部也不假裝有專線，模型自己的自我認知同樣如實。
@@ -68,7 +68,7 @@ def build_roundtable_system_prompt(name: str, others: list, context_block: str, 
     按範圍切換。"""
     lang_name = llm_chat._LANG_NAMES.get(ui_lang, "English")  # noqa: SLF001 (站內模組間既有慣例)
     if is_scope:
-        core = llm_chat.build_scope_system_prompt(context_block, ui_lang, has_gold, has_source)
+        core = llm_chat.build_scope_system_prompt(context_block, ui_lang, has_gold, has_source, has_digest)
     else:
         core = llm_chat._SYSTEM_TEMPLATE.format(context_block=context_block, lang_name=lang_name)  # noqa: SLF001
     others_str = ", ".join(others) if others else "(none yet)"
