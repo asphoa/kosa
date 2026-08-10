@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from flask import Flask, g, request, make_response, render_template
 from . import (config, db, auth, csrf, i18n, access, roles, inventory,
-               discussions, ai_cache)
+               discussions, ai_cache, bridge_db)
 
 
 def create_app():
@@ -42,6 +42,7 @@ def create_app():
     db.init_db()
     discussions.init_db()
     ai_cache.init_db()
+    bridge_db.init_db()
 
     # ⚠ 260806c CP3-3 發現：CSRF 的 _check() 會存取 request.form 來取送出的
     # token（app/csrf.py:_submitted_token），這個存取本身就觸發 Werkzeug 對
@@ -225,6 +226,7 @@ def create_app():
     from .views_scope import bp as scope_bp
     from .views_agent import bp as agent_bp
     from .views_agent_bridge import bp as agent_bridge_bp
+    from .views_bridge_workers import bp as bridge_workers_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
     app.register_blueprint(admin_bp)
@@ -258,6 +260,7 @@ def create_app():
     app.register_blueprint(scope_bp)
     app.register_blueprint(agent_bp)
     app.register_blueprint(agent_bridge_bp)
+    app.register_blueprint(bridge_workers_bp)
 
     @app.template_filter("filesize")
     def _filesize_filter(size):

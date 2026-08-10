@@ -9,10 +9,16 @@ token），混在一個檔案裡容易在改動時套錯鑑權方式。
 結果只在 `status == 'done'` 時才顯示，其餘狀態一律不渲染任何模型產出——這條
 紀律在模板層（templates/admin_agent.html）與這裡的 JSON 序列化（`_task_json`）
 都要守住，任一處鬆了都等於讓「看起來像成功但其實是降級」的內容漏出去。
-"""
+
+260811 Phase 3 T3.1：`agent_tasks`／`agent_worker_status` 已搬出 kosa.db、遷到
+獨立的 bridge.db（見 app/bridge_db.py）——本檔案凡是呼叫 `agent_tasks.py`
+函式的地方，連線一律換成 `bridge_db.get_conn()`；`db.get_db()`（kosa.db）
+只在還需要寫 `admin_audit_log`（審計日誌，仍在 kosa.db）時才開，兩個連線
+分開管理，同 app/views_roundtable.py 既有的 `conn`（discussions.db）＋
+`kconn`（今為 bridge.db）雙連線寫法。"""
 from flask import Blueprint, render_template, redirect, url_for, request, flash, g, jsonify
 
-from . import db, agent_tasks as at, config
+from . import db, bridge_db, agent_tasks as at, config
 from .auth import admin_required
 
 bp = Blueprint("agent", __name__, url_prefix="/admin/agent")
@@ -46,7 +52,7 @@ def _task_json(row) -> dict:
 @bp.route("/")
 @admin_required
 def index():
-    conn = db.get_db()
+    conn = bridge_db.get_conn()
     tasks = at.list_recent_tasks(conn, limit=50)
     worker = at.get_worker_status(conn)
     conn.close()
@@ -75,7 +81,7 @@ def create():
         flash(f"內容過長（上限 {_PROMPT_MAX} 字元）。", "error")
         return redirect(url_for("agent.index"))
 
-    conn = db.get_db()
+    conn = bridge_db.get_conn()
     try:
         # 封號護欄——與 Mac 端 worker 自己的本地賬本是兩道獨立閘門（見 kosa-agent
         # 橋接方案）：這裡擋的是「建太多任務」，worker 那邊擋的是「跑太多次
@@ -89,12 +95,22 @@ def create():
             return redirect(url_for("agent.index"))
 
         with conn:
-            public_id = at.create_task(conn, g.user["username"], task_type, prompt)
-            db.log_admin_action(
-                conn, g.user["id"], g.user["username"], "create_agent_task",
-                f"建立 {task_type} 任務 {public_id}（{len(prompt)} 字元）")
+            public_id = at.create_task(
+                conn, g.user["username"], task_type, prompt,
+                owner_user_id=g.user["id"])
     finally:
         conn.close()
+
+    # 審計日誌活在 kosa.db（跟 agent_tasks 分屬兩個獨立 SQLite 檔案，260811
+    # T3.1 之後不能再共用同一個連線寫兩張表）——單獨開一個連線寫這一行,
+    # 失敗也不影響上面任務已經建立成功這件事(審計日誌從來就不是任務建立
+    # 成敗的判準)。
+    kosa_conn = db.get_db()
+    with kosa_conn:
+        db.log_admin_action(
+            kosa_conn, g.user["id"], g.user["username"], "create_agent_task",
+            f"建立 {task_type} 任務 {public_id}（{len(prompt)} 字元）")
+    kosa_conn.close()
 
     flash(f"任務已送出（{public_id}），等待本機 worker 處理。", "info")
     return redirect(url_for("agent.index"))
@@ -103,7 +119,7 @@ def create():
 @bp.route("/tasks/<public_id>.json")
 @admin_required
 def status(public_id):
-    conn = db.get_db()
+    conn = bridge_db.get_conn()
     row = at.get_task(conn, public_id)
     conn.close()
     if row is None:
@@ -114,17 +130,20 @@ def status(public_id):
 @bp.route("/tasks/<public_id>/cancel", methods=["POST"])
 @admin_required
 def cancel(public_id):
-    conn = db.get_db()
+    conn = bridge_db.get_conn()
     try:
         with conn:
             ok = at.cancel_task(conn, public_id)
-            if ok:
-                db.log_admin_action(
-                    conn, g.user["id"], g.user["username"], "cancel_agent_task",
-                    f"取消任務 {public_id}")
     finally:
         conn.close()
     if ok:
+        # 同 create() 的分工：審計日誌在 kosa.db，用獨立連線寫。
+        kosa_conn = db.get_db()
+        with kosa_conn:
+            db.log_admin_action(
+                kosa_conn, g.user["id"], g.user["username"], "cancel_agent_task",
+                f"取消任務 {public_id}")
+        kosa_conn.close()
         flash("任務已取消。", "info")
     else:
         flash("任務已終結，無法取消。", "error")

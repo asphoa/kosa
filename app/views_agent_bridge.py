@@ -2,26 +2,40 @@
 """kosa ⇄ Mac codex agent 橋接——**橋接面**（Mac worker 打的兩個端點）。
 
 鑑權與 app 其餘所有路由完全不同的一套：不看 session、不看 cookie，只認
-`Authorization: Bearer <KOSA_BRIDGE_TOKEN>`。這是刻意的——worker 是一個沒有
-瀏覽器、沒有 session 的無人值守腳本，硬套 session 鑑權只會逼著把 token 存進
-cookie jar 這種更脆弱的地方。
+`Authorization: Bearer <token>`。這是刻意的——worker 是一個沒有瀏覽器、沒有
+session 的無人值守腳本，硬套 session 鑑權只會逼著把 token 存進 cookie jar
+這種更脆弱的地方。
 
 ⚠ 這兩個端點必須在 app/csrf.py 的 EXEMPT_ENDPOINTS 裡登記（endpoint 名
 `agent_bridge.poll` / `agent_bridge.result`）——全站 CSRF 守衛預設攔截所有
 POST，worker 沒有 CSRF token 可帶，不登記這兩個會被 400 擋死。豁免站得住腳
 的理由（見 app/csrf.py 頂部）：這是「非瀏覽器的外部調用方」，用的是它自己的
-鑑權（這裡的 Bearer token），不是把 CSRF 關掉了事。
+鑑權（這裡的 Bearer token），不是把 CSRF 關掉了事。260811 T3.2 重寫鑑權機制
+之後，這道豁免依然成立且**不需要改動**——藍圖名稱、路由函式名稱
+（`poll`/`result`，因此 Flask endpoint 仍是 `agent_bridge.poll`/
+`agent_bridge.result`）都沒變，只是 `_authorized()`（單一共享 token）換成了
+`_authenticate()`（per-worker token 查表），豁免名單比對的是 endpoint 字串，
+跟鑑權函式內部怎麼實作無關。
 
-管理員面（人用瀏覽器點按鈕那邊）在 views_agent.py，兩邊刻意分成兩個藍圖：
-鑑權模型完全不同，混在一個檔案裡容易讓人在改動時套錯鑑權方式。
-"""
-import hmac
+管理員面（人用瀏覽器點按鈕那邊）在 views_agent.py，worker 身分管理（人用
+瀏覽器替自己註冊/撤銷 worker）在 views_bridge_workers.py，三者刻意分成三個
+藍圖——鑑權模型完全不同（這裡是獨立 Bearer token，另兩個是既有 session），
+混在一個檔案裡容易讓人在改動時套錯鑑權方式。
+
+260811 Phase 3 T3.2：鑑權機制從「單一共享的 `KOSA_BRIDGE_TOKEN`」換成
+「per-worker token，資料庫存 sha256 雜湊」——見 app/agent_tasks.py 的
+`workers` 表與 `find_worker_by_token()`。`config.AGENT_BRIDGE_TOKEN` 已隨這次
+重寫退役（見 app/config.py 對應說明），這裡不再讀它。認證成功後把解出的
+worker 那一整行掛在 `g.bridge_worker`，供 poll()/result() 取用——最要緊的是
+`g.bridge_worker["owner_user_id"]`：`claim_next()` 現在**必須**用它過濾，
+這是「一個 worker 只能看到它自己 owner 的任務」這條安全邊界的落實處，見
+app/agent_tasks.py claim_next() 的 docstring。"""
 import logging
 
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, g
 
 from . import agent_tasks as at
-from . import config, db
+from . import bridge_db
 from .ratelimit import client_ip, rate_ok
 
 bp = Blueprint("agent_bridge", __name__, url_prefix="/api/agent-bridge")
@@ -32,26 +46,42 @@ _AUTH_FAIL_MAX = 20
 _AUTH_FAIL_WINDOW = 60
 
 
-def _authorized() -> bool:
-    """`hmac.compare_digest` 比對，不用 `==`——避免時序攻擊猜出 token。
-    未設 `KOSA_BRIDGE_TOKEN`（`config.AGENT_ENABLED` 為 False）時**恆拒絕**，
-    fail closed，不因為忘了設環境變量就悄悄變成無鑑權開放。"""
-    if not config.AGENT_ENABLED:
-        return False
+def _authenticate(conn) -> bool:
+    """解析 `Authorization: Bearer <token>`，查 `workers` 表找出未撤銷、
+    雜湊相符的那一列。找到就把整行掛到 `g.bridge_worker`，回 True；否則回
+    False，一律不解釋原因（同舊版 `_authorized()` 的克制原則——鑑權失敗訊息
+    本身也是資訊，見下方 `_guard()`）。
+
+    未帶 header、header 格式不對、token 對不上任何未撤銷 worker，三種情況
+    在這裡**不區分**，都回 False——這正是把單一共享 token 換成 per-worker
+    token 之後，「未設 token 時整個功能 fail closed」這條舊原則的新落實處：
+    沒有任何已註冊 worker（或 workers 表剛好是空的全新安裝）時，
+    `find_worker_by_token()` 天然找不到任何相符的行，鑑權天然全部失敗，
+    不需要另一個獨立的「有沒有配置」開關。"""
     header = request.headers.get("Authorization", "")
     if not header.startswith("Bearer "):
         return False
     token = header[len("Bearer "):]
-    return hmac.compare_digest(token, config.AGENT_BRIDGE_TOKEN)
+    if not token:
+        return False
+    worker = at.find_worker_by_token(conn, token)
+    if worker is None:
+        return False
+    g.bridge_worker = worker
+    return True
 
 
 @bp.before_request
 def _guard():
-    """鑑權失敗一律 401 + 空 body，**不區分**「沒帶 token」與「token 錯」——
-    這與 views_auth 登入限流那次同一條克制原則：失敗訊息本身也是資訊。
+    """鑑權失敗一律 401 + 空 body，**不區分**「沒帶 token」與「token 錯」與
+    「token 曾經對過但已撤銷」——這與 views_auth 登入限流那次同一條克制原則。
     另外對失敗鑑權單獨限流（同一 IP 每分鐘 20 次），防暴力猜 token。"""
-    if _authorized():
-        return None
+    conn = bridge_db.get_conn()
+    try:
+        if _authenticate(conn):
+            return None
+    finally:
+        conn.close()
     ip = client_ip()
     if not rate_ok(f"agent-bridge-auth:{ip}", _AUTH_FAIL_MAX, _AUTH_FAIL_WINDOW):
         log.warning("[agent_bridge] IP %s 鑑權失敗已超限流，疑似暴力猜 token", ip)
@@ -61,16 +91,22 @@ def _guard():
 
 @bp.route("/poll", methods=["POST"])
 def poll():
-    """worker 每輪必打的端點，兼三件事：①上報心跳＋認證健康狀態；②回收過期
-    lease；③(有餘裕才)原子領一筆待處理任務。三件事故意合一，理由見模組頂部
-    ——獨立心跳端點會製造「心跳活著、poll 壞了」這個更壞的假象。"""
+    """worker 每輪必打的端點，兼四件事：①上報這個 worker 個體的心跳
+    （`workers.last_seen_at`，260811 T3.2 新增）；②上報全域心跳＋認證健康
+    狀態（`agent_worker_status`，260809 既有，見 app/agent_tasks.py
+    upsert_worker_status() 對兩者分工的說明）；③回收過期 lease；④(有餘裕
+    才)原子領一筆**這個 worker 的 owner 名下**待處理任務。四件事故意合一，
+    理由見模組頂部——獨立心跳端點會製造「心跳活著、poll 壞了」這個更壞的
+    假象。"""
     data = request.get_json(silent=True) or {}
     auth_ok = bool(data.get("auth_ok"))
     capacity_requested = bool(data.get("capacity"))
+    worker = g.bridge_worker
 
-    conn = db.get_db()
+    conn = bridge_db.get_conn()
     try:
         with conn:
+            at.touch_worker_last_seen(conn, worker["id"])
             at.upsert_worker_status(
                 conn,
                 worker_host=str(data.get("worker_host") or "")[:200],
@@ -84,13 +120,16 @@ def poll():
                 log.info("[agent_bridge] 回收 %d 筆過期 lease（worker 可能曾睡眠/斷網）", reclaimed)
 
             # auth_ok=false 時不派任務——讓任務留在 pending，網頁顯示「worker
-            # 認證失效」，比連續跑出一串 error_auth 更誠實（見 views_agent_bridge
-            # 對應的 kosa-agent 工作方案 §5「失敗必須可見」對照表）。
-            task = at.claim_next(conn, capacity=(auth_ok and capacity_requested))
+            # 認證失效」，比連續跑出一串 error_auth 更誠實。owner_user_id 一律
+            # 用鑑權解出的那個值，不是請求體裡任何欄位——見模組頂部安全邊界說明。
+            task = at.claim_next(
+                conn, capacity=(auth_ok and capacity_requested),
+                owner_user_id=worker["owner_user_id"],
+            )
     finally:
         conn.close()
 
-    return jsonify({"task": task, "server_time": db.now()})
+    return jsonify({"task": task, "server_time": bridge_db.now()})
 
 
 @bp.route("/result", methods=["POST"])
@@ -110,7 +149,7 @@ def result():
                    public_id, outcome)
         return jsonify({"ok": False, "reason": "result_with_non_done_outcome"}), 400
 
-    conn = db.get_db()
+    conn = bridge_db.get_conn()
     try:
         with conn:
             outcome_kind = at.submit_result(

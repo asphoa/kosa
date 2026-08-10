@@ -6,6 +6,7 @@ from flask import Blueprint, request, jsonify, g
 
 from .auth import login_required
 from . import db
+from . import bridge_db
 from . import discussions
 from . import llm_chat
 from . import openai_compat
@@ -238,13 +239,20 @@ def api_discuss_thread_delete(thread_id):
 
 
 def _cancel_orphan_agent_tasks(thread_id) -> None:
-    """260809：discussions.db 與 kosa.db（agent_tasks 所在）是兩個獨立 SQLite
-    檔案，沒有外鍵可以連動 CASCADE。線程被刪除後，該線程底下沒定案的
-    local:codex 任務若不處理，會有兩個後果：①已終結的任務永遠卡在
-    delivered_at IS NULL，本身無害（管理頁只列最近 50 筆）；②還沒跑完的
-    任務仍然算「在途」，`_codex_inflight_block()` 會對一個已經不存在的線程
-    繼續回報 409——使用者永遠碰不到那個守衛想保護的線程，卻永遠被它擋著。"""
-    kconn = db.get_db()
+    """260809：discussions.db 與 bridge.db（agent_tasks 所在——260811 T3.1
+    起搬出 kosa.db，見 app/bridge_db.py）是兩個獨立 SQLite 檔案，沒有外鍵
+    可以連動 CASCADE。線程被刪除後，該線程底下沒定案的 local:codex 任務若
+    不處理，會有兩個後果：①已終結的任務永遠卡在 delivered_at IS NULL，
+    本身無害（管理頁只列最近 50 筆）；②還沒跑完的任務仍然算「在途」，
+    `_codex_inflight_block()` 會對一個已經不存在的線程繼續回報 409——
+    使用者永遠碰不到那個守衛想保護的線程，卻永遠被它擋著。
+
+    ⚠ 260811 T3.1 踏查更正：這個函式在原始任務書列出的 agent_tasks.py
+    呼叫端清單（views_agent_bridge.py／views_agent.py／views_roundtable.py）
+    裡完全沒被提到，是這次全庫 grep 才抓到的第四個直接碰 agent_tasks 表的
+    地方（而且是唯一一個繞過 app/agent_tasks.py、自己手寫 SQL 的呼叫端）。
+    連線來源跟著表一起換成 bridge_db，是本輪修正的一部分。"""
+    kconn = bridge_db.get_conn()
     try:
         with kconn:
             # 已終結但沒定案的：標定案，附註原因，讓管理頁看得出這不是遺漏。
@@ -254,12 +262,12 @@ def _cancel_orphan_agent_tasks(thread_id) -> None:
                          failure_detail=COALESCE(failure_detail || ' ', '') || '[線程已刪除]'
                    WHERE origin='roundtable' AND thread_id=? AND delivered_at IS NULL
                      AND status NOT IN ('pending','running')""",
-                (db.now(), thread_id))
+                (bridge_db.now(), thread_id))
             # 還沒跑完的：直接取消，解除在途守衛。
             kconn.execute(
                 """UPDATE agent_tasks SET status='cancelled', completed_at=?, delivered_at=?
                    WHERE origin='roundtable' AND thread_id=? AND status IN ('pending','running')""",
-                (db.now(), db.now(), thread_id))
+                (bridge_db.now(), bridge_db.now(), thread_id))
     finally:
         kconn.close()
 

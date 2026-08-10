@@ -1,0 +1,112 @@
+# -*- coding: utf-8 -*-
+"""kosa ⇄ codex agent 橋接——worker 身分管理（260811 Phase 3 T3.2）。
+
+使用者在這裡管理**自己的** worker 身分（Mac 上跑的無人值守輪詢腳本），取代
+單一共享的 `KOSA_BRIDGE_TOKEN`（見 app/config.py 對該環境變量退役的說明）。
+每個 worker 一把獨立的 bearer token，只在建立當下的這一次 API 回應裡出現一次，
+資料庫只留 sha256 雜湊——跟密碼儲存同一個道理，即使 bridge.db 檔案外洩，
+也拿不回可用的憑證。
+
+⚠ 這三個端點刻意掛 `@login_required`，不是 `@admin_required`／
+`@creator_required`：任何登入使用者都能替自己註冊 worker，這**不代表**任何人
+都能真的拿它做事——local:codex 這個工具本身仍然只對 creator 開放（見
+app/engines.py 的 `engine_spec_ok()`，T3.3/T3.4 才會把這個口子打開給更多人）。
+讓「能不能有一個 worker 身分」與「能不能真的把工作派給它」分開判斷是刻意
+設計：T3.4 開放 local: 席位給更多使用者時，不需要再補一輪「先讓大家能註冊
+worker」的遷移；今天一個非 creator 使用者即使建了 worker、它的 poll 也只會
+領到屬於同一個 owner_user_id 的任務——而非 creator 使用者從來就建不出
+local:codex 任務（engine_spec_ok 擋在更上游），所以這個 worker 實務上永遠
+領不到東西，並非授權漏洞，只是暫時的空轉。
+
+Ownership：GET／POST 走既有 `login_required` 天然限定在呼叫者自己的
+owner_user_id（建立時寫的就是 `g.user["id"]`，列表查詢的 WHERE 子句同理，
+不可能看到別人的）；DELETE 對「不是你的 worker id」回 404——同
+app/views_modules.py 對「這個 id 不是你的」在 GET/PUT 端點的既定處理，理由
+同樣是不暴露路徑存在性。
+
+⚠ 與 views_modules.py 的一處不同，特別記一筆：views_modules.py 的
+`api_delete_module` 對「刪除別人的模組」其實回 200（DB 層 WHERE user_id 過濾
+掉、rowcount=0，端點本身不特意回錯，見 tests/test_modules.py 對應斷言）——
+不是本檔案抄錯了那個先例。這裡刻意選擇明確的 404（架構指南對這個端點的
+原始描述也是這樣寫的），因為撤銷是終態、且撤銷動作本身涉及一個機敏憑證的
+生死，讓呼叫端能區分「成功撤銷」與「這裡什麼也沒發生」比模組刪除那種
+單純的資料清理更有價值。"""
+from datetime import datetime, timezone
+
+from flask import Blueprint, request, jsonify, g
+
+from .auth import login_required
+from . import agent_tasks as at
+from . import bridge_db
+
+bp = Blueprint("bridge_workers", __name__)
+
+_NAME_MAX = 60
+# 「online-ish」判斷用的近期窗口——跟 app/views_roundtable.py 的
+# `worker_stale`（agent_worker_status 那個全域心跳）用的 180 秒對齊，兩處
+# 刻意用同一個數字，不要各自定一個。
+_ONLINE_WINDOW_SECONDS = 180
+
+
+def _worker_to_dict(row) -> dict:
+    """對外序列化——**絕不**包含 `token_hash`（連雜湊都不對外露，沒有理由讓
+    使用者自己的瀏覽器看到這個值，即使只是雜湊；資料層 `list_workers()` 給
+    的是全部欄位，過濾在這裡做，同 views_agent.py `_task_json()` 對 result
+    欄位的既定作法）。"""
+    online = False
+    if row["last_seen_at"] and not row["revoked_at"]:
+        try:
+            last_seen = datetime.fromisoformat(row["last_seen_at"])
+            online = (datetime.now(timezone.utc) - last_seen).total_seconds() <= _ONLINE_WINDOW_SECONDS
+        except ValueError:
+            online = False
+    return {
+        "id": row["id"],
+        "name": row["name"],
+        "protocol_version": row["protocol_version"],
+        "last_seen_at": row["last_seen_at"],
+        "revoked": bool(row["revoked_at"]),
+        "revoked_at": row["revoked_at"],
+        "online": online,
+        "created_at": row["created_at"],
+    }
+
+
+@bp.route("/api/bridge/workers", methods=["GET"])
+@login_required
+def api_list_workers():
+    conn = bridge_db.get_conn()
+    rows = at.list_workers(conn, g.user["id"])
+    conn.close()
+    return jsonify({"workers": [_worker_to_dict(r) for r in rows]})
+
+
+@bp.route("/api/bridge/workers", methods=["POST"])
+@login_required
+def api_create_worker():
+    data = request.get_json(silent=True) or {}
+    name = (data.get("name") or "").strip()[:_NAME_MAX]
+    if not name:
+        return jsonify({"error": "請輸入名稱"}), 400
+
+    conn = bridge_db.get_conn()
+    with conn:
+        worker_id, token = at.create_worker(conn, owner_user_id=g.user["id"], name=name)
+    conn.close()
+    # ⚠ token 只在這個回應裡出現一次——沒有任何 GET 端點能再拿回它，見
+    # app/agent_tasks.py create_worker() 與模組頂部說明。
+    return jsonify({"ok": True, "worker_id": worker_id, "token": token})
+
+
+@bp.route("/api/bridge/workers/<int:worker_id>", methods=["DELETE"])
+@login_required
+def api_revoke_worker(worker_id):
+    conn = bridge_db.get_conn()
+    with conn:
+        ok = at.revoke_worker(conn, g.user["id"], worker_id)
+    conn.close()
+    if not ok:
+        # 不是你的／不存在／早已撤銷過，一律 404、不特意區分——見模組頂部
+        # 與 app/agent_tasks.py revoke_worker() 對這個選擇的說明。
+        return jsonify({"error": "not_found"}), 404
+    return jsonify({"ok": True})

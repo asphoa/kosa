@@ -194,9 +194,33 @@ SECRET_KEY = _load_secret_key()
 # ============================================================
 #  kosa ⇄ Mac codex agent 橋接（純個人管理員專用，不對學生開放）
 # ============================================================
-# Mac 端 worker 用這把 token 打 /api/agent-bridge/* 兩個端點，與瀏覽器 session
-# 完全無關。**未設 token 時整個功能 fail closed**（KOSA_AGENT_ENABLED 強制為
-# False）——這條路徑不能因為忘了設環境變量就悄悄變成「無鑑權開放」，那正是
-# app/roles.py 頂部 2026-08-01 事故的同一種形狀（一條不受信任/未設防的寫入路徑）。
-AGENT_BRIDGE_TOKEN = os.environ.get("KOSA_BRIDGE_TOKEN", "")
-AGENT_ENABLED = bool(AGENT_BRIDGE_TOKEN)
+# 260811 Phase 3 T3.2：單一共享的 KOSA_BRIDGE_TOKEN 已被 per-worker token 取代
+# （見 app/agent_tasks.py 的 workers 表／app/views_bridge_workers.py／
+# app/views_agent_bridge.py 的鑑權重寫）——worker 現在各自在 bridge.db 的
+# workers 表裡有一把獨立的 bearer token，鑑權查的是 token 的 sha256 雜湊，
+# 不再依賴這裡的單一環境變量。故 `KOSA_BRIDGE_TOKEN` 這個環境變量與這裡原本
+# 讀它的那行代碼一起**退役**——留這段註解而不是悄悄刪掉，是因為
+# `KOSA_BRIDGE_TOKEN` 這個名字在 deploy/RUNBOOK.md、Mac 端
+# ~/Claude/scripts/kosa_agent_worker.env 等地方仍可能被人找到，要讓後來的人
+# 一眼看懂它為什麼消失、消失去了哪裡（那兩處尚未在本輪一併更新，屬於部署
+# 相關的收尾，不在本輪 T3.1/T3.2 的程式碼改動範圍內）。
+#
+# AGENT_ENABLED 過去身兼兩職：①「這個功能有沒有被配置」的旗標（沒設 token
+# 就 fail closed，整條路徑連 UI 都不出現）；②橋接鑑權本身的一部分（沒 token
+# 就恆拒絕）。per-worker token 模式下②不再需要它——沒有任何已註冊、未撤銷的
+# worker 時，bridge.db 的 workers 表是空的，find_worker_by_token() 天然找不到
+# 任何相符的行，鑑權本來就會全部 401；fail-closed 的性質現在活在「有沒有
+# 已註冊且未撤銷的 worker」這個資料庫事實裡，不再需要一個獨立的環境變量來
+# 代表它。①（local:codex 這個工具本身要不要對 creator 開放）現在恆真——
+# 工具層的授權邊界仍然完整地在 app/engines.py::engine_spec_ok() 的
+# is_creator() 檢查那裡，這裡從來就不是唯一的閘門，拿掉它不會讓任何原本被
+# 擋住的請求通過。
+#
+# ⚠ 這是本輪一個值得標記的行為變化，不是純粹的重構：舊版下若忘了設
+# KOSA_BRIDGE_TOKEN，local:codex 整條路徑（包括 UI 按鈕）對 creator 都不可見；
+# 新版下 creator 恆能看到並嘗試建立 local:codex 任務，即使還沒註冊任何
+# worker——建出來的任務會停在 pending，直到有 worker 上線領取。這不是一個
+# 授權層面的退步（任務仍然只有已註冊、未撤銷的 worker 才能領取，且
+# engine_spec_ok() 仍然把它鎖在 creator），只是把「這個功能配置好了嗎」的
+# 訊號從一個環境變量搬到了「worker 狀態」那個既有的 UI 區塊裡。
+AGENT_ENABLED = True

@@ -26,7 +26,7 @@ from datetime import datetime, timezone
 from flask import Blueprint, request, jsonify, g
 
 from .auth import login_required
-from . import config, db, roles
+from . import config, bridge_db, roles
 from . import discussions
 from . import engines as _engines
 from . import llm_chat
@@ -38,8 +38,9 @@ from . import retired
 
 bp = Blueprint("roundtable", __name__)
 
-# 260809：codex 版 stdin prompt 的軟上限（資料庫層的硬上限是 db.py 的
-# CHECK，600000 字元）。這裡回 413 人話錯誤，不是讓使用者撞 IntegrityError。
+# 260809：codex 版 stdin prompt 的軟上限（資料庫層的硬上限是 bridge_db.py 的
+# CHECK，600000 字元，260811 隨表遷移過去，值不變）。這裡回 413 人話錯誤，
+# 不是讓使用者撞 IntegrityError。
 _CODEX_PROMPT_SOFT_MAX = 500_000
 
 
@@ -88,7 +89,7 @@ def _codex_inflight_block(thread_id) -> bool:
     而 codex 回覆一旦落地，這份凍結快照在事實層面就過期了。所以三個既有
     同步端點（/call /prepare /prepare_own）都要呼叫這個檢查；只有 /say
     （主持人單純打字，不觸發任何模型調用）不擋。"""
-    kconn = db.get_db()
+    kconn = bridge_db.get_conn()
     try:
         return bool(at.inflight_for_thread(kconn, thread_id))
     finally:
@@ -460,7 +461,7 @@ def api_call_local(thread_id):
     message = (data.get("message") or "").strip()[:4000]
 
     conn = discussions.get_conn()
-    kconn = db.get_db()
+    kconn = bridge_db.get_conn()
     try:
         thread = discussions.get_thread(conn, g.user["id"], thread_id)
         if not thread:
@@ -515,8 +516,9 @@ def api_call_local(thread_id):
             }), 413
 
         # ══ ⑦ 建任務 ══
-        # ⚠ 260809 事後補：上面①的在途守衛是「先查再寫」，兩個幾乎同時的請求
-        # 可能都查到空、都走到這裡——db.py 的 idx_agent_tasks_one_inflight_
+        # ⚠ 260809 事後補（260811 遷移後索引改在 app/bridge_db.py 的 SCHEMA 裡，
+        # 名稱/語意不變）：上面①的在途守衛是「先查再寫」，兩個幾乎同時的請求
+        # 可能都查到空、都走到這裡——idx_agent_tasks_one_inflight_
         # per_thread partial UNIQUE index 是真正擋住第二筆的關卡，這裡接住
         # 輸家的 IntegrityError，轉成跟①同一份 409，使用者看到的訊息一致，
         # 不會洩漏「你是撞到競態，不是撞到已存在的任務」這種內部細節。
@@ -543,14 +545,18 @@ def _reconcile(kconn, dconn, thread_id, user_id) -> int:
     docstring)。兩個分頁同時 sync 時,輸的那一方 mark_delivered 回 False,
     直接跳過,不會寫出重複訊息。
 
-    ⚠ 承重接縫:mark_delivered(kosa.db)與 add_message(discussions.db)跨了
-    兩個獨立 SQLite 檔案,無法原子提交。若在 mark 成功、add_message 之前
-    進程被殺,那則回覆會永久遺失且不會重試(任務已標定案)——這是刻意選擇:
-    寧可遺失也不重複,因為重複訊息無法自動偵測,而缺失可以(agent_tasks.result
-    原文還在,/admin/agent 頁面查得到)。"""
+    ⚠ 承重接縫:mark_delivered(260811 前在 kosa.db,現在在 bridge.db)與
+    add_message(discussions.db)跨了兩個獨立 SQLite 檔案,無法原子提交。
+    若在 mark 成功、add_message 之前進程被殺,那則回覆會永久遺失且不會重試
+    (任務已標定案)——這是刻意選擇:寧可遺失也不重複,因為重複訊息無法自動
+    偵測,而缺失可以(agent_tasks.result 原文還在,/admin/agent 頁面查得到)。"""
     n = 0
     for t in at.undelivered_finished(kconn, thread_id):
-        # 歸屬二次核對——不依賴 discussions.db 那邊的查詢成功
+        # 歸屬二次核對——不依賴 discussions.db 那邊的查詢成功。260811 T3.1
+        # 起 owner_user_id 已是 NOT NULL,`is not None` 這個分支恆真,但刻意
+        # 保留這個防禦性寫法(不改成無條件比對)——belt-and-suspenders,萬一
+        # 未來有路徑繞過 schema 約束寫出 NULL,這裡不會因為假設「不可能是
+        # None」而悄悄放行。
         if t["owner_user_id"] is not None and t["owner_user_id"] != user_id:
             continue
         with kconn:
@@ -586,7 +592,7 @@ def api_agent_sync(thread_id):
         return guard
 
     conn = discussions.get_conn()
-    kconn = db.get_db()
+    kconn = bridge_db.get_conn()
     try:
         thread = discussions.get_thread(conn, g.user["id"], thread_id)
         if not thread:

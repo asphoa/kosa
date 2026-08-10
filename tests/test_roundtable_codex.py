@@ -7,21 +7,30 @@ per-thread 在途守衛（含 codex 卡著時擋 Gemini 點名、不擋 /say）�
 建任務→和解落庫的完整流程、冪等（重複 sync 不重複寫）、失敗態、prompt
 過大 413、與 /admin/agent 共用限流池。
 
-資料庫用臨時目錄，不碰本機真的 kosa.db / discussions.db。"""
+資料庫用臨時目錄，不碰本機真的 kosa.db / bridge.db / discussions.db。
+
+260811 Phase 3 T3.1/T3.2 就地更新：agent_tasks 已搬出 kosa.db 到獨立的
+bridge.db（本檔案凡是模擬 worker 直接呼叫 `at.claim_next`/`at.submit_result`
+的地方，連線都從 `db.get_db()` 換成 `bridge_db.get_conn()`，並依 claim_next()
+新增的安全邊界帶上 `owner_user_id`）；`KOSA_BRIDGE_TOKEN` 環境變量已隨
+per-worker token 機制退役（見 app/config.py），這裡不再設它——
+`config.AGENT_ENABLED` 現在恆為 True，creator-only 的閘門完全由
+`app/engines.py::engine_spec_ok()` 的 `is_creator()` 檢查把關，不受這個環境
+變量有沒有設影響，見①的三種身份斷言仍然逐字節不變。"""
 import os, pathlib, re, sys, tempfile
 
 SP = pathlib.Path(__file__).resolve().parent
 SITE = pathlib.Path("/Users/asphodelus/Claude/kosa-site")
 _TMP = pathlib.Path(tempfile.mkdtemp(prefix="kosa_rt_codex_"))
 os.environ["KOSA_DB"] = str(_TMP / "kosa.db")
+os.environ["KOSA_BRIDGE_DB"] = str(_TMP / "bridge.db")
 os.environ["KOSA_SECRET_KEY"] = "test-secret"
 os.environ["KOSA_ALLOW_DB_INIT"] = "1"
-os.environ["KOSA_BRIDGE_TOKEN"] = "test-bridge-token-abc"
 os.environ["KOSA_ADMINS"] = "admin2"
 os.environ["KOSA_CREATOR"] = "asphodelus"
 sys.path.insert(0, str(SITE))
 
-from app import create_app, db, auth, discussions, agent_tasks as at  # noqa: E402
+from app import create_app, db, bridge_db, auth, discussions, agent_tasks as at  # noqa: E402
 
 PASS, FAIL = [], []
 
@@ -39,6 +48,11 @@ with conn:
     db.create_user(conn, "asphodelus", auth.hash_password("pw12345678"), email="c@example.com")
     db.create_user(conn, "admin2", auth.hash_password("pw12345678"), email="a2@example.com")
     db.create_user(conn, "student1", auth.hash_password("pw12345678"), email="s@example.com")
+# 260811 T3.1/T3.2：claim_next() 現在要求呼叫端傳入 owner_user_id（安全邊界，
+# 見 app/agent_tasks.py claim_next() docstring）——下面模擬 worker 的
+# at.claim_next(...) 呼叫都要帶上這個值。這裡的任務全部由 creator（asphodelus）
+# 建立，owner_user_id 因此恆為 creator_id。
+creator_id = db.get_user_by_name(conn, "asphodelus")["id"]
 conn.close()
 
 
@@ -136,7 +150,7 @@ conn.close()
 check("使用者訊息已經先落庫（新時序核心）",
       any(m["role"] == "user" and m["content"] == "What is sandhi?" for m in msgs))
 
-kconn = db.get_db()
+kconn = bridge_db.get_conn()
 task_row = at.get_task(kconn, public_id)
 kconn.close()
 check("任務 origin=roundtable", task_row["origin"] == "roundtable")
@@ -186,9 +200,9 @@ print("── ⑨ 模擬 worker 完成任務 → agent-sync 和解落庫 ──�
 # ⚠ claim_next/submit_result 內部不自帶 with conn:（跟 views_agent_bridge.py
 # 的真實呼叫端同一慣例——commit 的責任在呼叫端）,測試腳本這裡必須自己包
 # with kconn:,否則寫入在 kconn.close() 時被靜默回滾,而不是真的寫進資料庫。
-kconn = db.get_db()
+kconn = bridge_db.get_conn()
 with kconn:
-    claimed = at.claim_next(kconn, capacity=True)
+    claimed = at.claim_next(kconn, capacity=True, owner_user_id=creator_id)
 check("worker claim 到剛才那筆任務", claimed is not None and claimed["public_id"] == public_id)
 with kconn:
     res = at.submit_result(kconn, public_id=public_id, lease_token=claimed["lease_token"],
@@ -250,9 +264,9 @@ r = creator_c.post(f"/ai-demo/api/roundtable/{thread_id}/call_local",
                     json={"participant_id": codex_p["id"], "message": "will fail"},
                     headers={"X-CSRF-Token": tok})
 public_id2 = r.get_json()["public_id"]
-kconn = db.get_db()
+kconn = bridge_db.get_conn()
 with kconn:
-    claimed2 = at.claim_next(kconn, capacity=True)
+    claimed2 = at.claim_next(kconn, capacity=True, owner_user_id=creator_id)
 with kconn:
     at.submit_result(kconn, public_id=public_id2, lease_token=claimed2["lease_token"],
                       outcome="error_crash", failure_kind="codex_nonzero_exit",
@@ -274,9 +288,9 @@ r = creator_c.post(f"/ai-demo/api/roundtable/{thread_id}/call_local",
                     json={"participant_id": codex_p["id"], "message": "will hang"},
                     headers={"X-CSRF-Token": tok})
 public_id3 = r.get_json()["public_id"]
-kconn = db.get_db()
+kconn = bridge_db.get_conn()
 with kconn:
-    claimed3 = at.claim_next(kconn, capacity=True)
+    claimed3 = at.claim_next(kconn, capacity=True, owner_user_id=creator_id)
 with kconn:
     kconn.execute("UPDATE agent_tasks SET lease_expires_at='2020-01-01T00:00:00+00:00' WHERE public_id=?",
                   (public_id3,))
@@ -304,7 +318,7 @@ check("_CODEX_PROMPT_SOFT_MAX 存在且小於資料庫硬上限 600000",
       0 < _CODEX_PROMPT_SOFT_MAX < 600000, _CODEX_PROMPT_SOFT_MAX)
 
 print("── ⑮ 與 /admin/agent 共用限流池 ────────────")
-kconn = db.get_db()
+kconn = bridge_db.get_conn()
 before = at.count_created_since(kconn, at.hours_ago_iso(1))
 kconn.close()
 print(f"      目前一小時內已建任務數：{before}（本測試流程已建了 3 筆 roundtable 任務）")
@@ -360,13 +374,54 @@ check("輸家的 409 body 是標準 AGENT_INFLIGHT（不是裸的 500/IntegrityE
       race_results[loser_key][1] and race_results[loser_key][1].get("error") == "AGENT_INFLIGHT",
       race_results[loser_key][1])
 
-kconn = db.get_db()
+kconn = bridge_db.get_conn()
 race_tasks = kconn.execute(
     "SELECT id FROM agent_tasks WHERE thread_id=? AND origin='roundtable'",
     (race_thread_id,)).fetchall()
 kconn.close()
 check("競態下 agent_tasks 真的只建出一筆（贏家的），不是兩筆都插入成功",
       len(race_tasks) == 1, len(race_tasks))
+
+print("── ⑰ 刪除討論串時掃除孤兒 agent_tasks（app/views_discuss.py "
+      "_cancel_orphan_agent_tasks——260811 T3.1 才發現的第四個 agent_tasks 呼叫端，"
+      "原始任務書的呼叫端清單漏列了它）────────────")
+tok = csrf_of(creator_c)
+r = creator_c.post("/ai-demo/api/roundtable",
+                    json={"book": "nala", "i": 2,
+                          "participants": [{"engine_spec": "local:codex"}]},
+                    headers={"X-CSRF-Token": tok})
+orphan_thread_id = r.get_json()["thread_id"]
+conn = discussions.get_conn()
+orphan_codex_p = next(p for p in discussions.list_participants(conn, orphan_thread_id)
+                       if p["engine_spec"] == "local:codex")
+conn.close()
+
+tok = csrf_of(creator_c)
+r = creator_c.post(f"/ai-demo/api/roundtable/{orphan_thread_id}/call_local",
+                    json={"participant_id": orphan_codex_p["id"], "message": "orphan me"},
+                    headers={"X-CSRF-Token": tok})
+check("建出一筆待處理的 codex 任務（尚未跑完）", r.status_code == 202, r.status_code)
+orphan_public_id = r.get_json()["public_id"]
+
+kconn = bridge_db.get_conn()
+before_row = at.get_task(kconn, orphan_public_id)
+kconn.close()
+check("刪線程前，任務確實還是 pending 且未定案",
+      before_row["status"] == "pending" and before_row["delivered_at"] is None,
+      (before_row["status"], before_row["delivered_at"]))
+
+tok = csrf_of(creator_c)
+r = creator_c.delete(f"/ai-demo/api/discuss/thread/{orphan_thread_id}",
+                      headers={"X-CSRF-Token": tok})
+check("刪除討論串 → 200", r.status_code == 200, r.status_code)
+
+kconn = bridge_db.get_conn()
+after_row = at.get_task(kconn, orphan_public_id)
+kconn.close()
+check("刪線程後，孤兒任務被自動取消（status=cancelled）",
+      after_row["status"] == "cancelled", after_row["status"])
+check("刪線程後，孤兒任務被標定案（delivered_at 非 NULL，解除在途守衛）",
+      after_row["delivered_at"] is not None, after_row["delivered_at"])
 
 print("\n" + "=" * 66)
 print(f"通過 {len(PASS)}　失敗 {len(FAIL)}")

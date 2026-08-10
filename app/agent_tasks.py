@@ -1,8 +1,18 @@
 # -*- coding: utf-8 -*-
-"""kosa ⇄ Mac codex agent 橋接的資料存取層——`agent_tasks` / `agent_worker_status`
-兩張表的**唯一寫入路徑**。views_agent.py（管理員面）與 views_agent_bridge.py
-（橋接面）都只透過這裡動資料庫，不直接寫 SQL，理由與 db.py 其餘模組同一慣例：
-單一權威實現，讀寫規則寫在一處。
+"""kosa ⇄ Mac codex agent 橋接的資料存取層——`agent_tasks`／`agent_worker_status`／
+`workers` 三張表的**唯一寫入路徑**。views_agent.py（管理員面）、
+views_agent_bridge.py（橋接面）、views_bridge_workers.py（worker 身分管理，
+260811 T3.2 新增）都只透過這裡動資料庫，不直接寫 SQL，理由與 db.py 其餘模組
+同一慣例：單一權威實現，讀寫規則寫在一處。
+
+260811 Phase 3 T3.1：這三張表的連線目標從 kosa.db 換成獨立的 bridge.db（見
+app/bridge_db.py 頂部對這次搬遷的完整說明）——本檔案的函式簽名與內部的原子性
+論證**不因為換了資料庫檔案而改變**，唯一的實質變化是：
+  ①每個函式現在吃 `app.bridge_db.get_conn()` 開出來的連線，不是 `db.get_db()`；
+  ②`agent_tasks.owner_user_id` 從可為 NULL 收緊成 NOT NULL，`create_task()`／
+    `create_roundtable_task()` 因此都多一個必填參數；
+  ③新增 `tool` 欄位（今天恆 'codex'，T3.4 多工具的地基）；
+  ④T3.2 新增 `workers` 表的 CRUD——見本檔案底部「worker 身分」一節。
 
 核心不變量（寫代碼前務必記住）：
   - `status='done'` 的任務一定有 `result`／`engine`／`exit_code=0`（schema CHECK
@@ -10,18 +20,20 @@
   - 任何 `error_*` 狀態一定有 `failure_kind`；`result` 一律留白。
   - 網頁只在 `status == 'done'` 時才能顯示模型產出——這條紀律在 views_agent.py
     的模板層落地，這裡的職責是保證資料庫裡不會有違反它的行。
+  - 260811 T3.2 新增的核心不變量：`claim_next()` 只能領到跟呼叫端傳入的
+    `owner_user_id` 相符的任務——這是「一個 worker 只能看到它自己 owner 的
+    任務」這條安全邊界唯一的落實處，見該函式 docstring。
 """
 import hashlib
+import hmac
 import secrets
 from datetime import datetime, timedelta, timezone
-
-from . import db
 
 LEASE_SECONDS = 1200  # 20 分鐘。須 > worker 端 EXEC_TIMEOUT（900s），逾時回收是兜底不是主路徑。
 
 
 def _now_iso() -> str:
-    return db.now()
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 def _iso(dt: datetime) -> str:
@@ -30,15 +42,23 @@ def _iso(dt: datetime) -> str:
 
 # ---- 建立 / 查詢 / 取消（管理員面用）----
 
-def create_task(conn, created_by: str, task_type: str, prompt: str) -> str:
+def create_task(conn, created_by: str, task_type: str, prompt: str,
+                 owner_user_id: int, tool: str = "codex") -> str:
     """建一筆任務，回傳 public_id。task_type/prompt 的合法性由呼叫端（views_agent）
     先做完（表單校驗、長度裁切），這裡只負責寫入——schema 的 CHECK 是最後一道防線，
-    不是校驗發生的地方。"""
+    不是校驗發生的地方。
+
+    260811 T3.1：`owner_user_id` 從此是必填——呼叫端（views_agent.create()）
+    傳的是實際建立這筆任務的登入使用者 id（不是寫死 creator；今天能走到這裡
+    的只有 @admin_required 通過的使用者，實務上恆為 creator，但簽名不該預設
+    這件事，未來 admin 白名單一旦真的有人，這裡也該記真正的建立者）。"""
     public_id = secrets.token_urlsafe(16)
     conn.execute(
-        """INSERT INTO agent_tasks (public_id, created_by, task_type, prompt, status, created_at)
-           VALUES (?,?,?,?,'pending',?)""",
-        (public_id, created_by, task_type, prompt, _now_iso()),
+        """INSERT INTO agent_tasks
+             (public_id, created_by, task_type, prompt, owner_user_id, tool,
+              status, created_at)
+           VALUES (?,?,?,?,?,?,'pending',?)""",
+        (public_id, created_by, task_type, prompt, owner_user_id, tool, _now_iso()),
     )
     return public_id
 
@@ -68,7 +88,14 @@ def cancel_task(conn, public_id: str) -> bool:
 
 def count_created_since(conn, since_iso: str) -> int:
     """給封號護欄限流用（6/小時、20/日）。用 created_at 直接比字串——ISO8601
-    UTC 格式天然可字串比較，不需要額外解析。"""
+    UTC 格式天然可字串比較，不需要額外解析。
+
+    ⚠ 260811 已知限制（T3.3 待辦）：這個計數是**全站**的，不分 owner_user_id
+    ——跟 claim_next() 260811 起 per-owner 過濾不是同一個範疇的東西。今天只有
+    creator 能建 local:codex 任務，全站計數＝creator 一人的計數，沒有實際落差；
+    一旦 T3.4 開放給更多使用者，這裡需要改成每個 owner 各自一組配額，否則
+    使用者 A 跑滿額度會連帶把使用者 B 也鎖住。此處刻意不在本輪（T3.1/T3.2）
+    提前改，範疇明確劃給 T3.3「per-owner claim+per-user 配額」。"""
     return conn.execute(
         "SELECT COUNT(*) AS c FROM agent_tasks WHERE created_at > ?", (since_iso,)
     ).fetchone()["c"]
@@ -90,7 +117,9 @@ DAILY_CAP = 20
 def under_caps(conn) -> tuple:
     """回 (ok:bool, reason:str|None)。所有建立任務的入口（管理頁、圓桌點名）
     共用這一份限流判斷，不分來源——`count_created_since` 本來就數全表，這正是
-    「與管理頁共用同一組配額」這個設計意圖的落實處，不是巧合。"""
+    「與管理頁共用同一組配額」這個設計意圖的落實處，不是巧合。
+
+    ⚠ 同 count_created_since()：全站級，不分 owner，T3.3 待辦。"""
     if count_created_since(conn, hours_ago_iso(1)) >= HOURLY_CAP:
         return False, f"已達每小時上限（{HOURLY_CAP} 次）"
     if count_created_since(conn, hours_ago_iso(24)) >= DAILY_CAP:
@@ -101,7 +130,7 @@ def under_caps(conn) -> tuple:
 # ---- 圓桌 linkage（260809：local:codex 席位非同步點名用）----
 
 def create_roundtable_task(conn, *, created_by, owner_user_id,
-                            thread_id, participant_id, prompt) -> str:
+                            thread_id, participant_id, prompt, tool="codex") -> str:
     """圓桌席位點名建任務。與 create_task 的唯一差別是帶齊 linkage——刻意分成
     兩個函式而不是給 create_task 加四個可選參數：schema 的
     `origin='admin' OR linkage IS NOT NULL` CHECK 保證了兩者不可混用，函式
@@ -110,10 +139,10 @@ def create_roundtable_task(conn, *, created_by, owner_user_id,
     conn.execute(
         """INSERT INTO agent_tasks
              (public_id, created_by, task_type, prompt, status, created_at,
-              origin, thread_id, participant_id, owner_user_id)
-           VALUES (?,?,'discuss',?, 'pending', ?, 'roundtable', ?,?,?)""",
+              origin, thread_id, participant_id, owner_user_id, tool)
+           VALUES (?,?,'discuss',?, 'pending', ?, 'roundtable', ?,?,?,?)""",
         (public_id, created_by, prompt, _now_iso(),
-         thread_id, participant_id, owner_user_id),
+         thread_id, participant_id, owner_user_id, tool),
     )
     return public_id
 
@@ -163,7 +192,16 @@ def mark_delivered(conn, public_id) -> bool:
 def queue_ahead(conn, task_row_id) -> int:
     """該任務前面還有幾筆 pending 任務——管理頁與圓桌任務共用同一條 FIFO
     （claim_next 是全表 `ORDER BY id LIMIT 1`），圓桌任務可能因為前面排了
-    別的任務多等好幾分鐘，這個數字讓前端把「為什麼還沒開始」講清楚。"""
+    別的任務多等好幾分鐘，這個數字讓前端把「為什麼還沒開始」講清楚。
+
+    ⚠ 260811 已知限制（T3.3 待辦）：這裡數的是**全站**排在前面的 pending 筆數，
+    但 claim_next() 260811 起改成只在同一個 owner_user_id 底下領任務——對
+    「一個 worker 只服務一個 owner」的今天（全站只有 creator 一人真的在用
+    local:codex），兩個口徑的數字剛好相等，沒有實際落差；一旦 T3.4 開放給
+    更多使用者，這裡應該改成只數同一個 owner_user_id 底下排在前面的筆數，
+    否則使用者看到的「還要等幾筆」會被其他 owner 的排隊任務灌水。跟
+    count_created_since() 一樣，範疇明確劃給 T3.3，這裡先留這條註解別讓
+    人以為沒人想過這件事。"""
     row = conn.execute(
         "SELECT COUNT(*) c FROM agent_tasks WHERE status='pending' AND id < ?",
         (task_row_id,)).fetchone()
@@ -175,7 +213,16 @@ def queue_ahead(conn, task_row_id) -> int:
 def upsert_worker_status(conn, *, worker_host, worker_version, codex_version,
                           auth_ok: bool, quota_used_today: int) -> None:
     """每次 poll 都呼叫，不論有沒有任務可領——`last_seen_at` 本身就是最誠實的心跳，
-    不另設獨立心跳端點（獨立心跳會製造「心跳活著、poll 壞了」這個更壞的假象）。"""
+    不另設獨立心跳端點（獨立心跳會製造「心跳活著、poll 壞了」這個更壞的假象）。
+
+    ⚠ 260811 T3.2：這是**全域單行**心跳（沿用 260809 的既有設計，id 恆為 1），
+    跟新的 per-worker `workers.last_seen_at`（見底部 touch_worker_last_seen()）
+    是兩件事、並存不衝突——這張表記的是「橋接子系統整體最後一次被任何 worker
+    碰過」，per-worker 那份記的是「這一個 worker 個體最後一次上線」。
+    views_agent_bridge.py 的 poll() 兩個都會更新，理由見該檔案。T3.4
+    多 worker 常態化之後，這張單行表的「全域」語意還有沒有用值得重新評估，
+    但今天既有的 /admin/agent 頁面與 views_roundtable.py 的 worker_stale
+    判斷都還在讀它，不能沒有替代方案就先拆掉。"""
     now = _now_iso()
     conn.execute(
         """INSERT INTO agent_worker_status
@@ -210,10 +257,19 @@ def reclaim_expired_leases(conn) -> int:
     return cur.rowcount
 
 
-def claim_next(conn, capacity: bool):
+def claim_next(conn, capacity: bool, owner_user_id: int):
     """原子領取一筆 pending 任務。`capacity` 由呼叫端算好（auth_ok 且未達日上限）
     傳入——False 時直接不領，讓任務留在 pending，網頁顯示「worker 認證失效／
     已達今日上限，任務排隊中」，比硬跑出一串 error 更誠實。
+
+    ⚠ 260811 T3.2 安全邊界：`owner_user_id` 現在是**必填**參數，且直接進了
+    WHERE 子句——這是「一個 worker 只能看到它自己 owner 的任務」這條不變量
+    唯一的落實處。呼叫端（views_agent_bridge.py 的 poll()）必須傳入**鑑權後**
+    的 worker 身分解出的 owner_user_id（`workers.owner_user_id`），不是請求體
+    裡任何使用者可控的欄位——今天全站只有 creator 一個真實 owner，這條過濾
+    在數值上等同「無過濾」，但機制必須現在就是對的：T3.4 一旦開放給更多
+    使用者，這裡若還是全表 claim，就是一個使用者的 worker 能撈到另一個使用者
+    任務內容（包含 codex 執行結果）的資料外洩，而不是等到那時候才補。
 
     用單句 `UPDATE ... RETURNING` 完成，不做「先 SELECT 再 UPDATE」——後者在
     多個 worker/多執行緒下有 TOCTOU 競態；SQLite 對單一語句的寫入天然序列化，
@@ -227,9 +283,11 @@ def claim_next(conn, capacity: bool):
         """UPDATE agent_tasks
              SET status='running', attempt=attempt+1,
                  lease_token=?, lease_expires_at=?, claimed_at=?
-           WHERE id = (SELECT id FROM agent_tasks WHERE status='pending' ORDER BY id LIMIT 1)
+           WHERE id = (SELECT id FROM agent_tasks
+                        WHERE status='pending' AND owner_user_id=?
+                        ORDER BY id LIMIT 1)
            RETURNING public_id, task_type, prompt, attempt""",
-        (lease_token, lease_expires, now),
+        (lease_token, lease_expires, now, owner_user_id),
     ).fetchone()
     if row is None:
         return None
@@ -261,7 +319,16 @@ def submit_result(conn, *, public_id, lease_token, outcome, result=None,
 
     寫入條件是 `WHERE public_id=? AND lease_token=? AND status='running'`：三者
     同時成立才代表「這是我方才發出去、還沒被回收的那份租約」，rowcount 判定
-    命中與否，不先讀後寫——與 claim_next 同一設計。"""
+    命中與否，不先讀後寫——與 claim_next 同一設計。
+
+    ⚠ 260811 T3.2：這裡**沒有**額外檢查呼叫端的 owner_user_id 是否跟任務相符
+    ——不是漏做，是因為不需要：`lease_token` 是 claim_next() 當場生成的
+    24-byte urlsafe 隨機值（~144 bit），而 claim_next() 已經只把它交給同一個
+    owner 底下領任務成功的那個請求。一個 worker 能拿到某筆任務的 lease_token，
+    前提就是它自己（或同一個 owner 的另一個 worker）先透過 owner 過濾的
+    claim_next() 領到了它——這條授權鏈已經在領取當下鎖死，這裡不需要重複
+    驗證 owner，唯一需要防的是「猜中/重放別人的 lease_token」，而那不是
+    owner_user_id 能防的事（見上方對 lease_token 熵的說明）。"""
     status = _OUTCOME_STATUS.get(outcome)
     if status is None:
         return "bad_outcome"
@@ -314,3 +381,76 @@ def config_hash_of(argv_tail, env_whitelist: dict) -> str:
     import json
     blob = json.dumps([argv_tail, sorted(env_whitelist.items())], ensure_ascii=False)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
+
+
+# ---- worker 身分（260811 Phase 3 T3.2：取代單一共享的 KOSA_BRIDGE_TOKEN）----
+#
+# 每個 worker 一把獨立的 bearer token，明文只在 create_worker() 的回傳值裡
+# 出現一次，資料庫從此只留 sha256 雜湊——跟站內密碼儲存（app/auth.py 的
+# hash_password()）同一個道理：即使 bridge.db 檔案外洩，也拿不回可用的憑證。
+
+def create_worker(conn, *, owner_user_id: int, name: str) -> tuple:
+    """建立一個 worker 身分，回傳 `(worker_id, plaintext_token)`。呼叫端
+    （views_bridge_workers.py 的 api_create_worker）必須把 plaintext_token
+    原樣放進這一次的 API 回應交給使用者——這是**唯一**一次能拿到明文的機會，
+    函式本身不留、不記 log、不寫進任何審計表。"""
+    token = secrets.token_urlsafe(32)
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    cur = conn.execute(
+        """INSERT INTO workers (owner_user_id, name, token_hash, created_at)
+           VALUES (?,?,?,?)""",
+        (owner_user_id, name, token_hash, _now_iso()),
+    )
+    return cur.lastrowid, token
+
+
+def list_workers(conn, owner_user_id: int):
+    """呼叫端只能列出自己的 worker——這裡不回傳 token_hash 以外的任何欄位
+    過濾邏輯，序列化時要拿掉 token_hash 是 views_bridge_workers.py 的責任
+    （同 views_agent.py._task_json() 過濾 result 欄位那條既有慣例：資料層
+    給全部欄位，是否對外暴露由呼叫端在序列化那一步決定）。"""
+    return conn.execute(
+        "SELECT * FROM workers WHERE owner_user_id=? ORDER BY id DESC", (owner_user_id,)
+    ).fetchall()
+
+
+def revoke_worker(conn, owner_user_id: int, worker_id: int) -> bool:
+    """撤銷一個 worker（軟撤銷，寫 revoked_at，不刪除行——同站內其餘表的既定
+    「留痕不硬刪」慣例）。回傳是否真的改動了行：`WHERE ... AND revoked_at IS
+    NULL` 這個條件意味著「不是你的」「不存在」「早就撤銷過了」三種情況都會
+    回 False，呼叫端一律回 404，不特意區分（同 app/roles.py 對存在性不外露
+    的既定理由）——撤銷是終態，對已經是終態的東西再撤銷一次，回 404 而不是
+    悄悄 200 no-op，是這裡刻意做的選擇（跟 views_modules.py 的模組刪除端點
+    不同：那裡刪除本來就是徹底終態且無「重複刪除」的語意負擔，這裡撤銷後
+    使用者還可能想知道「這個 id 到底還在不在」，2xx 會誤導成「削過了、你剛才
+    那次也算數」）。"""
+    cur = conn.execute(
+        "UPDATE workers SET revoked_at=? WHERE id=? AND owner_user_id=? AND revoked_at IS NULL",
+        (_now_iso(), worker_id, owner_user_id),
+    )
+    return cur.rowcount > 0
+
+
+def find_worker_by_token(conn, token: str):
+    """鑑權查找——sha256 雜湊後，在**未撤銷**的 worker 裡逐行用
+    `hmac.compare_digest` 比對，找到就回那一整行，否則回 None。
+
+    ⚠ 刻意不用 `WHERE token_hash=?` 交給 SQLite 的字串相等比較：即使 sha256
+    雜湊本身已經抹掉了原始 token 的結構、不像直接比對明文密碼那樣有直覺上的
+    時序風險，260811 T3.2 任務書仍明確要求「即使比對的是雜湊而非明文，也要用
+    hmac.compare_digest 做防禦深度」——這裡照辦，逐行比對本身就是那個要求的
+    落實處，不是比完之後再補一次多餘的檢查。worker 數量在這個站的規模下
+    （個人／小型班級管理員工具，不是公開 SaaS）不會大到線性掃描有感；
+    `token_hash` 欄位上仍保留 UNIQUE 約束，理由是資料完整性（防止兩個 worker
+    意外或惡意共用同一把雜湊），不是拿來給這個函式做索引查找用的。"""
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    for row in conn.execute("SELECT * FROM workers WHERE revoked_at IS NULL"):
+        if hmac.compare_digest(row["token_hash"], token_hash):
+            return row
+    return None
+
+
+def touch_worker_last_seen(conn, worker_id: int) -> None:
+    """更新單一 worker 的心跳——跟 upsert_worker_status()（全域單行心跳）並存，
+    見該函式 docstring 對兩者分工的說明。"""
+    conn.execute("UPDATE workers SET last_seen_at=? WHERE id=?", (_now_iso(), worker_id))
