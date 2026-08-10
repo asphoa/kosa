@@ -20,7 +20,9 @@ llm_chat.openai_to_gemini_contents / openai_compat.build_action_prompt——
 """
 from . import gemini_client, llm_chat, openai_compat
 
-GENERATE_URL = gemini_client.BASE_URL
+# 一定要用 AISTUDIO_GENERATE_URL，不是 VERTEX_GENERATE_URL：這裡帶的是學生自己
+# 的免費層金鑰（byok.js ?key= 帶上去），永遠沒有路徑能認證站方的 Vertex 項目。
+GENERATE_URL = gemini_client.AISTUDIO_GENERATE_URL
 
 
 def prepare_own_translate_request(text: str, target_lang: str, context: str = "") -> dict:
@@ -53,11 +55,11 @@ def prepare_own_discuss_request(history: list, context_block: str, ui_lang: str 
 
 
 def prepare_own_discuss_request_scope(history: list, context_block: str, ui_lang: str,
-                                       has_gold: bool, has_source: bool, has_digest: bool = False) -> dict:
-    """260806c CP4-2／CP8-3：範圍版姊妹函式，跟 openai_compat.prepare_discuss_request_scope
+                                       has_gold: bool, has_source: bool) -> dict:
+    """260806c CP4-2：範圍版姊妹函式，跟 openai_compat.prepare_discuss_request_scope
     同一份 system prompt 邏輯，只是包成 Gemini 形狀。verse 線程繼續走
     prepare_own_discuss_request，不共用。"""
-    system_prompt = llm_chat.build_scope_system_prompt(context_block, ui_lang, has_gold, has_source, has_digest)
+    system_prompt = llm_chat.build_scope_system_prompt(context_block, ui_lang, has_gold, has_source)
     contents = llm_chat.openai_to_gemini_contents(history)
     return {
         "url": GENERATE_URL,

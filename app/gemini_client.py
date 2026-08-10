@@ -16,7 +16,14 @@ SYSTEM_PROMPT 上——這是這次「充分利用 Gemini」的核心，不是�
 KOSA_VERTEX_SA_KEY 環境變數指向的路徑，本機預設 ~/Claude/.config/kosa_vertex_sa_key.json）。
 TTS（synthesize_speech）暫時還留在舊的 ~/.gemini_key 免費層路徑，沒有一併搬——
 這是 260807 刻意的範圍選擇，不是漏改：只提供 Flash-Lite 翻譯，TTS 要不要也搬
-到 Vertex 是後續另外的決定。
+到 Vertex 是後續另外的決定。260808 追加：llm_chat._generate（討論／自訂動作／
+圓桌，站方自身金鑰的路徑）跟著 translate() 一起搬去 Vertex OAuth——這兩個是
+唯一該用 VERTEX_GENERATE_URL 的呼叫端。gemini_byok.py（用戶自帶免費層金鑰）
+永遠只能用 AISTUDIO_GENERATE_URL：學生自己的 AI Studio key 沒有任何路徑能認證
+站方的 Vertex 項目。這兩個常數故意分開命名、不共用一個 BASE_URL——79e7d10 曾經
+只搬 translate() 卻留著同名 BASE_URL 給另外兩個呼叫端用舊的 ?key= 認證，兩者當場
+兜不起來（Vertex 端點不接受 ?key=），站方 AI 討論與 BYOK 全部 403，直到 260808
+才被發現。同名共用一個「看似還在用」的常數，是這次事故的根本原因，不是巧合。
 
 模型：260804 實測比較過（見同日 Obsidian 260804b 選型記錄），這把 key 目前只能打
 *-latest 別名，具名版本（gemini-2.0-flash 系列、gemini-2.5-pro 系列）不是 404
@@ -47,8 +54,12 @@ VERTEX_REGION = os.environ.get("KOSA_VERTEX_REGION", "global")
 VERTEX_SA_KEY_PATH = Path(os.environ.get(
     "KOSA_VERTEX_SA_KEY", os.path.expanduser("~/Claude/.config/kosa_vertex_sa_key.json")))
 
-BASE_URL = (f"https://aiplatform.googleapis.com/v1/projects/{VERTEX_PROJECT}"
-            f"/locations/{VERTEX_REGION}/publishers/google/models/{MODEL}:generateContent")
+# Bearer token 認證（_vertex_token()）；translate() 與 llm_chat._generate 專用。
+VERTEX_GENERATE_URL = (f"https://aiplatform.googleapis.com/v1/projects/{VERTEX_PROJECT}"
+                        f"/locations/{VERTEX_REGION}/publishers/google/models/{MODEL}:generateContent")
+
+# ?key= 認證；只給 gemini_byok.py（用戶自帶免費層金鑰）用——見上方檔案說明。
+AISTUDIO_GENERATE_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
 
 _vertex_creds = None  # 模組級快取，第一次呼叫才讀金鑰檔／建 Credentials 物件
 
@@ -136,6 +147,53 @@ def _key() -> str:
     return _KEY_PATH.read_text().strip()
 
 
+# ── 截斷偵測（260808）────────────────────────────────────────────────────────
+# 本檔案第 25-28 行那段註解自己就記著這個坑真實發生過一次：`gemini-flash-latest`
+# 在 maxOutputTokens=300 時「被腰斬成半句沒翻完」。當時的處置是把上限調高，
+# **沒有偵測截斷本身**——於是上限只是把同一個 bug 推遠了一點，沒有關掉它。
+# 只要輸入夠長，任何上限都會再被撞到，而撞到的時候原本的程式碼會做同一件事：
+# 半句話非空 → 判定成功 → 當成完整答案往下游送（存進 discussions.db、或更糟，
+# 存進全站共享的 ai_cache）。
+#
+# 本站兩種回應形狀，兩套欄位，都要查：
+#   · Gemini 原生 generateContent（本檔案 + llm_chat.py + byok.js 的 own:gemini
+#     路徑）→ candidates[0].finishReason，截斷值 'MAX_TOKENS'（正常結束是 'STOP'）
+#   · OpenAI／OpenRouter chat/completions（byok.js 的 or:* 路徑）
+#     → choices[0].finish_reason，截斷值 'length'
+# 這裡只管前者；後者在 static/reader/byok.js（金鑰只在瀏覽器，伺服器打不到）。
+#
+# ⚠ 注意 finishReason 缺席時**不能**當成截斷——串流未完成、舊版 API、某些
+# 代理都可能不填這個欄位。這裡只在明確等於截斷值時才判定，寧可漏報也不誤報：
+# 誤報會把好的回覆擋在門外，那是一種新的、同樣糟糕的靜默失敗。
+GEMINI_TRUNCATED_REASONS = {"MAX_TOKENS"}
+
+
+def gemini_finish_reason(payload: dict) -> str:
+    """從 Gemini 原生回應取 candidates[0].finishReason；取不到回 ''（未知，非截斷）。"""
+    try:
+        return (payload.get("candidates") or [{}])[0].get("finishReason") or ""
+    except (AttributeError, IndexError, TypeError):
+        return ""
+
+
+def gemini_is_truncated(payload: dict) -> bool:
+    """這份 Gemini 回應是不是被 maxOutputTokens 腰斬了。"""
+    return gemini_finish_reason(payload).upper() in GEMINI_TRUNCATED_REASONS
+
+
+class TruncatedReply(RuntimeError):
+    """回覆撞到輸出長度上限被截斷。
+
+    刻意是 RuntimeError 的子類：既有呼叫端全部寫的是 `except RuntimeError`
+    （views_discuss / views_actions / views_roundtable）或 `except Exception`
+    （views_ai_demo），不改它們也會被接住轉成 502，不會有哪條路徑漏接後變成
+    500 白畫面。要分開處理的呼叫端才需要認這個型別。"""
+
+    def __init__(self, partial_text: str = "", detail: str = ""):
+        self.partial_text = partial_text
+        super().__init__(detail or "TRUNCATED: 回覆撞到輸出長度上限被截斷")
+
+
 def build_translate_prompt(text: str, target_lang: str, context: str = ""):
     """把「翻譯古典梵語文本」這套 260804 驗證有效的 prompt 設計抽成 transport 無關的
     純函式——回傳 (system_prompt, user_content)，不碰任何 HTTP。原本只有 translate()
@@ -167,7 +225,7 @@ def translate(text: str, target_lang: str, context: str = "", timeout: int = 60)
         "generationConfig": {"temperature": 0.3, "maxOutputTokens": 2000},
     }).encode("utf-8")
     req = urllib.request.Request(
-        BASE_URL, data=body,
+        VERTEX_GENERATE_URL, data=body,
         headers={"Content-Type": "application/json",
                  "Authorization": f"Bearer {_vertex_token()}"},
         method="POST",
@@ -179,12 +237,31 @@ def translate(text: str, target_lang: str, context: str = "", timeout: int = 60)
         detail = e.read().decode("utf-8", "replace")[:300]
         raise RuntimeError(f"HTTP {e.code}: {detail}") from e
     try:
-        return out["candidates"][0]["content"]["parts"][0]["text"].strip()
+        text_out = out["candidates"][0]["content"]["parts"][0]["text"].strip()
     except (KeyError, IndexError) as e:
         # 常見成因：safety block（候選被過濾掉）——古典宗教文本偶爾會踩到，
         # finishReason 通常會是 'SAFETY' 或 'RECITATION'，把它帶進錯誤訊息方便排查。
         reason = (out.get("candidates") or [{}])[0].get("finishReason", "unknown")
         raise RuntimeError(f"Gemini 未返回可用譯文（finishReason={reason}）") from e
+
+    # 260808：截斷＝失敗，這條路徑**拒收**，不是標記後放行。
+    #
+    # 為什麼翻譯跟討論處置不同（討論是標記後保留，見 llm_chat._generate）：
+    # 這個回傳值會被 views_ai_demo.api_translate_gemini 寫進 **ai_cache——全站
+    # 共享、按 (book, sent_i, engine) 建鍵的快取**。一份半句話的譯文一旦進去，
+    # 之後每一個讀到這一頌的學生都會拿到它，而他們沒有一個人看得到「這是截斷的」
+    # 這件事：警告只在觸發截斷的那一次請求現場，快取命中的人只拿到 translation
+    # 字串。共享的東西不准是降級品——這是 CLAUDE.md「降級輸出只能放在不同的容器」
+    # 那條在本站的具體落點。拋例外的副作用也剛好是對的：put_translation 不會被
+    # 呼叫（不入快取）、_quota_bump 不會被呼叫（用戶不為失敗的呼叫扣額度）。
+    if gemini_is_truncated(out):
+        raise TruncatedReply(
+            partial_text=text_out,
+            detail=f"譯文撞到輸出長度上限被截斷（finishReason=MAX_TOKENS，"
+                   f"maxOutputTokens=2000，已產出 {len(text_out)} 字符）；"
+                   f"未寫入共享快取，請縮短原文後重試",
+        )
+    return text_out
 
 
 # 260805 補：進階雲端朗讀——瀏覽器原生 speechSynthesis（討論面板 L0 方案）唸起來
@@ -237,5 +314,13 @@ def synthesize_speech(text: str, timeout: int = 60) -> bytes:
     except (KeyError, IndexError) as e:
         reason = (out.get("candidates") or [{}])[0].get("finishReason", "unknown")
         raise RuntimeError(f"Gemini 未返回可用音頻（finishReason={reason}）") from e
+    # 260808：音頻是三條路徑裡最沒辦法「標記」的一種——文字可以在結尾附一行警告，
+    # 一段唸到一半斷掉的梵語音檔聽起來就只是唸完了。而 views_ai_demo.api_vagdhenu／
+    # 朗讀路徑會把它 ai_cache.put_audio 落盤成共享靜態檔。所以這裡同 translate()：
+    # 拒收，讓呼叫端退回瀏覽器原生 speechSynthesis（既有 L0 路徑，見 docstring）
+    # ——退回是「換一個容器」，不是把殘檔冒充成正常音頻。
+    if gemini_is_truncated(out):
+        raise TruncatedReply(detail="TTS 音頻撞到輸出長度上限被截斷"
+                                    "（finishReason=MAX_TOKENS）；未落盤快取")
     import base64
     return _pcm_to_wav(base64.b64decode(b64))

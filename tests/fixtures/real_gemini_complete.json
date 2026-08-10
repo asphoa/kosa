@@ -1,0 +1,31 @@
+{
+ "candidates": [
+  {
+   "content": {
+    "parts": [
+     {
+      "text": "Namaste! Welcome to your Sanskrit journey. \n\nThe Sanskrit word *dharma* (धर्म) literally means **\"that which upholds, supports, or maintains\"** (derived from the root *dhṛ*, meaning \"to hold\" or \"to support\"). \n\nHow would you like to begin exploring Sanskrit today? We can look at the alphabet, basic vocabulary, or grammar!",
+      "thoughtSignature": "EjQKMgERTTIPKBKlEIqDoodFbYFevQlyuRCd5OlJeHx+ubkpEAnMGlE1Q8mvt3cQ4Ps+eHUL"
+     }
+    ],
+    "role": "model"
+   },
+   "finishReason": "STOP",
+   "index": 0
+  }
+ ],
+ "usageMetadata": {
+  "promptTokenCount": 35,
+  "candidatesTokenCount": 80,
+  "totalTokenCount": 115,
+  "promptTokensDetails": [
+   {
+    "modality": "TEXT",
+    "tokenCount": 35
+   }
+  ],
+  "serviceTier": "standard"
+ },
+ "modelVersion": "gemini-3.5-flash-lite",
+ "responseId": "h6l2aviRIu7IjuMPk_ajkQo"
+}

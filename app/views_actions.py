@@ -261,7 +261,7 @@ def run_action(action_id):
     user_content = vtext if not action["attach_context"] else f"{verse_context}\n\n{vtext}"
 
     try:
-        reply = llm_chat.chat_custom(user_content, system_prompt)
+        reply, truncated = llm_chat.chat_custom(user_content, system_prompt)
     except RuntimeError as e:
         dconn.close()
         if str(e) == "QUOTA_EXCEEDED":
@@ -276,9 +276,12 @@ def run_action(action_id):
     thread_id = int(in_thread_id) if scope_text is not None else \
         discussions.create_thread(dconn, g.user["id"], book, sent_i, title)
     discussions.add_message(dconn, thread_id, "user", title)
-    discussions.add_message(dconn, thread_id, "assistant", reply, engine="gemini_flash_lite · " + action["name"])
+    discussions.add_message(dconn, thread_id, "assistant", reply,
+                            engine="gemini_flash_lite · " + action["name"],
+                            truncated=truncated)
     weight = 2 if scope_text is not None else 1  # 260806a §4.1：範圍類型權重，非保真度
     discussions.bump_usage(dconn, g.user["id"], by=weight)
     remaining = discussions.remaining_today(dconn, g.user["id"])
     dconn.close()
-    return jsonify({"thread_id": thread_id, "reply": reply, "remaining_today": remaining})
+    return jsonify({"thread_id": thread_id, "reply": reply, "truncated": truncated,
+                    "remaining_today": remaining})

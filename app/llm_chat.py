@@ -6,10 +6,14 @@
 訊息組裝（歷史多輪）、與呼叫介面都是新的，所以獨立成檔，不是加函式進
 gemini_client.py。
 
-首發引擎＝gemini-flash-lite-latest（複用現有 key）。DeepSeek 僅在介面層列為
-「可配置的次選」，本檔案先不接——260804a §2.4／§5.3 明講「是否開自動 fallback
-是花錢決定，留給用戶配置，AI 不默認接通」，這裡維持這條紀律：默認只有
-一個引擎，不做自動切換。
+首發引擎＝gemini-flash-lite-latest。DeepSeek 僅在介面層列為「可配置的次選」，
+本檔案先不接——260804a §2.4／§5.3 明講「是否開自動 fallback 是花錢決定，留給
+用戶配置，AI 不默認接通」，這裡維持這條紀律：默認只有一個引擎，不做自動切換。
+
+260808：_generate() 認證跟著 gemini_client.translate() 一起搬去 Vertex AI OAuth
+（見 gemini_client.VERTEX_GENERATE_URL 開頭的說明）——這條路徑用的是站方自己的
+計費項目，不是免費層，也不是學生自帶的 BYOK 金鑰（那條走 gemini_byok.py，完全
+獨立、瀏覽器端直連，不經過這個函式）。
 """
 import json
 import urllib.error
@@ -38,26 +42,64 @@ Ground rules:
 _LANG_NAMES = {"zh": "Chinese", "en": "English", "th": "Thai"}
 
 
-def _key() -> str:
-    return gemini_client._key()  # noqa: SLF001 (deliberate reuse, same key file)
-
-
 def build_system_prompt(context_block: str, ui_lang: str) -> str:
     lang_name = _LANG_NAMES.get(ui_lang, "English")
     return _SYSTEM_TEMPLATE.format(context_block=context_block, lang_name=lang_name)
 
 
-def _generate(system_prompt: str, contents: list, max_output_tokens: int = 1000, timeout: int = 60) -> str:
+# 260808：截斷警告文案。附在回覆正文末尾——這是「即使所有旗標都被漏讀也還在」
+# 的那一層。訊息重載（dLoadThread）、複製（dcopy）、匯出成筆記（dnote）、釘選
+# （ai_pins）走的都是 content 字串本身，只有正文裡的這一行能保證跟著它們走。
+# byok.js 有一份同義的 JS 常量（kosaTruncationNotice）——跨語言沒法共用一份，
+# 但兩邊都只是「顯示給人看」，沒有任何程式碼去比對這個字串，所以措辭走鐘也
+# 不會壞掉功能（刻意不用它當判斷依據，判斷一律看 truncated 旗標）。
+# TRUNCATION_SENTINEL 是這行警告裡「兩種語言、兩份實作都必須逐字一致」的那一小段
+# ——伺服器端 commit 用它反查瀏覽器送上來的正文（見 views_discuss.api_discuss_commit）。
+# ⚠ 改這個字串必須同步改 byok.js 的 KOSA_TRUNC_SENTINEL，否則反查會失效。失效的
+# 後果是退回「只信前端旗標」，不是功能壞掉——反查是第二道保險，不是主判據。
+TRUNCATION_SENTINEL = "⚠️ 回覆在此被模型的輸出長度上限截斷"
+TRUNCATION_NOTICE = (
+    "\n\n" + TRUNCATION_SENTINEL + "，以上內容並不完整。"
+    "／Reply was cut off at the model's output-length limit — the text above is incomplete."
+)
+
+
+def mark_truncated(text: str) -> str:
+    """在回覆正文末尾附上截斷警告；已經附過的不重複附（BYOK 路徑由瀏覽器附，
+    伺服器端 commit 不該再疊一次）。"""
+    if TRUNCATION_SENTINEL in (text or ""):
+        return text
+    return (text or "") + TRUNCATION_NOTICE
+
+
+def _generate(system_prompt: str, contents: list, max_output_tokens: int = 1000, timeout: int = 60):
     """260805b §7.3：chat()／chat_custom() 的 HTTP 呼叫塊逐字重複，圓桌（roundtable.py）
-    是第三個消費者，順手抽出來消重——三處行為零變化，只是不再各寫一份走鐘。"""
+    是第三個消費者，順手抽出來消重——三處行為零變化，只是不再各寫一份走鐘。
+
+    260808 起回傳 **(text, truncated)** 而不是裸 str——這是刻意的破壞性簽名改動，
+    不是加一個有預設值的旗標。理由：這個函式的四個包裝（chat / chat_scope /
+    chat_custom / generate_roundtable）的回傳值全部會被 discussions.add_message()
+    寫進資料庫並永久留在學生的討論記錄裡。如果截斷資訊靠一個可選旗標傳遞，
+    忘記讀它的呼叫端會**繼續靜默存半句話**——也就是這次要修的那個 bug 原封不動。
+    改成 tuple，任何漏改的呼叫端會在第一次執行就爆炸（把 tuple 當字串存），
+    是響亮的失敗而不是安靜的錯誤。CLAUDE.md「失敗必須可見」的同一條道理，
+    用在型別上。
+
+    這裡跟 gemini_client.translate() 的處置**不同**：那邊拋例外拒收，這邊標記後
+    保留。分野是「這份降級產物會不會被沒看到警告的第三人當權威消費」——譯文進
+    全站共享 ai_cache（會），討論回覆只進發問者自己的 thread（不會，而且他當場
+    就看到警告）。而且這條路徑走的是站方自己付費的 Vertex 額度，token 已經花掉
+    了，把已付費的 80% 內容丟掉不比標記它更誠實。"""
     body = json.dumps({
         "system_instruction": {"parts": [{"text": system_prompt}]},
         "contents": contents,
         "generationConfig": {"temperature": 0.4, "maxOutputTokens": max_output_tokens},
     }).encode("utf-8")
     req = urllib.request.Request(
-        f"{gemini_client.BASE_URL}?key={_key()}", data=body,
-        headers={"Content-Type": "application/json"}, method="POST",
+        gemini_client.VERTEX_GENERATE_URL, data=body,
+        headers={"Content-Type": "application/json",
+                 "Authorization": f"Bearer {gemini_client._vertex_token()}"},
+        method="POST",
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -68,10 +110,15 @@ def _generate(system_prompt: str, contents: list, max_output_tokens: int = 1000,
             raise RuntimeError("QUOTA_EXCEEDED") from e
         raise RuntimeError(f"HTTP {e.code}: {detail}") from e
     try:
-        return out["candidates"][0]["content"]["parts"][0]["text"].strip()
+        text_out = out["candidates"][0]["content"]["parts"][0]["text"].strip()
     except (KeyError, IndexError) as e:
         reason = (out.get("candidates") or [{}])[0].get("finishReason", "unknown")
         raise RuntimeError(f"Gemini 未返回可用回覆（finishReason={reason}）") from e
+    # ⚠ 這一行以前不存在，成功分支從來不看 finishReason（只有上面那個空回覆的
+    # 錯誤分支讀它）——於是「非空即成功」把半句話當完整答案放行。
+    if gemini_client.gemini_is_truncated(out):
+        return mark_truncated(text_out), True
+    return text_out, False
 
 
 def openai_to_gemini_contents(openai_messages):
@@ -85,9 +132,10 @@ def openai_to_gemini_contents(openai_messages):
     return out
 
 
-def chat(history, context_block: str, ui_lang: str, timeout: int = 60) -> str:
+def chat(history, context_block: str, ui_lang: str, timeout: int = 60):
     """history：[{role:'user'|'assistant', content:str}, ...]，呼叫端已按
-    260804a §2.4 的歷史截斷策略（近 6 輪）修剪過。回傳 AI 這一輪的回覆文字。
+    260804a §2.4 的歷史截斷策略（近 6 輪）修剪過。
+    回傳 **(回覆文字, 是否被長度上限截斷)**（260808，見 _generate 的說明）。
     失敗時拋出例外，由呼叫端轉成 502／429。"""
     system_prompt = build_system_prompt(context_block, ui_lang)
     contents = openai_to_gemini_contents(history)
@@ -95,10 +143,10 @@ def chat(history, context_block: str, ui_lang: str, timeout: int = 60) -> str:
 
 
 def chat_scope(history, context_block: str, ui_lang: str, has_gold: bool, has_source: bool,
-               timeout: int = 60) -> str:
+               timeout: int = 60):
     """260806c CP4-2：chat() 的範圍版姊妹函式——章/整書/跨書線程用這個，verse
     線程繼續呼叫 chat()，兩條路徑完全不共用這個函式（紅線①：verse 輸出不因
-    本次改動變化半個字節）。"""
+    本次改動變化半個字節）。回傳 (回覆文字, 是否被截斷)。"""
     system_prompt = build_scope_system_prompt(context_block, ui_lang, has_gold, has_source)
     contents = openai_to_gemini_contents(history)
     return _generate(system_prompt, contents, max_output_tokens=1000, timeout=timeout)
@@ -342,18 +390,20 @@ def build_scope_system_prompt(context_block: str, ui_lang: str, has_gold: bool, 
     return prompt
 
 
-def chat_custom(user_content: str, system_prompt: str, timeout: int = 60) -> str:
+def chat_custom(user_content: str, system_prompt: str, timeout: int = 60):
     """260804f §4.5：自訂 AI 動作的單發執行——跟 chat() 不同，system prompt 是
     呼叫端（openai_compat.prepare_action_request 同款組裝邏輯）已經組好的完整
     字串，不套用 chat() 內建的「梵語導師」模板。單發，不是多輪（結果進面板
-    當第一則訊息後，追問才走 chat() 的多輪路徑）。"""
+    當第一則訊息後，追問才走 chat() 的多輪路徑）。回傳 (回覆文字, 是否被截斷)。"""
     return _generate(system_prompt, [{"role": "user", "parts": [{"text": user_content}]}],
                       max_output_tokens=1200, timeout=timeout)
 
 
-def generate_roundtable(system_prompt: str, contents: list, timeout: int = 60) -> str:
+def generate_roundtable(system_prompt: str, contents: list, timeout: int = 60):
     """260805b §7.1：圓桌站方席位（site:gemini）點名——contents 已經是
-    roundtable.serialize_transcript() 轉好的 Gemini role 格式（user/model）。"""
+    roundtable.serialize_transcript() 轉好的 Gemini role 格式（user/model）。
+    回傳 (回覆文字, 是否被截斷)。圓桌是全站上限最緊的一條路徑（max_output_tokens
+    =500），也就是最容易撞到截斷的一條。"""
     return _generate(system_prompt, contents, max_output_tokens=500, timeout=timeout)
 
 

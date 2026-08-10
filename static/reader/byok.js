@@ -55,6 +55,36 @@
     return data;
   }
 
+  /* ── 260808：截斷偵測（三處同一個盲點，這是其中一處）──────────────────
+     原本 ③④ 兩個函式都只問「reply 是不是空的」，非空就 return，從不看
+     finish_reason。於是回覆撞到 max_tokens 上限被腰斬成半句話時，這半句
+     會一路暢通地被 commit 進 discussions.db，永久留在學生的討論記錄裡，
+     而且長得跟一則正常回覆一模一樣——沒有任何一個環節看得出它不完整。
+
+     兩種回應形狀，兩套欄位名：
+       · OpenAI／OpenRouter：choices[0].finish_reason === 'length'
+         （OpenRouter 另外會透傳上游原始值 native_finish_reason，Gemini 系
+         上游經 OR 時那裡會是 'MAX_TOKENS'——兩個都查，因為不同供應商填哪個
+         欄位並不一致）
+       · Gemini 原生：candidates[0].finishReason === 'MAX_TOKENS'
+
+     ⚠ 缺席不算截斷：欄位沒填（舊 API／某些代理／串流未完成）時一律當正常，
+     寧可漏報也不誤報——誤報會把好回覆擋掉，那只是換一種靜默失敗。 */
+  var TRUNC_OPENAI = { 'length': 1, 'max_tokens': 1 };  // 小寫比對
+
+  // ⚠ 必須跟 app/llm_chat.py 的 TRUNCATION_SENTINEL / TRUNCATION_NOTICE 逐字一致
+  // ——伺服器 commit 端點用哨兵反查正文，防的是「日後新增 commit 呼叫點忘了帶
+  // truncated 旗標」。改措辭要兩邊一起改；只改一邊的後果是反查失效（退回只信
+  // 旗標），不是功能壞掉。
+  var KOSA_TRUNC_SENTINEL = '⚠️ 回覆在此被模型的輸出長度上限截斷';
+  var KOSA_TRUNC_NOTICE = '\n\n' + KOSA_TRUNC_SENTINEL + '，以上內容並不完整。'
+    + '／Reply was cut off at the model\'s output-length limit — the text above is incomplete.';
+
+  function markTruncated(text) {
+    if (text.indexOf(KOSA_TRUNC_SENTINEL) !== -1) return text;  // 不重複附
+    return text + KOSA_TRUNC_NOTICE;
+  }
+
   // ③ OpenRouter 呼叫——同樣的 text-first parse 紀律。
   async function kosaCallOpenRouter(prep, key) {
     var res = await fetch(prep.url, {
@@ -67,9 +97,18 @@
     try { data = JSON.parse(raw); }
     catch (e) { throw new Error('HTTP ' + res.status + '，回應不是 JSON：' + raw.slice(0, 150)); }
     if (!res.ok) throw new Error((data.error && (data.error.message || data.error)) || ('HTTP ' + res.status));
-    var reply = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+    var choice = (data.choices && data.choices[0]) || null;
+    var reply = choice && choice.message && choice.message.content;
     if (!reply) throw new Error('回應沒有可用內容');
-    return { text: reply.trim(), model: prep.model, usage: data.usage };
+    var fr = String((choice && choice.finish_reason) || '').toLowerCase();
+    var nfr = String((choice && choice.native_finish_reason) || '').toLowerCase();
+    var truncated = !!(TRUNC_OPENAI[fr] || TRUNC_OPENAI[nfr]);
+    var text = reply.trim();
+    if (truncated) text = markTruncated(text);
+    return {
+      text: text, model: prep.model, usage: data.usage,
+      truncated: truncated, finishReason: fr || nfr || '',
+    };
   }
 
   // ④ 260805c：自帶 Gemini 免費層金鑰呼叫——prep.url 是 gemini_client.BASE_URL
@@ -95,10 +134,17 @@
       var reason = (cand && cand.finishReason) || 'unknown';
       throw new Error('Gemini 未返回可用回覆（finishReason=' + reason + '）');
     }
+    // ⚠ 上面那句 finishReason 只在「回覆是空的」時才被讀到——成功分支從來不看它。
+    // 這裡補上（見本檔案 ③ 上方的說明）。
+    var gfr = String((cand && cand.finishReason) || '').toUpperCase();
+    var truncated = (gfr === 'MAX_TOKENS');
+    var text = reply.trim();
+    if (truncated) text = markTruncated(text);
     var um = data.usageMetadata || {};
     return {
-      text: reply.trim(), model: prep.model,
+      text: text, model: prep.model,
       usage: { prompt_tokens: um.promptTokenCount || 0, completion_tokens: um.candidatesTokenCount || 0 },
+      truncated: truncated, finishReason: gfr,
     };
   }
 
@@ -148,6 +194,12 @@
       var reason = (cand && cand.finishReason) || 'unknown';
       throw new Error('Gemini 未返回可用音頻（finishReason=' + reason + '）');
     }
+    // 音頻沒辦法「在結尾附一行警告」——一段唸到一半斷掉的梵語聽起來就只是唸完了。
+    // 所以 TTS 這條**拒收**（同 gemini_client.synthesize_speech）：拋錯讓 read.html
+    // 的 speakText() 退回瀏覽器原生朗讀，換一個容器，不把殘檔冒充成正常音頻。
+    if (String((cand && cand.finishReason) || '').toUpperCase() === 'MAX_TOKENS') {
+      throw new Error('朗讀音頻被輸出長度上限截斷（finishReason=MAX_TOKENS），已改用瀏覽器內建朗讀');
+    }
     return pcmB64ToWavB64(inline.data);
   }
 
@@ -157,5 +209,6 @@
   global.kosaCallGemini = kosaCallGemini;
   global.kosaCallGeminiTTS = kosaCallGeminiTTS;
   global.kosaGetAiEngines = getAiEngines;
+  global.kosaTruncSentinel = KOSA_TRUNC_SENTINEL;  // 供 read.html 判別重載回來的舊訊息
   global.kosaGetGeminiKey = function () { return localStorage.getItem(GEMINI_KEY); };
 })(window);
