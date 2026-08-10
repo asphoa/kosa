@@ -781,7 +781,7 @@
 <div class="dscopepop" id="dScopePop">
   <div id="dScopePopBody"></div>
   <!-- 260806c CP5-7：成本預估卡——只在 BYOK 付費模型解析成功時才顯示（見
-       scopeCostEstimate() 的判斷），站方/own:gemini 免費層恆為 null 不出卡。 -->
+       scopeCostEstimate() 的判斷），沒有可解析引擎（path:'none'）恆為 null 不出卡。 -->
   <div id="dScopeCostCard" class="dsp-cost" style="display:none"></div>
   <div class="dsp-add">
     <button type="button" id="dScopeAddBook"></button>
@@ -866,6 +866,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@indic-transliteration/sanscript/sanscript.js"></script>
 <script src="srs-core.js"></script>
 <script src="byok.js"></script>
+<script src="model_picker.js"></script>
 <script src="/static/js/feedback.js"></script>
 <script>
 const PREF_KEY='rdPref';
@@ -1005,6 +1006,15 @@ const T={
                 en:'Ask about grammar, word meaning, intellectual background, cross-references — the AI already has this verse\'s full gold-standard analysis.',
                 th:'ถามไวยากรณ์ ความหมายคำ บริบทความคิด — AI มีการวิเคราะห์มาตรฐานทองของบทนี้แล้ว'},
   discussErr:{zh:'AI 討論失敗',en:'AI discussion failed',th:'การสนทนาล้มเหลว'},
+  // 260810：站方/own:gemini 討論路徑整條退役後，沒有可解析引擎時的專屬提示——
+  // discuss 面板一般送出（dSend）跟自訂動作 chip（dActionChips）各自獨立一份，
+  // 不共用同一句措辭。
+  discussNoEngine:{zh:'尚未連接可用的 AI 引擎——請到偏好設置連接 OpenRouter',
+    en:'No AI engine connected — connect an OpenRouter model in Preferences',
+    th:'ยังไม่ได้เชื่อมต่อเอนจิน AI — เชื่อมต่อโมเดล OpenRouter ในหน้าตั้งค่า'},
+  actNoEngine:{zh:'這個自訂動作需要 AI 引擎——請到偏好設置連接 OpenRouter',
+    en:'This custom action needs an AI engine — connect an OpenRouter model in Preferences',
+    th:'การกระทำนี้ต้องใช้เอนจิน AI — เชื่อมต่อโมเดล OpenRouter ในหน้าตั้งค่า'},
   discussNoHistory:{zh:'還沒有任何討論記錄',en:'No discussions yet',th:'ยังไม่มีประวัติการสนทนา'},
   dCopy:{zh:'複製',en:'Copy',th:'คัดลอก'},dSpeak:{zh:'朗讀',en:'Read aloud',th:'อ่านออกเสียง'},
   dPin:{zh:'收藏',en:'Pin',th:'ปักหมุด'},dPinned:{zh:'已收藏',en:'Pinned',th:'ปักหมุดแล้ว'},
@@ -1021,8 +1031,13 @@ const T={
   dPillTitle:{zh:'AI 討論（點擊展開）',en:'AI discussion (click to expand)',th:'สนทนา AI (คลิกเพื่อขยาย)'},
   discussMarkTitle:{zh:'這句有討論記錄',en:'You have a discussion on this verse',th:'มีการสนทนาสำหรับบทนี้'},
   aiFallbackTitle:{zh:'已回退站方引擎——此瀏覽器未連接 OpenRouter',en:'Fell back to the site engine — OpenRouter isn\'t connected on this browser',th:'ใช้เอนจินของเว็บไซต์แทน — เบราว์เซอร์นี้ยังไม่เชื่อมต่อ OpenRouter'},
-  dEngineSite:{zh:'站方 Gemini',en:'Site Gemini',th:'Gemini ของเว็บไซต์'},
-  dEngineOwnGemini:{zh:'⚡ 你的 Gemini',en:'⚡ Your Gemini',th:'⚡ Gemini ของคุณ'},
+  // 260810：dEngineSite／dEngineOwnGemini 已刪除——站方 site:gemini／自帶
+  // own:gemini 兩條路徑整條退役，dUpdateEngineTag() 沒有引擎可解析時改顯示
+  // 下面這個提示，而不是假裝還有一個「站方引擎」在扛底。
+  dEngineNone:{zh:'⚠ 未連接引擎',en:'⚠ No engine connected',th:'⚠ ยังไม่ได้เชื่อมต่อ'},
+  dEngineNoneTitle:{zh:'尚未連接可用的 AI 引擎——請到偏好設置連接 OpenRouter',
+    en:'No AI engine connected — connect an OpenRouter model in Preferences',
+    th:'ยังไม่ได้เชื่อมต่อเอนจิน AI — เชื่อมต่อโมเดล OpenRouter ในหน้าตั้งค่า'},
   // 260805b：多 AI 圓桌討論——邀請框、席位 chip、發言權相關文案。
   dRtBtnTitle:{zh:'開圓桌討論（多 AI 同席）',en:'Start a roundtable (multiple AIs)',th:'เริ่มโต๊ะกลม (หลาย AI)'},
   rtInviteTitle:{zh:'邀請參與圓桌',en:'Invite to the roundtable',th:'เชิญเข้าร่วมโต๊ะกลม'},
@@ -1080,9 +1095,9 @@ const T={
   scopeEmpty:{zh:'（沒有內容）',en:'(nothing yet)',th:'(ยังไม่มี)'},
   scopeSourceTag:{zh:'機器抽取文字',en:'machine-extracted text',th:'ข้อความสกัดโดยเครื่อง'},
   scopeSourceDeletedTag:{zh:'來源已由用戶刪除',en:'source deleted by user',th:'ผู้ใช้ลบแหล่งที่มาแล้ว'},
-  scopeSiteBlockedTitle:{zh:'超出站方免費檔上限，需用自己的金鑰（own:gemini 免費層即可）',
-    en:'Exceeds the site free tier — needs your own key (own:gemini free tier is enough)',
-    th:'เกินขีดจำกัดฟรีของเว็บไซต์ — ต้องใช้คีย์ของคุณเอง'},
+  scopeSiteBlockedTitle:{zh:'超出站方免費檔上限，需用自己的金鑰（連接 OpenRouter 即可）',
+    en:'Exceeds the site free tier — needs your own key (connecting OpenRouter is enough)',
+    th:'เกินขีดจำกัดฟรีของเว็บไซต์ — ต้องใช้คีย์ของคุณเอง (เชื่อมต่อ OpenRouter)'},
   scopeBusyChip:{zh:n=>`正在讀 ~${n} tok…`,en:n=>`Reading ~${n} tok…`,th:n=>`กำลังอ่าน ~${n} tok…`},
   scopeChipTitle:{zh:'點看這個範圍包含什麼',en:'Click to see what this scope includes',th:'คลิกเพื่อดูเนื้อหาในขอบเขตนี้'},
   discussEmptyScope:{zh:'問這個範圍內的主題、人物、跨頌關聯——AI 已拿到這個範圍的完整內容（點上方 chip 看保真度：是否含逐詞金標分析）。',
@@ -1137,6 +1152,11 @@ const T={
   // aiTranslateGemini／runAiTranslateDirect）一律改用這句，不再共用 aiTrLoading。
   aiTrLoadingGemini:{zh:'AI 翻譯中…',en:'AI translating…',th:'AI กำลังแปล…'},
   aiTrErr:{zh:'AI 翻譯失敗',en:'AI translation failed',th:'AI แปลไม่สำเร็จ'},
+  // 260810：站方/own:gemini 翻譯路徑整條退役後，沒有可解析引擎時的專屬說明——
+  // 跟 T.aiTrErr 前綴合起來顯示（"AI 翻譯失敗：尚未連接可用的 AI 引擎…"）。
+  aiTrNoEngine:{zh:'尚未連接可用的 AI 引擎——請到偏好設置連接 OpenRouter',
+    en:'No AI engine connected — connect an OpenRouter model in Preferences',
+    th:'ยังไม่ได้เชื่อมต่อเอนจิน AI — เชื่อมต่อโมเดล OpenRouter ในหน้าตั้งค่า'},
   aiTtsTitle:{zh:'AI 誦讀（Vāgdhenu）',en:'AI recite (Vāgdhenu)',th:'AI อ่านออกเสียง (Vāgdhenu)'},
   aiTrDirectTitle:{zh:'AI 直接翻譯原文（不經 MITRA）',en:'AI translate original text directly (skips MITRA)',th:'AI แปลต้นฉบับโดยตรง (ข้าม MITRA)'},
   aiTtsLoading:{zh:'AI 合成語音中（冷啟動可能要等 1–2 分鐘）…',en:'AI synthesising audio (cold start can take 1–2 min)…',th:'AI กำลังสังเคราะห์เสียง (อาจใช้เวลา 1–2 นาที)…'},
@@ -1629,9 +1649,12 @@ async function aiTranslateGemini(i,btn){
   btn.classList.remove('loading');
 }
 // 260805a §3：翻譯功能位的解析分流——BYOK 走 prepare_or_translate（既有端點，
-// 早就是 BYOK-ready，只是 read.html 從沒呼叫過)+瀏覽器直呼 OpenRouter；
-// 站方路徑原樣不動，book/i 沿用既有快取鍵（BYOK 路徑不快取——用戶自己的錢，
-// 快取與否是前端的事，這裡選擇不快取，每次都是新鮮呼叫）。
+// 早就是 BYOK-ready，只是 read.html 從沒呼叫過)+瀏覽器直呼 OpenRouter。
+// 260810：站方 Gemini 翻譯（/ai-demo/api/translate_gemini）與自帶 own:gemini
+// 金鑰兩條路徑整條退役（見 app/retired.py）——沒有可解析的 OpenRouter 引擎時
+// 直接拋錯，不再有任何回退站方的分支；呼叫端（aiTranslateGemini／
+// runAiTranslateDirect）各自用自己既有的 T.aiTrErr 前綴顯示，這裡只需要給出
+// 這個翻譯面板專屬的說明文字。
 async function byokOrSiteTranslate(text,targetLang,context,sentI,force){
   const eng=kosaResolveEngine('translate');
   if(eng.path==='or'){
@@ -1640,19 +1663,7 @@ async function byokOrSiteTranslate(text,targetLang,context,sentI,force){
     const r=await kosaCallOpenRouter(prep,eng.key);
     return {translation:r.text,engineLabel:'or:'+r.model,cached:false};
   }
-  if(eng.path==='own'){
-    const prep=await kosaFetchJson('/ai-demo/api/prepare_own_translate',{text,target_lang:targetLang,context});
-    const r=await kosaCallGemini(prep,eng.key);
-    return {translation:r.text,engineLabel:'own:gemini',cached:false};
-  }
-  if(eng.fallback){
-    console.warn('[kosa] 已回退站方引擎——此瀏覽器未連接 OpenRouter（原欲用 '+eng.fallback+'）');
-  }
-  const r=await fetch('/ai-demo/api/translate_gemini',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({text,target_lang:targetLang,context,book:TID,i:sentI,force:!!force})});
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok||d.error||typeof d.translation!=='string')throw new Error((d&&(d.message||d.error))||'HTTP '+r.status);
-  return {translation:d.translation,cached:!!d.cached,engineLabel:eng.fallback?T.aiFallbackTitle[ui]:null};
+  throw new Error(T.aiTrNoEngine[ui]);
 }
 function renderTrErrorBox(row,msg){
   const box=aiResultBox(row,'tr');
@@ -1962,9 +1973,14 @@ cpScrub.addEventListener('input',()=>{if(CP&&CP.kind==='listen')cpLabel.textCont
 cpScrub.addEventListener('change',()=>{if(CP&&CP.kind==='listen')cpSeek(+cpScrub.value);});
 async function translateVerse(btn){
   // 260804：原本打 api.mymemory.translated.net（品質不穩，古典文本常翻得生硬/走樣），
-  // 改走站內 /ai-demo/api/translate_gemini——同一個 tr-lang 下拉（TR_LANGS 19 語言）
-  // 不用換，只是換後端；不再是外部第三方請求，同時進 ai_cache（book/i/engine=gemini_x）
-  // 免得同一句被重複翻譯燒 token（用戶個人帳號額度有限，見 gemini_client.py 開頭）。
+  // 改走站內 Gemini 翻譯。
+  // 260810 修：這裡原本直接 fetch('/ai-demo/api/translate_gemini')，完全繞過
+  // kosaResolveEngine／BYOK 分流，是站方 site:gemini 整條退役後被漏掉的第三個
+  // 呼叫點（跟 aiTranslateGemini／aiTranslateDirect 共用的 byokOrSiteTranslate
+  // 不是同一條路徑）——該端點已 410，這裡若不修，這顆「再次翻譯」按鈕會對
+  // 每個人永遠顯示翻譯失敗。改成呼叫 byokOrSiteTranslate（跟另外兩個 AI 翻譯
+  // 入口同一份 BYOK 解析邏輯），沒有可用引擎時走同一句 T.aiTrNoEngine 說明，
+  // 由 T.trErr 前綴顯示（跟本區塊既有的錯誤文案風格一致）。
   if(btn.classList.contains('loading'))return;
   const ctrl=btn.closest('.tr-ctrl');
   const sel=ctrl.querySelector('.tr-lang');
@@ -1975,12 +1991,9 @@ async function translateVerse(btn){
   const row=btn.closest('.v');
   const vi=row?+row.dataset.i:undefined;
   try{
-    const r=await fetch('/ai-demo/api/translate_gemini',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({text:btn.dataset.en,target_lang:tgt,context:TID,book:TID,i:vi})});
-    const d=await r.json().catch(()=>({}));
-    if(!r.ok||d.error||typeof d.translation!=='string')throw new Error((d&&(d.message||d.error))||'HTTP '+r.status);
+    const d=await byokOrSiteTranslate(btn.dataset.en,tgt,TID,vi,false);
     res.textContent=d.translation;res.dataset.lang=tgt;
-  }catch(err){res.textContent=T.trErr[ui];res.dataset.lang='';}
+  }catch(err){res.textContent=T.trErr[ui]+'：'+err.message;res.dataset.lang='';}
   btn.classList.remove('loading');btn.innerHTML=ICON_AI;
 }
 out.addEventListener('click',e=>{
@@ -2182,7 +2195,6 @@ const D={open:false,collapsed:false,threadId:null,bookId:null,sentI:null,message
 // 260805b §7.5：色碼跟後端 discussions.RT_COLORS 逐一對應，不是各畫各的。
 const RT_COLORS=['#5B4FC7','#0E7C7B','#A64D79','#B4552D','#557A46'];
 function dq(id){return document.getElementById(id);}
-let _cloudTtsAudio=null;
 function speakBrowserFallback(txt){
   if(!window.speechSynthesis)return;
   window.speechSynthesis.cancel();
@@ -2191,35 +2203,14 @@ function speakBrowserFallback(txt){
   window.speechSynthesis.speak(u);
 }
 // 260805 補：進階雲端朗讀——瀏覽器 speechSynthesis 唸起來生硬，用戶要求換掉。
-// 260807:改成強制 BYOK——不再有站方共用金鑰的雲端朗讀後備路徑(見
-// app/views_ai_demo.py api_prepare_own_tts 的說明)，沒接自己的 Gemini 金鑰
-// 就直接退回瀏覽器朗讀，不再嘗試打一個註定失敗(或吃掉共用配額)的站方請求。
-async function speakText(txt,btn){
+// 260807 起改成強制 BYOK（自帶 Gemini 免費層金鑰才能用）。
+// 260810：own:gemini 整條路徑退役（見 app/retired.py）——雲端朗讀的 BYOK
+// Gemini 分支拿掉，一般 TTS 只剩瀏覽器原生 speechSynthesis 這一條路（不影響
+// Vāgdhenu 逐頌朗讀，那是完全獨立的機制，見 aiListen()/fetchAiAudio()）。
+function speakText(txt,btn){
   if(window.speechSynthesis)window.speechSynthesis.cancel();
-  if(_cloudTtsAudio){_cloudTtsAudio.pause();_cloudTtsAudio=null;}
   if(btn){btn.classList.add('loading');}
-  const gkey=window.kosaGetGeminiKey&&window.kosaGetGeminiKey();
-  if(!gkey){
-    console.info('[kosa] 雲端朗讀需要你自己的 Gemini 金鑰（設定頁可連接），目前退回瀏覽器朗讀');
-    speakBrowserFallback(txt);
-    if(btn){btn.classList.remove('loading');}
-    return;
-  }
-  try{
-    const r=await fetch('/ai-demo/api/prepare_own_tts',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({text:txt})});
-    const prep=await r.json();
-    if(!r.ok)throw new Error(prep.error||'HTTP '+r.status);
-    const wavB64=await window.kosaCallGeminiTTS(prep,gkey);
-    const url=b64ToBlobUrl(wavB64,'audio/wav');
-    _cloudTtsAudio=new Audio(url);
-    _cloudTtsAudio.onended=()=>URL.revokeObjectURL(url);
-    _cloudTtsAudio.onerror=()=>URL.revokeObjectURL(url);
-    await _cloudTtsAudio.play();
-  }catch(e){
-    console.warn('[kosa] 雲端朗讀失敗，退回瀏覽器朗讀：',e.message);
-    speakBrowserFallback(txt);
-  }
+  speakBrowserFallback(txt);
   if(btn){btn.classList.remove('loading');}
 }
 // 260806c CP5-8：句標籤 linkify——[VERSE N] 直接是該書 1-index 句號
@@ -2315,8 +2306,7 @@ function dUpdateEngineTag(){
   }
   const eng=kosaResolveEngine('general');
   if(eng.path==='or'){tag.textContent='⚡ '+eng.model.split('/').pop();tag.title=eng.model;}
-  else if(eng.path==='own'){tag.textContent=T.dEngineOwnGemini[ui];tag.title='';}
-  else{tag.textContent=T.dEngineSite[ui];tag.title='';}
+  else{tag.textContent=T.dEngineNone[ui];tag.title=T.dEngineNoneTitle[ui];}
 }
 function openDiscuss(vi){
   const v=DATA[vi];if(!v)return;
@@ -2365,8 +2355,9 @@ function dUpdateScopeChip(){
     :`${scopeTypeLabel(D.scope)} · ${scopeFidelityLabel(D.scopeFidelity)} · ~${fmtTok(D.scopeTokens)} tok`;
 }
 // 260806c CP5-7：成本預估卡——只在「大範圍＋實際會花錢的引擎（OR 付費模型）」
-// 才有意義；站方/own:gemini 免費層算出來恆為 0，顯示反而是噪聲，所以那兩種
-// 直接回 null，呼叫端據 null 決定不出卡（"僅大範圍出卡"的第二層條件）。
+// 才有意義；沒有可解析引擎（path:'none'，260810 起也涵蓋原本的站方/own:gemini
+// 免費層）算出來恆為 0，顯示反而是噪聲，所以直接回 null，呼叫端據 null 決定
+// 不出卡（"僅大範圍出卡"的第二層條件）。
 // perTurnCompletion 抓跟 discuss/prepare 端 generationConfig.maxOutputTokens
 // 同一量級（openai_compat.py/gemini_byok.py 都是 1000），不是憑空選的數字。
 const COST_EST_COMPLETION_TOK=1000;
@@ -2585,6 +2576,9 @@ dq('dActionChips').addEventListener('click',async e=>{
   const chip=e.target.closest('.dactionchip');if(!chip||chip.disabled)return;
   chip.disabled=true;const old=chip.textContent;chip.textContent=T.loading[ui];
   // 260805a §5.2：解析鏈＝action.engine_spec（動作自帶綁定）優先於用戶主力模型。
+  // 260810：own:gemini／站方引擎兩條回退路徑整條退役（見 app/retired.py）——
+  // 解析不出 OpenRouter 引擎就直接顯示這個動作面板專屬的提示，不再嘗試打任何
+  // 保證 410 的端點。
   const eng=kosaResolveEngine('general',chip.dataset.engineSpec||null);
   if(eng.path==='or'){
     try{
@@ -2600,31 +2594,8 @@ dq('dActionChips').addEventListener('click',async e=>{
     chip.disabled=false;chip.textContent=old;
     return;
   }
-  if(eng.path==='own'){
-    try{
-      const prep=await kosaFetchJson('/api/ai-actions/'+chip.dataset.id+'/prepare_own',
-        {book:D.bookId,i:D.sentI,ui:ui});
-      const data=await kosaCallGemini(prep,eng.key);
-      const c=await kosaFetchJson('/ai-demo/api/discuss/commit',
-        {book:D.bookId,i:D.sentI,message:'☆'+old.replace(/^☆\s*/,''),reply:data.text,
-         engine:'own:gemini',usage:data.usage||null,title:old,truncated:!!data.truncated});
-      await dLoadThread(c.thread_id);
-      dSetQuota(null);
-    }catch(err){D.messages.push({role:'assistant',content:T.discussErr[ui]+'：'+err.message});dRenderMessages();}
-    chip.disabled=false;chip.textContent=old;
-    return;
-  }
-  if(eng.fallback){
-    console.warn('[kosa] 已回退站方引擎——此瀏覽器未連接 OpenRouter（原欲用 '+eng.fallback+'）');
-  }
-  try{
-    const r=await fetch('/api/ai-actions/'+chip.dataset.id+'/run',{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({book:D.bookId,i:D.sentI,ui:ui})});
-    const raw=await r.text();let d;try{d=JSON.parse(raw);}catch(e2){throw new Error('HTTP '+r.status);}
-    if(!r.ok){D.messages.push({role:'assistant',content:d.message||d.error||T.discussErr[ui]});dRenderMessages();}
-    else{await dLoadThread(d.thread_id);dSetQuota(d.remaining_today);}
-  }catch(err){D.messages.push({role:'assistant',content:T.discussErr[ui]+'：'+err.message});dRenderMessages();}
+  D.messages.push({role:'assistant',content:T.actNoEngine[ui]});
+  dRenderMessages();
   chip.disabled=false;chip.textContent=old;
 });
 /* ==== 260805b：多 AI 圓桌討論 ====
@@ -2634,8 +2605,8 @@ dq('dActionChips').addEventListener('click',async e=>{
    選則送出＝對全桌發言（/say，零 AI 呼叫）。一期不做單 AI 討論串「升級」
    成圓桌，只從這裡開新的或對既有圓桌追加席位。 */
 function rtDeriveDisplayName(spec){
-  if(spec==='site:gemini')return 'Gemini';
-  if(spec==='own:gemini')return 'Gemini (own key)';
+  // 260810：site:gemini／own:gemini 兩條分支拿掉——整條 Gemini 引擎路徑退役
+  // （站方金鑰已吊銷），新席位只能是 local:codex 或 or:*（OpenRouter BYOK）。
   if(spec==='local:codex')return 'Codex (local)';
   if(spec.indexOf('or:')===0){
     const id=spec.slice(3);
@@ -2656,22 +2627,14 @@ async function rtLoadCatalog(){
   catch(e){RT_CATALOG={models:[]};}
   return RT_CATALOG;
 }
-// 260810：跟 preferences.html 的 resolvePrefix()／app/openai_compat.py 的
-// _resolve_model() 同一個坑——OpenRouter 常常同一個模型列出一般版跟 :batch
-// 變體（非同步 Batch API，本站同步呼叫端打不通），字母排序下冒號永遠排在
-// 後面，「取最後一個」原本會把 :batch 誤當成最新版本選中。圓桌快速加入清單
-// 正是這樣點名到一個實際上打不通的「GPT」席位的。
-function rtResolvePrefix(models,prefix){
-  const m=models.filter(x=>x.id.indexOf(prefix)===0&&x.id.indexOf(':')===-1);
-  if(!m.length)return null;
-  m.sort((a,b)=>a.id.localeCompare(b.id));
-  return m[m.length-1];
-}
+// 260810 Task 1.3：rtResolvePrefix() 挪到 static/reader/model_picker.js 的
+// kosaResolveModelPrefix()（單一正本，跟 preferences.html 的 resolvePrefix()
+// 共用），下方呼叫點改叫該全域函式，不再自己維護一份重複邏輯。
 // 同一份組合供邀請框「快速加入」跟 preferences.html 的 RECOMMENDED_CARDS 分開維護——
 // 兩邊都是各自站內小範圍複用，暫不強行合併成共用模組（見 260805b P3 待辦）。
-// 260810：site:gemini 從快速加入清單拿掉——站方金鑰已吊銷，這條路一定失敗。
+// 260810：Gemini（own key／site:gemini）從快速加入清單拿掉——整條路徑退役，
+// 站方金鑰已吊銷，這條路一定失敗（見 app/retired.py）。
 const RT_QUICKADD_BASE=[
-  {name:'Gemini (own key)',spec:'own:gemini'},
   {name:'Claude',prefix:'anthropic/claude-sonnet'},
   {name:'GPT',prefix:'openai/gpt-5'},
   {name:'DeepSeek',prefix:'deepseek/deepseek-v4'},
@@ -2762,7 +2725,7 @@ dq('dRtQuickAdd').addEventListener('click',async e=>{
   if(q.spec){RT_DRAFT.push({name:q.name,engine_spec:q.spec});rtRenderDraft();rtRenderQuickAdd();return;}
   b.disabled=true;const old=b.textContent;b.textContent=T.loading[ui];
   const {models}=await rtLoadCatalog();
-  const m=rtResolvePrefix(models,q.prefix);
+  const m=kosaResolveModelPrefix(models,q.prefix);
   if(!m){alert(T.rtModelUnavailable[ui]);rtRenderQuickAdd();return;}
   RT_DRAFT.push({name:q.name,engine_spec:'or:'+m.id});
   b.textContent=old;
@@ -2944,36 +2907,23 @@ async function rtSend(){
       const pendingIdx=D.messages.length;
       D.messages.push({role:'assistant',content:T.rtThinking[ui],participant_id:p.id,_pending:true});
       dRenderMessages();
+      // 260810：site:gemini／own:gemini 兩條分支拿掉——兩者整條退役（見
+      // app/retired.py），新席位只可能是 or:*（OpenRouter BYOK，下面這條）或
+      // local:codex（上面已經 break 掉）。既有圓桌裡若還殘留舊的 site:gemini／
+      // own:gemini 席位（歷史資料），會落到這裡當 or:* 處理，向 /prepare 送出
+      // 一個不是 'or:' 開頭的 engine_spec——後端會回 400，被下面的 catch 接住
+      // 顯示成一般的討論失敗訊息，不會是靜默失敗或例外洩漏。
       try{
-        if(p.engine_spec==='site:gemini'){
-          const d=await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/call`,{participant_id:p.id,message:outMsg,ui:ui});
-          if(D._epoch!==myEpoch||D.threadId!==myThread)return;
-          D.messages[pendingIdx]={role:'assistant',content:d.reply,participant_id:p.id,truncated:!!d.truncated};
-          pendingMsg='';
-          dSetQuota(d.remaining_today);
-        }else if(p.engine_spec==='own:gemini'){
-          const key=kosaGetGeminiKey();
-          if(!key)throw new Error(T.rtNoKeyForSeat[ui](p.name));
-          const prep=await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/prepare_own`,{participant_id:p.id,message:outMsg,ui:ui});
-          const data=await kosaCallGemini(prep,key);
-          await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/commit`,
-            {participant_id:p.id,message:outMsg,reply:data.text,engine:'own:gemini',usage:data.usage||null,
-             truncated:!!data.truncated});
-          if(D._epoch!==myEpoch||D.threadId!==myThread)return;
-          D.messages[pendingIdx]={role:'assistant',content:data.text,participant_id:p.id,truncated:!!data.truncated};
-          pendingMsg='';
-        }else{
-          const key=localStorage.getItem('kosa_or_key');
-          if(!key)throw new Error(T.rtNoKeyForSeat[ui](p.name));
-          const prep=await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/prepare`,{participant_id:p.id,message:outMsg,ui:ui});
-          const data=await kosaCallOpenRouter(prep,key);
-          await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/commit`,
-            {participant_id:p.id,message:outMsg,reply:data.text,engine:'or:'+data.model,usage:data.usage||null,
-             truncated:!!data.truncated});
-          if(D._epoch!==myEpoch||D.threadId!==myThread)return;
-          D.messages[pendingIdx]={role:'assistant',content:data.text,participant_id:p.id,truncated:!!data.truncated};
-          pendingMsg='';
-        }
+        const key=localStorage.getItem('kosa_or_key');
+        if(!key)throw new Error(T.rtNoKeyForSeat[ui](p.name));
+        const prep=await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/prepare`,{participant_id:p.id,message:outMsg,ui:ui});
+        const data=await kosaCallOpenRouter(prep,key);
+        await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/commit`,
+          {participant_id:p.id,message:outMsg,reply:data.text,engine:'or:'+data.model,usage:data.usage||null,
+           truncated:!!data.truncated});
+        if(D._epoch!==myEpoch||D.threadId!==myThread)return;
+        D.messages[pendingIdx]={role:'assistant',content:data.text,participant_id:p.id,truncated:!!data.truncated};
+        pendingMsg='';
       }catch(e){
         if(D._epoch!==myEpoch||D.threadId!==myThread)return;
         D.messages[pendingIdx]={role:'assistant',content:T.discussErr[ui]+'：'+e.message,participant_id:p.id};
@@ -3039,6 +2989,9 @@ async function dSend(){
   ta.value='';
   // 260805a §4.2：BYOK 分流——整條多輪對話移到瀏覽器驅動,伺服器只在呼叫前組裝
   // (歷史真相源仍是 discussions.db)、呼叫後存檔(commit 時才建線程,失敗不留空殼)。
+  // 260810：站方 site:gemini／own:gemini 兩條路徑整條退役（見 app/retired.py）
+  // ——沒有可解析的 OpenRouter 引擎時不再有任何回退，直接顯示這個討論面板
+  // 專屬的提示。
   const eng=kosaResolveEngine('general');
   if(eng.path==='or'){
     try{
@@ -3062,53 +3015,8 @@ async function dSend(){
     if(scopeBusyThisSend){D.scopeBusy=false;dUpdateScopeChip();}
     return;
   }
-  if(eng.path==='own'){
-    try{
-      const prep=await kosaFetchJson('/ai-demo/api/discuss/prepare_own',
-        {book:D.bookId,i:D.sentI,thread_id:D.threadId,message:outMsg,ui:ui});
-      const data=await kosaCallGemini(prep,eng.key);
-      const c=await kosaFetchJson('/ai-demo/api/discuss/commit',
-        {book:D.bookId,i:D.sentI,thread_id:D.threadId,message:msg,reply:data.text,
-         engine:'own:gemini',usage:data.usage||null,truncated:!!data.truncated});
-      D.threadId=c.thread_id;
-      D.messages.push({role:'assistant',content:data.text,engine:'own:gemini',truncated:!!data.truncated});
-      dRenderMessages();
-      dSetQuota(null);
-    }catch(e){
-      D.messages.push({role:'assistant',content:T.discussErr[ui]+'：'+e.message});
-      dRenderMessages();
-    }
-    D.sending=false;dq('dSendBtn').disabled=false;
-    if(scopeBusyThisSend){D.scopeBusy=false;dUpdateScopeChip();}
-    return;
-  }
-  if(eng.fallback){
-    console.warn('[kosa] 已回退站方引擎——此瀏覽器未連接 OpenRouter（原欲用 '+eng.fallback+'）');
-  }
-  try{
-    // 260806c CP5-3：站方單一端點沒有 prepare/commit 兩段式，AI 看到的跟落庫的
-    // 是同一個 message 欄位——這裡只能送 outMsg，附金標會連同存進這條線程的
-    // 歷史（跟上面 BYOK 兩路徑不同，那邊 commit 另外只存 msg）；已知的架構限制，
-    // 不是這一輪的 bug，影響僅止於重載時該則訊息看起來比較長。
-    const r=await fetch('/ai-demo/api/discuss',{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({book:D.bookId,i:D.sentI,thread_id:D.threadId,message:outMsg,ui:ui})
-    });
-    const raw=await r.text();
-    let d;try{d=JSON.parse(raw);}catch(e){throw new Error('HTTP '+r.status+': '+raw.slice(0,200));}
-    if(!r.ok){
-      D.messages.push({role:'assistant',content:d.message||d.error||T.discussErr[ui]});
-      dRenderMessages();
-    }else{
-      D.threadId=d.thread_id;
-      D.messages.push({role:'assistant',content:d.reply,engine:d.engine,truncated:!!d.truncated});
-      dRenderMessages();
-      dSetQuota(d.remaining_today);
-    }
-  }catch(e){
-    D.messages.push({role:'assistant',content:T.discussErr[ui]+'：'+e.message});
-    dRenderMessages();
-  }
+  D.messages.push({role:'assistant',content:T.discussNoEngine[ui]});
+  dRenderMessages();
   D.sending=false;dq('dSendBtn').disabled=false;
   if(scopeBusyThisSend){D.scopeBusy=false;dUpdateScopeChip();}
 }

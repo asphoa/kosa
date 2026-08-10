@@ -9,8 +9,8 @@ from . import db
 from . import discussions
 from . import llm_chat
 from . import openai_compat
-from . import gemini_byok
 from . import views_scope
+from . import retired
 
 bp = Blueprint("discuss", __name__)
 
@@ -18,96 +18,10 @@ bp = Blueprint("discuss", __name__)
 @bp.route("/ai-demo/api/discuss", methods=["POST"])
 @login_required
 def api_discuss():
-    data = request.get_json(silent=True) or {}
-    book = (data.get("book") or "").strip()[:200]
-    message = (data.get("message") or "").strip()[:4000]
-    thread_id = data.get("thread_id")
-    ui_lang = (data.get("ui") or "zh").strip()
-
-    # 260806c CP4-2：sent_i 只在「新建 verse 線程」時是必填——續接既有線程
-    # （尤其非 verse 範圍）不需要它，thread_id 本身就足夠定位。
-    sent_i = None
-    if not thread_id:
-        try:
-            sent_i = int(data.get("i"))
-        except (TypeError, ValueError):
-            return jsonify({"error": "缺少或無效的句號 i"}), 400
-        if not book:
-            return jsonify({"error": "缺少 book"}), 400
-    if not message:
-        return jsonify({"error": "缺少 message"}), 400
-
-    conn = discussions.get_conn()
-    remaining = discussions.remaining_today(conn, g.user["id"])
-    if remaining <= 0:
-        conn.close()
-        return jsonify({
-            "error": "QUOTA_EXCEEDED",
-            "message": "今日 AI 討論額度已用盡，明日重置；你的對話已保存。",
-        }), 429
-
-    thread = None
-    if thread_id:
-        thread = discussions.get_thread(conn, g.user["id"], int(thread_id))
-        if not thread:
-            conn.close()
-            return jsonify({"error": "討論串不存在或不屬於你"}), 404
-        thread_id = thread["id"]
-        book, sent_i = thread["book_id"], thread["sent_i"]
-    else:
-        thread_id = discussions.create_thread(conn, g.user["id"], book, sent_i, message)
-
-    history = [
-        {"role": m["role"], "content": m["content"]}
-        for m in discussions.list_messages(conn, thread_id)
-    ]
-    history.append({"role": "user", "content": message})
-    history = llm_chat.truncate_history(history)
-
-    is_scope = thread is not None and thread["scope"] != "verse"
-    if is_scope:
-        built = views_scope.build_context_for_thread(conn, thread, site_tier=True)
-        if not built["ok"]:
-            conn.close()
-            r = built["rejection"]
-            return jsonify({
-                "error": "SCOPE_TOO_LARGE",
-                "message": f"此範圍約 {r['estimated_tokens']} token，超出站方免費檔上限"
-                           f"（{r['budget']} token）。可改為：① 選具體章直讀；"
-                           f"② 換到你自己的金鑰（own:gemini 免費層即可）。",
-                "estimated_tokens": r["estimated_tokens"], "budget": r["budget"],
-            }), 413
-    try:
-        if is_scope:
-            reply, truncated = llm_chat.chat_scope(history, built["context"], ui_lang,
-                                                    built["has_gold"], built["has_source"],
-                                                    built["has_digest"])
-        else:
-            context_block = llm_chat.assemble_context(book, sent_i)
-            reply, truncated = llm_chat.chat(history, context_block, ui_lang)
-    except RuntimeError as e:
-        conn.close()
-        if str(e) == "QUOTA_EXCEEDED":
-            return jsonify({
-                "error": "QUOTA_EXCEEDED",
-                "message": "站方 AI 額度暫時耗盡，請稍後再試；你的訊息未計入今日配額。",
-            }), 429
-        return jsonify({"error": f"AI 討論呼叫失敗：{e}"}), 502
-
-    discussions.add_message(conn, thread_id, "user", message)
-    discussions.add_message(conn, thread_id, "assistant", reply,
-                            engine=llm_chat.CHAT_ENGINE, truncated=truncated)
-    # 260806a §4.1：頌計 1、章計 2、摘要級整書計 3——這是**範圍類型**的權重
-    # 表，不是保真度的（一個 31 頌的小章即使剛好塞進 F1，依然算「章」計 2，
-    # 不因為它恰好帶了金標就降回 1；F3/摘要級屬 CP8，尚未接線，這裡先不觸發）。
-    weight = 1 if thread is None or thread["scope"] == "verse" else 2
-    discussions.bump_usage(conn, g.user["id"], by=weight)
-    remaining = discussions.remaining_today(conn, g.user["id"])
-    conn.close()
-    return jsonify({
-        "thread_id": thread_id, "reply": reply, "truncated": truncated,
-        "engine": llm_chat.CHAT_ENGINE, "remaining_today": remaining,
-    })
+    """260810 退役：站方 Gemini 逐頌討論——站方金鑰已吊銷，整條 site:gemini
+    路徑刪除，改用 BYOK（/ai-demo/api/discuss/prepare，走 OpenRouter）。
+    見 app/retired.py。"""
+    return retired.gone("Site AI discussion")
 
 
 def _prepare_common(data):
@@ -179,31 +93,25 @@ def api_discuss_prepare():
     history, ctx, is_scope, thread, ui_lang = _prepare_common(data)
     if history is None:
         return ctx  # (response, status) 錯誤元組
-    if is_scope:
-        spec = openai_compat.prepare_discuss_request_scope(
-            history, ctx["context"], ui_lang, ctx["has_gold"], ctx["has_source"], model_id=model_id,
-            has_digest=ctx["has_digest"])
-    else:
-        spec = openai_compat.prepare_discuss_request(history, ctx, ui_lang, model_id=model_id)
+    try:
+        if is_scope:
+            spec = openai_compat.prepare_discuss_request_scope(
+                history, ctx["context"], ui_lang, ctx["has_gold"], ctx["has_source"], model_id=model_id,
+                has_digest=ctx["has_digest"])
+        else:
+            spec = openai_compat.prepare_discuss_request(history, ctx, ui_lang, model_id=model_id)
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
     return jsonify(spec)
 
 
 @bp.route("/ai-demo/api/discuss/prepare_own", methods=["POST"])
 @login_required
 def api_discuss_prepare_own():
-    """260805c：「用戶自帶 Gemini 免費層金鑰」討論路徑的第一步——跟上面 OpenRouter
-    版共用同一份 history 截斷/context 組裝，只是回傳 Gemini 形狀請求規格。
-    仍套同一個 byok_usage 防濫用上限（跟「花誰的錢」無關，見 _prepare_common）。"""
-    data = request.get_json(silent=True) or {}
-    history, ctx, is_scope, thread, ui_lang = _prepare_common(data)
-    if history is None:
-        return ctx
-    if is_scope:
-        spec = gemini_byok.prepare_own_discuss_request_scope(
-            history, ctx["context"], ui_lang, ctx["has_gold"], ctx["has_source"], ctx["has_digest"])
-    else:
-        spec = gemini_byok.prepare_own_discuss_request(history, ctx, ui_lang)
-    return jsonify(spec)
+    """260810 退役：「用戶自帶 Gemini 免費層金鑰」討論路徑——own:gemini 整條
+    刪除，改用 OpenRouter BYOK（/ai-demo/api/discuss/prepare）。見
+    app/retired.py。"""
+    return retired.gone("Own-key Gemini discussion")
 
 
 @bp.route("/ai-demo/api/discuss/commit", methods=["POST"])

@@ -30,10 +30,10 @@ from . import config, db, roles
 from . import discussions
 from . import llm_chat
 from . import openai_compat
-from . import gemini_byok
 from . import agent_tasks as at
 from . import roundtable as rt
 from . import views_scope
+from . import retired
 
 bp = Blueprint("roundtable", __name__)
 
@@ -49,10 +49,16 @@ def _engine_spec_ok(spec: str) -> bool:
     260809 新增 'local:codex'——本機 codex 席位，**只有 creator 能建**（燒的
     是站長個人的 ChatGPT Plus 訂閱額度，不是 is_admin() 三源合流裡任何一種
     admin 都能動用的東西）。⚠ 前端藏起選單按鈕不算權限控制——直接 POST 一份
-    帶 local:codex 的 participants 陣列繞過 UI 是零門檻的事，閘門必須在這裡。"""
+    帶 local:codex 的 participants 陣列繞過 UI 是零門檻的事，閘門必須在這裡。
+
+    260810：'site:gemini'／'own:gemini' 從白名單拿掉——站方 Gemini 金鑰已吊銷，
+    整條路徑退役（見 app/retired.py）；新席位只能是 local:codex 或 or:*
+    （OpenRouter BYOK）。既有圓桌裡存量的 site:gemini/own:gemini 席位不受這道
+    白名單影響（它們是舊資料，不會被這個函式重新核驗），但點名它們的端點
+    （/call、/prepare_own）本身已經整條 410。"""
     if spec == "local:codex":
         return bool(config.AGENT_ENABLED and roles.is_creator(g.get("user")))
-    return spec in ("site:gemini", "own:gemini") or spec.startswith("or:")
+    return spec.startswith("or:")
 
 
 def _require_creator():
@@ -114,16 +120,20 @@ def api_agent_capability():
 def _others_desc(participants, self_id):
     """給 build_roundtable_system_prompt 用的「其他席位」描述行——
     誠實原則：連 system prompt 內部都不裝作有專線（260805b §8.4，260805c 補
-    第三種來源時同樣不能含糊帶過）。"""
+    第三種來源時同樣不能含糊帶過）。
+
+    260810：site:gemini／own:gemini 兩條分支拿掉（整條退役）。既有圓桌裡若
+    還殘留這兩種舊 engine_spec 的席位（歷史資料，未被 _engine_spec_ok 白名單
+    重新核驗），落到 else 分支會被當成 or:* 處理、切掉前 3 字元顯示——這是
+    已知的、對存量舊資料的顯示降級（多半只會讓 spec[3:] 顯示得不好看，不會
+    炸），不影響新席位（新席位只能是 local:codex 或 or:*）。"""
     out = []
     for p in participants:
         if p["id"] == self_id or p["removed_at"]:
             continue
         spec = p["engine_spec"]
-        if spec == "site:gemini":
-            out.append(f"{p['name']} (site engine)")
-        elif spec == "own:gemini":
-            out.append(f"{p['name']} (their own Gemini API key)")
+        if spec == "local:codex":
+            out.append(f"{p['name']} (local codex CLI)")
         else:
             out.append(f"{p['name']} ({spec[3:]} via OpenRouter)")
     return out
@@ -284,59 +294,9 @@ def _build_roundtable_system_prompt(conn, thread, participant_name, others, ui_l
 @bp.route("/ai-demo/api/roundtable/<int:thread_id>/call", methods=["POST"])
 @login_required
 def api_call(thread_id):
-    """站方（site:gemini）席位點名——一步完成：組裝→Gemini→落庫。"""
-    data = request.get_json(silent=True) or {}
-    ui_lang = (data.get("ui") or "en").strip()
-
-    conn = discussions.get_conn()
-    thread = discussions.get_thread(conn, g.user["id"], thread_id)
-    if not thread:
-        conn.close()
-        return jsonify({"error": "討論串不存在或不屬於你"}), 404
-
-    if _codex_inflight_block(thread_id):
-        conn.close()
-        return _codex_inflight_response()
-
-    remaining = discussions.remaining_today(conn, g.user["id"])
-    if remaining <= 0:
-        conn.close()
-        return jsonify({"error": "QUOTA_EXCEEDED", "message": "今日 AI 討論額度已用盡，明日重置。"}), 429
-
-    prepped, err = _prep_call(conn, thread_id, data)
-    if err:
-        conn.close()
-        return err
-    participant, others, transcript, message = prepped
-    if participant["engine_spec"] != "site:gemini":
-        conn.close()
-        return jsonify({"error": "此席位不是站方引擎，請走 /prepare 或 /prepare_own 路徑"}), 400
-
-    system_prompt, _fidelity, prompt_err = _build_roundtable_system_prompt(
-        conn, thread, participant["name"], others, ui_lang, site_tier=True)
-    if prompt_err:
-        conn.close()
-        return prompt_err
-    gemini_contents = rt.openai_to_gemini_contents(transcript)
-    try:
-        reply, truncated = llm_chat.generate_roundtable(system_prompt, gemini_contents)
-    except RuntimeError as e:
-        conn.close()
-        if str(e) == "QUOTA_EXCEEDED":
-            return jsonify({"error": "QUOTA_EXCEEDED", "message": "站方 AI 額度暫時耗盡，請稍後再試。"}), 429
-        return jsonify({"error": f"AI 討論呼叫失敗：{e}"}), 502
-
-    if message:
-        discussions.add_message(conn, thread_id, "user", message)
-    discussions.add_message(conn, thread_id, "assistant", reply,
-                             engine="gemini_flash_lite", participant_id=participant["id"],
-                             truncated=truncated)
-    weight = 1 if thread["scope"] == "verse" else 2  # 260806a §4.1：範圍類型權重，非保真度
-    discussions.bump_usage(conn, g.user["id"], by=weight)
-    remaining = discussions.remaining_today(conn, g.user["id"])
-    conn.close()
-    return jsonify({"ok": True, "reply": reply, "truncated": truncated,
-                    "remaining_today": remaining})
+    """260810 退役：站方（site:gemini）席位點名——站方金鑰已吊銷，整條路徑
+    刪除，改用 BYOK（/prepare，走 OpenRouter）。見 app/retired.py。"""
+    return retired.gone("Site-engine roundtable seat")
 
 
 @bp.route("/ai-demo/api/roundtable/<int:thread_id>/prepare", methods=["POST"])
@@ -379,47 +339,19 @@ def api_prepare(thread_id):
     if prompt_err:
         return prompt_err
     model_id = participant["engine_spec"][3:]  # 'or:<model>' → '<model>'
-    spec = openai_compat.prepare_roundtable_request(transcript, system_prompt, model_id=model_id)
+    try:
+        spec = openai_compat.prepare_roundtable_request(transcript, system_prompt, model_id=model_id)
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
     return jsonify(spec)
 
 
 @bp.route("/ai-demo/api/roundtable/<int:thread_id>/prepare_own", methods=["POST"])
 @login_required
 def api_prepare_own(thread_id):
-    """260805c：自帶 Gemini 免費層金鑰的席位點名——跟上面 /prepare（OpenRouter）
-    同一套核對邏輯，只是回傳 Gemini 形狀請求規格，且模型固定（不像 OpenRouter
-    有目錄可挑，這裡只有站方同一顆 gemini_client.MODEL，見 gemini_byok.py）。"""
-    data = request.get_json(silent=True) or {}
-
-    conn = discussions.get_conn()
-    thread = discussions.get_thread(conn, g.user["id"], thread_id)
-    if not thread:
-        conn.close()
-        return jsonify({"error": "討論串不存在或不屬於你"}), 404
-    if _codex_inflight_block(thread_id):
-        conn.close()
-        return _codex_inflight_response()
-    if not discussions.byok_under_abuse_cap(conn, g.user["id"]):
-        conn.close()
-        return jsonify({"error": "QUOTA_EXCEEDED", "message": "今日這個功能用量已達防濫用上限，明日重置。"}), 429
-
-    prepped, err = _prep_call(conn, thread_id, data)
-    if err:
-        conn.close()
-        return err
-    participant, others, transcript, _message = prepped
-    if participant["engine_spec"] != "own:gemini":
-        conn.close()
-        return jsonify({"error": "此席位不是自帶 Gemini 金鑰引擎，請走 /call 或 /prepare 路徑"}), 400
-
-    ui_lang = (data.get("ui") or "en").strip()
-    system_prompt, _fidelity, prompt_err = _build_roundtable_system_prompt(
-        conn, thread, participant["name"], others, ui_lang, site_tier=False)
-    conn.close()
-    if prompt_err:
-        return prompt_err
-    spec = gemini_byok.prepare_own_roundtable_request(transcript, system_prompt)
-    return jsonify(spec)
+    """260810 退役：自帶 Gemini 免費層金鑰的席位點名——own:gemini 整條刪除，
+    改用 OpenRouter BYOK（/prepare）。見 app/retired.py。"""
+    return retired.gone("Own-key Gemini roundtable seat")
 
 
 @bp.route("/ai-demo/api/roundtable/<int:thread_id>/commit", methods=["POST"])

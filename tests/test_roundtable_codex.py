@@ -77,10 +77,13 @@ r = admin_c.post("/ai-demo/api/roundtable",
 check("一般admin 建含 local:codex 的圓桌 → 400", r.status_code == 400, r.status_code)
 
 tok = csrf_of(creator_c)
+# 260810：site:gemini 整條退役（app/retired.py），_engine_spec_ok() 白名單已經
+# 不再接受它——這裡改用一個 or:* 席位當「同席的第二位」，繼續驗證下面①在途
+# 守衛對「其他任何非 codex 席位」都生效這件事，不侷限於 site:gemini。
 r = creator_c.post("/ai-demo/api/roundtable",
                     json={"book": "nala", "i": 0,
                           "participants": [{"engine_spec": "local:codex"},
-                                            {"engine_spec": "site:gemini"}]},
+                                            {"engine_spec": "or:google/gemini-3.6-flash"}]},
                     headers={"X-CSRF-Token": tok})
 check("creator 建含 local:codex 的圓桌 → 200", r.status_code == 200, r.data[:300])
 thread_id = r.get_json()["thread_id"]
@@ -88,7 +91,7 @@ thread_id = r.get_json()["thread_id"]
 conn = discussions.get_conn()
 parts = discussions.list_participants(conn, thread_id)
 codex_p = next(p for p in parts if p["engine_spec"] == "local:codex")
-gemini_p = next(p for p in parts if p["engine_spec"] == "site:gemini")
+or_seat_p = next(p for p in parts if p["engine_spec"] == "or:google/gemini-3.6-flash")
 conn.close()
 check("codex 席位顯示名正確", codex_p["name"] == "Codex (local)", codex_p["name"])
 
@@ -142,22 +145,30 @@ check("任務 thread_id/participant_id linkage 正確",
 check("prompt 裡含攤平後的邊界標記",
       "DISCUSSION TRANSCRIPT" in task_row["prompt"] and "What is sandhi?" in task_row["prompt"])
 
-print("── ⑦ 在途守衛：codex 排隊時，其他三條同步路徑與追加席位一律 409/等效擋下 ────────────")
+print("── ⑦ 在途守衛：/prepare 對其他席位 409；/call、/prepare_own 已整條 410 ────────────")
+# 260810：api_call（site:gemini）／api_prepare_own（own:gemini）兩個端點整條
+# 退役為 410 stub（見 app/retired.py）——它們的函式本體不再執行任何
+# _codex_inflight_block() 檢查（那段程式碼跟著整個函式一起被替換掉了），所以
+# 「codex 在途時點它們」現在**恆為 410**，不再是「409（且剛好也是 codex 在途
+# 時才 409）」。這裡把斷言改成驗證這個新現實：兩者一律 410，且 409 的在途
+# 守衛驗證收斂到唯一還活著的同步 BYOK 路徑 /prepare 上。
 tok = csrf_of(creator_c)
 r = creator_c.post(f"/ai-demo/api/roundtable/{thread_id}/call",
-                    json={"participant_id": gemini_p["id"], "message": "hey"},
+                    json={"participant_id": or_seat_p["id"], "message": "hey"},
                     headers={"X-CSRF-Token": tok})
-check("codex在途時點名 Gemini(/call) → 409", r.status_code == 409, r.status_code)
+check("/call 已整條退役 → 410（不論 codex 在不在途）", r.status_code == 410, r.status_code)
+check("/call 410 body 是標準 ENGINE_RETIRED", (r.get_json() or {}).get("error") == "ENGINE_RETIRED", r.get_json())
 
 r = creator_c.post(f"/ai-demo/api/roundtable/{thread_id}/prepare",
-                    json={"participant_id": gemini_p["id"], "message": "hey"},
+                    json={"participant_id": or_seat_p["id"], "message": "hey"},
                     headers={"X-CSRF-Token": tok})
 check("codex在途時 /prepare → 409", r.status_code == 409, r.status_code)
 
 r = creator_c.post(f"/ai-demo/api/roundtable/{thread_id}/prepare_own",
-                    json={"participant_id": gemini_p["id"], "message": "hey"},
+                    json={"participant_id": or_seat_p["id"], "message": "hey"},
                     headers={"X-CSRF-Token": tok})
-check("codex在途時 /prepare_own → 409", r.status_code == 409, r.status_code)
+check("/prepare_own 已整條退役 → 410（不論 codex 在不在途）", r.status_code == 410, r.status_code)
+check("/prepare_own 410 body 是標準 ENGINE_RETIRED", (r.get_json() or {}).get("error") == "ENGINE_RETIRED", r.get_json())
 
 tok = csrf_of(creator_c)
 r = creator_c.post(f"/ai-demo/api/roundtable/{thread_id}/call_local",
@@ -216,9 +227,10 @@ check("回覆仍然只有一則（沒有重複寫入）",
       len([m for m in msgs3 if m["engine"] == "local:codex"]) == 1)
 
 print("── ⑪ 現在 codex 不在途了，其他引擎點名應該恢復正常（不再 409）────────────")
-# 用 /prepare（OpenRouter BYOK 路徑）測，不用 /call（site:gemini）——/prepare
-# 只組裝請求規格、零 HTTP 呼叫，適合自動化測試；/call 會真的打 Vertex AI。
-# 所以這裡另開一個 or: 席位，不沿用 gemini_p（engine_spec 不符 /prepare 要求）。
+# 用 /prepare（OpenRouter BYOK 路徑）測，不用 /call——/call（原 site:gemini
+# 席位點名）260810 已整條退役為 410（見 app/retired.py），不會再回 409/200。
+# 這裡另開一個新的 or: 席位（不沿用 or_seat_p），單純為了跟前面測試步驟用過
+# 的席位區隔開，避免狀態互相干擾，不是因為 engine_spec 不符要求。
 tok = csrf_of(creator_c)
 r = creator_c.post(f"/ai-demo/api/roundtable/{thread_id}/participants",
                     json={"engine_spec": "or:deepseek/deepseek-v4"},

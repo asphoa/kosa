@@ -7,13 +7,16 @@
   · 只 stub 傳輸層（urlopen），不 stub 被測的判斷邏輯。
   · 資料庫用臨時目錄（KOSA_DB env），**絕不寫進本機真的 discussions.db**。
 
-為什麼 translate() 用 stub 傳輸而不是打真的 Vertex：Vertex 是計費通道，用戶對
-Google 計費有明確紅線（~/.claude/CLAUDE.md「零計費✅，Vertex/付費❌」）。回應
-形狀與 finishReason 欄位跟免費層完全相同（同一個 generateContent 契約），所以
-用免費層抓到的真實 MAX_TOKENS payload 回放，驗的是同一段判斷程式碼。這一點在
-報告裡如實標註，不宣稱它是 live Vertex 測試。
+260810：Task 1.1 刪除了站方 Gemini AI 整合（site:gemini／own:gemini 兩條路徑，
+見 app/retired.py）。260811：進一步刪除了 F3 範圍摘要骨架（generate_chapter_
+digest／get_or_generate_digest／llm_chat._generate／app/gemini_client.py 整個
+檔案），這是 _generate() 在 260810 那輪唯一的存活呼叫端，所以這次沒有半吊子
+保留——gemini_client.py 已不存在。本檔案原本透過這些函式間接驗證的截斷偵測，
+現在改為直接驗 llm_chat.mark_truncated()／TRUNCATION_SENTINEL 這兩個真正還在
+用（伺服器端 commit 標記用）的判斷邏輯，以及跨語言哨兵一致性（第 5 節）——
+這些才是截斷偵測目前唯一還有活呼叫端的部分。
 """
-import io, json, os, pathlib, sys, tempfile, traceback
+import json, os, pathlib, sys, tempfile
 
 SP = pathlib.Path(__file__).resolve().parent
 SITE = pathlib.Path("/Users/asphodelus/Claude/kosa-site")
@@ -23,10 +26,8 @@ os.environ["KOSA_DB"] = str(pathlib.Path(_TMP) / "kosa.db")   # 隔離資料庫�
 os.environ.setdefault("KOSA_SECRET", "test-secret")
 sys.path.insert(0, str(SITE))
 
-from app import gemini_client, llm_chat, discussions  # noqa: E402
+from app import llm_chat, discussions  # noqa: E402
 
-REAL_TRUNC = json.loads((SP / "fixtures" / "real_gemini_truncated.json").read_text())
-REAL_OK = json.loads((SP / "fixtures" / "real_gemini_complete.json").read_text())
 REAL_OR_TRUNC = json.loads((SP / "fixtures" / "real_openrouter_truncated.json").read_text())
 
 PASS, FAIL = [], []
@@ -37,70 +38,17 @@ def check(name, cond, detail=""):
     print(f"  {'PASS' if cond else '!! FAIL'}  {name}" + (f"   [{detail}]" if detail else ""))
 
 
-class _FakeResp(io.BytesIO):
-    """夠像 urlopen 回傳物件的最小替身（支援 with / .read()）。"""
-    def __enter__(self): return self
-    def __exit__(self, *a): return False
-
-
-def stub_urlopen(payload):
-    def _f(req, timeout=None):
-        return _FakeResp(json.dumps(payload).encode())
-    return _f
-
-
 def section(t):
     print(f"\n── {t} " + "─" * max(0, 58 - len(t)))
 
 
-# ══ 1. 純判斷函式（真 payload）════════════════════════════════════════════
-section("1. gemini_is_truncated 對真實 payload")
-print(f"  （真實 finishReason：截斷={gemini_client.gemini_finish_reason(REAL_TRUNC)!r} "
-      f"／正常={gemini_client.gemini_finish_reason(REAL_OK)!r}）")
-check("真截斷 payload → True", gemini_client.gemini_is_truncated(REAL_TRUNC) is True)
-check("真正常 payload → False", gemini_client.gemini_is_truncated(REAL_OK) is False)
-check("finishReason 缺席 → False（不誤報）", gemini_client.gemini_is_truncated({"candidates": [{}]}) is False)
-check("空 payload → False（不誤報）", gemini_client.gemini_is_truncated({}) is False)
-check("SAFETY 不算截斷", gemini_client.gemini_is_truncated({"candidates": [{"finishReason": "SAFETY"}]}) is False)
-
-# ══ 2. llm_chat._generate：討論／圓桌／自訂動作的共同心臟 ══════════════════
-section("2. llm_chat._generate（討論路徑：標記後保留）")
-import urllib.request  # noqa: E402
-_orig = urllib.request.urlopen
-try:
-    urllib.request.urlopen = stub_urlopen(REAL_TRUNC)
-    llm_chat._key = lambda: "stub"
-    gemini_client._vertex_token = lambda: "stub"
-    text, truncated = llm_chat._generate("sys", [{"role": "user", "parts": [{"text": "q"}]}],
-                                          max_output_tokens=16)
-    check("回傳 truncated=True", truncated is True)
-    check("正文帶截斷警告", llm_chat.TRUNCATION_SENTINEL in text)
-    check("原始內容沒被丟掉", len(text) > len(llm_chat.TRUNCATION_NOTICE))
-    print(f"        存進 DB 的樣子：…{text[-120:]!r}")
-
-    urllib.request.urlopen = stub_urlopen(REAL_OK)
-    text2, truncated2 = llm_chat._generate("sys", [{"role": "user", "parts": [{"text": "q"}]}])
-    check("正常回應 truncated=False", truncated2 is False)
-    check("正常回應不被加警告", llm_chat.TRUNCATION_SENTINEL not in text2)
-
-    check("mark_truncated 不重複疊加",
-          llm_chat.mark_truncated(llm_chat.mark_truncated("x")).count(llm_chat.TRUNCATION_SENTINEL) == 1)
-
-    # ══ 3. gemini_client.translate：共享快取路徑 → 拒收 ══════════════════
-    section("3. gemini_client.translate（共享 ai_cache 路徑：拒收）")
-    urllib.request.urlopen = stub_urlopen(REAL_TRUNC)
-    try:
-        gemini_client.translate("rājā gacchati", "en")
-        check("截斷時拋 TruncatedReply", False, "沒有拋錯——半句譯文會進共享快取")
-    except gemini_client.TruncatedReply as e:
-        check("截斷時拋 TruncatedReply", True, str(e)[:70])
-        check("TruncatedReply 是 RuntimeError 子類（既有 except 接得住）",
-              isinstance(e, RuntimeError))
-        check("殘文保留在例外上供排查", bool(e.partial_text))
-    urllib.request.urlopen = stub_urlopen(REAL_OK)
-    check("正常回應照舊回字串", isinstance(gemini_client.translate("rājā", "en"), str))
-finally:
-    urllib.request.urlopen = _orig
+# 260811：原本的「1. gemini_is_truncated 對真實 payload」與「2. llm_chat._generate」
+# 兩節已刪除——app/gemini_client.py 整檔連同 llm_chat._generate()／
+# generate_chapter_digest() 一起退役（見本檔案開頭說明），沒有任何存活呼叫端可測。
+section("2. mark_truncated（伺服器端 commit 標記，唯一還活著的判斷邏輯）")
+check("回傳文字帶截斷警告", llm_chat.TRUNCATION_SENTINEL in llm_chat.mark_truncated("x"))
+check("mark_truncated 不重複疊加",
+      llm_chat.mark_truncated(llm_chat.mark_truncated("x")).count(llm_chat.TRUNCATION_SENTINEL) == 1)
 
 # ══ 4. 端到端：真的存進資料庫之後長什麼樣 ════════════════════════════════
 section("4. 端到端 → discussions.db（隔離的臨時庫）")

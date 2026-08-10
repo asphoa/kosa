@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """多 AI 圓桌討論（260805b）——system prompt 組裝、transcript 序列化與截斷、
-顯示名推導。站方（site:gemini）與 BYOK（or:*）兩條路徑共用同一份這裡的邏輯，
-單一真相源，不分叉（沿用 260805a「prepare_discuss_request 復用
-build_system_prompt」的先例）。
+顯示名推導。260810：站方 site:gemini 路徑已整條退役（見 app/retired.py），
+現在只剩 BYOK（or:*）與 local:codex 用這裡的邏輯，單一真相源，不分叉（沿用
+260805a「prepare_discuss_request 復用 build_system_prompt」的先例）。
 
 跟單 AI 討論面板（llm_chat.py）的關鍵差異：這裡的「發言權」不是 prompt 求情，
 是架構保證——見 app/views_roundtable.py 頂部說明。本檔案只管「被點名的這一位
@@ -25,13 +25,8 @@ _ENGINE_PREFIX_NAMES = [
 def derive_display_name(engine_spec: str) -> str:
     """260805b §7.5：入席時可改名,這只是預設值。誠實紅線在別處落實
     （邀請框/chip tooltip 同時顯示完整 model id，不在這裡）。
-    260805c 補 own:gemini（用戶自帶 Gemini 免費層金鑰）——跟 site:gemini
-    是同一顆模型，預設名字刻意不同（"Gemini (own key)"），避免使用者分不清
-    這一席燒的是誰的額度。"""
-    if engine_spec == "site:gemini":
-        return "Gemini"
-    if engine_spec == "own:gemini":
-        return "Gemini (own key)"
+    260810：site:gemini／own:gemini 兩條分支拿掉——整條 Gemini 引擎路徑退役
+    （站方金鑰已吊銷），新席位只能是 local:codex 或 or:*（OpenRouter BYOK）。"""
     if engine_spec == "local:codex":
         return "Codex (local)"
     if engine_spec.startswith("or:"):
@@ -129,9 +124,10 @@ def build_call_line(name: str, message: str) -> str:
     return f"[Moderator invites {name} to respond to the discussion above.]"
 
 
-# 260805c：openai_to_gemini_contents 挪到 llm_chat.py（三個消費者共用，見該處說明），
-# 這裡保留同名重新導出，避免動到 views_roundtable.py 既有的 rt.openai_to_gemini_contents 呼叫點。
-openai_to_gemini_contents = llm_chat.openai_to_gemini_contents
+# 260810：openai_to_gemini_contents 的重新導出已拿掉——它原本只服務站方
+# site:gemini 圓桌路徑（views_roundtable.api_call，已整條 410），該呼叫點
+# 已不存在，llm_chat.openai_to_gemini_contents 本身也隨 chat()/chat_scope()
+# 一起從 llm_chat.py 刪除。
 
 
 # ---- local:codex 席位的 prompt 攤平（260809）----

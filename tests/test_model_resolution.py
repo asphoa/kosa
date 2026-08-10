@@ -1,16 +1,21 @@
 # -*- coding: utf-8 -*-
-"""260810：驗 resolvePrefix()/_resolve_model()/api_models 三處對 OpenRouter
-`:batch` 變體的排除——bug 是「排序取最後一個」這個啟發式，把同一模型的
-`:batch`（非同步 Batch API，本站同步呼叫端打不通）誤當成「最新版本」選中，
-因為冒號在字母排序裡永遠排在純模型 id 後面。
+"""260811 Task 1.4 改版：本檔案原本驗的是 resolvePrefix()/_resolve_model()/
+api_models 三處對 OpenRouter `:batch` 變體的排除（260810 那輪 bug 修復）。
+_resolve_model() 的「沒指定模型就用前綴在目錄裡自動挑一個」這條隱性預設本身
+已經整條刪除（連同 templates/preferences.html 的 RECOMMENDED_CARDS／
+AI_FUNCTIONS[*].hintPrefix 一起——都是站方替用戶做模型分級/推薦的機制），
+改成：**沒有 model_id 就是使用者錯誤**，`_resolve_model(None)` 直接拋
+`ValueError("MODEL_REQUIRED")`，由每個 `prepare_*` 端點接住轉成 400。
 
-三處要修（見 260810 交接文件與各檔案內的同日註解）：
-  · app/openai_compat.py 的 _resolve_model()（伺服器端自動選型）
-  · templates/preferences.html 的 resolvePrefix()（前端自動選型，JS，見
-    test_resolve_prefix_js.js——Jinja 模板裡的行內 JS，不是獨立檔案，另開
-    Node 測試用正則截出函式原始碼直接 eval，不是複製一份）
-  · app/views_ai_demo.api_models（完整清單的出口）——這裡要求不同：只濾
-    :batch，:free 之類正常能用的變體要留著（is_free 篩選還依賴 :free 存在）。
+三件事要驗：
+  ① app/openai_compat._resolve_model()：沒給 model_id → ValueError；給了就原樣
+     放行（含 :free 這類冒號後綴變體，不做任何過濾——那是使用者自己明確選的）。
+  ② 端到端：真的打一個活著的 prepare_* 路由（/ai-demo/api/prepare_or_translate），
+     不帶 model 欄位，應該回 400 {"error":"MODEL_REQUIRED"}，不是 500（驗證
+     ValueError 有被每個呼叫端接住，不是裸露傳播）。
+  ③ app/views_ai_demo.api_models（完整清單的出口，這部分**沒有變**，:batch
+     排除邏輯依然存在，跟 _resolve_model 的刪除無關）——只濾 :batch，:free
+     之類正常能用的變體要留著（is_free 篩選還依賴 :free 存在）。
 
 資料庫用臨時目錄，不碰本機真的 data/。"""
 import os, pathlib, sys, tempfile
@@ -55,14 +60,17 @@ def login():
     return c
 
 
+def csrf_of(c):
+    c.get("/")
+    return c.get_cookie("csrf_token").value
+
+
 # ── 灌一份帶 :batch/:free 變體的假目錄，模擬 OpenRouter 真實形狀 ──────────
 FAKE_MODELS = [
-    # 省錢主力 prefix：deepseek/deepseek-v4——一般版 + :free 變體，無 :batch
     {"id": "deepseek/deepseek-v4-pro", "name": "DeepSeek V4 Pro", "context_length": 128000,
      "prompt_price": 0.0000003, "completion_price": 0.0000012, "modality": "text", "is_free": 0},
     {"id": "deepseek/deepseek-v4-pro:free", "name": "DeepSeek V4 Pro (free)", "context_length": 128000,
      "prompt_price": 0, "completion_price": 0, "modality": "text", "is_free": 1},
-    # 論述最強 prefix：openai/gpt-5——一般版 + :batch 變體（本站打不通那種）
     {"id": "openai/gpt-5.6-terra", "name": "OpenAI: GPT-5.6 Terra", "context_length": 200000,
      "prompt_price": 0.000003, "completion_price": 0.000012, "modality": "text", "is_free": 0},
     {"id": "openai/gpt-5.6-terra:batch", "name": "OpenAI: GPT-5.6 Terra (batch)", "context_length": 200000,
@@ -84,21 +92,59 @@ with mcconn:
     model_catalog._meta_set(mcconn, "last_sync_at", str(_time.time()))
 mcconn.close()
 
-print("── ① openai_compat._resolve_model()：排除 :batch，正常匹配一般版 ────")
-resolved = openai_compat._resolve_model(None)
-check("沒指定模型時不誤選 :batch 變體", not resolved.endswith(":batch"), resolved)
-check("沒指定模型時仍能正確解析出一般版",
-      resolved == "deepseek/deepseek-v4-pro", resolved)
+print("── ① openai_compat._resolve_model()：沒給 model_id → ValueError('MODEL_REQUIRED') ────")
+try:
+    openai_compat._resolve_model(None)
+    check("沒給 model_id 應該拋 ValueError", False, "沒有拋錯——站方不該再自動猜一個模型")
+except ValueError as e:
+    check("沒給 model_id 拋 ValueError", True, str(e))
+    check("錯誤訊息是 MODEL_REQUIRED", str(e) == "MODEL_REQUIRED", str(e))
 
-print("── ② openai_compat._resolve_model()：使用者明確指定時原樣放行（含 :free）────")
+print("── ② openai_compat._resolve_model()：給了就原樣放行（不做任何過濾，含 :free/:batch）────")
 explicit = openai_compat._resolve_model("deepseek/deepseek-v4-pro:free")
-check("使用者自己選 :free 不被攔", explicit == "deepseek/deepseek-v4-pro:free", explicit)
+check("使用者自己選 :free 原樣放行", explicit == "deepseek/deepseek-v4-pro:free", explicit)
+explicit2 = openai_compat._resolve_model("openai/gpt-5.6-terra:batch")
+check("使用者自己選 :batch 也原樣放行（伺服器不做任何隱性過濾/選型，選錯是使用者的事）",
+      explicit2 == "openai/gpt-5.6-terra:batch", explicit2)
 
-print("── ③ /ai-demo/api/models：完整清單濾掉 :batch，保留 :free ────")
+print("── ③ 端到端：prepare_* 路由沒帶 model → 400 MODEL_REQUIRED（不是 500）────")
 c = login()
-r = c.get("/ai-demo/api/models", headers={"Accept": "application/json"})
-check("/ai-demo/api/models → 200", r.status_code == 200, r.status_code)
-ids = [m["id"] for m in r.get_json()["models"]]
+tok = csrf_of(c)
+r = c.post("/ai-demo/api/prepare_or_translate",
+           json={"text": "dharmakṣetre kurukṣetre", "target_lang": "en"},
+           headers={"X-CSRF-Token": tok})
+check("/ai-demo/api/prepare_or_translate 沒帶 model → 400", r.status_code == 400, r.status_code)
+check("body.error == MODEL_REQUIRED", (r.get_json() or {}).get("error") == "MODEL_REQUIRED", r.get_json())
+
+r2 = c.post("/ai-demo/api/prepare_or_translate",
+            json={"text": "dharmakṣetre kurukṣetre", "target_lang": "en",
+                  "model": "deepseek/deepseek-v4-pro"},
+            headers={"X-CSRF-Token": tok})
+check("同一路由帶了 model → 200（確認 400 分支不是誤傷正常請求）", r2.status_code == 200, r2.status_code)
+
+print("── ③b 其餘三個 prepare_* 呼叫端也要接住 ValueError（260811 新加的 try/except）────")
+# /ai-demo/api/discuss/prepare：verse 模式，不帶 model。
+r = c.post("/ai-demo/api/discuss/prepare",
+           json={"book": "Nala", "i": 0, "message": "what does this mean?", "ui": "en"},
+           headers={"X-CSRF-Token": tok})
+check("/ai-demo/api/discuss/prepare 沒帶 model → 400 MODEL_REQUIRED",
+      r.status_code == 400 and (r.get_json() or {}).get("error") == "MODEL_REQUIRED", (r.status_code, r.get_json()))
+
+# /api/ai-actions/<id>/prepare：一個沒綁定 engine_spec 的自訂動作，不帶 model。
+r = c.post("/api/ai-actions", json={"name": "測試動作", "prompt_text": "分析這句話"},
+           headers={"X-CSRF-Token": tok})
+check("建自訂動作 → 200", r.status_code == 200, r.status_code)
+action_id = r.get_json()["id"]
+r = c.post(f"/api/ai-actions/{action_id}/prepare",
+           json={"book": "Nala", "i": 0, "ui": "en"},
+           headers={"X-CSRF-Token": tok})
+check("/api/ai-actions/<id>/prepare（動作無 engine_spec，也沒帶 model）→ 400 MODEL_REQUIRED",
+      r.status_code == 400 and (r.get_json() or {}).get("error") == "MODEL_REQUIRED", (r.status_code, r.get_json()))
+
+print("── ④ /ai-demo/api/models：完整清單濾掉 :batch，保留 :free（跟 _resolve_model 刪除無關，未變）────")
+r3 = c.get("/ai-demo/api/models", headers={"Accept": "application/json"})
+check("/ai-demo/api/models → 200", r3.status_code == 200, r3.status_code)
+ids = [m["id"] for m in r3.get_json()["models"]]
 check("清單裡沒有任何 :batch 變體", not any(i.endswith(":batch") for i in ids), ids)
 check("清單裡仍保留 :free 變體（不是一竿子打掉所有冒號後綴）",
       "deepseek/deepseek-v4-pro:free" in ids, ids)
