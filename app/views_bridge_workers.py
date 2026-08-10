@@ -9,14 +9,22 @@
 
 ⚠ 這三個端點刻意掛 `@login_required`，不是 `@admin_required`／
 `@creator_required`：任何登入使用者都能替自己註冊 worker，這**不代表**任何人
-都能真的拿它做事——local:codex 這個工具本身仍然只對 creator 開放（見
-app/engines.py 的 `engine_spec_ok()`，T3.3/T3.4 才會把這個口子打開給更多人）。
+都能真的拿它做事——local:<tool>（今天實際存在的只有 local:codex）這個工具
+本身仍然只對 creator 開放（見 app/engines.py 的 `engine_spec_ok()`）。
 讓「能不能有一個 worker 身分」與「能不能真的把工作派給它」分開判斷是刻意
-設計：T3.4 開放 local: 席位給更多使用者時，不需要再補一輪「先讓大家能註冊
-worker」的遷移；今天一個非 creator 使用者即使建了 worker、它的 poll 也只會
-領到屬於同一個 owner_user_id 的任務——而非 creator 使用者從來就建不出
-local:codex 任務（engine_spec_ok 擋在更上游），所以這個 worker 實務上永遠
-領不到東西，並非授權漏洞，只是暫時的空轉。
+設計：將來若有一天真的要開放 local: 席位給更多使用者，不需要再補一輪「先讓
+大家能註冊 worker」的遷移；今天一個非 creator 使用者即使建了 worker、它的
+poll 也只會領到屬於同一個 owner_user_id 的任務——而非 creator 使用者從來就
+建不出 local:<tool> 任務（engine_spec_ok 擋在更上游），所以這個 worker 實務
+上永遠領不到東西，並非授權漏洞，只是暫時的空轉。
+
+⚠ 260811 T3.3/T3.4 更新（把上面這段原本「T3.3/T3.4 才會把這個口子打開給更多
+人」的舊字句更正掉，避免誤導後來的人）：T3.3/T3.4 都已經跑完，但**都沒有**
+打開這個口子——T3.3 做的是 per-owner 配額／janitor（跟誰能建 local: 任務無關），
+T3.4 做的是 engine_spec_ok() 從只認 `local:codex` 一般化成 `local:<tool>`
+正則（見該函式 docstring），存取門檻本身仍是 `roles.is_creator(user)`，逐字節
+沒動。是否要真的開放給更多使用者是一個獨立、明確的產品決策，尚未有任何一輪
+任務書排定要做這件事。
 
 Ownership：GET／POST 走既有 `login_required` 天然限定在呼叫者自己的
 owner_user_id（建立時寫的就是 `g.user["id"]`，列表查詢的 WHERE 子句同理，

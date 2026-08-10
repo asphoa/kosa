@@ -122,6 +122,22 @@ def _migrate(conn):
     if "module_id" not in tcols:
         conn.execute("ALTER TABLE threads ADD COLUMN module_id INTEGER")
         conn.execute("ALTER TABLE threads ADD COLUMN module_instruction TEXT")
+    # 260811 Phase 3 T3.5：跨庫和解（bridge.db 的 agent_tasks → discussions.db
+    # 的 messages）的冪等錨點。舊版和解是「先在 bridge.db 標定案、再寫
+    # messages」（見 app/views_roundtable.py 舊版 _reconcile()），若進程剛好
+    # 死在兩步中間，那則回覆就永久遺失——這一欄＋下面的 partial UNIQUE index
+    # 讓和解可以反過來做「先寫、寫失敗當作已寫過、最後才標定案」：把
+    # agent_tasks.public_id 原樣存進來，唯一索引保證同一個 public_id 不可能
+    # 被寫進兩則 messages，重試因此天然冪等（撞到 IntegrityError＝已經寫過，
+    # 不是錯誤）。NULL＝這則訊息不是 local:<tool> 非同步任務的回覆（含全部
+    # 舊行、其他引擎的正常回覆、主持人發言）——partial index 的 WHERE 子句
+    # 把這些排除在唯一性約束之外，彼此本來就沒有「同一個 public_id」這回事。
+    if "agent_public_id" not in cols:
+        conn.execute("ALTER TABLE messages ADD COLUMN agent_public_id TEXT")
+    conn.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_messages_agent_pid "
+        "ON messages(agent_public_id) WHERE agent_public_id IS NOT NULL"
+    )
 
 
 def get_conn() -> sqlite3.Connection:
@@ -275,23 +291,35 @@ def delete_all_for_user(conn, user_id) -> dict:
 
 
 def add_message(conn, thread_id, role, content, engine=None, participant_id=None,
-                truncated=False, failure_kind=None):
+                truncated=False, failure_kind=None, agent_public_id=None):
     """truncated（260808）：這則 AI 回覆撞到模型輸出長度上限、內容不完整。
     寫進獨立欄位而不是只靠正文裡那行警告——正文警告是給人看的（會被複製、
     匯出、釘選一起帶走），欄位是給程式看的（線程重載時前端據此加樣式，
     日後要統計/清理也有得查）。兩層都要，缺一層就會有一個角度看不見降級。
 
-    failure_kind（260809）：這則「訊息」其實是 local:codex 非同步任務失敗的
-    記錄，不是模型的真實輸出。呼叫端（app/roundtable.py 的 _reconcile）必須
-    在這種情況下把 content 寫成人類可讀的失敗說明，**不是**憑空編造一個看起來
-    像回覆的內容——這條紀律靠呼叫端遵守，這個函式只負責如實落庫拿到的值。"""
+    failure_kind（260809）：這則「訊息」其實是 local:<tool> 非同步任務失敗的
+    記錄，不是模型的真實輸出。呼叫端（app/views_roundtable.py 的 _reconcile）
+    必須在這種情況下把 content 寫成人類可讀的失敗說明，**不是**憑空編造一個
+    看起來像回覆的內容——這條紀律靠呼叫端遵守，這個函式只負責如實落庫拿到
+    的值。
+
+    agent_public_id（260811 T3.5）：這則訊息若是跨庫和解寫回的，帶上
+    bridge.db 那筆 agent_tasks 的 public_id——這是和解冪等的唯一錨點，見
+    上方 _migrate() 對 idx_messages_agent_pid 這個 partial UNIQUE index 的
+    說明。呼叫端在非和解場景（主持人發言、BYOK 同步回覆）一律不傳，維持
+    NULL，這個函式不替呼叫端判斷「這是不是和解寫入」，只負責如實落庫。
+
+    ⚠ 呼叫端若傳了非 NULL 的 agent_public_id 而該值已存在於別的行，這個
+    INSERT 會拋 `sqlite3.IntegrityError`——這是刻意的（唯一索引的全部意義
+    就在這裡），呼叫端必須接住它當成「已經寫過，不是錯誤」，不能讓它變成
+    使用者看到的 500。"""
     ts = time.time()
     with conn:
         conn.execute(
             "INSERT INTO messages (thread_id, role, content, engine, participant_id, "
-            "truncated, failure_kind, created_at) VALUES (?,?,?,?,?,?,?,?)",
+            "truncated, failure_kind, agent_public_id, created_at) VALUES (?,?,?,?,?,?,?,?,?)",
             (thread_id, role, content, engine, participant_id, 1 if truncated else 0,
-             failure_kind, ts),
+             failure_kind, agent_public_id, ts),
         )
         conn.execute("UPDATE threads SET updated_at=? WHERE id=?", (ts, thread_id))
 

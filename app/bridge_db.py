@@ -38,7 +38,8 @@ CREATE TABLE IF NOT EXISTS agent_tasks (
     created_by    TEXT NOT NULL,               -- 建立者 username（審計用）
     task_type     TEXT NOT NULL CHECK(task_type IN ('translate','discuss')),
     -- 上限 600000——圓桌 transcript 理論最壞情況（F2範圍context 24萬字元 +
-    -- 24則歷史×16000字元 + system prompt）約62.7萬，見 roundtable.flatten_for_codex()。
+    -- 24則歷史×16000字元 + system prompt）約62.7萬，見 roundtable.flatten_for_local()
+    -- （260811 T3.4 由 flatten_for_codex 一般化重命名，文字內容不變）。
     -- 應用層另有 500000 字元的軟閘門（回 413 人話錯誤），這個 CHECK 只是最後
     -- 一道防線，不該是使用者真的會撞到的那道。
     prompt        TEXT NOT NULL CHECK(length(prompt) BETWEEN 1 AND 600000),
@@ -180,14 +181,29 @@ def get_conn() -> sqlite3.Connection:
     return conn
 
 
+def _columns(conn, table) -> set:
+    """PRAGMA table_info 包出來的欄位名集合——跟 app/db.py 的同名 helper 同一
+    慣例，guarded ALTER 前先查有沒有這一欄，新建庫的 SCHEMA 若已含這一欄，
+    ALTER 會被這個檢查跳過（SQLite 對已存在的欄位重跑 ALTER TABLE ADD COLUMN
+    會直接報錯，不是 no-op，這個守衛不是防呆姿態，是真的必要）。"""
+    return {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
+
+
 def _migrate(conn) -> None:
-    """目前無增量遷移可做——bridge.db 是全新資料庫，SCHEMA 已經包含 T3.1／
-    T3.2 的全部欄位（owner_user_id NOT NULL、tool、workers 表都在初版
-    CREATE TABLE 裡）。保留這個函式是跟 discussions.py／db.py 同一慣例
-    （建表跟遷移分開，即使遷移暫時是空的）：T3.4 若要幫 workers 表加欄位
-    （能力廣播相關），加在這裡，不要回頭改 SCHEMA 字串——對已經建好的既有
-    bridge.db，`CREATE TABLE IF NOT EXISTS` 是 no-op，新欄位只能靠 ALTER。"""
-    return
+    """260811 T3.1／T3.2 時這裡還是空的——bridge.db 當時是全新資料庫，SCHEMA
+    已含彼時的全部欄位。T3.4 起第一次真的用上這個函式：`workers.tools_json`
+    是在 bridge.db 已經上線、有真實 worker 行資料**之後**才新增的一欄，不能
+    再靠改 SCHEMA 字串生效（`CREATE TABLE IF NOT EXISTS` 對既有表是 no-op），
+    照 db.py／discussions.py 的既定分工，新欄位一律走這裡的 guarded ALTER。"""
+    cols = _columns(conn, "workers")
+    if "tools_json" not in cols:
+        # 260811 T3.4：worker 回報的工具清單（JSON 陣列），取代舊版「恆一顆
+        # codex」的隱含假設——見 app/agent_tasks.py update_worker_capabilities()
+        # 與 app/views_agent_bridge.py poll() 對這一欄的讀寫。預設 '[]' 而不是
+        # NULL：既有行（T3.4 上線前註冊、還沒 poll 過一次新版 worker 腳本的
+        # worker）讀出來就是「沒有回報過任何工具」的空清單，不是一個要另外
+        # 判斷 NULL 的特殊狀態。
+        conn.execute("ALTER TABLE workers ADD COLUMN tools_json TEXT NOT NULL DEFAULT '[]'")
 
 
 def init_db() -> None:

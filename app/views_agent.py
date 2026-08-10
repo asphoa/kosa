@@ -89,7 +89,8 @@ def create():
         # 260809：限流常量上收進 agent_tasks.under_caps()——圓桌點名
         # （views_roundtable.py）現在是第二個建立端，兩處各自維護一份常量
         # 遲早會有一邊改了另一邊沒改，這是共用配額池的唯一真相源。
-        ok, reason = at.under_caps(conn)
+        # 260811 T3.3：改成 per-owner——這裡的 owner 就是動作的 admin 本人。
+        ok, reason = at.under_caps(conn, g.user["id"])
         if not ok:
             flash(reason, "error")
             return redirect(url_for("agent.index"))

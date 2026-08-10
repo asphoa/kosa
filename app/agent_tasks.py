@@ -26,10 +26,19 @@ app/bridge_db.py 頂部對這次搬遷的完整說明）——本檔案的函式
 """
 import hashlib
 import hmac
+import json
 import secrets
 from datetime import datetime, timedelta, timezone
 
 LEASE_SECONDS = 1200  # 20 分鐘。須 > worker 端 EXEC_TIMEOUT（900s），逾時回收是兜底不是主路徑。
+
+# 260811 T3.4：worker 回報的最低協定版本。今天恆為 1——現存的（尚未跑過
+# T3.6 改版的）worker 腳本完全不帶 protocol_version 欄位，poll() 端把缺席
+# 視為 1（見 app/views_agent_bridge.py），所以 min=1 對任何今天存在的 worker
+# 都恆成立，這條門檻此刻不擋任何人。之所以現在就把常量與比較點準備好，
+# 是讓 T3.8（rollout flag）未來要調高門檻時只改這一個數字，不用重新設計
+# 這條檢查該長在哪裡——這裡刻意不因為「今天用不到」就省略這個分支。
+MIN_PROTOCOL_VERSION = 1
 
 
 def _now_iso() -> str:
@@ -87,17 +96,23 @@ def cancel_task(conn, public_id: str) -> bool:
 
 
 def count_created_since(conn, since_iso: str) -> int:
-    """給封號護欄限流用（6/小時、20/日）。用 created_at 直接比字串——ISO8601
-    UTC 格式天然可字串比較，不需要額外解析。
-
-    ⚠ 260811 已知限制（T3.3 待辦）：這個計數是**全站**的，不分 owner_user_id
-    ——跟 claim_next() 260811 起 per-owner 過濾不是同一個範疇的東西。今天只有
-    creator 能建 local:codex 任務，全站計數＝creator 一人的計數，沒有實際落差；
-    一旦 T3.4 開放給更多使用者，這裡需要改成每個 owner 各自一組配額，否則
-    使用者 A 跑滿額度會連帶把使用者 B 也鎖住。此處刻意不在本輪（T3.1/T3.2）
-    提前改，範疇明確劃給 T3.3「per-owner claim+per-user 配額」。"""
+    """**全站**計數，不分 owner_user_id。260811 T3.3 起，這個全站數字不再是
+    限流判斷的唯一依據（見下方 under_caps()）——它現在只餵給「跨所有 owner
+    合計」的全域天花板，per-owner 的配額判斷改用下面的
+    count_created_since_by_owner()。兩個函式並存，不是其中一個取代了另一個：
+    語義不同，呼叫端要哪一種數字就叫哪一個。"""
     return conn.execute(
         "SELECT COUNT(*) AS c FROM agent_tasks WHERE created_at > ?", (since_iso,)
+    ).fetchone()["c"]
+
+
+def count_created_since_by_owner(conn, since_iso: str, owner_user_id: int) -> int:
+    """260811 T3.3 新增：同一個 owner 底下的計數——per-owner 配額判斷用。
+    與 count_created_since() 的關係同 claim_next() 之於全表 claim：這是「一個
+    owner 的配額不該被另一個 owner 用掉」這條不變量在限流這一側的落實處。"""
+    return conn.execute(
+        "SELECT COUNT(*) AS c FROM agent_tasks WHERE created_at > ? AND owner_user_id = ?",
+        (since_iso, owner_user_id),
     ).fetchone()["c"]
 
 
@@ -108,21 +123,48 @@ def hours_ago_iso(hours: float) -> str:
 # ---- 限流（260809 上收：原本只有 views_agent.py 一個建立端，各自維護一份
 #      常量；現在圓桌點名（views_roundtable.py）是第二個建立端，兩處各抄一份
 #      遲早一邊改了另一邊沒改，統一收進這裡。views_agent_bridge.py 原本另外
-#      定義過一個從未使用的 _DAILY_TASK_CAP=20 死常量，一併刪除，見該檔案。）----
+#      定義過一個從未使用的 _DAILY_TASK_CAP=20 死常量，一併刪除，見該檔案。）
+#
+#      260811 T3.3：由全站級改成 per-owner——HOURLY_CAP／DAILY_CAP 的**數值**
+#      不變（沿用既有的 6/小時、20/日），只改變「數誰的」這件事，理由見任務書：
+#      這兩個數字從一開始就是抓「單一使用者跑腳本化高頻」這種濫用模式定的，
+#      不是按「全站有幾個人在用」反推出來的，換算到 per-owner 沒有需要重新
+#      估算的理由。新增的 GLOBAL_HOURLY_CAP／GLOBAL_DAILY_CAP 是這次真正新增
+#      的防線——多個 owner 各自都不超額、但合計仍可能把 Mac 端 worker 的
+#      codex 配額/算力吃光，這條全域天花板擋的是這件事。倍數（10x）是刻意
+#      挑的一個寬鬆值，不是精算：today 全站實際只有 creator 一個 owner 真的
+#      在用 local:codex，這個數字目前形同虛設（10 個 owner 才會撞到），純粹
+#      是「就算開放給更多 owner，也不能讓總量失控」的防呆線，見任務報告對
+#      這個選擇的說明。----
 
 HOURLY_CAP = 6
 DAILY_CAP = 20
+GLOBAL_HOURLY_CAP = HOURLY_CAP * 10   # 60/小時——全站合計，見上方說明
+GLOBAL_DAILY_CAP = DAILY_CAP * 10     # 200/日
 
 
-def under_caps(conn) -> tuple:
+def under_caps(conn, owner_user_id: int) -> tuple:
     """回 (ok:bool, reason:str|None)。所有建立任務的入口（管理頁、圓桌點名）
-    共用這一份限流判斷，不分來源——`count_created_since` 本來就數全表，這正是
-    「與管理頁共用同一組配額」這個設計意圖的落實處，不是巧合。
+    共用這一份限流判斷，不分來源——理由與既有設計意圖相同，260811 T3.3 起
+    多了兩層：
 
-    ⚠ 同 count_created_since()：全站級，不分 owner，T3.3 待辦。"""
-    if count_created_since(conn, hours_ago_iso(1)) >= HOURLY_CAP:
+    1. 全域天花板（GLOBAL_HOURLY_CAP／GLOBAL_DAILY_CAP，數全站）——先查，
+       任何一個 owner 都可能撞到，訊息刻意不帶「你的額度」字樣，因為問題不
+       在呼叫端自己身上。
+    2. per-owner 配額（HOURLY_CAP／DAILY_CAP，數 owner_user_id 自己的）——
+       後查，這才是「你」的額度用完了。
+
+    ⚠ 呼叫端**必須**傳入鑑權後解出的 owner_user_id（既有兩個呼叫點
+    views_agent.create() 用 g.user["id"]、views_roundtable.api_call_local()
+    同理），不是請求體裡任何使用者可控欄位——跟 claim_next() 的 owner_user_id
+    同一條安全紀律。"""
+    if count_created_since(conn, hours_ago_iso(1)) >= GLOBAL_HOURLY_CAP:
+        return False, "全站每小時建立的任務數已達上限，稍後再試"
+    if count_created_since(conn, hours_ago_iso(24)) >= GLOBAL_DAILY_CAP:
+        return False, "全站每日建立的任務數已達上限，稍後再試"
+    if count_created_since_by_owner(conn, hours_ago_iso(1), owner_user_id) >= HOURLY_CAP:
         return False, f"已達每小時上限（{HOURLY_CAP} 次）"
-    if count_created_since(conn, hours_ago_iso(24)) >= DAILY_CAP:
+    if count_created_since_by_owner(conn, hours_ago_iso(24), owner_user_id) >= DAILY_CAP:
         return False, f"已達每日上限（{DAILY_CAP} 次）"
     return True, None
 
@@ -173,14 +215,20 @@ def undelivered_finished(conn, thread_id):
 
 
 def mark_delivered(conn, public_id) -> bool:
-    """冪等定案鎖。rowcount==1 才代表**這一次呼叫**贏得了這筆任務的定案權，
-    呼叫端只有在 True 時才可以把結果寫進 discussions.db。兩個分頁同時
-    sync、或輪詢與線程載入撞在一起時，這一句是唯一的仲裁者。
+    """冪等定案鎖。rowcount==1 代表**這一次呼叫**是真正讓 delivered_at 從
+    NULL 變成非 NULL 的那一次；rowcount==0 代表任務已經被標過（不論是誰標
+    的），單純的 no-op，不是錯誤——呼叫端一般不需要靠這個回傳值分岔，見下方
+    260811 T3.5 一節。
 
-    ⚠ 呼叫順序不可顛倒：呼叫端必須先呼叫這個函式、成功後才寫 discussions.db
-    的訊息。反過來的話，訊息寫成功但這裡失敗（例如進程被殺）會留下一則已經
-    寫入卻仍標為未定案的回覆，下次和解會再寫一遍——重複訊息比暫時缺一則
-    更糟，因為前者無法自動偵測，後者（result 還留在這張表裡）隨時能重新和解。"""
+    ⚠ 260811 T3.5 前，這裡曾要求「呼叫順序不可顛倒：必須先呼叫這個函式、
+    成功後才寫 discussions.db 的訊息」，理由是舊版和解寧可遺失一則回覆也不
+    要重複寫。T3.5 把這個順序**反過來**了：現在呼叫端
+    （app/views_roundtable.py 的 _reconcile()）先寫 discussions.db（帶上
+    `messages.agent_public_id` 當冪等錨點，唯一索引擋住真的重複），寫成功
+    或撞到「已經寫過」的 IntegrityError 之後，才呼叫這裡把任務標定案——這個
+    函式本身完全沒變，變的只是呼叫端的呼叫時機與對回傳值的依賴程度（現在
+    連 False 都可以放心忽略，因為「這則訊息寫過沒有」的判斷責任已經整個
+    轉移給 messages 表上的唯一索引，不再由這個函式的競態勝負來決定）。"""
     cur = conn.execute(
         """UPDATE agent_tasks SET delivered_at=?
             WHERE public_id=? AND delivered_at IS NULL
@@ -189,22 +237,21 @@ def mark_delivered(conn, public_id) -> bool:
     return cur.rowcount == 1
 
 
-def queue_ahead(conn, task_row_id) -> int:
-    """該任務前面還有幾筆 pending 任務——管理頁與圓桌任務共用同一條 FIFO
-    （claim_next 是全表 `ORDER BY id LIMIT 1`），圓桌任務可能因為前面排了
-    別的任務多等好幾分鐘，這個數字讓前端把「為什麼還沒開始」講清楚。
+def queue_ahead(conn, task_row_id, owner_user_id: int) -> int:
+    """該任務前面還有幾筆**同一個 owner** 的 pending 任務——管理頁與圓桌任務
+    共用同一條 per-owner FIFO（claim_next 260811 起也是 `WHERE owner_user_id=?
+    ORDER BY id LIMIT 1`，這裡數的就是那條查詢實際會先撈到的那些行）。
 
-    ⚠ 260811 已知限制（T3.3 待辦）：這裡數的是**全站**排在前面的 pending 筆數，
-    但 claim_next() 260811 起改成只在同一個 owner_user_id 底下領任務——對
-    「一個 worker 只服務一個 owner」的今天（全站只有 creator 一人真的在用
-    local:codex），兩個口徑的數字剛好相等，沒有實際落差；一旦 T3.4 開放給
-    更多使用者，這裡應該改成只數同一個 owner_user_id 底下排在前面的筆數，
-    否則使用者看到的「還要等幾筆」會被其他 owner 的排隊任務灌水。跟
-    count_created_since() 一樣，範疇明確劃給 T3.3，這裡先留這條註解別讓
-    人以為沒人想過這件事。"""
+    260811 T3.3：由全站計數改成 per-owner 計數——原本這裡數的是全站排在前面
+    的 pending 筆數，但 claim_next() 已經只在同一個 owner_user_id 底下領任務，
+    兩個口徑不一致：全站計數在只有一個真實 owner 的今天沒有實際落差，一旦
+    開放給更多使用者，會把「還要等幾筆」用其他 owner 的排隊任務灌水。用
+    idx_agent_tasks_pending_owner（見 app/bridge_db.py）這個既有索引，不需要
+    新建索引。呼叫端（views_roundtable.py 的 api_call_local／api_agent_sync）
+    必須傳入鑑權後的 owner_user_id，同 under_caps() 的安全紀律。"""
     row = conn.execute(
-        "SELECT COUNT(*) c FROM agent_tasks WHERE status='pending' AND id < ?",
-        (task_row_id,)).fetchone()
+        "SELECT COUNT(*) c FROM agent_tasks WHERE status='pending' AND owner_user_id=? AND id < ?",
+        (owner_user_id, task_row_id)).fetchone()
     return row["c"]
 
 
@@ -253,6 +300,43 @@ def reclaim_expired_leases(conn) -> int:
                  completed_at=?
            WHERE status='running' AND lease_expires_at < ?""",
         (_now_iso(), _now_iso()),
+    )
+    return cur.rowcount
+
+
+NEVER_CLAIMED_HOURS = 24
+
+
+def cancel_never_claimed_pending(conn, hours: float = NEVER_CLAIMED_HOURS) -> int:
+    """260811 T3.3 新增：把排隊超過 `hours` 小時、始終沒被任何 worker 領走的
+    任務標成 cancelled/never_claimed。
+
+    這跟 reclaim_expired_leases() 補的是兩個不同的死角：那個函式只處理
+    **已經被 claim_next() 領走、變成 running、卻沒在租約內回報**的任務
+    （worker 睡眠/斷網/被殺）；一筆從未被領走、始終停在 pending 的任務永遠
+    不會進入 running 狀態，天然不會被那個機制碰到——典型情境是某個
+    owner_user_id 底下建了任務，但那個 owner 名下沒有存活的 worker 在
+    poll（例如還沒註冊過 worker，或註冊過的都已撤銷/離線），任務就會永遠
+    停在 pending，/admin 頁面與圓桌線程都只會顯示「排隊中」，沒有任何機制
+    告訴使用者這其實已經沒有機會被處理。
+
+    failure_kind='never_claimed'——跟 reclaim_expired_leases() 的
+    'lease_expired' 同一種命名慣例（snake_case、機讀短碼，供
+    app/views_roundtable.py 的 _FAILURE_TEXT 對應人類可讀說明）。
+
+    寫成 status='cancelled' 而非某個 error_* 狀態：這不是 codex/worker
+    執行失敗，是「根本沒有機會被執行」，語意上更接近使用者主動取消
+    （cancel_task()）——schema 的 CHECK 也允許 cancelled 帶 failure_kind
+    （那條 CHECK 只要求 error_* 狀態必須帶，不禁止其他狀態帶），這裡刻意
+    多帶一個機讀短碼，讓下游（_reconcile）能區分「這筆 cancelled 是使用者
+    自己按的，還是系統因為排隊逾期自動取消的」。"""
+    cur = conn.execute(
+        """UPDATE agent_tasks
+             SET status='cancelled', failure_kind='never_claimed',
+                 failure_detail='排隊超過 24 小時仍無 worker 領取，已自動取消。',
+                 completed_at=?
+           WHERE status='pending' AND created_at < ?""",
+        (_now_iso(), hours_ago_iso(hours)),
     )
     return cur.rowcount
 
@@ -454,3 +538,24 @@ def touch_worker_last_seen(conn, worker_id: int) -> None:
     """更新單一 worker 的心跳——跟 upsert_worker_status()（全域單行心跳）並存，
     見該函式 docstring 對兩者分工的說明。"""
     conn.execute("UPDATE workers SET last_seen_at=? WHERE id=?", (_now_iso(), worker_id))
+
+
+# ---- 能力廣播（260811 Phase 3 T3.4：取代單一工具 codex 的地基）----
+
+def update_worker_capabilities(conn, worker_id: int, protocol_version: int, tools: list) -> None:
+    """儲存這個 worker 個體最新一次 poll 回報的協定版本與工具清單。
+
+    與 touch_worker_last_seen() 刻意分成兩個函式（雖然 views_agent_bridge.py
+    的 poll() 每次都兩個一起呼叫）：職責單一——一個管心跳，一個管能力——
+    呼叫端要不要一起呼叫由呼叫端決定，資料層不替它們綁死順序或原子性以外
+    的耦合。`tools` 由呼叫端（poll()）先做過大小/欄位清洗，這裡只管序列化
+    落庫，不重複驗證——跟本檔案其餘函式「校驗在呼叫端、這裡只管寫入」的
+    既有分工一致（見 create_task() docstring 同一句話）。
+
+    ⚠ 這裡**不**更新 last_seen_at——避免跟 touch_worker_last_seen() 各自對
+    同一欄位下判斷，兩次 UPDATE 各司其職，SQLite 對同一連線内的先後寫入
+    天然有序，不會互相覆蓋出不一致的中間態。"""
+    conn.execute(
+        "UPDATE workers SET protocol_version=?, tools_json=? WHERE id=?",
+        (protocol_version, json.dumps(tools, ensure_ascii=False), worker_id),
+    )

@@ -45,6 +45,38 @@ log = logging.getLogger(__name__)
 _AUTH_FAIL_MAX = 20
 _AUTH_FAIL_WINDOW = 60
 
+# 260811 T3.4：poll() 請求體裡 tools 陣列的清洗上限——這是一個有效 bearer
+# token 才打得到的端點（見 _guard()），不是公開未鑑權輸入，但 worker 端腳本
+# 本身可能有 bug（回報畸形資料），這裡的上限是「防自己人手滑」而不是防惡意，
+# 跟本檔案其餘欄位（worker_host[:200] 等）同一個防禦深度。
+_MAX_TOOLS = 20
+_MAX_TOOL_FIELD = 40
+
+
+def _normalize_tools(tools_in):
+    """把 poll() 請求體裡的 `tools` 欄位正規化成可以直接落庫的清單。
+
+    260811 T3.4：`tools` 缺席或格式不對 → 一律當成「這是還沒升級的舊版 worker
+    腳本（T3.6 之前），只會跑 codex」，回傳 `[{"tool": "codex"}]`——這是這個站
+    至今唯一存在過的工具，向下相容的落地點就在這裡：舊版腳本完全不知道這個
+    欄位存在,不會因為新版伺服器新增了這個判斷就開始收到任何不同的回應。"""
+    if not isinstance(tools_in, list) or not tools_in:
+        return [{"tool": "codex"}]
+    out = []
+    for t in tools_in[:_MAX_TOOLS]:
+        if not isinstance(t, dict):
+            continue
+        name = str(t.get("tool") or "").strip()[:_MAX_TOOL_FIELD]
+        if not name:
+            continue
+        entry = {"tool": name}
+        if t.get("version") is not None:
+            entry["version"] = str(t.get("version"))[:_MAX_TOOL_FIELD]
+        if "auth_ok" in t:
+            entry["auth_ok"] = bool(t.get("auth_ok"))
+        out.append(entry)
+    return out or [{"tool": "codex"}]
+
 
 def _authenticate(conn) -> bool:
     """解析 `Authorization: Bearer <token>`，查 `workers` 表找出未撤銷、
@@ -91,22 +123,40 @@ def _guard():
 
 @bp.route("/poll", methods=["POST"])
 def poll():
-    """worker 每輪必打的端點，兼四件事：①上報這個 worker 個體的心跳
+    """worker 每輪必打的端點，兼五件事：①上報這個 worker 個體的心跳
     （`workers.last_seen_at`，260811 T3.2 新增）；②上報全域心跳＋認證健康
     狀態（`agent_worker_status`，260809 既有，見 app/agent_tasks.py
-    upsert_worker_status() 對兩者分工的說明）；③回收過期 lease；④(有餘裕
-    才)原子領一筆**這個 worker 的 owner 名下**待處理任務。四件事故意合一，
-    理由見模組頂部——獨立心跳端點會製造「心跳活著、poll 壞了」這個更壞的
-    假象。"""
+    upsert_worker_status() 對兩者分工的說明）；②b（260811 T3.4 新增）上報
+    這個 worker 個體的協定版本與工具能力清單（`workers.protocol_version`／
+    `tools_json`）；③回收過期 lease／取消逾期未領任務；④(有餘裕才)原子領一筆
+    **這個 worker 的 owner 名下**待處理任務。五件事故意合一，理由見模組
+    頂部——獨立心跳端點會製造「心跳活著、poll 壞了」這個更壞的假象。"""
     data = request.get_json(silent=True) or {}
     auth_ok = bool(data.get("auth_ok"))
     capacity_requested = bool(data.get("capacity"))
     worker = g.bridge_worker
 
+    # 260811 T3.4：`protocol_version` 缺席（今天所有既有 worker 腳本都不帶
+    # 這個欄位，T3.6 之前）一律當成 1——這正是 MIN_PROTOCOL_VERSION 的初始值，
+    # 所以任何今天存在的 worker 都必然通過下面的門檻檢查，見該常量的說明。
+    try:
+        protocol_version = int(data.get("protocol_version") or 1)
+    except (TypeError, ValueError):
+        protocol_version = 1
+    tools = _normalize_tools(data.get("tools"))
+    if protocol_version < at.MIN_PROTOCOL_VERSION:
+        # ⚠ 刻意不阻擋——today MIN_PROTOCOL_VERSION=1，這個分支對任何回報值
+        # 都不會觸發；保留只是把「未來要不要真的擋」的判斷點準備好交給 T3.8，
+        # 這裡不替它決定要 401。見 app/agent_tasks.py MIN_PROTOCOL_VERSION
+        # 常量的說明與任務書對這一段的明確要求。
+        log.warning("[agent_bridge] worker id=%s 回報 protocol_version=%s 低於伺服器最低要求 %s",
+                    worker["id"], protocol_version, at.MIN_PROTOCOL_VERSION)
+
     conn = bridge_db.get_conn()
     try:
         with conn:
             at.touch_worker_last_seen(conn, worker["id"])
+            at.update_worker_capabilities(conn, worker["id"], protocol_version, tools)
             at.upsert_worker_status(
                 conn,
                 worker_host=str(data.get("worker_host") or "")[:200],
@@ -118,6 +168,14 @@ def poll():
             reclaimed = at.reclaim_expired_leases(conn)
             if reclaimed:
                 log.info("[agent_bridge] 回收 %d 筆過期 lease（worker 可能曾睡眠/斷網）", reclaimed)
+            # 260811 T3.3：reclaim_expired_leases 只處理「已被領走卻沒回報」的
+            # 任務——從未被任何 worker 領走過、始終卡在 pending 的任務是另一個
+            # 死角（見 agent_tasks.cancel_never_claimed_pending() docstring），
+            # 跟上面那行同一批一起跑，理由相同：這裡本來就是全站唯一固定會被
+            # 心跳觸發的維護點。
+            never_claimed = at.cancel_never_claimed_pending(conn)
+            if never_claimed:
+                log.info("[agent_bridge] 取消 %d 筆排隊超過 24 小時仍無人領取的任務", never_claimed)
 
             # auth_ok=false 時不派任務——讓任務留在 pending，網頁顯示「worker
             # 認證失效」，比連續跑出一串 error_auth 更誠實。owner_user_id 一律

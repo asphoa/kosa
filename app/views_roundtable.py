@@ -41,6 +41,12 @@ bp = Blueprint("roundtable", __name__)
 # 260809：codex 版 stdin prompt 的軟上限（資料庫層的硬上限是 bridge_db.py 的
 # CHECK，600000 字元，260811 隨表遷移過去，值不變）。這裡回 413 人話錯誤，
 # 不是讓使用者撞 IntegrityError。
+# TODO(260811 T3.4): still codex-named — 這個常量今天對任何 local:<tool> 席位
+# 都適用（限的是 stdin blob 大小，跟哪個工具無關），但沒有跟著改名，因為
+# tests/test_roundtable_codex.py 直接 `from app.views_roundtable import
+# _CODEX_PROMPT_SOFT_MAX`——改名要求同時改測試檔，屬於這一輪任務書沒有
+# 授權的範圍（只點名了 engine_spec_ok／flatten_for_codex 兩處），留給 T3.6
+# 一起處理。safe to leave：純命名問題，不影響任何行為。
 _CODEX_PROMPT_SOFT_MAX = 500_000
 
 
@@ -50,7 +56,7 @@ def _engine_spec_ok(spec: str) -> bool:
     app/engines.py（app/views_modules.py 的模組參與者需要同一份驗證，見該檔案
     docstring），這裡只是保留呼叫端零改動的同名薄殼。
 
-    ⚠ `g.get("user")` 只在 spec=='local:codex' 分支才求值——不是圖省事，是
+    ⚠ `g.get("user")` 只在 spec 是 'local:<tool>' 形狀時才求值——不是圖省事，是
     延續原本實作的短路特性：`g` 是 Flask 的請求期 proxy，在沒有 app/request
     context 的地方（例如 tests/test_engine_retired.py 直接 import 這個函式、
     在模組層級呼叫）連 `g.get(...)` 這個表達式本身都會拋
@@ -58,8 +64,12 @@ def _engine_spec_ok(spec: str) -> bool:
     「真的用到那個值」的時候。site:gemini／own:gemini／or:* 三種 spec 從不
     走到這個分支，維持這條線不去碰 g，那幾個呼叫點才能繼續在無 context 環境
     下正常運作（260811 T2.3 抽出共用函式時第一版誤把它改成無條件求值，
-    被這個既有測試當場抓到）。"""
-    if spec == "local:codex":
+    被這個既有測試當場抓到）。260811 T3.4：判斷改成前綴而非字面值相等——
+    engine_spec_ok() 本身已經一般化成 local:<tool> 正則，這裡的短路條件要
+    跟著寬，否則 local:claude／local:agy 這類新形狀會落到 else 分支、被
+    g=None 呼叫，白白拿到一個必然是 False 的結果（因為 is_creator(None)
+    恆假），跟 engine_spec_ok() 內部真正的判斷邏輯不一致。"""
+    if spec.startswith("local:"):
         return _engines.engine_spec_ok(spec, g.get("user"))
     return _engines.engine_spec_ok(spec, None)
 
@@ -135,6 +145,11 @@ def _others_desc(participants, self_id):
         if p["id"] == self_id or p["removed_at"]:
             continue
         spec = p["engine_spec"]
+        # TODO(260811 T3.4): still codex-named — 同 app/roundtable.py
+        # derive_display_name() 的同款 TODO：engine_spec_ok() 已經一般化，
+        # 但 /call_local 今天仍只認字面值 'local:codex'（見下方 api_call_local
+        # 的席位核對），其他 local:<tool> 連建席位之後都叫不動，這裡只描述
+        # 「今天唯一存在的本機席位」，cosmetic-only，safe to leave 給 T3.6。
         if spec == "local:codex":
             out.append(f"{p['name']} (local codex CLI)")
         else:
@@ -424,6 +439,11 @@ _FAILURE_TEXT = {
     "error_oversize": "codex 的回覆超過大小上限，未回傳。",
     "error_blocked": "codex 的輸出命中敏感字串規則，已攔截未回傳（疑似間接 prompt injection）。",
     "cancelled": "任務已被取消。",
+    # 260811 T3.3：agent_tasks.cancel_never_claimed_pending() 的機讀短碼——
+    # 跟一般的「使用者按了取消」（status='cancelled'、failure_kind=NULL，
+    # 落到上面那條泛用 'cancelled' 分支）區分開來，讓使用者知道這不是自己
+    # 手動取消的，是系統判定「沒有 worker 會來領」才自動收掉的。
+    "never_claimed": "排隊超過 24 小時，始終沒有本機 worker 上線領取，已自動取消。",
 }
 
 
@@ -479,11 +499,17 @@ def api_call_local(thread_id):
         participant = discussions.get_participant(conn, thread_id, pid)
         if not participant or participant["removed_at"]:
             return jsonify({"error": "此席位不存在或已退席"}), 404
+        # 260811 T3.4：這裡刻意仍只認字面值 'local:codex'，即使 engine_spec_ok()
+        # 已經一般化成 local:<tool>——建席位（能不能存在）跟能不能被派工執行
+        # 是兩層判斷（見 app/engines.py engine_spec_ok() docstring 對這個分工
+        # 的說明）。今天全站只有 local:codex 有對應的 worker 邏輯，任何其他
+        # local:<tool> 走到這裡都應該被拒，這不是遺漏，是這一輪任務書明確
+        # 劃定的範圍邊界（多工具派工是 T3.6 的工作）。
         if participant["engine_spec"] != "local:codex":
             return jsonify({"error": "此席位不是本機 codex 引擎"}), 400
 
-        # ③ 限流(與 /admin/agent 共用同一池)
-        ok, reason = at.under_caps(kconn)
+        # ③ 限流(與 /admin/agent 共用同一池)——260811 T3.3 起 per-owner。
+        ok, reason = at.under_caps(kconn, g.user["id"])
         if not ok:
             return jsonify({"error": "AGENT_RATE_LIMIT", "message": reason}), 429
 
@@ -505,8 +531,9 @@ def api_call_local(thread_id):
         if prompt_err:
             return prompt_err
 
-        # ══ ⑥ 攤平成 codex 的 stdin blob ══
-        prompt = rt.flatten_for_codex(system_prompt, transcript)
+        # ══ ⑥ 攤平成本機 CLI 工具的 stdin blob ══（260811 T3.4：flatten_for_codex
+        # 已一般化重命名為 flatten_for_local，見 app/roundtable.py 模組頂部）
+        prompt = rt.flatten_for_local(system_prompt, transcript)
         if len(prompt) > _CODEX_PROMPT_SOFT_MAX:
             return jsonify({
                 "error": "PROMPT_TOO_LARGE",
@@ -532,7 +559,7 @@ def api_call_local(thread_id):
             return _codex_inflight_response()
         return jsonify({"ok": True, "public_id": public_id, "participant_id": pid,
                         "status": "pending",
-                        "queue_ahead": at.queue_ahead(kconn, row["id"])}), 202
+                        "queue_ahead": at.queue_ahead(kconn, row["id"], g.user["id"])}), 202
     finally:
         conn.close()
         kconn.close()
@@ -541,15 +568,31 @@ def api_call_local(thread_id):
 def _reconcile(kconn, dconn, thread_id, user_id) -> int:
     """把已終結但未定案的任務寫回討論串。回定案筆數。
 
-    冪等靠 at.mark_delivered 的 rowcount==1,且**先 mark 後寫**(見該函式
-    docstring)。兩個分頁同時 sync 時,輸的那一方 mark_delivered 回 False,
-    直接跳過,不會寫出重複訊息。
+    260811 T3.5 重寫：舊版是「先 mark_delivered（bridge.db）、後 add_message
+    （discussions.db）」——兩個獨立 SQLite 檔案，無法原子提交，若進程死在
+    兩步之間，那則回覆永久遺失（見本函式 260809 版 docstring 的原始論證，
+    當時是刻意選擇「寧可遺失也不重複」，因為重複訊息無法自動偵測）。
 
-    ⚠ 承重接縫:mark_delivered(260811 前在 kosa.db,現在在 bridge.db)與
-    add_message(discussions.db)跨了兩個獨立 SQLite 檔案,無法原子提交。
-    若在 mark 成功、add_message 之前進程被殺,那則回覆會永久遺失且不會重試
-    (任務已標定案)——這是刻意選擇:寧可遺失也不重複,因為重複訊息無法自動
-    偵測,而缺失可以(agent_tasks.result 原文還在,/admin/agent 頁面查得到)。"""
+    現在反過來，靠 `messages.agent_public_id` 上的 partial UNIQUE index
+    （見 app/discussions.py _migrate()）當冪等錨點，兩步都做但順序、失敗處理
+    都變了：
+
+    ① **先寫 discussions.db**，且把 agent_tasks.public_id 原樣帶進
+       `agent_public_id`。如果這則訊息**已經**被寫過（可能是這個執行緒上一次
+       跑到一半就死掉、也可能是另一個幾乎同時的請求剛寫完），唯一索引會讓這
+       次 INSERT 拋 `sqlite3.IntegrityError`——接住它，當成「已經送達，不是
+       錯誤」，不往下傳。
+    ② **後 mark_delivered（bridge.db）**——不論①是真的寫了新訊息、還是撞到
+       ①的 IntegrityError 恢復,這一步都要做,把任務標成已定案,讓它退出
+       `undelivered_finished()` 的查詢範圍。`mark_delivered` 本身仍是冪等的
+       (rowcount==0 代表別人已經標過,忽略即可,不需要靠它的回傳值來決定
+       要不要繼續——判斷「這則訊息寫過沒有」的責任已經整個轉移給①的唯一
+       索引,這裡不需要再靠一次「誰先標到」的競賽結果來決定流程)。
+
+    這樣一來，崩潰只可能落在①之前（那筆任務下次 undelivered_finished() 還
+    會撈到，重新來過一次，等同什麼都沒發生）或②之後（已經完全定案，也沒
+    問題）——①和②之間如果死掉,①已經真的寫進 discussions.db 了,下次重跑
+    只是撞一次 IntegrityError 然後把②補上,不會遺失也不會重複。"""
     n = 0
     for t in at.undelivered_finished(kconn, thread_id):
         # 歸屬二次核對——不依賴 discussions.db 那邊的查詢成功。260811 T3.1
@@ -559,23 +602,31 @@ def _reconcile(kconn, dconn, thread_id, user_id) -> int:
         # None」而悄悄放行。
         if t["owner_user_id"] is not None and t["owner_user_id"] != user_id:
             continue
-        with kconn:
-            if not at.mark_delivered(kconn, t["public_id"]):
-                continue  # 別的請求已經定案,跳過
+
         if t["status"] == "done":
-            discussions.add_message(
-                dconn, thread_id, "assistant", t["result"],
-                engine="local:codex", participant_id=t["participant_id"],
-                # truncated 對 local:codex 恆為 False,且這**不代表已查證完整**:
-                # codex 不回報 finishReason;橋接層對超長結果是整筆
-                # error_oversize 拒收(worker MAX_RESULT=256KB),不是截斷後
-                # 交付——所以此欄對本引擎「不可考」,不是「查過了沒截斷」。
-                truncated=False)
+            content, failure_kind, truncated = t["result"], None, False
+            # truncated 對 local:codex 恆為 False,且這**不代表已查證完整**:
+            # codex 不回報 finishReason;橋接層對超長結果是整筆
+            # error_oversize 拒收(worker MAX_RESULT=256KB),不是截斷後
+            # 交付——所以此欄對本引擎「不可考」,不是「查過了沒截斷」。
         else:
+            content, failure_kind, truncated = (
+                _failure_text(t), t["failure_kind"] or t["status"], False)
+
+        try:
             discussions.add_message(
-                dconn, thread_id, "assistant", _failure_text(t),
+                dconn, thread_id, "assistant", content,
                 engine="local:codex", participant_id=t["participant_id"],
-                failure_kind=t["failure_kind"] or t["status"])
+                truncated=truncated, failure_kind=failure_kind,
+                agent_public_id=t["public_id"])
+        except sqlite3.IntegrityError:
+            # 這個 public_id 已經在 messages 裡——上一輪(可能是這個 thread
+            # 自己之前跑到一半崩潰、也可能是另一個幾乎同時的請求)已經寫過了,
+            # 這次重試在①這一步是安全的 no-op,不當錯誤處理。
+            pass
+
+        with kconn:
+            at.mark_delivered(kconn, t["public_id"])
         n += 1
     return n
 
@@ -601,7 +652,20 @@ def api_agent_sync(thread_id):
         # 回收過期 lease——這是 Fable 抓到的死角:reclaim_expired_leases 原本
         # 只在橋接的 /poll 端點被呼叫,只有 Mac worker 活著輪詢時才會回收。
         # Mac 睡死的話,沒有這一步,任務會永遠卡 running,討論泡泡永遠轉圈。
-        at.reclaim_expired_leases(kconn)
+        # 260811 T3.3：同一批連帶跑 cancel_never_claimed_pending()——這是
+        # reclaim_expired_leases 補不到的另一個死角（從未被領走過的 pending
+        # 任務，見該函式 docstring）。⚠ 這裡順手補一個既有小坑：這兩個呼叫
+        # 原本各自裸調用（不在任何 `with kconn:` 內），sqlite3 預設
+        # isolation_level 下它們各自隱式開的交易要等**之後某次**
+        # `with kconn:` 才會被連帶提交——今天全靠下面 _reconcile() 迴圈裡
+        # 那個 `with kconn:`（mark_delivered）順手接住；一旦某次呼叫剛好
+        # 沒有任何未定案任務（迴圈一次都不進），這兩個 UPDATE 就會在
+        # `finally: kconn.close()` 時被沒提交、直接遺失。用一個顯式
+        # `with kconn:` 包住這兩個呼叫，讓提交不依賴迴圈裡恰好有沒有東西可
+        # 定案這個不相關的條件。
+        with kconn:
+            at.reclaim_expired_leases(kconn)
+            at.cancel_never_claimed_pending(kconn)
 
         reconciled = _reconcile(kconn, conn, thread_id, g.user["id"])
 
@@ -609,7 +673,7 @@ def api_agent_sync(thread_id):
         inflight = [
             {"public_id": r["public_id"], "participant_id": r["participant_id"],
              "status": r["status"], "created_at": r["created_at"],
-             "queue_ahead": at.queue_ahead(kconn, r["id"]) if r["status"] == "pending" else 0}
+             "queue_ahead": at.queue_ahead(kconn, r["id"], g.user["id"]) if r["status"] == "pending" else 0}
             for r in inflight_rows
         ]
 
