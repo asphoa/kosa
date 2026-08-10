@@ -24,13 +24,19 @@ _DEFAULT_MODEL_PREFIX = "deepseek/deepseek-v4"
 def _resolve_model(model_id: str = None) -> str:
     """model_id 是用戶指定的完整 OpenRouter 模型 id；沒給就用預設前綴在目錄裡解析出
     最新一個匹配。目錄查無資料（例如冷啟動還沒同步過）就直接回傳前綴本身讓
-    OpenRouter 自己嘗試解析——不因為快取暫時是空的就整個功能不可用。"""
+    OpenRouter 自己嘗試解析——不因為快取暫時是空的就整個功能不可用。
+
+    260810 修：候選池排除任何帶冒號後綴的變體 id（:batch/:free/:extended/…）。
+    OpenRouter 對同一個模型常常同時列出一般版跟這些變體，字母排序下冒號永遠
+    排在後面，「取最後一個」原本會把 :batch 這種本站同步呼叫端根本打不通的
+    非同步模式誤選成「最新版本」——見 templates/preferences.html 的
+    resolvePrefix() 同一個坑，兩處要一起修。"""
     if model_id:
         return model_id
     models = model_catalog.list_models()
     candidates = sorted(
-        (m["id"] for m in models if m["id"].startswith(_DEFAULT_MODEL_PREFIX)
-         and not m["id"].startswith("~")),
+        m["id"] for m in models
+        if m["id"].startswith(_DEFAULT_MODEL_PREFIX) and ":" not in m["id"]
     )
     return candidates[-1] if candidates else _DEFAULT_MODEL_PREFIX
 

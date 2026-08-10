@@ -626,8 +626,15 @@ async function loadModelCatalog() {
   return MODEL_CATALOG;
 }
 
+// 260810 修：候選池排除任何帶冒號後綴的變體 id（:batch/:free/:extended/…）。
+// OpenRouter 對同一個模型常常同時列出一般版跟這些變體，字母排序下冒號永遠
+// 排在後面，「取最後一個」原本會把 :batch 這種本站同步呼叫端根本打不通的
+// 非同步模式誤選成「最新版本」——同一個坑也在 app/openai_compat.py 的
+// _resolve_model() 修過，兩處要一起改。這裡只影響「自動幫你選一個」的推薦卡，
+// 使用者自己在完整清單裡搜尋瀏覽時，:free 這類正常能用的變體不受影響
+// （那份清單另外只濾 :batch，見 views_ai_demo.api_models）。
 function resolvePrefix(models, prefix) {
-  const matches = models.filter(m => m.id.startsWith(prefix) && !m.id.startsWith('~'));
+  const matches = models.filter(m => m.id.startsWith(prefix) && !m.id.includes(':'));
   if (!matches.length) return null;
   matches.sort((a, b) => a.id.localeCompare(b.id));
   return matches[matches.length - 1];
@@ -727,8 +734,10 @@ async function renderPerFunctionTable() {
   table.innerHTML = AI_FUNCTIONS.map(fn => {
     const cur = engines[fn.key] || '';
     const hint = fn.hintPrefix ? resolvePrefix(models, fn.hintPrefix) : null;
+    // 260810：site:gemini 從新選項裡拿掉——站方金鑰已吊銷，這條路一定失敗。
+    // 已經綁定 site:gemini 的舊設定不受影響（後端 /call 仍活著，Phase 1
+    // 才整條退役），這裡只是不讓使用者再選到一個保證失敗的新選項。
     const opts = [`<option value=""${cur===''?' selected':''}>${esc(STRINGS.orFollowDefault[L])}</option>`,
-      `<option value="site:gemini"${cur==='site:gemini'?' selected':''}>${esc(STRINGS.orSiteFree[L])}</option>`,
       `<option value="own:gemini"${cur==='own:gemini'?' selected':''}>${esc(STRINGS.orOwnGemini[L])}</option>`]
       .concat(RECOMMENDED_CARDS.map(c => {
         const m = resolvePrefix(models, c.prefix);
@@ -1028,8 +1037,8 @@ async function fillActEngineSelect() {
   const sel = document.getElementById('actEngine');
   document.getElementById('actEngineLabelEl').textContent = STRINGS.actEngineLabel[L];
   const {models} = await loadModelCatalog().catch(() => ({models: []}));
+  // 260810：同上——site:gemini 從新選項裡拿掉，站方金鑰已吊銷。
   const opts = [`<option value="">${esc(STRINGS.actEngineFollow[L])}</option>`,
-    `<option value="site:gemini">${esc(STRINGS.orSiteFree[L])}</option>`,
     `<option value="own:gemini">${esc(STRINGS.orOwnGemini[L])}</option>`]
     .concat(RECOMMENDED_CARDS.map(c => {
       const m = resolvePrefix(models, c.prefix);

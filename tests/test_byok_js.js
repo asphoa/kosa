@@ -86,6 +86,25 @@ const prep = { url: 'https://x/', model: 'test-model', body: {} };
   try { await win.kosaCallGeminiTTS(prep, 'k'); } catch (e) { threw = e; }
   check('正常音頻 → 不拋錯', threw === null, threw && threw.message);
 
+  console.log('\n── kosaResolveEngine：正規化已存在 localStorage 裡的壞 :batch spec ──');
+  // 260810：resolvePrefix() 修好前，已經有人選到 or:X:batch 存進 localStorage
+  // 的 aiEngines——伺服器端腳本碰不到瀏覽器的 localStorage，只能在讀取當下
+  // 順手修掉（見 byok.js 的 normalizeSpec()）。
+  const store = {};
+  global.localStorage = {
+    getItem: k => (k in store ? store[k] : null),
+    setItem: (k, v) => { store[k] = v; },
+  };
+  store['kosa_or_key'] = 'test-or-key';
+  store['rdPref'] = JSON.stringify({ aiEngines: { default: 'or:openai/gpt-5.6-terra:batch' } });
+  let eng = win.kosaResolveEngine('general');
+  check('壞 spec 正規化：path===or', eng.path === 'or', JSON.stringify(eng));
+  check('壞 spec 正規化：model 不帶 :batch', eng.model === 'openai/gpt-5.6-terra', eng.model);
+
+  store['rdPref'] = JSON.stringify({ aiEngines: { default: 'or:openai/gpt-5.6-terra:free' } });
+  eng = win.kosaResolveEngine('general');
+  check('正常變體（:free）不受影響', eng.model === 'openai/gpt-5.6-terra:free', eng.model);
+
   console.log('\n' + '='.repeat(60));
   console.log(`通過 ${pass}　失敗 ${fail}`);
   process.exit(fail ? 1 : 0);

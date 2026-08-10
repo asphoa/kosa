@@ -2656,16 +2656,21 @@ async function rtLoadCatalog(){
   catch(e){RT_CATALOG={models:[]};}
   return RT_CATALOG;
 }
+// 260810：跟 preferences.html 的 resolvePrefix()／app/openai_compat.py 的
+// _resolve_model() 同一個坑——OpenRouter 常常同一個模型列出一般版跟 :batch
+// 變體（非同步 Batch API，本站同步呼叫端打不通），字母排序下冒號永遠排在
+// 後面，「取最後一個」原本會把 :batch 誤當成最新版本選中。圓桌快速加入清單
+// 正是這樣點名到一個實際上打不通的「GPT」席位的。
 function rtResolvePrefix(models,prefix){
-  const m=models.filter(x=>x.id.indexOf(prefix)===0&&x.id.indexOf('~')!==0);
+  const m=models.filter(x=>x.id.indexOf(prefix)===0&&x.id.indexOf(':')===-1);
   if(!m.length)return null;
   m.sort((a,b)=>a.id.localeCompare(b.id));
   return m[m.length-1];
 }
 // 同一份組合供邀請框「快速加入」跟 preferences.html 的 RECOMMENDED_CARDS 分開維護——
 // 兩邊都是各自站內小範圍複用，暫不強行合併成共用模組（見 260805b P3 待辦）。
+// 260810：site:gemini 從快速加入清單拿掉——站方金鑰已吊銷，這條路一定失敗。
 const RT_QUICKADD_BASE=[
-  {name:'Gemini',spec:'site:gemini'},
   {name:'Gemini (own key)',spec:'own:gemini'},
   {name:'Claude',prefix:'anthropic/claude-sonnet'},
   {name:'GPT',prefix:'openai/gpt-5'},

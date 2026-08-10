@@ -370,7 +370,14 @@ def api_prepare_own_translate():
 @login_required
 def api_models():
     """給 /preferences 三層模型選擇器用的模型目錄——瘦身版（不含 raw JSON 那些
-    benchmark/description 大欄位，前端本地過濾用不到）。260804f §2 線框設計。"""
+    benchmark/description 大欄位，前端本地過濾用不到）。260804f §2 線框設計。
+
+    260810 補：濾掉 :batch 變體——OpenRouter 的 Batch API 模式，本站所有呼叫端
+    （kosaCallOpenRouter）走的是同步 chat/completions，選了 :batch 一律打不通
+    （撞到「This model is only available through the Batch API」）。這裡是唯一
+    一個所有選擇器（主設定頁完整清單、圓桌邀請、未來的模組編輯器）共用的出口，
+    在這裡濾掉就不用每個前端呼叫端各自記得排除一次。:free/:extended/:thinking
+    這類變體正常能用（is_free 篩選還依賴 :free 這個後綴存在），不受影響。"""
     models = model_catalog.list_models()
     slim = [
         {
@@ -379,6 +386,7 @@ def api_models():
             "is_free": bool(m["is_free"]),
         }
         for m in models
+        if not m["id"].endswith(":batch")
     ]
     return jsonify({"models": slim, "sync": model_catalog.sync_status()})
 

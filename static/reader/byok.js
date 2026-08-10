@@ -21,9 +21,21 @@
   // 260805c：spec 現在有三種——site:gemini／own:gemini（用戶自己的 Gemini
   // 免費層）／or:<model>（OpenRouter）。own:gemini 沒鑰匙時的回退跟 or:*
   // 同一套邏輯（設備局部性——這台瀏覽器沒連過，就落到站方免費層，不報錯）。
+  // 260810：正規化——resolvePrefix()／_resolve_model() 修好前，已經有 spec
+  // 被誤存成 or:X:batch（OpenRouter 的 Batch API 變體，本站同步呼叫端打不通，
+  // 見同日的 :batch 誤選修復）。伺服器端資料庫可以跑一次性腳本修，但這裡存的
+  // 是瀏覽器 localStorage，沒有任何伺服器端遷移能碰到它——只能在讀取的當下
+  // 順手修掉，下次寫回時就是乾淨值。
+  function normalizeSpec(spec) {
+    if (typeof spec === 'string' && /^or:.+:batch$/.test(spec)) {
+      return spec.slice(0, -6);  // 去掉尾巴的 ':batch'
+    }
+    return spec;
+  }
+
   function kosaResolveEngine(fn, explicitSpec) {
     var engines = getAiEngines();
-    var spec = explicitSpec || engines[fn] || engines.default || null;
+    var spec = normalizeSpec(explicitSpec || engines[fn] || engines.default || null);
     if (!spec || spec === 'site:gemini') return { path: 'site' };
     if (spec === 'own:gemini') {
       var gkey = localStorage.getItem(GEMINI_KEY);
