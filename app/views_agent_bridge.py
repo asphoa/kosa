@@ -180,9 +180,12 @@ def poll():
             # auth_ok=false 時不派任務——讓任務留在 pending，網頁顯示「worker
             # 認證失效」，比連續跑出一串 error_auth 更誠實。owner_user_id 一律
             # 用鑑權解出的那個值，不是請求體裡任何欄位——見模組頂部安全邊界說明。
+            # 260811 T3.6 補：把這輪回報的能力清單傳給 claim_next()，讓只裝了
+            # 部分轉接器的 worker 不會領到自己跑不了的 tool，見該函式 docstring。
             task = at.claim_next(
                 conn, capacity=(auth_ok and capacity_requested),
                 owner_user_id=worker["owner_user_id"],
+                tools=[t["tool"] for t in tools if t.get("tool")],
             )
     finally:
         conn.close()

@@ -341,7 +341,7 @@ def cancel_never_claimed_pending(conn, hours: float = NEVER_CLAIMED_HOURS) -> in
     return cur.rowcount
 
 
-def claim_next(conn, capacity: bool, owner_user_id: int):
+def claim_next(conn, capacity: bool, owner_user_id: int, tools=None):
     """原子領取一筆 pending 任務。`capacity` 由呼叫端算好（auth_ok 且未達日上限）
     傳入——False 時直接不領，讓任務留在 pending，網頁顯示「worker 認證失效／
     已達今日上限，任務排隊中」，比硬跑出一串 error 更誠實。
@@ -355,29 +355,40 @@ def claim_next(conn, capacity: bool, owner_user_id: int):
     使用者，這裡若還是全表 claim，就是一個使用者的 worker 能撈到另一個使用者
     任務內容（包含 codex 執行結果）的資料外洩，而不是等到那時候才補。
 
+    260811 T3.6 補：`tools`（這個 worker 這輪回報的能力清單，見 views_agent_
+    bridge.py poll() 的 `_normalize_tools()`）現在也進 WHERE 子句——一個只
+    裝了 codex 轉接器的 worker 不該領到 local:agy 的任務去撞
+    `tool_not_configured` 空轉，任務應該留在 pending 等真正有那個工具的
+    worker 上線。`tools` 省略或空清單時退回只認 'codex'（今天所有既有 worker
+    腳本，包括 T3.6 之前的舊版，都沒有回報過 tools，這裡保持它們原本唯一
+    能派到的行為不變）。
+
     用單句 `UPDATE ... RETURNING` 完成，不做「先 SELECT 再 UPDATE」——後者在
     多個 worker/多執行緒下有 TOCTOU 競態；SQLite 對單一語句的寫入天然序列化，
     這句本身就是原子的。"""
     if not capacity:
         return None
+    tool_list = list(tools) if tools else ["codex"]
+    placeholders = ",".join("?" * len(tool_list))
     lease_token = secrets.token_urlsafe(24)
     lease_expires = _iso(datetime.now(timezone.utc) + timedelta(seconds=LEASE_SECONDS))
     now = _now_iso()
     row = conn.execute(
-        """UPDATE agent_tasks
+        f"""UPDATE agent_tasks
              SET status='running', attempt=attempt+1,
                  lease_token=?, lease_expires_at=?, claimed_at=?
            WHERE id = (SELECT id FROM agent_tasks
                         WHERE status='pending' AND owner_user_id=?
+                          AND tool IN ({placeholders})
                         ORDER BY id LIMIT 1)
-           RETURNING public_id, task_type, prompt, attempt""",
-        (lease_token, lease_expires, now, owner_user_id),
+           RETURNING public_id, task_type, prompt, attempt, tool""",
+        (lease_token, lease_expires, now, owner_user_id, *tool_list),
     ).fetchone()
     if row is None:
         return None
     return {
         "public_id": row["public_id"], "task_type": row["task_type"],
-        "prompt": row["prompt"], "attempt": row["attempt"],
+        "prompt": row["prompt"], "attempt": row["attempt"], "tool": row["tool"],
         "lease_token": lease_token, "lease_seconds": LEASE_SECONDS,
     }
 

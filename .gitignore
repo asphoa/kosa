@@ -15,3 +15,7 @@ static/learn/**/audio/
 
 # 個人財務/帳單資訊，不進版控（即使是私有倉庫）
 content/invoices/
+
+# 橋接 worker 的憑證/設定檔——正確位置本來就不該在這個目錄下（見
+# bridge_worker/README.md），這條只是防手滑的第二道防線
+bridge_worker/*.env

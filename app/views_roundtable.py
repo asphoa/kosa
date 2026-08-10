@@ -499,14 +499,19 @@ def api_call_local(thread_id):
         participant = discussions.get_participant(conn, thread_id, pid)
         if not participant or participant["removed_at"]:
             return jsonify({"error": "此席位不存在或已退席"}), 404
-        # 260811 T3.4：這裡刻意仍只認字面值 'local:codex'，即使 engine_spec_ok()
-        # 已經一般化成 local:<tool>——建席位（能不能存在）跟能不能被派工執行
-        # 是兩層判斷（見 app/engines.py engine_spec_ok() docstring 對這個分工
-        # 的說明）。今天全站只有 local:codex 有對應的 worker 邏輯，任何其他
-        # local:<tool> 走到這裡都應該被拒，這不是遺漏，是這一輪任務書明確
-        # 劃定的範圍邊界（多工具派工是 T3.6 的工作）。
-        if participant["engine_spec"] != "local:codex":
-            return jsonify({"error": "此席位不是本機 codex 引擎"}), 400
+        # 260811 T3.6：從只認字面值 'local:codex' 放寬成 local:<tool> 一般化
+        # 派工——engine_spec_ok() 在 T3.4 就已經接受任何 local:<tool>，但建任務
+        # 這裡當時仍卡死字面值，等於「席位建得出來，永遠叫不動」，T3.6 的
+        # 多工具 worker（codex/claude/agy 轉接器）跑完才把這個缺口補上，見
+        # bridge_worker/kosa_bridge_worker.py 的 TOOL_ADAPTERS 與
+        # views_agent_bridge.py poll() 對 claim_next() 的 tools 過濾。
+        # 是否真的有 worker 在跑這個 tool，不在這裡判斷——沒有 worker 會領，
+        # 任務就停在 pending，跟「worker 離線」是同一種可見的排隊狀態，不是
+        # 這裡該擋的錯誤。
+        spec = participant["engine_spec"] or ""
+        if not (spec.startswith("local:") and _engines.engine_spec_ok(spec, g.get("user"))):
+            return jsonify({"error": "此席位不是有效的本機引擎"}), 400
+        tool = spec.split(":", 1)[1]
 
         # ③ 限流(與 /admin/agent 共用同一池)——260811 T3.3 起 per-owner。
         ok, reason = at.under_caps(kconn, g.user["id"])
@@ -553,7 +558,7 @@ def api_call_local(thread_id):
             with kconn:
                 public_id = at.create_roundtable_task(
                     kconn, created_by=g.user["username"], owner_user_id=g.user["id"],
-                    thread_id=thread_id, participant_id=pid, prompt=prompt)
+                    thread_id=thread_id, participant_id=pid, prompt=prompt, tool=tool)
                 row = at.get_task(kconn, public_id)
         except sqlite3.IntegrityError:
             return _codex_inflight_response()
