@@ -79,11 +79,11 @@ def api_discuss():
             }), 413
     try:
         if is_scope:
-            reply = llm_chat.chat_scope(history, built["context"], ui_lang,
-                                         built["has_gold"], built["has_source"])
+            reply, truncated = llm_chat.chat_scope(history, built["context"], ui_lang,
+                                                    built["has_gold"], built["has_source"])
         else:
             context_block = llm_chat.assemble_context(book, sent_i)
-            reply = llm_chat.chat(history, context_block, ui_lang)
+            reply, truncated = llm_chat.chat(history, context_block, ui_lang)
     except RuntimeError as e:
         conn.close()
         if str(e) == "QUOTA_EXCEEDED":
@@ -94,7 +94,8 @@ def api_discuss():
         return jsonify({"error": f"AI 討論呼叫失敗：{e}"}), 502
 
     discussions.add_message(conn, thread_id, "user", message)
-    discussions.add_message(conn, thread_id, "assistant", reply, engine=llm_chat.CHAT_ENGINE)
+    discussions.add_message(conn, thread_id, "assistant", reply,
+                            engine=llm_chat.CHAT_ENGINE, truncated=truncated)
     # 260806a §4.1：頌計 1、章計 2、摘要級整書計 3——這是**範圍類型**的權重
     # 表，不是保真度的（一個 31 頌的小章即使剛好塞進 F1，依然算「章」計 2，
     # 不因為它恰好帶了金標就降回 1；F3/摘要級屬 CP8，尚未接線，這裡先不觸發）。
@@ -103,7 +104,7 @@ def api_discuss():
     remaining = discussions.remaining_today(conn, g.user["id"])
     conn.close()
     return jsonify({
-        "thread_id": thread_id, "reply": reply,
+        "thread_id": thread_id, "reply": reply, "truncated": truncated,
         "engine": llm_chat.CHAT_ENGINE, "remaining_today": remaining,
     })
 
@@ -225,6 +226,11 @@ def api_discuss_commit():
     usage = data.get("usage") or {}
     tokens_in = int(usage.get("prompt_tokens") or 0) if isinstance(usage, dict) else 0
     tokens_out = int(usage.get("completion_tokens") or 0) if isinstance(usage, dict) else 0
+    # 260808：BYOK 路徑的 finish_reason 只有瀏覽器知道（呼叫在那邊發生，金鑰也只在
+    # 那邊），伺服器無從自己重算，只能收前端報上來的旗標。但**不只信旗標**：正文
+    # 裡若已帶著 byok.js 附的截斷警告，一律當截斷處理。防的是「日後有人在 read.html
+    # 新增一處 commit 呼叫、忘了帶 truncated」——那正是這次要修的 bug 的複發形狀。
+    truncated = bool(data.get("truncated")) or (llm_chat.TRUNCATION_SENTINEL in reply)
 
     conn = discussions.get_conn()
     thread_id = data.get("thread_id")
@@ -238,10 +244,12 @@ def api_discuss_commit():
         thread_id = discussions.create_thread(conn, g.user["id"], book, sent_i, title)
 
     discussions.add_message(conn, thread_id, "user", message)
-    discussions.add_message(conn, thread_id, "assistant", reply, engine=engine or None)
+    discussions.add_message(conn, thread_id, "assistant", reply, engine=engine or None,
+                            truncated=truncated)
     discussions.bump_byok_usage(conn, g.user["id"], tokens_in=tokens_in, tokens_out=tokens_out)
     conn.close()
-    return jsonify({"thread_id": thread_id, "remaining_today": None})
+    return jsonify({"thread_id": thread_id, "remaining_today": None,
+                    "truncated": truncated})
 
 
 @bp.route("/ai-demo/api/discuss/threads")
@@ -292,7 +300,14 @@ def api_discuss_thread(thread_id):
         ],
         "messages": [
             {"role": m["role"], "content": m["content"], "engine": m["engine"],
-             "participant_id": m["participant_id"], "created_at": m["created_at"]}
+             "participant_id": m["participant_id"], "created_at": m["created_at"],
+             # 260808：重載時也要看得見截斷——否則警告只存在於「回覆剛送達那一刻」，
+             # 關掉面板再打開就變回一則看起來正常的回覆（正文那行警告仍在，但
+             # 樣式/旗標不在，前端無從區分）。舊訊息沒有這一欄，取 0。
+             "truncated": bool(m["truncated"]) if "truncated" in m.keys() else False,
+             # 260809：local:codex 非同步任務失敗的記錄——非 None 時前端要渲染
+             # 成失敗泡泡而非正常回覆，見 app/roundtable.py._reconcile。
+             "failure_kind": m["failure_kind"] if "failure_kind" in m.keys() else None}
             for m in msgs
         ],
     })
@@ -308,7 +323,35 @@ def api_discuss_thread_delete(thread_id):
         return jsonify({"error": "討論串不存在或不屬於你"}), 404
     discussions.delete_thread(conn, g.user["id"], thread_id)
     conn.close()
+    _cancel_orphan_agent_tasks(thread_id)
     return jsonify({"ok": True})
+
+
+def _cancel_orphan_agent_tasks(thread_id) -> None:
+    """260809：discussions.db 與 kosa.db（agent_tasks 所在）是兩個獨立 SQLite
+    檔案，沒有外鍵可以連動 CASCADE。線程被刪除後，該線程底下沒定案的
+    local:codex 任務若不處理，會有兩個後果：①已終結的任務永遠卡在
+    delivered_at IS NULL，本身無害（管理頁只列最近 50 筆）；②還沒跑完的
+    任務仍然算「在途」，`_codex_inflight_block()` 會對一個已經不存在的線程
+    繼續回報 409——使用者永遠碰不到那個守衛想保護的線程，卻永遠被它擋著。"""
+    kconn = db.get_db()
+    try:
+        with kconn:
+            # 已終結但沒定案的：標定案，附註原因，讓管理頁看得出這不是遺漏。
+            kconn.execute(
+                """UPDATE agent_tasks
+                     SET delivered_at=?,
+                         failure_detail=COALESCE(failure_detail || ' ', '') || '[線程已刪除]'
+                   WHERE origin='roundtable' AND thread_id=? AND delivered_at IS NULL
+                     AND status NOT IN ('pending','running')""",
+                (db.now(), thread_id))
+            # 還沒跑完的：直接取消，解除在途守衛。
+            kconn.execute(
+                """UPDATE agent_tasks SET status='cancelled', completed_at=?, delivered_at=?
+                   WHERE origin='roundtable' AND thread_id=? AND status IN ('pending','running')""",
+                (db.now(), db.now(), thread_id))
+    finally:
+        kconn.close()
 
 
 @bp.route("/ai-demo/api/discuss/marks")

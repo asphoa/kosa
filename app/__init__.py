@@ -222,6 +222,8 @@ def create_app():
     from .views_roundtable import bp as roundtable_bp
     from .views_sources import bp as sources_bp
     from .views_scope import bp as scope_bp
+    from .views_agent import bp as agent_bp
+    from .views_agent_bridge import bp as agent_bridge_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
     app.register_blueprint(admin_bp)
@@ -252,6 +254,8 @@ def create_app():
     app.register_blueprint(roundtable_bp)
     app.register_blueprint(sources_bp)
     app.register_blueprint(scope_bp)
+    app.register_blueprint(agent_bp)
+    app.register_blueprint(agent_bridge_bp)
 
     @app.template_filter("filesize")
     def _filesize_filter(size):

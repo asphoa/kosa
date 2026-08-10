@@ -189,3 +189,14 @@ def _load_secret_key() -> str:
 
 
 SECRET_KEY = _load_secret_key()
+
+
+# ============================================================
+#  kosa ⇄ Mac codex agent 橋接（純個人管理員專用，不對學生開放）
+# ============================================================
+# Mac 端 worker 用這把 token 打 /api/agent-bridge/* 兩個端點，與瀏覽器 session
+# 完全無關。**未設 token 時整個功能 fail closed**（KOSA_AGENT_ENABLED 強制為
+# False）——這條路徑不能因為忘了設環境變量就悄悄變成「無鑑權開放」，那正是
+# app/roles.py 頂部 2026-08-01 事故的同一種形狀（一條不受信任/未設防的寫入路徑）。
+AGENT_BRIDGE_TOKEN = os.environ.get("KOSA_BRIDGE_TOKEN", "")
+AGENT_ENABLED = bool(AGENT_BRIDGE_TOKEN)

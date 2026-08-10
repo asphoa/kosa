@@ -317,7 +317,16 @@ def enforce_restricted_item():
 
 # 精確 endpoint 白名單：登入/註冊/登出本身，以及登錄態探測（未登錄者本就要能呼叫）。
 # main.health：健康檢查探針供 Caddy／外部監控輪詢，不能要求先登入。
-_LOGIN_WALL_ENDPOINTS = frozenset({"auth.login", "auth.register", "auth.logout", "srs.whoami", "main.health", "main.credits"})
+# agent_bridge.poll / agent_bridge.result（2026-08-08）：kosa ⇄ Mac codex agent
+# 橋接的 worker 端點。調用方是無人值守腳本，天生沒有登入 session、也不該有——
+# 它走的是完全獨立的 Bearer token 鑑權（見 app/views_agent_bridge.py），這裡
+# 只是不讓「全站登入牆」這一層更早攔截，不是替它關掉鑑權；沒帶對 token 一樣會
+# 在 views_agent_bridge._guard() 被 401 擋下，本白名單只解決「先被導向 /login
+# 而不是先被判 401」的順序問題。
+_LOGIN_WALL_ENDPOINTS = frozenset({
+    "auth.login", "auth.register", "auth.logout", "srs.whoami", "main.health", "main.credits",
+    "agent_bridge.poll", "agent_bridge.result",
+})
 
 # 路徑前綴白名單：渲染**任何**頁面（含登錄/註冊頁本身）都需要的共用靜態資源。
 # 不含 /static/reader/、/static/learn/ 等內容目錄——那些正是這層要攔的東西。

@@ -97,6 +97,22 @@ def _migrate(conn):
     if "scope" not in tcols:
         conn.execute("ALTER TABLE threads ADD COLUMN scope TEXT NOT NULL DEFAULT 'verse'")
         conn.execute("ALTER TABLE threads ADD COLUMN scope_label TEXT")
+    # 260808：messages 加 truncated——這則 AI 回覆是不是撞到模型輸出長度上限
+    # 被腰斬的。舊行預設 0 並不是「已查證完整」，而是「本欄位上線前不可考」：
+    # 上線前存下的截斷回覆沒有任何痕跡可以回溯標記，這一點必須講明，不能讓
+    # 一整欄 0 被日後的人讀成「歷史記錄全部乾淨」。
+    if "truncated" not in cols:
+        conn.execute("ALTER TABLE messages ADD COLUMN "
+                     "truncated INTEGER NOT NULL DEFAULT 0")
+    # 260809：local:codex 席位的非同步失敗要有地方放。不能只存在前端（關頁就
+    # 消失，回到 kosa-agent 橋接方案早期被否決的同一個洞），也不能塞進正常的
+    # role='assistant' 訊息（重載後跟真的模型輸出在資料層完全無法區分,踩中
+    # CLAUDE.md「無 provenance 的單元算失敗」原則）。NULL=非失敗記錄（含全部
+    # 舊行、其他引擎的正常回覆）；非 NULL=失敗記錄，值是機讀短碼
+    # （'error_timeout'/'error_auth'/... 對應 agent_tasks.status，見
+    # app/roundtable.py 的 _reconcile）。
+    if "failure_kind" not in cols:
+        conn.execute("ALTER TABLE messages ADD COLUMN failure_kind TEXT")
 
 
 def get_conn() -> sqlite3.Connection:
@@ -249,13 +265,24 @@ def delete_all_for_user(conn, user_id) -> dict:
     return counts
 
 
-def add_message(conn, thread_id, role, content, engine=None, participant_id=None):
+def add_message(conn, thread_id, role, content, engine=None, participant_id=None,
+                truncated=False, failure_kind=None):
+    """truncated（260808）：這則 AI 回覆撞到模型輸出長度上限、內容不完整。
+    寫進獨立欄位而不是只靠正文裡那行警告——正文警告是給人看的（會被複製、
+    匯出、釘選一起帶走），欄位是給程式看的（線程重載時前端據此加樣式，
+    日後要統計/清理也有得查）。兩層都要，缺一層就會有一個角度看不見降級。
+
+    failure_kind（260809）：這則「訊息」其實是 local:codex 非同步任務失敗的
+    記錄，不是模型的真實輸出。呼叫端（app/roundtable.py 的 _reconcile）必須
+    在這種情況下把 content 寫成人類可讀的失敗說明，**不是**憑空編造一個看起來
+    像回覆的內容——這條紀律靠呼叫端遵守，這個函式只負責如實落庫拿到的值。"""
     ts = time.time()
     with conn:
         conn.execute(
-            "INSERT INTO messages (thread_id, role, content, engine, participant_id, created_at) "
-            "VALUES (?,?,?,?,?,?)",
-            (thread_id, role, content, engine, participant_id, ts),
+            "INSERT INTO messages (thread_id, role, content, engine, participant_id, "
+            "truncated, failure_kind, created_at) VALUES (?,?,?,?,?,?,?,?)",
+            (thread_id, role, content, engine, participant_id, 1 if truncated else 0,
+             failure_kind, ts),
         )
         conn.execute("UPDATE threads SET updated_at=? WHERE id=?", (ts, thread_id))
 

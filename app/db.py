@@ -165,11 +165,98 @@ CREATE TABLE IF NOT EXISTS admin_audit_log (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     admin_id    INTEGER REFERENCES users(id) ON DELETE SET NULL,
     admin_name  TEXT NOT NULL,   -- 操作者用戶名快照：帳號日後被刪，記錄仍讀得懂是誰做的
-    action      TEXT NOT NULL,   -- 'delete_user' | 'delete_source' | 'toggle_admin' | 'toggle_access' | 'toggle_active' | 'reset_password'
+    action      TEXT NOT NULL,   -- 'delete_user' | 'delete_source' | 'toggle_admin' | 'toggle_access' | 'toggle_active' | 'reset_password' | 'create_agent_task' | 'cancel_agent_task'
     target_desc TEXT NOT NULL,   -- 人類可讀的目標描述，如 "用戶 alice(uid=42)"
     created_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_audit_created ON admin_audit_log(created_at DESC);
+CREATE TABLE IF NOT EXISTS agent_tasks (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    public_id     TEXT UNIQUE NOT NULL,        -- secrets.token_urlsafe(16)，對外只用這個，不外露自增 id
+    created_by    TEXT NOT NULL,               -- 建立者 username（審計用）
+    task_type     TEXT NOT NULL CHECK(task_type IN ('translate','discuss')),
+    -- 260809：上限從 20000 放大到 600000——圓桌 transcript 理論最壞情況
+    -- （F2範圍context 24萬字元 + 24則歷史×16000字元 + system prompt）約62.7萬，
+    -- 見 roundtable.flatten_for_codex()。應用層另有 500000 字元的軟閘門（回
+    -- 413 人話錯誤），這個 CHECK 只是最後一道防線，不該是使用者真的會撞到的那道。
+    prompt        TEXT NOT NULL CHECK(length(prompt) BETWEEN 1 AND 600000),
+
+    -- ── 260809 新增：任務的來源與歸屬 ──
+    -- origin='admin'      → /admin/agent 管理頁建的，無 linkage（thread/participant 為 NULL）
+    -- origin='roundtable' → 圓桌席位點名建的，必須帶齊 thread_id/participant_id
+    origin          TEXT NOT NULL DEFAULT 'admin' CHECK(origin IN ('admin','roundtable')),
+    -- ⚠ thread_id / participant_id 指向 discussions.db（獨立 SQLite 檔案），跨檔案
+    -- 無法建外鍵，孤兒引用（例如線程已被刪除）由應用層容忍處理，不是資料庫保證。
+    thread_id       INTEGER,
+    participant_id  INTEGER,
+    owner_user_id   INTEGER,     -- kosa.db users.id；和解時二次核對歸屬用
+    delivered_at    TEXT,        -- 定案（寫回 discussions.db）的冪等鎖；NULL=尚未定案
+
+    status        TEXT NOT NULL DEFAULT 'pending' CHECK(status IN (
+                      'pending','running','done','cancelled',
+                      'error_timeout',   -- worker 端硬殺 / VPS 端 lease 過期回收
+                      'error_auth',      -- codex OAuth 失效，需要人工重新登入
+                      'error_crash',     -- codex 非零退出（非 auth、非逾時）
+                      'error_oversize',  -- 結果超過上限，未回傳
+                      'error_blocked'    -- 輸出命中敏感字串規則，刻意不回傳
+                  )),
+
+    -- ── lease / attempt：拒收遲到結果的唯一機制（見 kosa-agent 橋接方案 §裁決） ──
+    attempt          INTEGER NOT NULL DEFAULT 0,  -- 每次被 claim +1
+    lease_token      TEXT,                        -- 每次 claim 重新生成；回傳結果必須攜帶且相符
+    lease_expires_at TEXT,                        -- ISO UTC；過期即可被回收
+
+    -- ── 產出與失敗（互斥，見底部 CHECK）──
+    result         TEXT,        -- 僅 status='done' 時可為非 NULL
+    failure_kind   TEXT,        -- 與 status 的 error_* 對應的機讀短碼
+    failure_detail TEXT,        -- 給人看的診斷（stderr 末 2000 字 / 命中的規則名）
+
+    -- ── provenance（管線設計原則：無 provenance 的單元在任何下游閘門都算失敗）──
+    engine           TEXT,      -- 'codex-cli'
+    engine_version   TEXT,      -- `codex --version` 實測值，如 'codex-cli 0.147.0'
+    model            TEXT,      -- codex 實際回報的 model（非使用者可選——見下方註解）
+    reasoning_effort TEXT,      -- 固定 'medium'（240808 實測 ultra 會卡數小時，不用）
+    sandbox_mode     TEXT,      -- 'read-only'
+    config_hash      TEXT,      -- worker 對「完整 argv+env 白名單」算的 sha256 前 16 碼
+    exit_code        INTEGER,
+    duration_ms      INTEGER,
+    result_bytes     INTEGER,
+
+    created_at   TEXT NOT NULL,
+    claimed_at   TEXT,
+    completed_at TEXT,
+
+    -- ══ 硬約束：降級內容偽裝成成功，在 schema 層就寫不進去 ══
+    CHECK (status != 'done' OR (result IS NOT NULL AND engine IS NOT NULL AND exit_code = 0)),
+    CHECK (status = 'done' OR result IS NULL),
+    CHECK (status NOT LIKE 'error!_%' ESCAPE '!' OR failure_kind IS NOT NULL),
+    -- 圓桌任務沒有 linkage 就是不可定案的孤兒，schema 層直接寫不進去
+    CHECK (origin = 'admin' OR (thread_id IS NOT NULL AND participant_id IS NOT NULL)),
+    -- 未終結的任務不可能已定案
+    CHECK (delivered_at IS NULL OR status NOT IN ('pending','running'))
+);
+CREATE INDEX IF NOT EXISTS idx_agent_tasks_pending
+    ON agent_tasks(status, id) WHERE status = 'pending';
+CREATE INDEX IF NOT EXISTS idx_agent_tasks_created ON agent_tasks(created_at DESC);
+-- ⚠ idx_agent_tasks_undelivered 刻意不放在這裡：對一個**既有、尚未遷移**的舊庫，
+-- `CREATE TABLE IF NOT EXISTS agent_tasks` 會是 no-op（表已存在），但同一個
+-- executescript 裡緊接著的 `CREATE INDEX ON agent_tasks(thread_id, ...)` 仍會
+-- 對著舊表（沒有 thread_id 欄位）執行，直接炸掉——這一步發生在 init_db()
+-- 呼叫 migrate() 之前，migrate() 根本沒機會先把表重建好。改成在 migrate() 裡
+-- 、_migrate_agent_tasks_v2() 之後才建這個索引，見該處。
+
+CREATE TABLE IF NOT EXISTS agent_worker_status (
+    id              INTEGER PRIMARY KEY CHECK(id = 1),  -- 單行表
+    last_seen_at    TEXT NOT NULL,        -- 每次 poll 更新（有無任務都更新，兼作心跳）
+    worker_host     TEXT,
+    worker_version  TEXT,
+    codex_version   TEXT,
+    auth_ok         INTEGER NOT NULL DEFAULT 1,  -- 0 = `codex login status` 失敗，需人工登入
+    auth_checked_at TEXT,
+    quota_used_today INTEGER NOT NULL DEFAULT 0, -- worker 本地賬本回報值
+    stale_results   INTEGER NOT NULL DEFAULT 0,  -- 累計被 lease 拒收的遲到結果數（計數要浮出，不能只在log裡）
+    note            TEXT
+);
 """
 
 
@@ -274,6 +361,117 @@ def migrate(conn) -> None:
                 conn.execute("UPDATE user_sources SET chars_extracted=? WHERE id=?", (len(text), r["id"]))
             except OSError:
                 pass
+
+    _migrate_agent_tasks_v2(conn)
+    # 新建庫（SCHEMA 已建對表，_migrate_agent_tasks_v2 直接 no-op 跳過）與
+    # 已遷移庫都要有這個索引，所以放在這裡無條件跑一次，不放進主 SCHEMA
+    # 字串——理由見 SCHEMA 裡 agent_tasks 索引區塊的註解。
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_agent_tasks_undelivered "
+        "ON agent_tasks(thread_id, id) "
+        "WHERE origin = 'roundtable' AND delivered_at IS NULL"
+    )
+    # 260809 事後補：views_roundtable.py 的 _codex_inflight_block() 是「先查
+    # 再寫」，查跟寫之間有窗口——瀏覽器實測兩個幾乎同時的 call_local 請求都會
+    # 查到「無在途任務」而雙雙建出任務,直接違反 inflight_for_thread() 自己
+    # 文件裡寫的「整個討論串同時只能有一筆」不變式。應用層的先查後寫擋不了
+    # 這種競態(兩個請求可能在同一個排程時間片裡都跑過查詢那一步),唯一擋得住
+    # 的是資料庫層的唯一約束——讓輸家的 INSERT 直接撞 IntegrityError,由
+    # api_call_local 接住轉成同一份 409(見該處 try/except)。
+    # partial UNIQUE index：同一 thread_id 同一時間只能有一筆「圓桌來源、
+    # 未定案、未終結」的任務——語意刻意與 idx_agent_tasks_undelivered 的
+    # WHERE 子句對齊(多一條 status 過濾,因為這裡要當「在途」的定義，不是
+    # 「未和解」的定義,兩者在 done/error 之後、mark_delivered 之前那一小段
+    # 時間並不相同)。
+    conn.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_agent_tasks_one_inflight_per_thread "
+        "ON agent_tasks(thread_id) "
+        "WHERE origin = 'roundtable' AND delivered_at IS NULL "
+        "AND status IN ('pending','running')"
+    )
+
+
+def _migrate_agent_tasks_v2(conn) -> None:
+    """260809：agent_tasks 整表重建——放寬 prompt 上限、加圓桌 linkage 四欄。
+
+    SQLite 不能 ALTER 掉一條 CHECK 約束，只能整表重建。這張表短命（管理頁只列
+    最近 50 筆、圓桌任務完成後很快被和解／清理），**沒有任何外部 FK 指向它，
+    它自己也沒有 FK**（thread_id/participant_id 指向另一個 SQLite 檔案，天生
+    無法建外鍵）——所以不需要 `PRAGMA foreign_keys=OFF` 的前後戲，可以安全地
+    待在 `init_db()` 的 `with conn:` 事務裡（`foreign_keys` pragma 在事務內是
+    no-op，真要有 FK 這個遷移就得整個挪出事務，徒增複雜度）。
+
+    冪等：以「新表是否已有 origin 欄位」為守衛，跑過一次之後永遠 no-op。
+    """
+    cols = _columns(conn, "agent_tasks")
+    if not cols or "origin" in cols:
+        return  # 新建庫的 SCHEMA 已含；已遷移過的直接跳過
+    conn.executescript("""
+    CREATE TABLE agent_tasks_new (
+        id            INTEGER PRIMARY KEY AUTOINCREMENT,
+        public_id     TEXT UNIQUE NOT NULL,
+        created_by    TEXT NOT NULL,
+        task_type     TEXT NOT NULL CHECK(task_type IN ('translate','discuss')),
+        prompt        TEXT NOT NULL CHECK(length(prompt) BETWEEN 1 AND 600000),
+        origin          TEXT NOT NULL DEFAULT 'admin' CHECK(origin IN ('admin','roundtable')),
+        thread_id       INTEGER,
+        participant_id  INTEGER,
+        owner_user_id   INTEGER,
+        delivered_at    TEXT,
+        status        TEXT NOT NULL DEFAULT 'pending' CHECK(status IN (
+                          'pending','running','done','cancelled',
+                          'error_timeout','error_auth','error_crash',
+                          'error_oversize','error_blocked')),
+        attempt          INTEGER NOT NULL DEFAULT 0,
+        lease_token      TEXT,
+        lease_expires_at TEXT,
+        result         TEXT,
+        failure_kind   TEXT,
+        failure_detail TEXT,
+        engine           TEXT,
+        engine_version   TEXT,
+        model            TEXT,
+        reasoning_effort TEXT,
+        sandbox_mode     TEXT,
+        config_hash      TEXT,
+        exit_code        INTEGER,
+        duration_ms      INTEGER,
+        result_bytes     INTEGER,
+        created_at   TEXT NOT NULL,
+        claimed_at   TEXT,
+        completed_at TEXT,
+        CHECK (status != 'done' OR (result IS NOT NULL AND engine IS NOT NULL AND exit_code = 0)),
+        CHECK (status = 'done' OR result IS NULL),
+        CHECK (status NOT LIKE 'error!_%' ESCAPE '!' OR failure_kind IS NOT NULL),
+        CHECK (origin = 'admin' OR (thread_id IS NOT NULL AND participant_id IS NOT NULL)),
+        CHECK (delivered_at IS NULL OR status NOT IN ('pending','running'))
+    );
+
+    INSERT INTO agent_tasks_new
+        (id, public_id, created_by, task_type, prompt, status, attempt,
+         lease_token, lease_expires_at, result, failure_kind, failure_detail,
+         engine, engine_version, model, reasoning_effort, sandbox_mode,
+         config_hash, exit_code, duration_ms, result_bytes,
+         created_at, claimed_at, completed_at)
+    SELECT
+         id, public_id, created_by, task_type, prompt, status, attempt,
+         lease_token, lease_expires_at, result, failure_kind, failure_detail,
+         engine, engine_version, model, reasoning_effort, sandbox_mode,
+         config_hash, exit_code, duration_ms, result_bytes,
+         created_at, claimed_at, completed_at
+    FROM agent_tasks;
+
+    DROP TABLE agent_tasks;
+    ALTER TABLE agent_tasks_new RENAME TO agent_tasks;
+
+    CREATE INDEX IF NOT EXISTS idx_agent_tasks_pending
+        ON agent_tasks(status, id) WHERE status = 'pending';
+    CREATE INDEX IF NOT EXISTS idx_agent_tasks_created
+        ON agent_tasks(created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_agent_tasks_undelivered
+        ON agent_tasks(thread_id, id)
+        WHERE origin = 'roundtable' AND delivered_at IS NULL;
+    """)
 
 
 def now() -> str:

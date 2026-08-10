@@ -52,13 +52,19 @@ FORM_FIELD = "_csrf"
 # 這些 HTTP 方法按規範是「安全」的（不改變服務端狀態），不校驗。
 _SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS", "TRACE"})
 
-# 豁免名單（endpoint 名）。**目前刻意為空**。
+# 豁免名單（endpoint 名）。
 #
 # ⚠ 要往這裏加東西之前先回答：那條路徑的調用方是誰？如果答案是「瀏覽器裏的
 # 本站頁面」，那它就能帶 token，不需要豁免。真正需要豁免的只有「非瀏覽器的
 # 外部調用方」（第三方 webhook、機器對機器的 API），而那種東西需要的是它自己的
-# 鑑權（簽名／API key），不是把 CSRF 關掉了事。本站目前一條都沒有。
-EXEMPT_ENDPOINTS = frozenset()
+# 鑑權（簽名／API key），不是把 CSRF 關掉了事。
+#
+# 2026-08-08 起兩條:kosa ⇄ Mac codex agent 橋接的 worker 端點。調用方是用戶
+# 自己 Mac 上的無人值守腳本(launchd 喚起,無瀏覽器、無 session),用的是它自己
+# 的鑑權(Authorization: Bearer KOSA_BRIDGE_TOKEN,見 app/views_agent_bridge.py
+# 的 _authorized())。這條路徑本來就走獨立於 session 的信任模型,豁免 CSRF 不
+# 削弱防護——CSRF token 對一個不帶 cookie、不跑瀏覽器的調用方本來就沒有意義。
+EXEMPT_ENDPOINTS = frozenset({"agent_bridge.poll", "agent_bridge.result"})
 
 
 def get_token() -> str:

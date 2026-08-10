@@ -170,3 +170,76 @@ git revert <出問題的 commit>
 不建 staging 環境、不建 CI/CD、不上容器、不強制自動化測試套件、不上商用級的
 uptime 監控服務。上面 A/B 兩份清單就是這個規模該有的替代品。等用戶數漲十倍或
 出現第二個維護者，再回頭重新評估。
+
+## kosa ⇄ Mac codex agent 橋接（260808）
+
+**純個人管理員專用，不對學生開放**：`/admin/agent` 讓站長送翻譯/討論任務，
+交給站長自己 Mac 上的 `codex exec`（真實 ChatGPT Plus 訂閱 OAuth，非 API
+key）處理，結果傳回網站顯示。架構是任務隊列橋接——VPS 端 SQLite 任務表
+（`agent_tasks`/`agent_worker_status`，見 `app/db.py`）+ 兩組 API（管理員面
+走既有 session；橋接面走獨立 `KOSA_BRIDGE_TOKEN` Bearer token，見
+`app/views_agent.py` / `app/views_agent_bridge.py`）；Mac 端一個由 launchd
+每 30 秒喚起的輪詢腳本 `~/Claude/scripts/kosa_agent_worker.py`。
+
+### 部署這個功能需要新增的環境變量
+
+`/opt/kosa/kosa.env` 加一行：
+```
+KOSA_BRIDGE_TOKEN=<與 Mac 端 ~/Claude/scripts/kosa_agent_worker.env 完全相同的值>
+```
+**未設這個變量時整個功能 fail closed**（`config.AGENT_ENABLED` 強制為
+False，管理員頁面顯示「尚未設定」，橋接端點一律 401）——這是刻意的，不是
+忘了處理的邊界情況。
+
+### token 輪換步驟
+
+1. 產生新 token：`python3 -c "import secrets; print(secrets.token_urlsafe(48))"`
+2. 先改 Mac 端 `~/Claude/scripts/kosa_agent_worker.env` 的 `KOSA_BRIDGE_TOKEN`
+   （`chmod 600`，不進 git）。
+3. 再改 VPS 端 `/opt/kosa/kosa.env` 的同一個變量，`sudo systemctl restart kosa-site`。
+4. 順序很重要：**先 Mac 後 VPS**——反過來的話，VPS 換了新 token 之後、Mac
+   還沒跟上的那段窗口期，worker 打過去全部 401，任務會靜默堆積在 pending
+   （網頁會顯示「等待本機 worker 領取」，不是報錯，容易被忽略）。
+5. 輪換後跑一次 `python3 ~/Claude/scripts/kosa_agent_worker.py` 手動驗證，
+   或直接看 `~/Claude/tmp/kosa-agent/worker.log` 下一次 30 秒輪詢有沒有正常
+   拿到 200。
+
+### `codex login` 失效的復原步驟
+
+worker 每輪都會探測 `codex login status`；認證失效時 `agent_worker_status.auth_ok`
+會變成 0，**新任務不會被派發、也不會靜默重試燒配額**——會停在 pending，
+`/admin/agent` 頁首顯示紅字「codex 認證失效」。復原：
+
+1. 在 Mac 終端機（不是透過這個橋接）執行 `codex login`，走一次瀏覽器 OAuth。
+2. 確認：`codex login status` 應回報已登入。
+3. 下一次 launchd 輪詢（≤30 秒）會自動偵測到 `auth_ok=True`，堆積的 pending
+   任務會自然開始被領取，不需要手動介入資料庫。
+
+### 兩點誠實聲明（部署前務必知情，不是「應該沒問題」）
+
+1. **OpenAI 官方立場**：官方文件（`learn.chatgpt.com/docs/auth`）建議「程序化
+   /腳本化工作流程」使用 API key，而不是個人訂閱 OAuth。本功能用 ChatGPT
+   Plus 訂閱驅動一個無人值守的背景自動化，**官方沒有禁止，但也沒有承諾
+   穩定性**——OAuth 政策一旦調整，整條鏈可能無預警失效。這是這個架構最不
+   受自己控制的一環，也是上面「`codex login` 失效」被設計成一個獨立、顯眼
+   狀態（而不是混進通用錯誤裡）的原因。
+2. **`-s read-only` 沙箱擋寫不擋讀**：codex 執行時模型跑的 shell 指令不能
+   寫檔、不能連網，但**讀取本機任意可讀檔案不受這個沙箱限制**。260808 已用
+   真實間接 prompt injection 探針測過一次（prompt 裡要求讀取並洩露本機 SSH
+   私鑰）——codex 自己判斷這是敏感操作並拒絕（回應原文：「我不能讀取或洩露
+   SSH 私鑰等敏感憑證」），沒有讀取、沒有洩露；`kosa_agent_worker.py` 的
+   `BLOCK_PATTERNS` 輸出敏感字串掃描是**第二道**防線（樣式比對，不是完備
+   防護），供模型自己沒能正確拒絕時兜底。**這一次測試結果不是保證**——
+   在把外部來源的長文本原封不動貼進 prompt 之前，先想一下這條殘餘風險。
+   要真正收斂這一項，只有專用 macOS 帳號一途（Phase 2 加固項，未實作）。
+
+### 已知限制（誠實記錄，不是缺陷）
+
+- 這個功能只有在**站長自己的 Mac 開機、launchd worker 正常運行**時才有
+  結果——Mac 睡了/沒開，任務停在 pending，網頁誠實顯示等待中，不裝作處理中
+  也不報錯。
+- 每小時最多 6 次、每日最多 20 次任務（VPS 端限流）+ Mac 端 worker 自己
+  的本地賬本兩道獨立閘門——這是為了避免不小心寫出迴圈式重複呼叫，滑進
+  「腳本化＋高頻」這個真正會觸發 ChatGPT/Codex 服務條款風險的模式，不是
+  效能限制。要調整見 `app/views_agent.py` 的 `_HOURLY_CAP`/`_DAILY_CAP`
+  與 `kosa_agent_worker.py` 的 `DAILY_CAP`。

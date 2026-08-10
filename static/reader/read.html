@@ -125,6 +125,9 @@
   .vhead .aibtn.on{background:var(--hi);color:#fff;border-color:var(--hi)}
   .vhead .aibtn.loading{opacity:.55;cursor:wait;animation:aispin 1.1s linear infinite}
   @keyframes aispin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+  /* 260809：排隊泡泡的脈動點——aispin 是旋轉，套在正圓上視覺無效，另開一個
+     透明度脈動的 keyframe。 */
+  @keyframes aipulse{0%,100%{opacity:.3}50%{opacity:1}}
   /* 260804：兩種翻譯框（AI · MITRA / 人工既有英譯）改用各自淡色底＋圓角框，
      跟彼此、跟頁面底色三者都拉開視覺區隔（用戶原話「加個底色互相區別」）。
      色調沿用各自既有的徽章色系，不是新配色：AI 用紫（.ailab 本來就是 #3C3489/
@@ -272,6 +275,24 @@
   #discussPanel .dmsg.sys{align-self:center;background:none;border:1px dashed var(--line);color:var(--muted);
        font-size:.72rem;padding:.3rem .6rem;max-width:92%}
   #discussPanel .dmsg.assistant{align-self:flex-start;background:#EEEDFE;color:var(--ink);border:1px solid #D8D5F5}
+  /* 260808：被輸出長度上限截斷的回覆——琥珀色左邊條，跟一般回覆一眼可分。
+     這是三層可見性裡的第三層（正文附警告 → DB truncated 欄位 → 這個樣式）；
+     單獨哪一層失守都還有另外兩層，因為這則內容永遠不該被誤認成完整答案。 */
+  #discussPanel .dmsg.assistant.dtrunc{border-color:#D98A2B;border-left:3px solid #D98A2B;background:#FDF6EC}
+  /* 260809：local:codex 非同步任務失敗的記錄——content 是人話說明，不是模型
+     產出，紅色系跟一般回覆／截斷警告的琥珀色系都區分開，一眼看出「這則不是
+     AI 說的話」。 */
+  #discussPanel .dmsg.assistant.dfail{border-color:#B0453A;border-left:3px solid #B0453A;background:#FBEEEC;color:#7A2E26}
+  #discussPanel .dmsg .dfail-badge{display:block;font-size:.68rem;font-weight:600;color:#B0453A;margin-bottom:.25rem}
+  /* 排隊／執行中泡泡——derive 自 D.agentInflight，永不是 D.messages 裡的一則，
+     虛線框＋脈動點跟一般已完成的訊息一眼可分；worker 沒回應時（.stale）
+     轉琥珀色，明確跟「還在排隊」的正常灰色態區分。 */
+  #discussPanel .dmsg.dqueue{border:1px dashed var(--line);background:none;opacity:.85}
+  #discussPanel .dmsg.dqueue .dqueue-text{display:flex;align-items:center;gap:.4rem;color:var(--muted);font-size:.8rem}
+  #discussPanel .dmsg.dqueue .dqueue-text::before{content:'';width:.5rem;height:.5rem;border-radius:50%;
+    background:var(--rt-color,#999);animation:aipulse 1.4s ease-in-out infinite;flex:none}
+  #discussPanel .dmsg.dqueue.stale{border-color:#D98A2B;background:#FDF6EC}
+  #discussPanel .dmsg.dqueue.stale .dqueue-text{color:#9A5F1A}
   #discussPanel .dmsg .deng{display:block;font-size:.62rem;color:#3C3489;opacity:.7;margin-bottom:.2rem}
   /* 260806c CP5-8：句標籤跳轉連結——沿用訊息內文色系，底線標示可點,不用另起一色
      搶戲（訊息本文才是主角）。 */
@@ -339,6 +360,12 @@
   .drtchip.armed:hover{opacity:1}
   .drtchip .x{opacity:.75;padding:0 .1rem}
   .drtchip .x:hover{opacity:1}
+  /* 260809：local:codex 席位——虛線邊示意「非同步」，跟其餘同步引擎的實線 chip
+     一眼可分。locked（該討論串有任務在途）時整排變 not-allowed，點擊被
+     rtRenderChips 的 click handler 短路掉，樣式跟著誠實反映那件事。 */
+  .drtchip.drtchip-local{border:1.5px dashed rgba(255,255,255,.85)}
+  .drtchip.locked{opacity:.4;cursor:not-allowed}
+  .drtchip.locked:hover{opacity:.4}
   .drtaddchip{font-size:.8rem;border:1px dashed var(--line);border-radius:99px;width:1.6rem;height:1.6rem;
     line-height:1.5rem;text-align:center;cursor:pointer;color:var(--muted);background:none;padding:0}
   .drtaddchip:hover{background:var(--soft)}
@@ -1028,6 +1055,20 @@ const T={
   rtTagTitle:{zh:'圓桌討論中',en:'Roundtable in progress',th:'กำลังสนทนาแบบโต๊ะกลม'},
   rtHistBadge:{zh:'👥 圓桌',en:'👥 Roundtable',th:'👥 โต๊ะกลม'},
   rtAddMoreTitle:{zh:'追加席位',en:'Add a seat',th:'เพิ่มที่นั่ง'},
+  // 260809：local:codex 非同步席位——只有站長本人（creator）看得到這組文案。
+  rtLocalSeatHint:{zh:'本機 codex，非同步——點名後可以關頁，回覆會在下次開啟時補上',
+    en:'Local codex, asynchronous — you can close the panel after calling it; the reply will appear next time you open this thread',
+    th:'codex ในเครื่อง ทำงานแบบไม่พร้อมกัน — ปิดแผงได้หลังเรียก คำตอบจะปรากฏเมื่อเปิดครั้งถัดไป'},
+  agentQueued:{zh:'排隊中…',en:'Queued…',th:'กำลังรอคิว…'},
+  agentRunning:{zh:'執行中…',en:'Running…',th:'กำลังทำงาน…'},
+  agentQueueAhead:{zh:n=>`排隊中（前面還有 ${n} 筆）…`,en:n=>`Queued (${n} ahead)…`,th:n=>`กำลังรอคิว (อยู่ก่อนหน้า ${n} รายการ)…`},
+  agentWorkerStale:{zh:'本機 worker 沒有回應（Mac 可能睡眠或未開機）',
+    en:'The local worker isn\'t responding (the Mac may be asleep or off)',
+    th:'ตัวประมวลผลในเครื่องไม่ตอบสนอง (Mac อาจกำลังหลับหรือปิดอยู่)'},
+  agentInflightBlock:{zh:'本機任務進行中，暫時無法點名其他席位（仍可直接打字）',
+    en:'A local task is running — can\'t call on other seats right now (you can still just type)',
+    th:'มีงานในเครื่องกำลังทำงาน — เรียกที่นั่งอื่นตอนนี้ไม่ได้ (ยังพิมพ์ข้อความได้)'},
+  agentFailTitle:{zh:'本機任務失敗',en:'Local task failed',th:'งานในเครื่องล้มเหลว'},
   // 260806c CP5：章/整書/跨書範圍討論——入口、chip、item 浮層文案。
   discussChapterTitle:{zh:'討論此章',en:'Discuss this chapter',th:'สนทนาบทนี้'},
   discussBookTitle:{zh:'與 AI 討論本書',en:'Discuss this book with AI',th:'สนทนาทั้งเล่มกับ AI'},
@@ -2132,7 +2173,12 @@ const D={open:false,collapsed:false,threadId:null,bookId:null,sentI:null,message
   // 'chapter'/'book'/'set' 時 scopeItems 是 UI 已知的逐項清單（跟 chip 浮層
   // 顯示的必須逐項一致，這是 5-2 的驗收核心，不能各顯示各的）。
   scope:'verse',scopeLabel:'',scopeItems:[],scopeFidelity:null,scopeTokens:0,scopeSiteOk:true,scopeBusy:false,
-  goldAttach:null};
+  goldAttach:null,
+  // 260809：local:codex 非同步席位。agentInflight 是伺服器 /agent-sync 回來的
+  // 權威快照（不是本地推測）——排隊泡泡整個 derive 自它、永不 push 進
+  // D.messages，這樣重載線程時泡泡自動重建，也繞開了上面 rtSend 那套
+  // pendingIdx 補丁要處理的「索引開洞」問題（這條路徑上根本不存在那個問題）。
+  agentInflight:[],agentTimer:null,agentDelay:3000,agentCaps:null,agentStale:false};
 // 260805b §7.5：色碼跟後端 discussions.RT_COLORS 逐一對應，不是各畫各的。
 const RT_COLORS=['#5B4FC7','#0E7C7B','#A64D79','#B4552D','#557A46'];
 function dq(id){return document.getElementById(id);}
@@ -2193,9 +2239,30 @@ function dLinkifyVerseTags(escapedHtml,bookId){
     return `<a href="#" class="dvlink" data-book="${esc(bookId)}" data-i="${i-1}">${full}</a>`;
   });
 }
+// 260809：local:codex 排隊/執行中的席位——derive 自 D.agentInflight（伺服器
+// 權威快照），永不 push 進 D.messages。這樣重載線程時排隊泡泡自動重建（下次
+// /agent-sync 或 dLoadThread 一到，狀態自然更新），完全不用碰 rtSend 那套
+// pendingIdx/_epoch 補丁——這條路徑上根本沒有「索引開洞」這個問題。
+function agentInflightHTML(){
+  if(!D.agentInflight||!D.agentInflight.length)return '';
+  return D.agentInflight.map(t=>{
+    const p=D.participants.find(x=>x.id===t.participant_id);
+    const color=p?RT_COLORS[p.color_idx%RT_COLORS.length]:'#999';
+    const name=p?p.name:'Codex (local)';
+    let statusText;
+    if(D.agentStale)statusText=T.agentWorkerStale[ui];
+    else if(t.status==='running')statusText=T.agentRunning[ui];
+    else if(t.queue_ahead>0)statusText=T.agentQueueAhead[ui](t.queue_ahead);
+    else statusText=T.agentQueued[ui];
+    return `<div class="dmsg assistant rtmsg dqueue${D.agentStale?' stale':''}" style="--rt-color:${color}">`+
+      `<span class="deng" style="color:${color}">● ${esc(name)}</span>`+
+      `<span class="dqueue-text">${esc(statusText)}</span></div>`;
+  }).join('');
+}
 function dRenderMessages(){
   const body=dq('dBody');
-  if(!D.messages.length){
+  const inflightHTML=agentInflightHTML();
+  if(!D.messages.length&&!inflightHTML){
     const emptyMsg=D.scope==='verse'?T.discussEmpty[ui]:T.discussEmptyScope[ui];
     body.innerHTML=`<div class="dempty">${esc(emptyMsg)}</div>`;return;
   }
@@ -2206,6 +2273,9 @@ function dRenderMessages(){
     // 不走 eng/rtClass/tools 那一整套 assistant 專屬渲染。
     if(m.role==='sys')return `<div class="dmsg sys">${esc(m.content)}</div>`;
     const isA=m.role==='assistant';
+    // 260809：local:codex 非同步任務失敗的記錄——content 是人話說明，不是模型
+    // 產出，渲染成明確的失敗態，不套用 dtools（不能複製/釘選/朗讀一則失敗記錄）。
+    const isFail=isA&&!!m.failure_kind;
     let eng='',rtClass='',rtStyle='';
     if(isA&&D.roundtable){
       const p=D.participants.find(x=>x.id===m.participant_id);
@@ -2215,16 +2285,20 @@ function dRenderMessages(){
     }else if(isA&&m.engine){
       eng=`<span class="deng">${esc(m.engine)}</span>`;
     }
-    const tools=(isA&&!m._pending)?`<div class="dtools">
+    const tools=(isA&&!m._pending&&!isFail)?`<div class="dtools">
         <button type="button" class="dcopy" title="${esc(T.dCopy[ui])}">⧉</button>
         <button type="button" class="dspeak" title="${esc(T.dSpeak[ui])}">🔊</button>
         <button type="button" class="dpin" title="${esc(T.dPin[ui])}">☆</button>
         <button type="button" class="dnote" title="${esc(T.dNote[ui])}">⤓</button>
       </div>`:'';
     let shown=esc(m.content).replace(/\n/g,'<br>');
-    if(isA&&linkifyBook)shown=dLinkifyVerseTags(shown,linkifyBook);
-    return `<div class="dmsg ${isA?'assistant':'user'}${rtClass}"${rtStyle} data-text="${esc(m.content)}">${eng}${shown}${tools}</div>`;
-  }).join('');
+    if(isA&&linkifyBook&&!isFail)shown=dLinkifyVerseTags(shown,linkifyBook);
+    // 260808：截斷的回覆加醒目樣式。判據優先看旗標；旗標沒帶到時退而查正文哨兵
+    // ——重載回來的舊訊息、或日後某條路徑忘了傳旗標，都還能靠正文兜住。
+    const isTrunc=isA&&!isFail&&(!!m.truncated||(window.kosaTruncSentinel&&m.content.indexOf(window.kosaTruncSentinel)!==-1));
+    const failPrefix=isFail?`<span class="dfail-badge">⚠ ${esc(T.agentFailTitle[ui])}</span>`:'';
+    return `<div class="dmsg ${isA?'assistant':'user'}${rtClass}${isTrunc?' dtrunc':''}${isFail?' dfail':''}"${rtStyle} data-text="${esc(m.content)}">${eng}${failPrefix}${shown}${tools}</div>`;
+  }).join('')+inflightHTML;
   body.scrollTop=body.scrollHeight;
 }
 function dSyncCollapseState(){
@@ -2247,6 +2321,7 @@ function dUpdateEngineTag(){
 function openDiscuss(vi){
   const v=DATA[vi];if(!v)return;
   D._epoch++;
+  agentStopPolling();D.agentInflight=[];
   D.open=true;D.collapsed=false;D.bookId=TID;D.sentI=vi;D.threadId=null;D.messages=[];
   D.roundtable=false;D.participants=[];D.selectedPids=new Set();
   D.scope='verse';D.scopeItems=[];D.scopeFidelity=null;D.scopeBusy=false;D.goldAttach=null;
@@ -2465,6 +2540,7 @@ dq('dGoldPickerN').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventD
 //直接餵給 dScopePopRender／dUpdateScopeChip，不用轉換。
 async function openDiscussScope(scope,items,label,title){
   D._epoch++;
+  agentStopPolling();D.agentInflight=[];
   D.open=true;D.collapsed=false;D.threadId=null;D.messages=[];
   D.roundtable=false;D.participants=[];D.selectedPids=new Set();
   D.scope=scope;D.scopeLabel=label;D.scopeItems=items;D.scopeFidelity=null;D.scopeTokens=0;D.scopeSiteOk=true;D.scopeBusy=false;
@@ -2517,7 +2593,7 @@ dq('dActionChips').addEventListener('click',async e=>{
       const data=await kosaCallOpenRouter(prep,eng.key);
       const c=await kosaFetchJson('/ai-demo/api/discuss/commit',
         {book:D.bookId,i:D.sentI,message:'☆'+old.replace(/^☆\s*/,''),reply:data.text,
-         engine:'or:'+data.model,usage:data.usage||null,title:old});
+         engine:'or:'+data.model,usage:data.usage||null,title:old,truncated:!!data.truncated});
       await dLoadThread(c.thread_id);
       dSetQuota(null);
     }catch(err){D.messages.push({role:'assistant',content:T.discussErr[ui]+'：'+err.message});dRenderMessages();}
@@ -2531,7 +2607,7 @@ dq('dActionChips').addEventListener('click',async e=>{
       const data=await kosaCallGemini(prep,eng.key);
       const c=await kosaFetchJson('/ai-demo/api/discuss/commit',
         {book:D.bookId,i:D.sentI,message:'☆'+old.replace(/^☆\s*/,''),reply:data.text,
-         engine:'own:gemini',usage:data.usage||null,title:old});
+         engine:'own:gemini',usage:data.usage||null,title:old,truncated:!!data.truncated});
       await dLoadThread(c.thread_id);
       dSetQuota(null);
     }catch(err){D.messages.push({role:'assistant',content:T.discussErr[ui]+'：'+err.message});dRenderMessages();}
@@ -2560,6 +2636,7 @@ dq('dActionChips').addEventListener('click',async e=>{
 function rtDeriveDisplayName(spec){
   if(spec==='site:gemini')return 'Gemini';
   if(spec==='own:gemini')return 'Gemini (own key)';
+  if(spec==='local:codex')return 'Codex (local)';
   if(spec.indexOf('or:')===0){
     const id=spec.slice(3);
     if(id.indexOf('anthropic/')===0)return 'Claude';
@@ -2587,7 +2664,7 @@ function rtResolvePrefix(models,prefix){
 }
 // 同一份組合供邀請框「快速加入」跟 preferences.html 的 RECOMMENDED_CARDS 分開維護——
 // 兩邊都是各自站內小範圍複用，暫不強行合併成共用模組（見 260805b P3 待辦）。
-const RT_QUICKADD=[
+const RT_QUICKADD_BASE=[
   {name:'Gemini',spec:'site:gemini'},
   {name:'Gemini (own key)',spec:'own:gemini'},
   {name:'Claude',prefix:'anthropic/claude-sonnet'},
@@ -2595,6 +2672,60 @@ const RT_QUICKADD=[
   {name:'DeepSeek',prefix:'deepseek/deepseek-v4'},
   {name:'Gemini (OR)',prefix:'google/gemini'},
 ];
+// 260809：local:codex 只在 creator 身份下加進這份清單，見 rtOpenInvite（每次
+// 開邀請框都重新算一次，不是只算一次就定死——不用 const，會被重新賦值）。
+let RT_QUICKADD=RT_QUICKADD_BASE;
+// 前端在開邀請框前打一次、快取結果（D.agentCaps）——決定要不要在 quick-add
+// 清單裡加「+ Codex (local)」。這只管畫不畫按鈕，真正的權限執行在伺服器端
+// 的 _engine_spec_ok()；藏起按鈕不是安全機制，是不誘導看不到全貌的人去點。
+async function agentCapability(){
+  if(D.agentCaps)return D.agentCaps;
+  try{
+    const r=await fetch('/ai-demo/api/agent/capability',{headers:{Accept:'application/json'}});
+    D.agentCaps=r.ok?await r.json():{local_codex:false};
+  }catch(e){D.agentCaps={local_codex:false};}
+  return D.agentCaps;
+}
+// 260809：和解——把已終結但還沒寫回討論串的 local:codex 任務找出來寫入。
+// 傳入 threadId（不是隱式讀 D.threadId）：dLoadThread 載入一個「跟目前 D.threadId
+// 不同」的線程時（例如關掉分頁重開、或從歷史清單點進另一串），要同步的是
+// 「即將載入的那個」，不是「目前還留著的舊那個」，兩者在導覽瞬間並不相等。
+async function agentSync(threadId){
+  threadId=threadId||D.threadId;
+  if(!threadId)return null;
+  try{
+    const r=await fetch(`/ai-demo/api/roundtable/${threadId}/agent-sync`,{
+      method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    if(!r.ok)return null;
+    const d=await r.json();
+    // 回來的時候面板可能已經換到別的討論串了（sync 本身要等網路），
+    // 這時候不要把結果套用到錯的地方。
+    if(threadId===D.threadId){D.agentInflight=d.inflight||[];D.agentStale=!!d.worker_stale;}
+    return d;
+  }catch(e){return null;}
+}
+function agentStopPolling(){
+  if(D.agentTimer){clearTimeout(D.agentTimer);D.agentTimer=null;}
+  D.agentDelay=3000;
+}
+// 退避輪詢：3s→6s→12s→20s 封頂。沒有在途任務就自己停下來，不會無限空轉；
+// 面板狀態變了（關閉/換線程）也會在下一輪醒來時自我了斷，見 tick() 開頭。
+function agentStartPolling(){
+  if(D.agentTimer)return; // 已經在跑，不重複開一份
+  const myEpoch=D._epoch,myThread=D.threadId;
+  const tick=async()=>{
+    D.agentTimer=null;
+    if(D._epoch!==myEpoch||D.threadId!==myThread)return; // 面板已經變了，自我了斷
+    const d=await agentSync(myThread);
+    if(D._epoch!==myEpoch||D.threadId!==myThread)return; // sync 期間又變了，再核一次
+    if(d&&d.reconciled>0){await dLoadThread(myThread);return;} // 會重新渲染+重新排下一輪輪詢
+    dRenderMessages(); // 沒有新完成的，但 queue_ahead/worker_stale 可能變了，重繪泡泡
+    if(!D.agentInflight.length)return; // 沒有在途任務了，停止輪詢
+    D.agentDelay=Math.min(D.agentDelay*2,20000);
+    D.agentTimer=setTimeout(tick,D.agentDelay);
+  };
+  D.agentTimer=setTimeout(tick,D.agentDelay);
+}
 let RT_DRAFT=[],RT_MODAL_MODE='create';
 function rtRenderDraft(){
   const box=dq('dRtSelected');
@@ -2640,10 +2771,18 @@ dq('dRtCustomAdd').addEventListener('click',()=>{
   inp.value='';
   rtRenderDraft();rtRenderQuickAdd();
 });
-function rtOpenInvite(mode){
+async function rtOpenInvite(mode){
   if(D.sentI==null)return;
   RT_MODAL_MODE=mode||'create';
   RT_DRAFT=[];
+  // 260809：每次開邀請框都重新算 quick-add 清單——不快取「算過的清單」本身
+  // （只快取 capability 探測結果，見 agentCapability），這樣同一頁面裡如果
+  // 身份/開關狀態變了（理論上不會，但便宜的正確性沒理由不要），下次開框
+  // 也能反映最新狀態，而不是永遠沿用第一次打開時的快照。
+  const caps=await agentCapability();
+  RT_QUICKADD=(caps&&caps.local_codex)
+    ?[{name:'Codex (local)',spec:'local:codex'},...RT_QUICKADD_BASE]
+    :RT_QUICKADD_BASE;
   dq('dRtModalTitle').textContent=RT_MODAL_MODE==='add'?T.rtAddTitle[ui]:T.rtInviteTitle[ui];
   dq('dRtModalHint').textContent=T.rtInviteHint[ui];
   dq('dRtCustomModel').placeholder=T.rtCustomPh[ui];
@@ -2678,6 +2817,9 @@ dq('dRtStart').addEventListener('click',async()=>{
 function updateComposerPlaceholder(){
   const ta=dq('dInput');if(!ta)return;
   if(!D.roundtable){ta.placeholder=T.dInputPlaceholder[ui];return;}
+  // 260809：codex 在途時，不管勾了誰，送出都只會落成 /say——placeholder 老實
+  // 反映這件事，不要讓使用者以為自己還能點名其他席位。
+  if(D.agentInflight.length){ta.placeholder=T.agentInflightBlock[ui];return;}
   const sel=D.participants.filter(p=>!p.removed&&D.selectedPids.has(p.id));
   if(!sel.length){ta.placeholder=T.rtSayPh[ui];return;}
   const names=sel.map(p=>p.name).join(ui==='zh'?'、':', ');
@@ -2688,14 +2830,23 @@ function rtRenderChips(){
   if(!D.roundtable||!D.participants.length){box.style.display='none';box.innerHTML='';updateComposerPlaceholder();return;}
   box.style.display='flex';
   const active=D.participants.filter(p=>!p.removed);
+  // 260809：codex 在途時鎖住整排席位——不能加席位、不能退席、不能改選取，
+  // 對應伺服器端 per-thread 在途守衛（見 _codex_inflight_block 的 docstring：
+  // 擋的是整個討論串，不是單一席位）。
+  const locked=D.agentInflight.length>0;
   box.innerHTML=active.map(p=>{
     const color=RT_COLORS[p.color_idx%RT_COLORS.length];
     const armed=D.selectedPids.has(p.id);
-    return `<span class="drtchip${armed?' armed':''}" style="background:${color}" data-pid="${p.id}">${esc(p.name)}<span class="x" data-rm="${p.id}" title="${esc(T.dCloseTitle[ui])}">✕</span></span>`;
-  }).join('')+(active.length<5?`<button type="button" class="drtaddchip" id="dRtAddMore" title="${esc(T.rtAddMoreTitle[ui])}">+</button>`:'');
+    const isLocal=p.engine_spec==='local:codex';
+    const title=isLocal?T.rtLocalSeatHint[ui]:T.dCloseTitle[ui];
+    return `<span class="drtchip${armed?' armed':''}${isLocal?' drtchip-local':''}${locked?' locked':''}" `+
+      `style="background:${color}" data-pid="${p.id}" title="${esc(isLocal?T.rtLocalSeatHint[ui]:'')}">`+
+      `${esc(p.name)}<span class="x" data-rm="${p.id}" title="${esc(T.dCloseTitle[ui])}">✕</span></span>`;
+  }).join('')+(active.length<5&&!locked?`<button type="button" class="drtaddchip" id="dRtAddMore" title="${esc(T.rtAddMoreTitle[ui])}">+</button>`:'');
   updateComposerPlaceholder();
 }
 dq('dRtChips').addEventListener('click',e=>{
+  if(D.agentInflight.length)return; // 260809：codex在途時鎖住整排，見 rtRenderChips
   if(e.target.id==='dRtAddMore'){rtOpenInvite('add');return;}
   const rm=e.target.closest('[data-rm]');
   if(rm){
@@ -2718,7 +2869,14 @@ async function rtSend(){
   const ta=dq('dInput');
   const msg=ta.value.trim();
   if(D.sending)return;
-  const targets=D.participants.filter(p=>!p.removed&&D.selectedPids.has(p.id));
+  // 260809：codex 在途時，不管勾了誰，一律只允許純打字（/say）——伺服器的
+  // per-thread 在途守衛會把任何其他點名擋成 409，這裡在送出前就先短路掉，
+  // 不要讓使用者送出一個註定被拒絕的請求。
+  const targets=D.agentInflight.length?[]
+    :D.participants.filter(p=>!p.removed&&D.selectedPids.has(p.id))
+      // local:codex 排最後——它是非同步的，一送出就結束這輪迴圈（見下方
+      // break），如果排在前面，後面的目標會因為它已經在途而被伺服器 409。
+      .sort((a,b)=>(a.engine_spec==='local:codex'?1:0)-(b.engine_spec==='local:codex'?1:0));
   if(!targets.length){
     if(!msg)return;
     D.sending=true;dq('dSendBtn').disabled=true;
@@ -2757,6 +2915,27 @@ async function rtSend(){
       // targets 是送出當下的快照，這裡重新核一次目前真的還選著、還沒退席。
       if(p.removed||!D.selectedPids.has(p.id))continue;
       const outMsg=pendingMsg;
+      // 260809：local:codex 非同步——不 push「思考中」佔位訊息（排隊泡泡改由
+      // D.agentInflight／agentInflightHTML() 顯示，那份是伺服器權威快照，不是
+      // 前端猜的），呼叫一送出就結束，不等待完成，也不繼續處理迴圈裡的下一位
+      // （送出後這個討論串已經在途，伺服器會把其他任何點名擋成 409）。
+      if(p.engine_spec==='local:codex'){
+        try{
+          const d=await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/call_local`,
+            {participant_id:p.id,message:outMsg,ui:ui});
+          if(D._epoch!==myEpoch||D.threadId!==myThread)return;
+          pendingMsg=''; // 使用者訊息已經由伺服器落庫（新時序：訊息先寫，見 api_call_local）
+          D.agentInflight=[{public_id:d.public_id,participant_id:p.id,status:'pending',
+            queue_ahead:d.queue_ahead||0,created_at:new Date().toISOString()}];
+          dRenderMessages();
+          agentStartPolling();
+        }catch(e){
+          if(D._epoch!==myEpoch||D.threadId!==myThread)return;
+          D.messages.push({role:'assistant',content:T.discussErr[ui]+'：'+e.message,participant_id:p.id});
+          dRenderMessages();
+        }
+        break;
+      }
       const pendingIdx=D.messages.length;
       D.messages.push({role:'assistant',content:T.rtThinking[ui],participant_id:p.id,_pending:true});
       dRenderMessages();
@@ -2764,7 +2943,7 @@ async function rtSend(){
         if(p.engine_spec==='site:gemini'){
           const d=await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/call`,{participant_id:p.id,message:outMsg,ui:ui});
           if(D._epoch!==myEpoch||D.threadId!==myThread)return;
-          D.messages[pendingIdx]={role:'assistant',content:d.reply,participant_id:p.id};
+          D.messages[pendingIdx]={role:'assistant',content:d.reply,participant_id:p.id,truncated:!!d.truncated};
           pendingMsg='';
           dSetQuota(d.remaining_today);
         }else if(p.engine_spec==='own:gemini'){
@@ -2773,9 +2952,10 @@ async function rtSend(){
           const prep=await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/prepare_own`,{participant_id:p.id,message:outMsg,ui:ui});
           const data=await kosaCallGemini(prep,key);
           await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/commit`,
-            {participant_id:p.id,message:outMsg,reply:data.text,engine:'own:gemini',usage:data.usage||null});
+            {participant_id:p.id,message:outMsg,reply:data.text,engine:'own:gemini',usage:data.usage||null,
+             truncated:!!data.truncated});
           if(D._epoch!==myEpoch||D.threadId!==myThread)return;
-          D.messages[pendingIdx]={role:'assistant',content:data.text,participant_id:p.id};
+          D.messages[pendingIdx]={role:'assistant',content:data.text,participant_id:p.id,truncated:!!data.truncated};
           pendingMsg='';
         }else{
           const key=localStorage.getItem('kosa_or_key');
@@ -2783,9 +2963,10 @@ async function rtSend(){
           const prep=await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/prepare`,{participant_id:p.id,message:outMsg,ui:ui});
           const data=await kosaCallOpenRouter(prep,key);
           await kosaFetchJson(`/ai-demo/api/roundtable/${D.threadId}/commit`,
-            {participant_id:p.id,message:outMsg,reply:data.text,engine:'or:'+data.model,usage:data.usage||null});
+            {participant_id:p.id,message:outMsg,reply:data.text,engine:'or:'+data.model,usage:data.usage||null,
+             truncated:!!data.truncated});
           if(D._epoch!==myEpoch||D.threadId!==myThread)return;
-          D.messages[pendingIdx]={role:'assistant',content:data.text,participant_id:p.id};
+          D.messages[pendingIdx]={role:'assistant',content:data.text,participant_id:p.id,truncated:!!data.truncated};
           pendingMsg='';
         }
       }catch(e){
@@ -2813,6 +2994,7 @@ function dExpand(){
 }
 function dClose(){
   D._epoch++;
+  agentStopPolling();D.agentInflight=[];
   D.open=false;D.collapsed=false;D.threadId=null;D.messages=[];D.goldAttach=null;
   dq('discussPanel').style.display='none';
   dq('discussPill').style.display='none';
@@ -2862,9 +3044,9 @@ async function dSend(){
       // 不該永久污染這條線程日後重載時看到的訊息紀錄（見上方 pendingGold 註解）。
       const c=await kosaFetchJson('/ai-demo/api/discuss/commit',
         {book:D.bookId,i:D.sentI,thread_id:D.threadId,message:msg,reply:data.text,
-         engine:'or:'+data.model,usage:data.usage||null});
+         engine:'or:'+data.model,usage:data.usage||null,truncated:!!data.truncated});
       D.threadId=c.thread_id;
-      D.messages.push({role:'assistant',content:data.text,engine:'or:'+data.model});
+      D.messages.push({role:'assistant',content:data.text,engine:'or:'+data.model,truncated:!!data.truncated});
       dRenderMessages();
       dSetQuota(null);
     }catch(e){
@@ -2882,9 +3064,9 @@ async function dSend(){
       const data=await kosaCallGemini(prep,eng.key);
       const c=await kosaFetchJson('/ai-demo/api/discuss/commit',
         {book:D.bookId,i:D.sentI,thread_id:D.threadId,message:msg,reply:data.text,
-         engine:'own:gemini',usage:data.usage||null});
+         engine:'own:gemini',usage:data.usage||null,truncated:!!data.truncated});
       D.threadId=c.thread_id;
-      D.messages.push({role:'assistant',content:data.text,engine:'own:gemini'});
+      D.messages.push({role:'assistant',content:data.text,engine:'own:gemini',truncated:!!data.truncated});
       dRenderMessages();
       dSetQuota(null);
     }catch(e){
@@ -2914,7 +3096,7 @@ async function dSend(){
       dRenderMessages();
     }else{
       D.threadId=d.thread_id;
-      D.messages.push({role:'assistant',content:d.reply,engine:d.engine});
+      D.messages.push({role:'assistant',content:d.reply,engine:d.engine,truncated:!!d.truncated});
       dRenderMessages();
       dSetQuota(d.remaining_today);
     }
@@ -2927,11 +3109,28 @@ async function dSend(){
 }
 async function dLoadThread(threadId){
   try{
+    // 260809：先和解，讓下面這個 GET 讀到最新資料——順序關鍵。傳入目標
+    // threadId（不是隱式讀 D.threadId）：這裡可能是切換到一個全新的線程
+    // （關分頁重開、或從歷史清單點另一串），這時 D.threadId 還是舊值，
+    // 要同步的是「即將載入的那個」。
+    const sync=await agentSync(threadId);
     const r=await fetch('/ai-demo/api/discuss/thread/'+threadId,{headers:{Accept:'application/json'}});
     if(!r.ok)return;
     const d=await r.json();
     D._epoch++;
     D.threadId=d.thread.id;D.bookId=d.thread.book_id;D.sentI=d.thread.sent_i;
+    // 260809 事後補（瀏覽器實測抓到）：agentSync() 內部用 threadId===D.threadId
+    // 判斷要不要套用結果，那是為了保護「等待期間 D.threadId 已經換走」的情境
+    // （見該函式內註解）。但此處呼叫時 D.threadId 還是切換前的舊值——上面
+    // 那句話講的「即將載入的那個」正是這個新 threadId，此刻它必然跟
+    // D.threadId 對不上。用同一個判準會把「剛切換進來的第一次」也一併擋掉：
+    // 結果是每次開一個討論串，若那串剛好有一筆在途的 local:codex 任務，排隊
+    // 泡泡永遠不出現、輪詢也永遠不會啟動（agentStartPolling 靠 D.agentInflight
+    // 非空才會啟動），使用者要等到某次巧合下 D.threadId 已經等於目標值時才會
+    // 補上——實際上幾乎不會發生，因為輪詢正是被這個 bug 擋住才啟動不了。改成
+    // 直接用 agentSync 的回傳值套用，不依賴它內部那個為了保護「別的呼叫端」
+    // （如 agentStartPolling 的 tick()）而設計的副作用賦值。
+    if(sync){D.agentInflight=sync.inflight||[];D.agentStale=!!sync.worker_stale;}
     D.participants=d.participants||[];D.roundtable=D.participants.length>0;
     // 260807（Opus 覆核 P6）：不能無條件清空選取——「+ 加席位」也是走這條路徑
     // 重新載入同一個討論串，若在這裡清空，剛選好的幾位會被無聲取消勾選，
@@ -2939,7 +3138,12 @@ async function dLoadThread(threadId){
     // 仍然存在、未退席的 id；換到別的討論串時，舊 id 天然對不上新名單，
     // 效果等同清空，行為並沒有變。
     D.selectedPids=new Set([...D.selectedPids].filter(pid=>D.participants.some(p=>p.id===pid&&!p.removed)));
-    D.messages=(d.messages||[]).map(m=>({role:m.role,content:m.content,engine:m.engine,participant_id:m.participant_id}));
+    // 260808：truncated 一併帶回來——否則關掉面板再打開，截斷警告的樣式就消失了
+    // （正文那行字還在，但前端無從得知該加醒目樣式）。舊訊息沒有這一欄→ false，
+    // 那是「本欄位上線前不可考」，不是「已查證完整」。
+    // 260809：failure_kind 一併帶回來——local:codex 非同步任務失敗的記錄，
+    // 見 dRenderMessages 的 isFail 分支。
+    D.messages=(d.messages||[]).map(m=>({role:m.role,content:m.content,engine:m.engine,participant_id:m.participant_id,truncated:!!m.truncated,failure_kind:m.failure_kind||null}));
     D.scope=d.thread.scope||'verse';D.scopeLabel=d.thread.scope_label||'';D.scopeBusy=false;D.goldAttach=null;
     dUpdateGoldRow();
     dq('dTitle').textContent=D.scope==='verse'?(D.bookId+' · '+(D.sentI+1)):(d.thread.title||D.scopeLabel);
@@ -2957,6 +3161,10 @@ async function dLoadThread(threadId){
       }catch(e2){D.scopeItems=[];}
       dUpdateScopeChip();
     }
+    // 260809：載入完成後，依目前是否還有在途任務決定要不要開始/停止輪詢。
+    // 放在函式最後——上面任何一步都可能已經 return 掉，只有走到這裡才代表
+    // 這個線程真的載入成功了。
+    if(D.agentInflight.length)agentStartPolling();else agentStopPolling();
   }catch(e){}
 }
 function dHistRowHTML(t){
@@ -2999,6 +3207,7 @@ dq('dHistBtn').addEventListener('click',dShowHistory);
 dq('dNewBtn').addEventListener('click',()=>{
   if(D.sentI==null)return;
   D._epoch++;
+  agentStopPolling();D.agentInflight=[];
   D.threadId=null;D.messages=[];D.roundtable=false;D.participants=[];D.selectedPids=new Set();
   dRenderMessages();rtRenderChips();dUpdateEngineTag();
   dq('dHistView').style.display='none';dq('dBody').style.display='flex';
