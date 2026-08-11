@@ -8,25 +8,28 @@ launchd 喚起）打一次 kosa-site 正式站的橋接 API，看有沒有排隊
 泛化自 `~/Claude/scripts/kosa_agent_worker.py`（舊版、只認 codex、單一共用
 token）——這份 repo 內的新版取代它，見下面「遷移舊 worker」一節。
 
-## 已知缺口（部署前務必先讀）
+## 派工現況（260811 T3.6 收尾更新）
 
-伺服端 `agent_tasks` 表已經有 `tool` 這一欄（今天恆為 `'codex'`），但
-`claim_next()`（`app/agent_tasks.py`）的 `RETURNING` 子句目前**沒有選這一
-欄**，`poll()`（`app/views_agent_bridge.py`）回應的 task JSON 裡因此**完全
-沒有 `"tool"` 這個鍵**。換句話說：這支腳本雖然已經有 codex/claude/agy 三個
-轉接器，但伺服端目前還沒辦法告訴它某一筆任務究竟該用哪一個轉接器跑——站上
-今天實際能建出來的任務也 100% 都是 `tool='codex'`（`views_roundtable.py`
-還硬編碼只認字面值 `'local:codex'`）。
+T3.6 剛完成時，伺服端 `claim_next()`（`app/agent_tasks.py`）的 `RETURNING`
+子句還沒選 `tool` 這一欄，`poll()` 回應的 task JSON 裡缺 `"tool"` 鍵——這支
+腳本雖然有 codex/claude/agy 三個轉接器，伺服端卻沒辦法告訴它某一筆任務該用
+哪一個。**這個缺口已經補上**：`claim_next()` 現在回傳 `tool`，且只會把任務
+派給廣播過該工具的 worker（見 `poll()` 傳給 `claim_next()` 的 `tools`
+參數）；`views_roundtable.py::api_call_local` 也從硬編碼只認 `local:codex`
+放寬成接受任何 `local:<tool>`，正確帶出對應的 `tool` 值建任務。
 
-`kosa_bridge_worker.py` 用 `task.get("tool") or "codex"` 處理這個缺口，跟
-現狀行為完全等價；一旦伺服端把 `tool` 接進 `RETURNING`/`poll()` 回應，這一
-行會自動開始生效，不需要回來改這支腳本。**在那之前**，就算你在
-`KOSA_WORKER_TOOLS` 裡只列了 `claude` 或 `agy`（不含 `codex`），這支
-worker 收到的每一筆任務仍然會被判定成 `tool='codex'`——如果這台 worker 沒
-啟用 codex，就會誠實回報 `failure_kind='tool_not_configured'`，不會假裝能
-跑。也就是說：**今天把這支腳本部署上線，實質上跟舊版行為一模一樣（只跑
-codex）**，claude/agy 兩個轉接器目前是「地基先鋪好、伺服端派工邏輯還沒接
-線」的狀態，不是「今天啟用了就會真的收到 claude/agy 的任務」。
+`kosa_bridge_worker.py` 讀到的 `task["tool"]` 現在是伺服端真正回報的值，
+`task.get("tool") or "codex"` 那句退回值只在極舊、還沒升級的伺服端上才會
+觸發（正常情況不會用到）。實務上仍然是：**只有 `KOSA_WORKER_TOOLS` 裡列出
+的工具才會真的收到任務**——沒列的工具，伺服端根本不會派給這台 worker（見
+`claim_next()` 的 `tool IN (...)` 過濾），不是靠這支腳本自己事後判定
+`tool_not_configured` 擋下來。
+
+access 層面仍是刻意收緊的：建立 `local:<tool>` 席位/呼叫 `/call_local`
+今天仍只有 creator（站長本人）能做（`app/engines.py::engine_spec_ok()` →
+`app/roles.py::agent_allowed()`，預設 `KOSA_AGENT_ACCESS=creator`）——
+claude/agy 轉接器的「地基」已經鋪好、真的能被派工，但誰能用這整套功能仍是
+另一個獨立、之後才會做的決定，不隨這次修補自動放寬。
 
 ## 設定步驟
 

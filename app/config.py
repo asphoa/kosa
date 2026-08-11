@@ -86,6 +86,28 @@ def _parse_admins(raw: str) -> frozenset:
     return frozenset(p.strip().lower() for p in (raw or "").split(",") if p.strip())
 
 
+# ─── local:<tool> 橋接存取門檻（KOSA_AGENT_ACCESS），260811 T3.8 ──────────
+# 純粹的開放**機制**——今天的預設行為（未設此變量）逐字節等同「只有
+# creator 能用 local:<tool>」，這是 app/engines.py::engine_spec_ok() 在
+# T3.4 之前就有的寫死行為。這裡只是把它從「寫死 is_creator()」改成「可由
+# 環境變量配置的三檔」，讓將來若要開放給更多使用者，只需要改一個環境變量、
+# 不需要再回頭改程式碼——**是否真的要開放是一個獨立、尚未拍板的產品決策**，
+# 這一輪不動這件事，見 app/roles.py::agent_allowed() 的完整說明。
+#
+#   creator（預設，未設此變量時的行為）→ 只有 creator。
+#   list                              → creator ∪ KOSA_AGENT_USERS 白名單。
+#   all                               → 任何登入使用者。
+#
+# 未知值一律當成 creator（fail-closed）——見 roles.agent_allowed()。
+AGENT_ACCESS_MODE = (os.environ.get("KOSA_AGENT_ACCESS") or "creator").strip().lower()
+
+# KOSA_AGENT_USERS：逗號分隔的 username 或 email，大小寫不敏感——解析邏輯
+# 直接複用 _parse_admins()（下面 KOSA_ADMINS 用的那個），不新寫一份：兩者
+# 語法承諾相同（逗號分隔、大小寫不敏感、忽略空段），沒有理由分岔成兩份
+# 幾乎一樣又可能各自漂移的解析器。
+AGENT_USER_WHITELIST = _parse_admins(os.environ.get("KOSA_AGENT_USERS", ""))
+
+
 # admin 白名單。**目前刻意為空**——導師、投資方都還沒註冊帳號。
 # 加人＝改 /opt/kosa/kosa.env 的 KOSA_ADMINS，然後 systemctl restart kosa-site。
 # ⚠ 絕不要改成「讀資料庫裏某個旗標」：那正是 2026-08-01 漏洞的形狀（註冊流程

@@ -20,6 +20,7 @@ docstring），只有 /say 不擋。這是因為 codex 是非同步的：它排�
 那幾秒到十幾分鐘裡，如果任何其他席位被點名並立即產出回覆，codex 那份已經
 凍結的 transcript 快照就在事實層面過期了。
 """
+import json
 import sqlite3
 from datetime import datetime, timezone
 
@@ -114,20 +115,71 @@ def _codex_inflight_response():
     }), 409
 
 
+def _local_tools_online(kconn, owner_user_id) -> list:
+    """260811 T3.7：這個 owner 名下，哪些 local:<tool> 目前至少有一個未撤銷、
+    最近廣播過該工具、且心跳夠新鮮的 worker 在撐着。
+
+    **按 owner_user_id 範圍**（不是全站）——這跟 `claim_next()` 的 owner
+    過濾同一條理由：一個使用者能不能真的把 local:<tool> 任務派出去，只看
+    他自己名下的 worker，看到「別人的 worker 廣播過這個工具」不代表自己的
+    任務排得到它，回報出去只會誘導使用者點一個永遠不會被領走的按鈕。
+
+    「在線」的判斷用 `at.ONLINE_WINDOW_SECONDS`（單一權威常量，見該常量
+    docstring 對三處呼叫點的說明），不是這裡另定一個窗口。"""
+    tools = set()
+    now = datetime.now(timezone.utc)
+    for w in at.list_workers(kconn, owner_user_id):
+        if w["revoked_at"] or not w["last_seen_at"]:
+            continue
+        try:
+            last_seen = datetime.fromisoformat(w["last_seen_at"])
+        except ValueError:
+            continue
+        if (now - last_seen).total_seconds() > at.ONLINE_WINDOW_SECONDS:
+            continue
+        try:
+            entries = json.loads(w["tools_json"] or "[]")
+        except (TypeError, ValueError):
+            entries = []
+        if not isinstance(entries, list):
+            continue
+        for entry in entries:
+            name = entry.get("tool") if isinstance(entry, dict) else None
+            if name:
+                tools.add(name)
+    return sorted(tools)
+
+
 @bp.route("/ai-demo/api/agent/capability")
 @login_required
 def api_agent_capability():
-    """前端在開邀請框前打一次、快取結果——決定要不要畫「+ Codex (local)」
-    這顆按鈕。**這只管畫不畫按鈕**，真正的權限執行仍在 `_engine_spec_ok()`；
-    這裡回 false 不代表繞不過去，只代表不主動誘導看不到全貌的人去點。
+    """前端在開邀請框前打一次、快取結果——決定要不要畫「+ <工具> (local)」
+    這幾顆按鈕。**這只管畫不畫按鈕**，真正的權限執行仍在 `_engine_spec_ok()`
+    （進而是 `roles.agent_allowed()`）；這裡回的清單漏掉某個工具不代表繞不
+    過去，只代表不主動誘導看不到全貌的人去點。
 
     260809：`static/reader/read.html` 是純靜態檔案，由 Flask 的靜態檔案
     處理器直接送出，全站沒有任何 `render_template` 碰過它——它沒有 Jinja
     上下文、拿不到 `g.user`，所以「伺服器端渲染旗標」這個機制在物理上不存在，
-    只能靠前端另外打一個 JSON 端點問。"""
-    return jsonify({
-        "local_codex": bool(config.AGENT_ENABLED and roles.is_creator(g.get("user"))),
-    })
+    只能靠前端另外打一個 JSON 端點問。
+
+    260811 T3.7：回應形狀從單一全域布林 `local_codex` 改成陣列
+    `local_tools`——多 worker、多工具的世界裡，「能不能用本機引擎」不再是
+    一個布林，是「這個使用者名下，哪幾個工具**目前**有人撐着」。只回報
+    「本人有權限 AND 目前在線至少一個 worker 支援」的交集：沒有權限的人
+    看到的永遠是空清單（不主動誘導），有權限但目前沒有任何 worker 上線的
+    人也看到空清單（不誘導點一個必然排隊排到天荒地老的按鈕，是排隊本身
+    不是這個端點該擋的錯誤，但這個端點負責的是「畫不畫按鈕」，不是「擋不
+    擋操作」，兩者標準不同是刻意的）。"""
+    user = g.get("user")
+    local_tools = []
+    if config.AGENT_ENABLED and roles.agent_allowed(user):
+        kconn = bridge_db.get_conn()
+        try:
+            local_tools = _local_tools_online(kconn, user["id"])
+        finally:
+            kconn.close()
+    return jsonify({"local_tools": local_tools})
 
 
 def _others_desc(participants, self_id):
@@ -424,20 +476,27 @@ def api_commit(thread_id):
     return jsonify({"ok": True, "truncated": truncated})
 
 
-# ---- local:codex 席位（260809，非同步）----
+# ---- local:<tool> 席位（260809，非同步；260811 T3.6 起可以是 codex／
+# claude／agy 任一個）----
 #
 # 跟上面四條路徑的根本差異：那些都在同一個 HTTP 請求裡完成「呼叫 AI→落庫」，
-# codex 做不到——它排隊、跑在另一台機器上，快則幾秒慢則十幾分鐘。所以這裡
+# 本機工具做不到——它排隊、跑在另一台機器上，快則幾秒慢則十幾分鐘。所以這裡
 # 分成兩個端點：api_call_local 只負責建任務、立刻回 202；api_agent_sync
 # 負責「和解」——把已經跑完卻還沒寫回討論串的任務找出來，寫進 discussions.db。
 
+# 260811 T3.7：_FAILURE_TEXT 的每個模板都吃一個 `{tool}` 佔位符，不再寫死
+# 「codex」——task_row['tool'] 這一欄從 T3.1 就存在（見 app/bridge_db.py
+# schema），T3.6 之前恆為 'codex'，所以這次改動對既有訊息文字逐字不變
+# （'codex'.format 出來就是原文那句話），純粹是把「今天只有一種工具」這個
+# 假設從文字模板裡拿掉，讓 claude／agy 任務失敗時看到的也是講真話的訊息，
+# 不是一句唸錯工具名字的說明。
 _FAILURE_TEXT = {
-    "error_timeout": "codex 執行逾時（超過 15 分鐘未完成，已強制終止）。",
+    "error_timeout": "{tool} 執行逾時（超過 15 分鐘未完成，已強制終止）。",
     "lease_expired": "worker 未在租約內回報——Mac 可能睡眠、斷網，或已被系統終止。",
-    "error_auth": "codex 認證已失效，需要在終端機重新執行 `codex login`。",
-    "error_crash": "codex 執行失敗（非逾時、非認證問題）。",
-    "error_oversize": "codex 的回覆超過大小上限，未回傳。",
-    "error_blocked": "codex 的輸出命中敏感字串規則，已攔截未回傳（疑似間接 prompt injection）。",
+    "error_auth": "{tool} 認證已失效，{remedy}",
+    "error_crash": "{tool} 執行失敗（非逾時、非認證問題）。",
+    "error_oversize": "{tool} 的回覆超過大小上限，未回傳。",
+    "error_blocked": "{tool} 的輸出命中敏感字串規則，已攔截未回傳（疑似間接 prompt injection）。",
     "cancelled": "任務已被取消。",
     # 260811 T3.3：agent_tasks.cancel_never_claimed_pending() 的機讀短碼——
     # 跟一般的「使用者按了取消」（status='cancelled'、failure_kind=NULL，
@@ -446,12 +505,53 @@ _FAILURE_TEXT = {
     "never_claimed": "排隊超過 24 小時，始終沒有本機 worker 上線領取，已自動取消。",
 }
 
+# 260811 T3.7：error_auth 的具體重新登入步驟——三個工具的實際流程不一樣
+# （見 bridge_worker/kosa_bridge_worker.py 各自的 *_auth_probe()），不該
+# 只套一句「重新登入」了事。
+#
+# ⚠ codex 這一句是唯一一個有把握逐字正確的——`codex login status` 與
+# `codex login` 是這個專案其他地方（deploy/RUNBOOK.md「codex login 失效的
+# 復原步驟」一節）已經實測寫下來的既有復原步驟，照抄。claude／agy 兩句刻意
+# 沒有斷言一個沒被現場驗證過的精確子命令：claude_auth_probe() 只現場核對過
+# `claude auth status` 這個查詢子命令存在（見該函式 docstring「260811 現場
+# 核對 claude auth --help 確認存在」），沒有核對對應的登入子命令叫什麼；
+# agy_auth_probe() 本身就沒有可靠的健康探測（只能看 ~/.gemini 目錄在不在，
+# 見該函式 docstring），更談不上有一個查證過的登入子命令。與其寫一個聽起來
+# 篤定、實際上沒有現場驗證過的指令（例如猜測性的「claude auth login」），
+# 這裡誠實地只指向「用哪個探測失敗」與「去哪裡核對真正的指令」，避免使用者
+# 照着一個可能是錯的指令在終端機裡撞牆——這個誠實的不確定性本身也記在
+# T3.8 的任務報告裡，不是這裡漏做，是核實不到就不編。
+_AUTH_REMEDY = {
+    "codex": "需要在終端機重新執行 `codex login`（見 deploy/RUNBOOK.md「codex "
+             "login 失效的復原步驟」一節）。",
+    "claude": "需要在終端機重新登入 claude——健康探測是 `claude auth status`"
+              "（未回報已登入），實際的登入子命令請執行 `claude auth --help` "
+              "現場核對，不同版本可能不同。",
+    "agy": "agy 沒有可靠的線上探測子命令，這裡只是偵測到 `~/.gemini` 認證"
+           "目錄不存在或是空的——需要在終端機手動跑一次 agy 的登入流程重新"
+           "確認 Google 帳號登入狀態；這台 worker 只用單一帳號，批量/高頻"
+           "呼叫本身有觸發封號的風險，重新登入前建議先讀過 "
+           "bridge_worker/README.md 的 agy 風險警告一節。",
+}
+
 
 def _failure_text(task_row) -> str:
     """把 agent_tasks 一行失敗記錄轉成人類可讀的說明,寫進 discussions.db
-    當這則訊息的 content。優先用 failure_kind(較細),没有就退回 status。"""
+    當這則訊息的 content。優先用 failure_kind(較細),没有就退回 status。
+
+    260811 T3.7：帶入 task_row['tool']（T3.1 就有的欄位，T3.6 之前恆為
+    'codex'）替換模板裡的 `{tool}` 佔位符——多工具的世界裡，一則失敗訊息
+    該講的是「這筆任務實際指定的那個工具」，不是寫死的字面值。"""
+    tool = task_row["tool"] or "codex"
     key = task_row["failure_kind"] or task_row["status"]
-    base = _FAILURE_TEXT.get(key, f"執行失敗（{key}）。")
+    template = _FAILURE_TEXT.get(key)
+    if template is None:
+        base = f"{tool} 執行失敗（{key}）。"
+    elif key == "error_auth":
+        base = template.format(tool=tool, remedy=_AUTH_REMEDY.get(
+            tool, f"需要在終端機重新登入 {tool}（沒有查到這個工具對應的既定復原步驟）。"))
+    else:
+        base = template.format(tool=tool)
     detail = task_row["failure_detail"]
     if detail:
         base += f"\n\n詳細訊息：{detail[:500]}"
@@ -608,12 +708,20 @@ def _reconcile(kconn, dconn, thread_id, user_id) -> int:
         if t["owner_user_id"] is not None and t["owner_user_id"] != user_id:
             continue
 
+        # 260811 T3.7：engine 標籤跟着任務實際的 tool 走，不再寫死
+        # 'local:codex'——t['tool'] 從 T3.1 就是這張表的欄位（T3.6 之前恆為
+        # 'codex'，所以既有 codex 任務的行為逐字不變，只有 T3.6 之後真的跑
+        # 出來的 claude/agy 任務才會顯示不同的 engine 標籤）。這個標籤是
+        # static/reader/read.html 判斷「這則訊息是哪個引擎回的」的依據
+        # （`m.engine`），寫死成 codex 會讓 claude/agy 的回覆在畫面上被誤標
+        # 成 codex，不只是說明文字不準——是連消息本身的出處都記錯了。
+        engine_tag = f"local:{t['tool'] or 'codex'}"
         if t["status"] == "done":
             content, failure_kind, truncated = t["result"], None, False
-            # truncated 對 local:codex 恆為 False,且這**不代表已查證完整**:
-            # codex 不回報 finishReason;橋接層對超長結果是整筆
-            # error_oversize 拒收(worker MAX_RESULT=256KB),不是截斷後
-            # 交付——所以此欄對本引擎「不可考」,不是「查過了沒截斷」。
+            # truncated 對本機工具恆為 False,且這**不代表已查證完整**:
+            # 這幾個本機 CLI 工具都不回報 finishReason;橋接層對超長結果是
+            # 整筆 error_oversize 拒收(worker MAX_RESULT=256KB),不是截斷後
+            # 交付——所以此欄對這一類引擎「不可考」,不是「查過了沒截斷」。
         else:
             content, failure_kind, truncated = (
                 _failure_text(t), t["failure_kind"] or t["status"], False)
@@ -621,7 +729,7 @@ def _reconcile(kconn, dconn, thread_id, user_id) -> int:
         try:
             discussions.add_message(
                 dconn, thread_id, "assistant", content,
-                engine="local:codex", participant_id=t["participant_id"],
+                engine=engine_tag, participant_id=t["participant_id"],
                 truncated=truncated, failure_kind=failure_kind,
                 agent_public_id=t["public_id"])
         except sqlite3.IntegrityError:
@@ -687,7 +795,12 @@ def api_agent_sync(thread_id):
         if worker and worker["last_seen_at"]:
             try:
                 last_seen = datetime.fromisoformat(worker["last_seen_at"])
-                worker_stale = (datetime.now(timezone.utc) - last_seen).total_seconds() > 180
+                # 260811 T3.7：改讀 at.ONLINE_WINDOW_SECONDS（單一權威常量），
+                # 不再自己硬編碼 180——完成 agent_tasks.ONLINE_WINDOW_SECONDS
+                # docstring 承諾要收斂的三處之一（另兩處：views_bridge_workers.py
+                # 的單一 worker online 徽章、本檔案 _local_tools_online() 的
+                # 逐工具在線判斷）。數值不變（180），純粹是拿掉第三份重複字面值。
+                worker_stale = (datetime.now(timezone.utc) - last_seen).total_seconds() > at.ONLINE_WINDOW_SECONDS
             except ValueError:
                 worker_stale = True
 

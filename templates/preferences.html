@@ -47,6 +47,17 @@
   </section>
 
   <section class="pref-card">
+    <h2 class="pref-sec-h" id="bridgeH"></h2>
+    <p class="pref-hint" id="bridgeHint"></p>
+    <div id="bridgeList"></div>
+    <div id="bridgeTokenBox" class="bridge-token-box" style="display:none"></div>
+    <div class="bridge-add-row">
+      <input type="text" id="bridgeNewName" maxlength="60">
+      <button type="button" class="btn ghost" id="bridgeAddBtn"></button>
+    </div>
+  </section>
+
+  <section class="pref-card">
     <h2 class="pref-sec-h" id="actH"></h2>
     <p class="pref-hint" id="actHint"></p>
     <div id="actList"></div>
@@ -165,6 +176,19 @@
 .wcm-name{flex:1;font-size:.88rem}
 .wcm-toggle{display:inline-flex;align-items:center;cursor:pointer}
 .wcm-toggle input{width:2.2em;height:1.2em;accent-color:var(--gold,#0F6E56);cursor:pointer}
+/* 260811 T3.7：本機橋接 worker 列表——沿用 .wcm-row 的列外框，只加自己的
+   徽章樣式（線上/離線/已撤銷/協定過舊），不重新發明一套列布局。 */
+.bridge-badge{font-size:.68rem;border-radius:99px;padding:.15rem .55rem;font-weight:600;white-space:nowrap}
+.bridge-badge.online{background:var(--goldbg,#E1F5EE);color:var(--gold,#0F6E56)}
+.bridge-badge.offline{background:#f2efe6;color:var(--muted,#8a8175)}
+.bridge-badge.revoked{background:#fdf0ee;color:var(--hi,#c8442b)}
+.bridge-badge.protocol-old{background:#fdf0ee;color:var(--hi,#c8442b)}
+.bridge-meta{font-size:.72rem;color:var(--muted,#8a8175);margin-left:.5rem}
+.bridge-token-box{margin-top:.8rem;padding:.7rem .9rem;background:var(--goldbg,#E1F5EE);border:1px solid var(--gold,#0F6E56);border-radius:8px;font-size:.82rem;line-height:1.6}
+.bridge-token-box code{display:block;word-break:break-all;background:#fff;border:1px solid var(--line,#e3dccd);border-radius:6px;padding:.5rem .6rem;margin:.5rem 0;font-size:.8rem}
+.bridge-token-actions{display:flex;gap:.5rem;margin-top:.5rem}
+.bridge-add-row{display:flex;gap:.5rem;align-items:center;margin-top:.8rem}
+.bridge-add-row input[type=text]{flex:1;max-width:280px;padding:.4rem .6rem;border:1px solid var(--line,#e3dccd);border-radius:8px;font-size:.85rem;font-family:inherit;background:#faf7f0;color:var(--ink,#2b2722)}
 @media(max-width:640px){.pref-page{padding:0 1rem 3rem}.pref-card{padding:1rem}}
 </style>
 
@@ -245,6 +269,33 @@ const STRINGS = {
   actUnpin: {zh:'取消釘選', en:'Unpin', th:'เลิกปักหมุด'},
   actEmpty: {zh:'還沒有任何自訂動作。', en:'No custom actions yet.', th:'ยังไม่มีการกระทำที่กำหนดเอง'},
   actPinnedNote: {zh:'（已釘選，會出現在討論面板 chips 列，最多 3 個）', en:'(pinned — shows in the discussion panel chip row, max 3)', th:'(ปักหมุดแล้ว — แสดงในแถบชิปของแผงสนทนา สูงสุด 3 อัน)'},
+  // 260811 T3.7：本機橋接 worker——這裡是 workers 表第一個 UI 呈現面（見
+  // app/views_bridge_workers.py 頂部說明：這三個端點是 @login_required，
+  // 任何登入使用者都能替自己註冊，不只 creator；能不能真的把工作派出去
+  // 是另一層判斷，見 app/engines.py engine_spec_ok()）。
+  bridgeH: {zh:'本機橋接 Worker', en:'Local Bridge Workers', th:'เวิร์กเกอร์เชื่อมต่อในเครื่อง'},
+  bridgeHint: {zh:'「本機橋接」是你自己電腦上跑的一支輪詢腳本，讓圓桌討論可以點名本機安裝的 codex／claude／agy 這類 CLI 工具（不是站方付費 API）。這裡管理你自己註冊過的 worker 身分；能不能真的執行任務由另一道權限判斷（今天預設只有站長本人）。',
+              en:'A "local bridge" is a small script running on your own computer that lets roundtable discussions call locally installed CLI tools like codex/claude/agy (not the site\'s paid API). This manages the worker identities you\'ve registered for yourself; whether they can actually run tasks is a separate permission (today, the site owner only, by default).',
+              th:'"บริดจ์ในเครื่อง" คือสคริปต์เล็ก ๆ ที่รันบนคอมพิวเตอร์ของคุณเอง ทำให้การสนทนาแบบโต๊ะกลมเรียกใช้เครื่องมือ CLI ที่ติดตั้งในเครื่อง เช่น codex/claude/agy ได้ (ไม่ใช่ API แบบเสียเงินของเว็บไซต์) หน้านี้จัดการตัวตนเวิร์กเกอร์ที่คุณลงทะเบียนไว้เอง ส่วนจะรันงานได้จริงหรือไม่เป็นสิทธิ์อีกชั้นหนึ่ง (ปัจจุบันตามค่าเริ่มต้นมีแต่เจ้าของเว็บไซต์)'},
+  bridgeEmpty: {zh:'尚未註冊任何 worker。', en:'No workers registered yet.', th:'ยังไม่ได้ลงทะเบียนเวิร์กเกอร์'},
+  bridgeAdd: {zh:'＋ 新增 worker', en:'＋ Add worker', th:'＋ เพิ่มเวิร์กเกอร์'},
+  bridgeNamePh: {zh:'名稱（例如：我的 MacBook Air）', en:'Name (e.g. My MacBook Air)', th:'ชื่อ (เช่น MacBook Air ของฉัน)'},
+  bridgeOnline: {zh:'在線', en:'Online', th:'ออนไลน์'},
+  bridgeOffline: {zh:'離線', en:'Offline', th:'ออฟไลน์'},
+  bridgeRevoked: {zh:'已撤銷', en:'Revoked', th:'ถูกเพิกถอน'},
+  bridgeRevoke: {zh:'撤銷', en:'Revoke', th:'เพิกถอน'},
+  bridgeRevokeConfirm: {zh:'確定要撤銷這個 worker？撤銷後它手上的權杖立刻失效，需要重新註冊才能再用。',
+                         en:'Revoke this worker? Its token stops working immediately — you\'ll need to register a new one to use it again.',
+                         th:'เพิกถอนเวิร์กเกอร์นี้หรือไม่? โทเค็นจะใช้งานไม่ได้ทันที ต้องลงทะเบียนใหม่ถึงจะใช้ได้อีก'},
+  bridgeProtocolOld: {zh:v=>`⚠ 協定版本過舊（${v.have}，伺服器最低要求 ${v.min}）——需要更新這台機器上的 worker 腳本`,
+                       en:v=>`⚠ Protocol version too old (${v.have}, server requires ≥ ${v.min}) — this machine's worker script needs updating`,
+                       th:v=>`⚠ เวอร์ชันโพรโทคอลเก่าเกินไป (${v.have} ต่ำกว่าที่เซิร์ฟเวอร์ต้องการ ${v.min}) — ต้องอัปเดตสคริปต์เวิร์กเกอร์บนเครื่องนี้`},
+  bridgeTokenNotice: {zh:'這把權杖只會顯示這一次——請立刻複製到這台機器的 worker 設定檔（環境變量 KOSA_WORKER_TOKEN），關閉本頁後就再也拿不回來了。',
+                       en:'This token is shown only once — copy it into this machine\'s worker config (the KOSA_WORKER_TOKEN environment variable) now. Once you close this page it cannot be retrieved again.',
+                       th:'โทเค็นนี้จะแสดงเพียงครั้งเดียว — คัดลอกไปใส่ในไฟล์ตั้งค่าเวิร์กเกอร์ของเครื่องนี้ (ตัวแปรสภาพแวดล้อม KOSA_WORKER_TOKEN) ทันที ปิดหน้านี้แล้วจะดึงกลับมาไม่ได้อีก'},
+  bridgeTokenClose: {zh:'我已複製，關閉', en:'I\'ve copied it, close', th:'คัดลอกแล้ว ปิด'},
+  bridgeTokenCopy: {zh:'複製', en:'Copy', th:'คัดลอก'},
+  bridgeTokenCopied: {zh:'✓ 已複製', en:'✓ Copied', th:'✓ คัดลอกแล้ว'},
 };
 const SCRIPT_GROUPS = [
   {label:{zh:'標準',en:'Standard',th:'มาตรฐาน'},scripts:[
@@ -900,6 +951,118 @@ document.getElementById('actSaveBtn').addEventListener('click', async () => {
   } finally { btn.disabled = false; }
 });
 renderActionsList();
+
+// ── 本機橋接 worker（260811 T3.7：workers 表第一個 UI 呈現面）──────────
+// 任何登入使用者都能替自己註冊（app/views_bridge_workers.py 是
+// @login_required，不是 @admin_required／@creator_required）——這裡不做
+// 身份判斷，直接對所有訪問這個頁面的登入使用者顯示這個區塊。能不能真的
+// 執行任務是另一層判斷（見 app/engines.py::engine_spec_ok()），worker 身分
+// 本身允許任何人先建，不必等那道權限開放。
+document.getElementById('bridgeH').textContent = STRINGS.bridgeH[L];
+document.getElementById('bridgeHint').textContent = STRINGS.bridgeHint[L];
+document.getElementById('bridgeAddBtn').textContent = STRINGS.bridgeAdd[L];
+document.getElementById('bridgeNewName').placeholder = STRINGS.bridgeNamePh[L];
+
+async function fetchBridgeWorkers() {
+  try {
+    const r = await fetch('/api/bridge/workers', {headers:{Accept:'application/json'}});
+    if (!r.ok) return {workers: [], min_protocol_version: 1};
+    return await r.json();
+  } catch(e) { return {workers: [], min_protocol_version: 1}; }
+}
+
+async function renderBridgeWorkers() {
+  const box = document.getElementById('bridgeList');
+  const d = await fetchBridgeWorkers();
+  const workers = d.workers || [];
+  const minProto = d.min_protocol_version || 1;
+  if (!workers.length) {
+    box.innerHTML = `<p class="pref-hint">${esc(STRINGS.bridgeEmpty[L])}</p>`;
+    return;
+  }
+  box.innerHTML = workers.map(w => {
+    let statusBadge;
+    if (w.revoked) {
+      statusBadge = `<span class="bridge-badge revoked">${esc(STRINGS.bridgeRevoked[L])}</span>`;
+    } else if (w.online) {
+      statusBadge = `<span class="bridge-badge online">${esc(STRINGS.bridgeOnline[L])}</span>`;
+    } else {
+      statusBadge = `<span class="bridge-badge offline">${esc(STRINGS.bridgeOffline[L])}</span>`;
+    }
+    // 260811 T3.7：協定版本徽章——今天 MIN_PROTOCOL_VERSION=1，任何既有
+    // worker 都不會觸發這個分支（見 app/agent_tasks.py 的說明）；這個 UI
+    // 元素現在就存在、現在就正確，是為了未來真的調高門檻時只改伺服端那
+    //一個數字，不必再回頭補前端。
+    const protocolBadge = (w.protocol_version < minProto)
+      ? `<span class="bridge-badge protocol-old">${esc(STRINGS.bridgeProtocolOld[L]({have: w.protocol_version, min: minProto}))}</span>`
+      : '';
+    const revokeBtn = w.revoked ? '' :
+      `<button type="button" class="btn ghost bridge-revoke" style="font-size:.72rem;color:var(--hi,#c8442b)">${esc(STRINGS.bridgeRevoke[L])}</button>`;
+    return `
+      <div class="wcm-row" data-id="${w.id}">
+        <span class="wcm-name">${esc(w.name)}
+          <span class="bridge-meta">protocol v${w.protocol_version}${w.last_seen_at ? ' · ' + esc(w.last_seen_at) : ''}</span>
+        </span>
+        ${protocolBadge}
+        ${statusBadge}
+        ${revokeBtn}
+      </div>`;
+  }).join('');
+}
+
+document.getElementById('bridgeList').addEventListener('click', async (e) => {
+  const btn = e.target.closest('.bridge-revoke');
+  if (!btn) return;
+  const row = e.target.closest('.wcm-row');
+  const id = row.dataset.id;
+  if (!confirm(STRINGS.bridgeRevokeConfirm[L])) return;
+  btn.disabled = true;
+  try {
+    await fetch('/api/bridge/workers/' + id, {method: 'DELETE'});
+    await renderBridgeWorkers();
+  } finally { btn.disabled = false; }
+});
+
+document.getElementById('bridgeAddBtn').addEventListener('click', async () => {
+  const input = document.getElementById('bridgeNewName');
+  const name = input.value.trim();
+  if (!name) return;
+  const btn = document.getElementById('bridgeAddBtn');
+  btn.disabled = true;
+  try {
+    const r = await fetch('/api/bridge/workers', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({name}),
+    });
+    const d = await r.json();
+    if (!r.ok || !d.ok) { alert(d.error || 'error'); return; }
+    input.value = '';
+    // ⚠ token 只在這一次回應裡出現——見 app/agent_tasks.py create_worker()
+    // 的說明，這裡是全站唯一一個顯示它的地方，關掉這個框之後再也拿不回來。
+    const tokenBox = document.getElementById('bridgeTokenBox');
+    tokenBox.innerHTML = `
+      <div>${esc(STRINGS.bridgeTokenNotice[L])}</div>
+      <code id="bridgeTokenText">${esc(d.token)}</code>
+      <div class="bridge-token-actions">
+        <button type="button" class="btn ghost" id="bridgeTokenCopyBtn">${esc(STRINGS.bridgeTokenCopy[L])}</button>
+        <button type="button" class="btn ghost" id="bridgeTokenCloseBtn">${esc(STRINGS.bridgeTokenClose[L])}</button>
+      </div>`;
+    tokenBox.style.display = '';
+    document.getElementById('bridgeTokenCopyBtn').addEventListener('click', async (ev) => {
+      try {
+        await navigator.clipboard.writeText(d.token);
+        ev.target.textContent = STRINGS.bridgeTokenCopied[L];
+        setTimeout(() => { ev.target.textContent = STRINGS.bridgeTokenCopy[L]; }, 1800);
+      } catch (e) { /* 剪貼簿權限被拒——使用者仍能從 <code> 區塊手動選取複製 */ }
+    });
+    document.getElementById('bridgeTokenCloseBtn').addEventListener('click', () => {
+      tokenBox.style.display = 'none';
+      tokenBox.innerHTML = '';
+    });
+    await renderBridgeWorkers();
+  } finally { btn.disabled = false; }
+});
+renderBridgeWorkers();
 
 // Save
 document.getElementById('prefSave').addEventListener('click', () => {

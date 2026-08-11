@@ -50,10 +50,9 @@ from . import bridge_db
 bp = Blueprint("bridge_workers", __name__)
 
 _NAME_MAX = 60
-# 「online-ish」判斷用的近期窗口——跟 app/views_roundtable.py 的
-# `worker_stale`（agent_worker_status 那個全域心跳）用的 180 秒對齊，兩處
-# 刻意用同一個數字，不要各自定一個。
-_ONLINE_WINDOW_SECONDS = 180
+# 「online-ish」判斷用的近期窗口——260811 T3.7 起改讀 app/agent_tasks.py 的
+# ONLINE_WINDOW_SECONDS（單一權威常量，取代這裡原本自己硬編碼的 180；
+# 那個常量的 docstring 記錄了為什麼要收斂、跟哪幾處對齊）。
 
 
 def _worker_to_dict(row) -> dict:
@@ -65,7 +64,7 @@ def _worker_to_dict(row) -> dict:
     if row["last_seen_at"] and not row["revoked_at"]:
         try:
             last_seen = datetime.fromisoformat(row["last_seen_at"])
-            online = (datetime.now(timezone.utc) - last_seen).total_seconds() <= _ONLINE_WINDOW_SECONDS
+            online = (datetime.now(timezone.utc) - last_seen).total_seconds() <= at.ONLINE_WINDOW_SECONDS
         except ValueError:
             online = False
     return {
@@ -86,7 +85,15 @@ def api_list_workers():
     conn = bridge_db.get_conn()
     rows = at.list_workers(conn, g.user["id"])
     conn.close()
-    return jsonify({"workers": [_worker_to_dict(r) for r in rows]})
+    # 260811 T3.7：附帶 min_protocol_version——供 templates/preferences.html
+    # 判斷要不要對某個 worker 的 protocol_version 標「協定版本過舊」徽章。
+    # 前端不該自己硬編碼這個數字（那會變成第二份不會跟著 app/agent_tasks.py
+    # 的 MIN_PROTOCOL_VERSION 一起改的複本），直接把伺服端這個唯一權威值
+    # 隨列表回應帶出去。
+    return jsonify({
+        "workers": [_worker_to_dict(r) for r in rows],
+        "min_protocol_version": at.MIN_PROTOCOL_VERSION,
+    })
 
 
 @bp.route("/api/bridge/workers", methods=["POST"])

@@ -40,6 +40,21 @@ LEASE_SECONDS = 1200  # 20 分鐘。須 > worker 端 EXEC_TIMEOUT（900s），�
 # 這條檢查該長在哪裡——這裡刻意不因為「今天用不到」就省略這個分支。
 MIN_PROTOCOL_VERSION = 1
 
+# 260811 T3.7：「這個 worker 算不算在線」的判斷窗口，單位秒。集中放在這裡
+# （而不是各呼叫端各自寫一個 180 的字面值）是因為 T3.7 之前就已經有兩處在
+# 各自硬編碼同一個數字——app/views_bridge_workers.py 的 `_worker_to_dict()`
+# （單一 worker 的 online 徽章）與 app/views_roundtable.py 的
+# `api_agent_sync()`（全域心跳 worker_stale 判斷）——兩處刻意選了同一個值,
+# 但沒有共用同一個常量,誰改了另一個沒跟著改就會悄悄分岔。T3.7 新增第三個
+# 呼叫點（`api_agent_capability()` 的逐工具在線判斷）之後，三處全部改讀
+# 這一個常量。
+#
+# 數值本身沿用既有的 180（不是這次新訂的）：worker 由 launchd 每 30 秒喚起
+# 一輪（見 bridge_worker/kosa_bridge_worker.py 模組頂部），180 秒＝6 個輪詢
+# 週期，容得下偶爾一兩輪因為網路抖動而晚到，又不會晚到「早該當離線」還顯示
+# 在線。
+ONLINE_WINDOW_SECONDS = 180
+
 
 def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")

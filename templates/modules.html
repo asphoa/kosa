@@ -148,9 +148,17 @@
   // static/reader/read.html 的 rtDeriveDisplayName() 已經各自有一份幾乎
   // 一樣的對照（260810 之前就存在的既定重複，不在本輪任務範圍內收斂），
   // 這裡刻意不加第三份，用原始 id 換取「零重複」。
+  //
+  // 260811 T3.7：local:<tool> 例外——跟 static/reader/read.html 的
+  // LOCAL_TOOL_LABELS 同一份對照，各自維護一份（同下面 QUICKADD_BASE 的
+  // 既有先例）。認不得的工具代號退而顯示 'Local: <tool>'。
+  var LOCAL_TOOL_LABELS = {codex: 'Codex (local)', claude: 'Claude (local)', agy: 'Gemini (agy, local)'};
   function engineLabel(spec){
     if (!spec) return tr('engineDefault');
-    if (spec === 'local:codex') return 'Codex (local)';
+    if (spec.indexOf('local:') === 0) {
+      var t = spec.slice(6);
+      return LOCAL_TOOL_LABELS[t] || ('Local: ' + t);
+    }
     return spec.indexOf('or:') === 0 ? spec.slice(3) : spec;
   }
 
@@ -164,12 +172,14 @@
     {label: 'Gemini (OR)', prefix: 'google/gemini'},
   ];
   var agentCaps = null;
+  // 260811 T3.7：回應形狀從單一布林 local_codex 改成陣列 local_tools——
+  // 見 app/views_roundtable.py api_agent_capability() 的說明。
   async function loadAgentCaps(){
     if (agentCaps) return agentCaps;
     try {
       var r = await fetch('/ai-demo/api/agent/capability', {headers:{Accept:'application/json'}});
-      agentCaps = r.ok ? await r.json() : {local_codex:false};
-    } catch(e){ agentCaps = {local_codex:false}; }
+      agentCaps = r.ok ? await r.json() : {local_tools:[]};
+    } catch(e){ agentCaps = {local_tools:[]}; }
     return agentCaps;
   }
 
@@ -311,7 +321,10 @@
     var box = dq('modQuickAdd');
     var caps = await loadAgentCaps();
     var list = QUICKADD_BASE.concat([{label: tr('engineDefault'), spec: null}]);
-    if (caps && caps.local_codex) list.push({label: 'Codex (local)', spec: 'local:codex'});
+    var localTools = (caps && caps.local_tools) || [];
+    localTools.forEach(function(t){
+      list.push({label: LOCAL_TOOL_LABELS[t] || ('Local: ' + t), spec: 'local:' + t});
+    });
     var full = formParticipants.length >= 5;
     box.innerHTML = list.map(function(q, i){
       return '<button type="button" class="btn-xs" data-qi="' + i + '" ' + (full ? 'disabled' : '') + '>+ ' + esc(q.label) + '</button>';

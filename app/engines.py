@@ -30,9 +30,18 @@ def engine_spec_ok(spec: str, user) -> bool:
     - 'or:<model-id>'──OpenRouter BYOK，任何登入用戶都能用。
     - 'local:<tool>'──本機 CLI 工具橋接（今天實際存在、有 worker 支援的只有
       'local:codex'；'local:claude'／'local:agy' 等只是**字面上**通過這個
-      白名單，見下方）。**只有 creator 能用**（燒的是站長個人的訂閱額度/
-      本機算力，不是 is_admin() 任何一種 admin 都能動用的東西）。⚠ 前端藏起
-      選單按鈕不算權限控制，閘門必須在這裡。
+      白名單，見下方）。存取門檻是 `roles.agent_allowed(user)`（燒的是站長
+      個人的訂閱額度/本機算力，不是 is_admin() 任何一種 admin 都能動用的
+      東西）。⚠ 前端藏起選單按鈕不算權限控制，閘門必須在這裡。
+
+      260811 T3.8：這裡原本直接寫死 `roles.is_creator(user)`——改成
+      `roles.agent_allowed(user)` 是**純粹的機制開放**，不是這一輪的存取
+      範圍變動：`KOSA_AGENT_ACCESS` 未設時 `agent_allowed()` 對任何 user
+      的回傳值都逐字節等於原本這裡的 `is_creator(user)`（見該函式
+      docstring 與 `tests/test_agent_access_rollout.py` 的驗證）。之所以
+      現在就把這裡換成可配置的版本，是讓未來「要不要開放給更多使用者」
+      這個獨立的產品決策，只需要改一個環境變量就能生效，不必再回頭改這
+      一行程式碼——這一輪不代表這個決策已經做了。
 
     ⚠ 260811 T3.4：這裡的判斷只回答「這個 engine_spec 語法上／權限上站不站得
     住腳」──站得住腳不代表這個工具真的能跑：目前全站只有 local:codex 有
@@ -50,5 +59,5 @@ def engine_spec_ok(spec: str, user) -> bool:
     圓桌裡存量的 site:gemini/own:gemini 席位不受這道白名單影響（它們是舊資料，
     不會被這個函式重新核驗），但點名它們的端點本身已經整條 410。"""
     if _LOCAL_TOOL_RE.match(spec):
-        return bool(config.AGENT_ENABLED and roles.is_creator(user))
+        return bool(config.AGENT_ENABLED and roles.agent_allowed(user))
     return spec.startswith("or:")

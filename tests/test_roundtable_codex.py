@@ -78,9 +78,16 @@ admin_c = login("admin2")
 student_c = login("student1")
 
 print("── ① capability 端點：三種身份 ────────────")
-check("creator: local_codex=true", creator_c.get("/ai-demo/api/agent/capability").get_json()["local_codex"] is True)
-check("一般admin: local_codex=false", admin_c.get("/ai-demo/api/agent/capability").get_json()["local_codex"] is False)
-check("student: local_codex=false", student_c.get("/ai-demo/api/agent/capability").get_json()["local_codex"] is False)
+# 260811 T3.7：回應形狀從單一布林 local_codex 改成陣列 local_tools——這裡
+# creator 雖然有權限，但還沒有任何 worker 註冊/在線廣播過任何工具，所以
+# 即使有權限，回應仍是空陣列（見 api_agent_capability()/_local_tools_online()
+# 的說明：只回報「有權限 AND 目前在線」的交集，不是純權限判斷）。
+check("creator: local_tools 是陣列（有權限，但尚無在線 worker，故為空）",
+      creator_c.get("/ai-demo/api/agent/capability").get_json()["local_tools"] == [])
+check("一般admin: local_tools 恆空（無權限）",
+      admin_c.get("/ai-demo/api/agent/capability").get_json()["local_tools"] == [])
+check("student: local_tools 恆空（無權限）",
+      student_c.get("/ai-demo/api/agent/capability").get_json()["local_tools"] == [])
 
 print("── ② 建圓桌時的 engine_spec 白名單（_engine_spec_ok）────────────")
 tok = csrf_of(admin_c)

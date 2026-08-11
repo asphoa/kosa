@@ -300,6 +300,50 @@ def is_admin(user) -> bool:
     return is_creator(user) or is_env_admin(user) or is_db_admin(user)
 
 
+def agent_allowed(user) -> bool:
+    """能否使用 local:<tool> 本機橋接（Mac worker 執行 codex／claude／agy）——
+    260811 T3.8 新增，取代 app/engines.py::engine_spec_ok() 原本寫死的
+    `is_creator(user)` 呼叫。
+
+    純粹的開放**機制**，不是這一輪要做的開放**決策**：`KOSA_AGENT_ACCESS`
+    未設時（`config.AGENT_ACCESS_MODE` 預設值 `"creator"`）這個函式回傳的
+    值，對任何 user 都逐字節等於原本的 `is_creator(user)`——這是刻意驗證過
+    的性質（見 `tests/test_agent_access_rollout.py`），因為這個函式接手的
+    是一個原本直接把 `is_creator` 燒進 `engine_spec_ok()` 的地方，換掉那一
+    行呼叫不該連帶換掉今天的實際存取範圍。
+
+    三種模式（`config.AGENT_ACCESS_MODE`，由 `KOSA_AGENT_ACCESS` 決定）：
+      "creator" → 只有 creator。
+      "list"    → creator ∪ `config.AGENT_USER_WHITELIST`
+                  （`KOSA_AGENT_USERS`，同 `KOSA_ADMINS` 的解析規則）。
+      "all"     → 任何登入使用者。
+      其他未知值 → 一律當成 "creator"（fail-closed——存取門檻這種安全相關
+                  判斷，遇到看不懂的設定值該收緊不該放寬）。
+
+    creator 在三種模式下都恆為 True，且判斷順序上**先**判 is_creator()、
+    不看 AGENT_ACCESS_MODE 是什麼——同 `is_admin()` 對 creator 的既有先例
+    （creator 不依賴任何白名單或模式配置，見本檔案 `is_admin()` 對這一點
+    的討論）：即使 `KOSA_AGENT_USERS` 被誤清空或 `KOSA_AGENT_ACCESS` 被設成
+    不支援的值，creator 本人也不該被鎖在自己開的功能外面。
+
+    ⚠ 這裡刻意**不**呼叫 `is_admin(user)`——被 `KOSA_ADMINS` 或
+    `users.is_admin` 認定的一般 admin，在 "creator" 模式下**不能**用
+    local:<tool>，這是延續 T3.4 之前 `engine_spec_ok()` 原本只認
+    `is_creator()`（不是 `is_admin()`）的既有邊界：本機橋接燒的是站長個人
+    的訂閱額度／本機算力，不是任何一種 admin 都能動用的站務資源，這條線
+    T3.8 不打算鬆動，見 app/engines.py engine_spec_ok() 的既有 docstring。"""
+    if user is None:
+        return False
+    if is_creator(user):
+        return True
+    mode = config.AGENT_ACCESS_MODE
+    if mode == "all":
+        return True
+    if mode == "list":
+        return bool(_identities(user) & config.AGENT_USER_WHITELIST)
+    return False  # mode == "creator"（含任何未知值，fail-closed）
+
+
 def projects_of(user) -> frozenset:
     """該用戶所屬的 worker 專案 id 集合（username 或 email 命中皆算）。
 

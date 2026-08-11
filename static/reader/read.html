@@ -2708,18 +2708,31 @@ const RT_QUICKADD_BASE=[
   {name:'DeepSeek',prefix:'deepseek/deepseek-v4'},
   {name:'Gemini (OR)',prefix:'google/gemini'},
 ];
-// 260809：local:codex 只在 creator 身份下加進這份清單，見 rtOpenInvite（每次
-// 開邀請框都重新算一次，不是只算一次就定死——不用 const，會被重新賦值）。
+// 260811 T3.7：好看名字對照表——'/ai-demo/api/agent/capability' 回的
+// local_tools 是工具代號陣列（'codex'/'claude'/'agy'），不是預先組好的顯示
+// 名。跟 templates/modules.html 各自維護一份同名對照是既有先例（見上面
+// RT_QUICKADD_BASE 的註解：兩邊都是各自站內小範圍複用，不強行合併）。
+// 認不得的工具代號（未來新增的轉接器）退而顯示 'Local: <tool>'，不是空白
+// 按鈕或拋錯。
+const LOCAL_TOOL_LABELS={codex:'Codex (local)',claude:'Claude (local)',agy:'Gemini (agy, local)'};
+function localToolLabel(tool){return LOCAL_TOOL_LABELS[tool]||('Local: '+tool);}
+// 260809：local:<tool> 只在有權限、且該工具目前有 worker 在線時加進這份
+// 清單，見 rtOpenInvite（每次開邀請框都重新算一次，不是只算一次就定死——
+// 不用 const，會被重新賦值）。
 let RT_QUICKADD=RT_QUICKADD_BASE;
 // 前端在開邀請框前打一次、快取結果（D.agentCaps）——決定要不要在 quick-add
-// 清單裡加「+ Codex (local)」。這只管畫不畫按鈕，真正的權限執行在伺服器端
+// 清單裡加「+ <工具> (local)」。這只管畫不畫按鈕，真正的權限執行在伺服器端
 // 的 _engine_spec_ok()；藏起按鈕不是安全機制，是不誘導看不到全貌的人去點。
+//
+// 260811 T3.7：回應形狀從單一布林 local_codex 改成陣列 local_tools（見
+// app/views_roundtable.py api_agent_capability() 的說明）——多 worker、
+// 多工具的世界裡「能不能用本機引擎」不再是一個布林。
 async function agentCapability(){
   if(D.agentCaps)return D.agentCaps;
   try{
     const r=await fetch('/ai-demo/api/agent/capability',{headers:{Accept:'application/json'}});
-    D.agentCaps=r.ok?await r.json():{local_codex:false};
-  }catch(e){D.agentCaps={local_codex:false};}
+    D.agentCaps=r.ok?await r.json():{local_tools:[]};
+  }catch(e){D.agentCaps={local_tools:[]};}
   return D.agentCaps;
 }
 // 260809：和解——把已終結但還沒寫回討論串的 local:codex 任務找出來寫入。
@@ -2816,9 +2829,9 @@ async function rtOpenInvite(mode){
   // 身份/開關狀態變了（理論上不會，但便宜的正確性沒理由不要），下次開框
   // 也能反映最新狀態，而不是永遠沿用第一次打開時的快照。
   const caps=await agentCapability();
-  RT_QUICKADD=(caps&&caps.local_codex)
-    ?[{name:'Codex (local)',spec:'local:codex'},...RT_QUICKADD_BASE]
-    :RT_QUICKADD_BASE;
+  const localTools=(caps&&caps.local_tools)||[];
+  const localEntries=localTools.map(t=>({name:localToolLabel(t),spec:'local:'+t}));
+  RT_QUICKADD=[...localEntries,...RT_QUICKADD_BASE];
   dq('dRtModalTitle').textContent=RT_MODAL_MODE==='add'?T.rtAddTitle[ui]:T.rtInviteTitle[ui];
   dq('dRtModalHint').textContent=T.rtInviteHint[ui];
   dq('dRtCustomModel').placeholder=T.rtCustomPh[ui];

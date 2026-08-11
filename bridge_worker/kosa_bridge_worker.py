@@ -22,28 +22,14 @@
 codex 這一種工具的寫法；poll() 現在會回報 `{protocol_version, tools:[...]}`
 能力清單（見 app/views_agent_bridge.py poll() 對這個欄位的處理）。
 
-⚠⚠ 已知的伺服端缺口（讀完 app/agent_tasks.py claim_next()、
-app/views_agent_bridge.py poll() 之後確認,不是這支腳本的 bug）：
-`agent_tasks` 表雖然已經有 `tool` 這一欄（見 app/bridge_db.py schema，
-T3.1 就加了），但 `claim_next()` 的 RETURNING 子句只選了
-`public_id, task_type, prompt, attempt` 四個欄位——**沒有 `tool`**。也就是
-說 poll() 回應的 task dict 裡今天根本不存在 "tool" 這個鍵，不論這筆任務
-建立時被標成哪個 tool，worker 端目前**永遠拿不到**這個資訊。
-app/views_roundtable.py 的 api_call_local() 也還硬編碼只認字面值
-'local:codex'（同一段註解明講「多工具派工是 T3.6 的工作」，但那是伺服端
-程式碼，T3.6 這一輪的任務書明確把範圍限定在「本機 worker 腳本進 repo」，
-不包含改動/部署伺服端），所以站上今天實際能建出來的任務 100% 都是
-tool='codex'。
-
-下面 run_task() 用 `task.get("tool") or "codex"` 處理這個缺口——今天這個
-`.get` 恆常拿到預設值 "codex"，跟現狀行為完全等價；一旦伺服端把 `tool`
-接進 RETURNING/poll() 回應（可能是 T3.7 或另一輪任務書的範圍），這一行
-會自動開始生效，不需要回來改這支腳本。在那之前，即使操作者在
-KOSA_WORKER_TOOLS 裡只列了 'claude' 或 'agy'（不含 'codex'），這支 worker
-也會把每一筆實際收到的任務都判定成需要 tool='codex'，因為伺服端目前無法
-告訴它別的——若這個worker 本身沒啟用 codex，就會如實回報
-failure_kind='tool_not_configured'，而不是假裝能跑。見 README「已知缺口」
-一節。
+⚠ 260811 T3.6 收尾補：剛完成 T3.6 時，`claim_next()` 的 RETURNING 子句還
+沒選 `tool`，poll() 回應裡因此沒有 "tool" 鍵——這個伺服端缺口已經補上
+（`app/agent_tasks.py::claim_next()` 現在回傳 `tool`，且只把任務派給廣播
+過該工具的 worker；`app/views_roundtable.py::api_call_local()` 也從硬編碼
+`local:codex` 放寬成接受任何 `local:<tool>`）。下面 run_task() 的
+`task.get("tool") or "codex"` 現在讀到的是伺服端真正回報的值，`or "codex"`
+只是給極舊、還沒升級的伺服端當退回值，正常情況不會觸發。詳見 README「派工
+現況」一節。
 """
 import fcntl
 import hashlib
@@ -617,7 +603,7 @@ def main() -> int:
         return 0  # 心跳已發，這輪結束（無論是沒有 pending 任務、還是 capacity=False）
 
     log(f"領到任務 {task['public_id']}（第 {task['attempt']} 次嘗試，"
-        f"tool={task.get('tool') or '(伺服端未回報，見模組頂部已知缺口，視為 codex)'}）")
+        f"tool={task.get('tool') or 'codex'}）")
     ledger_bump()
 
     try:
