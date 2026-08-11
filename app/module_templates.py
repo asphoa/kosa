@@ -93,6 +93,46 @@ TEMPLATES = [
         "suggested_params": {"temperature": 0.4, "max_tokens": 1200},
     },
     {
+        "key": "doctrine-commentary",
+        "name": {"zh": "義理與注疏", "en": "Doctrine & commentary", "th": "หลักธรรมและอรรถกถา"},
+        "description": {
+            "zh": "解說段落的義理內涵，並引介重要注疏傳統怎麼理解它。",
+            "en": "Explain the doctrinal content of the passage and how major commentarial traditions read it.",
+            "th": "อธิบายเนื้อหาหลักธรรมของข้อความ และวิธีที่ประเพณีอรรถกถาสำคัญตีความ",
+        },
+        "trigger_kind": "verse",
+        "attach_cite": 1,
+        "instruction": (
+            "Explain the doctrinal or philosophical content of the passage, then summarize how "
+            "one or two major commentarial traditions (e.g. named commentators or schools, "
+            "where known) have read it. Distinguish the passage's own claim from later "
+            "commentarial elaboration — do not silently merge the two."
+        ),
+        "suggested_params": {"temperature": 0.4, "max_tokens": 1500},
+    },
+    {
+        "key": "word-sense-analysis",
+        "name": {"zh": "詞義辨析", "en": "Word sense analysis", "th": "วิเคราะห์ความหมายคำ"},
+        "description": {
+            "zh": "深入辨析一個詞在這段脈絡裡的具體含義與可能的歧義。",
+            "en": "Closely analyze a specific word's meaning in this context, including possible ambiguity.",
+            "th": "วิเคราะห์ความหมายของคำใดคำหนึ่งในบริบทนี้อย่างละเอียด รวมถึงความกำกวมที่อาจเกิดขึ้น",
+        },
+        # 260811：trigger_kind 用 'verse' 不用 'word'——'word' 目前 schema/API
+        # 雖然支援，但閱讀器還沒有對應的點詞觸發 UI（見 T2 交接說明），選它
+        # 當範本預設值會做出一個今天點不到的模組。'verse' 讓使用者直接在
+        # 對話框裡打想問的詞，一樣能用，不用等 UI 補上。
+        "trigger_kind": "verse",
+        "attach_cite": 1,
+        "instruction": (
+            "The reader will name a specific word from the passage in their message. Give that "
+            "word's core sense in this context, note any polysemy or semantic range relevant "
+            "here, and if the gold-standard dictionary gloss and your own reading diverge, say "
+            "so explicitly rather than picking one silently."
+        ),
+        "suggested_params": {"temperature": 0.3, "max_tokens": 1000},
+    },
+    {
         "key": "compare-sources",
         "name": {"zh": "異文比較", "en": "Compare sources", "th": "เปรียบเทียบแหล่งที่มา"},
         "description": {

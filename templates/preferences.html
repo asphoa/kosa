@@ -244,8 +244,10 @@ const STRINGS = {
   orFreeOnly: {zh:'僅顯示免費模型', en:'Free models only', th:'เฉพาะโมเดลฟรี'},
   orFree: {zh:'免費', en:'Free', th:'ฟรี'},
   orNoMatch: {zh:'沒有符合的模型', en:'No matching models', th:'ไม่พบโมเดลที่ตรงกัน'},
-  orPerFnH: {zh:'各功能分別指定模型', en:'Per-function model assignment', th:'กำหนดโมเดลตามฟังก์ชัน'},
-  orPerFnHint: {zh:'沒特別設定的功能會跟隨上面選的主力模型。', en:'Functions left unset follow the primary model chosen above.', th:'ฟังก์ชันที่ไม่ได้ตั้งค่าจะใช้โมเดลหลักที่เลือกไว้ด้านบน'},
+  orPerFnH: {zh:'翻譯／討論分別指定模型', en:'Model for Translate / Discussion', th:'โมเดลสำหรับแปล/สนทนา'},
+  orPerFnHint: {zh:'沒特別設定的話會跟隨上面選的主力模型。想針對特定用途（文法解說、義理注疏、詞義辨析…）用不同模型？去 <a href="/modules">AI 模組</a> 頁面建一個模組——範本庫已經幫你準備好幾種常用指令，模型是模組本身的一部分，不用在這裡另外設定。',
+    en:'Functions left unset follow the primary model chosen above. Want a different model for a specific purpose (grammar notes, doctrine & commentary, word-sense analysis…)? Create a module on the <a href="/modules">AI Modules</a> page — the template library already has starting points for these, and the model is part of the module itself, no separate setting needed here.',
+    th:'ฟังก์ชันที่ไม่ได้ตั้งค่าจะใช้โมเดลหลักที่เลือกไว้ด้านบน ต้องการโมเดลอื่นสำหรับวัตถุประสงค์เฉพาะ (หมายเหตุไวยากรณ์ หลักธรรมและอรรถกถา วิเคราะห์ความหมายคำ…)? สร้างโมดูลที่หน้า <a href="/modules">โมดูล AI</a> — คลังแม่แบบมีจุดเริ่มต้นให้แล้ว และโมเดลเป็นส่วนหนึ่งของโมดูลเอง ไม่ต้องตั้งค่าแยกที่นี่'},
   orFollowDefault: {zh:'跟隨主力模型', en:'Follow primary model', th:'ตามโมเดลหลัก'},
   orPrimaryLabel: {zh:'主力模型：', en:'Primary model: ', th:'โมเดลหลัก: '},
   orPrimaryNone: {zh:'尚未選擇主力模型——目前跟隨站方免費引擎', en:'No primary model chosen yet — currently following the site free engine', th:'ยังไม่ได้เลือกโมเดลหลัก — ใช้เอนจินฟรีของเว็บไซต์อยู่'},
@@ -493,7 +495,7 @@ document.getElementById('engHint').innerHTML = STRINGS.engHint[L];
 document.getElementById('engOrTitle').textContent = STRINGS.engOrTitle[L];
 document.getElementById('engOrSub').textContent = STRINGS.engOrSub[L];
 document.getElementById('orPerFnH2').textContent = STRINGS.orPerFnH[L];
-document.getElementById('orPerFnHint2').textContent = STRINGS.orPerFnHint[L];
+document.getElementById('orPerFnHint2').innerHTML = STRINGS.orPerFnHint[L];
 
 function orShowErr(msg) {
   const e = document.getElementById('orErr');
@@ -605,17 +607,19 @@ async function renderOrStatus() {
 }
 
 // 260804f §3：按功能分別綁定引擎。
-// 260811：hintPrefix／hintLabel（「這個功能建議用某家模型」的策展提示）已刪除
-// ——同一輪跟 RECOMMENDED_CARDS 一起下架的推薦機制，不是每個功能都要湊一個
-// 建議，這裡現在只列功能本身。
+// 260811：從 7 個功能砍到 2 個——查過全站程式碼，grammar／background／
+// doctrine／wordsense／sources 這 5 個 key 從來沒有任何呼叫端讀過
+// engines[key]（唯一被 kosaResolveEngine() 真正用到的是 'translate' 跟
+// 'general'，見 static/reader/read.html）。這張表原本是給這 7 種「功能」
+// 分別指定模型，但另外 5 種從一開始就不是真的獨立功能，只是這裡多列了
+// 5 行從來沒有代碼在讀的下拉選單。它們真正該去的地方是 AI 模組範本庫
+// （app/module_templates.py 已經補上 doctrine-commentary／
+// word-sense-analysis 兩個範本，加上原本就有的 grammar-analysis／
+// historical-context／compare-sources）——使用者要為這些用途指定模型，
+// 去 /modules 建一個模組，模型是模組本身的一部分，不需要另外一張全站表。
 const AI_FUNCTIONS = [
   {key:'translate', label:{zh:'翻譯',en:'Translation',th:'การแปล'}},
-  {key:'grammar', label:{zh:'語法解說',en:'Grammar',th:'ไวยากรณ์'}},
-  {key:'background', label:{zh:'背景與典故',en:'Background & context',th:'บริบทและที่มา'}},
-  {key:'doctrine', label:{zh:'義理與注疏',en:'Doctrine & commentary',th:'หลักธรรมและอรรถกถา'}},
-  {key:'wordsense', label:{zh:'詞義辨析',en:'Word sense',th:'ความหมายคำ'}},
-  {key:'sources', label:{zh:'互見／查出處',en:'Cross-references',th:'การอ้างอิง'}},
-  {key:'general', label:{zh:'自由問答',en:'Free Q&A',th:'ถามตอบอิสระ'}},
+  {key:'general', label:{zh:'討論（預設）',en:'Discussion (default)',th:'สนทนา (ค่าเริ่มต้น)'}},
 ];
 
 // 解析鏈：功能專屬 → 用戶主力模型 → null（呼叫端自行決定要不要落到站方免費層）。
