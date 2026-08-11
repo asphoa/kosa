@@ -756,7 +756,6 @@
   </div>
   <div id="dBody" class="dbody"></div>
   <div id="dHistView" class="dhistview" style="display:none"></div>
-  <div id="dActionChips" class="dactionchips" style="display:none"></div>
   <div id="dModuleChips" class="dactionchips" style="display:none"></div>
   <div id="dRtChips" class="drtchips" style="display:none"></div>
   <div class="dfoot">
@@ -1008,18 +1007,16 @@ const T={
                 th:'ถามไวยากรณ์ ความหมายคำ บริบทความคิด — AI มีการวิเคราะห์มาตรฐานทองของบทนี้แล้ว'},
   discussErr:{zh:'AI 討論失敗',en:'AI discussion failed',th:'การสนทนาล้มเหลว'},
   // 260810：站方/own:gemini 討論路徑整條退役後，沒有可解析引擎時的專屬提示——
-  // discuss 面板一般送出（dSend）跟自訂動作 chip（dActionChips）各自獨立一份，
-  // 不共用同一句措辭。
+  // discuss 面板一般送出（dSend）跟下面的模組 chip 各自獨立一份，不共用同一句
+  // 措辭（260811：舊版「自訂動作 chip」專屬的 actNoEngine 已隨 dActionChips
+  // 一起移除，見下方 dLoadModuleChips 上方的說明）。
   discussNoEngine:{zh:'尚未連接可用的 AI 引擎——請到偏好設置連接 OpenRouter',
     en:'No AI engine connected — connect an OpenRouter model in Preferences',
     th:'ยังไม่ได้เชื่อมต่อเอนจิน AI — เชื่อมต่อโมเดล OpenRouter ในหน้าตั้งค่า'},
-  actNoEngine:{zh:'這個自訂動作需要 AI 引擎——請到偏好設置連接 OpenRouter',
-    en:'This custom action needs an AI engine — connect an OpenRouter model in Preferences',
-    th:'การกระทำนี้ต้องใช้เอนจิน AI — เชื่อมต่อโมเดล OpenRouter ในหน้าตั้งค่า'},
-  // 260811 Phase 2 T2.4：模組 chip 專屬措辭——跟 actNoEngine/discussNoEngine
-  // 各自獨立一份，不共用同一句（同檔案既有紀律：每個介面各自量身寫錯誤文案，
-  // 不建一個共用的錯誤渲染元件）。模組可能有多位參與者，「沒有可解析引擎」
-  // 指的是其中至少一位沒指定模型、且這台瀏覽器也沒有可用的預設引擎。
+  // 260811 Phase 2 T2.4：模組 chip 專屬措辭——跟 discussNoEngine 各自獨立一份，
+  // 不共用同一句（同檔案既有紀律：每個介面各自量身寫錯誤文案，不建一個共用
+  // 的錯誤渲染元件）。模組可能有多位參與者，「沒有可解析引擎」指的是其中
+  // 至少一位沒指定模型、且這台瀏覽器也沒有可用的預設引擎。
   modNoEngine:{zh:'這個模組有參與者沒指定模型，且這台瀏覽器沒有可用的預設引擎——請到偏好設置連接 OpenRouter',
     en:'A participant in this module has no model set, and this browser has no default engine — connect an OpenRouter model in Preferences',
     th:'ผู้ร่วมในโมดูลนี้ไม่ได้กำหนดโมเดล และเบราว์เซอร์นี้ไม่มีเอนจินเริ่มต้น — เชื่อมต่อโมเดล OpenRouter ในหน้าตั้งค่า'},
@@ -2341,7 +2338,6 @@ function openDiscuss(vi){
       const t=(d.threads||[])[0];
       if(t)dLoadThread(t.id);
     }).catch(()=>{});
-  dLoadActionChips();
   dLoadModuleChips();
   dq('dInput').focus();
 }
@@ -2568,47 +2564,14 @@ async function openDiscussScope(scope,items,label,title){
     D.messages.push({role:'assistant',content:T.discussErr[ui]+'：'+e.message});
     dRenderMessages();
   }
-  dLoadActionChips();
   dLoadModuleChips();
   dq('dInput').focus();
 }
-// 260804f §4.4/4.5：釘選的自訂動作以 chips 列出（最多 3 個，260804a 噪聲紀律），
-// 點擊即對當前頌執行——結果進同一個討論面板，成為新線程第一則訊息。
-function dLoadActionChips(){
-  const box=dq('dActionChips');
-  fetch('/api/ai-actions',{headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():{actions:[]}).then(d=>{
-    const pinned=(d.actions||[]).filter(a=>a.pinned).slice(0,3);
-    if(!pinned.length){box.style.display='none';box.innerHTML='';return;}
-    box.style.display='flex';
-    box.innerHTML=pinned.map(a=>`<button type="button" class="dactionchip" data-id="${a.id}" data-engine-spec="${esc(a.engine_spec||'')}">☆ ${esc(a.name)}</button>`).join('');
-  }).catch(()=>{box.style.display='none';});
-}
-dq('dActionChips').addEventListener('click',async e=>{
-  const chip=e.target.closest('.dactionchip');if(!chip||chip.disabled)return;
-  chip.disabled=true;const old=chip.textContent;chip.textContent=T.loading[ui];
-  // 260805a §5.2：解析鏈＝action.engine_spec（動作自帶綁定）優先於用戶主力模型。
-  // 260810：own:gemini／站方引擎兩條回退路徑整條退役（見 app/retired.py）——
-  // 解析不出 OpenRouter 引擎就直接顯示這個動作面板專屬的提示，不再嘗試打任何
-  // 保證 410 的端點。
-  const eng=kosaResolveEngine('general',chip.dataset.engineSpec||null);
-  if(eng.path==='or'){
-    try{
-      const prep=await kosaFetchJson('/api/ai-actions/'+chip.dataset.id+'/prepare',
-        {book:D.bookId,i:D.sentI,ui:ui,model:eng.model});
-      const data=await kosaCallOpenRouter(prep,eng.key);
-      const c=await kosaFetchJson('/ai-demo/api/discuss/commit',
-        {book:D.bookId,i:D.sentI,message:'☆'+old.replace(/^☆\s*/,''),reply:data.text,
-         engine:'or:'+data.model,usage:data.usage||null,title:old,truncated:!!data.truncated});
-      await dLoadThread(c.thread_id);
-      dSetQuota(null);
-    }catch(err){D.messages.push({role:'assistant',content:T.discussErr[ui]+'：'+err.message});dRenderMessages();}
-    chip.disabled=false;chip.textContent=old;
-    return;
-  }
-  D.messages.push({role:'assistant',content:T.actNoEngine[ui]});
-  dRenderMessages();
-  chip.disabled=false;chip.textContent=old;
-});
+// 260811：舊版「釘選自訂動作」chips（dActionChips，讀 /api/ai-actions）已移除
+// ——Phase 2 遷移把每一筆既有自訂動作都複製成一個等價模組（見 app/db.py
+// migrate_actions_to_modules()），兩邊都畫「釘選」chip 的結果是同一個東西
+// 出現兩次（使用者截圖回報的「哲學含意分析」重複）。既然每個舊動作都有一個
+// 等價模組，這裡只保留下面的模組 chips 這一份顯示，不再是兩套並存。
 // 260811 Phase 2 T2.4：釘選模組 chips——跟上面的自訂動作 chips 同一顯示上限
 // （3 個），視覺上共用 .dactionchip/.dactionchips 樣式,但走各自的端點
 // （/api/modules 而非 /api/ai-actions）,點擊後一律走 /api/modules/<id>/start

@@ -453,7 +453,10 @@ def api_commit(thread_id):
     tokens_in = int(usage.get("prompt_tokens") or 0) if isinstance(usage, dict) else 0
     tokens_out = int(usage.get("completion_tokens") or 0) if isinstance(usage, dict) else 0
     # 260808：同 views_discuss.api_discuss_commit——前端旗標 OR 正文哨兵反查。
-    # 圓桌 max_tokens=500 是全站最緊的上限，也就是這一條最常撞到截斷。
+    # 260811 補：圓桌 max_tokens 原本是 500（全站最緊），使用者自訂模組（例如
+    # 「哲學含意分析」這類要求長篇分析的指令）常態撞到截斷——已放寬到 2000
+    # （見 app/openai_compat.py::prepare_roundtable_request），這裡仍是全站
+    # 少數幾個上限之一，還是最常撞到截斷的一條，只是門檻鬆了。
     truncated = bool(data.get("truncated")) or (llm_chat.TRUNCATION_SENTINEL in reply)
 
     conn = discussions.get_conn()

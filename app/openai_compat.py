@@ -66,7 +66,7 @@ def prepare_roundtable_request(transcript: list, system_prompt: str, model_id: s
             "model": model,
             "messages": [{"role": "system", "content": system_prompt}, *transcript],
             "temperature": 0.4,
-            "max_tokens": 500,
+            "max_tokens": 2000,
         },
     }
 
