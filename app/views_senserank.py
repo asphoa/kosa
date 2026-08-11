@@ -52,11 +52,32 @@ LLAMA_URL = "http://127.0.0.1:8090"
 MAX_SENSE_CHARS = 400   # keep per-sense embedding calls cheap; a gloss's opening matters most for sense identity
 _TAG_STRIP = re.compile(r"<[^>]+>")
 
+# 260811: live production testing found this endpoint can hang 20-150s+ under
+# real conditions - not a bug in this module's own logic, but a genuine,
+# previously-undiscovered latency cliff in the CPU-only MITRA-E backend for
+# longer inputs specifically: a 1-token embed took ~1s, but a single ~130-
+# character gloss text alone took 30s in isolation (no concurrency, no
+# backlog, freshly-restarted service - confirmed by direct testing against
+# the raw /embedding endpoint). A same-session attempt to fix this by firing
+# the embedding calls concurrently made things WORSE (the backend appears to
+# serialise/queue concurrent requests rather than truly parallelising them,
+# and repeated concurrent bursts left it in a degraded state requiring a
+# service restart) - reverted, do not retry that approach without first
+# understanding why longer inputs are disproportionately slow.
+# Root cause NOT fixed here - only contained: a short per-call timeout means
+# this feature fails open FAST (a quick "ranking unavailable" instead of a
+# multi-minute hang) rather than papering over a latency problem this
+# request-per-embed design was never validated against at realistic gloss
+# lengths. A real fix needs either the offline pre-embedded-senses pipeline
+# Fable's original design called for, or profiling why the backend's
+# per-token cost apparently isn't linear.
+EMBED_TIMEOUT = 5
+
 
 def _embed(text: str):
     body = json.dumps({"content": text}).encode()
     req = urllib.request.Request(f"{LLAMA_URL}/embedding", data=body, headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=30) as r:
+    with urllib.request.urlopen(req, timeout=EMBED_TIMEOUT) as r:
         out = json.load(r)
     emb = out[0]["embedding"] if isinstance(out, list) else out["embedding"]
     if isinstance(emb[0], list):  # some llama-server versions nest one extra level
