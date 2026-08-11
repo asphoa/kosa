@@ -1,0 +1,15 @@
+{
+  "id": "jiayuekang/build-parallels-260811",
+  "title": "build-parallels-260811",
+  "code_file": "build_parallels_kaggle.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": ["jiayuekang/dcs-vecs-all-v3"],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

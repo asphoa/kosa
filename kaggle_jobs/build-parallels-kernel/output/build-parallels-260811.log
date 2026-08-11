@@ -1,0 +1,31 @@
+[{"stream_name":"stdout","time":8.132891622,"data":"device: cuda\n"}
+,{"stream_name":"stdout","time":8.176012964,"data":"  GPU: Tesla T4, 15.6GB\n"}
+,{"stream_name":"stdout","time":8.182630831,"data":"vectors file: /kaggle/input/datasets/jiayuekang/dcs-vecs-all-v3/dcs_vecs_all_v3.npy\n"}
+,{"stream_name":"stdout","time":8.182655195,"data":"loading vectors ...\n"}
+,{"stream_name":"stdout","time":34.008844906,"data":"  754,726 x 3584 in 26s\n"}
+,{"stream_name":"stdout","time":36.316377119,"data":"  0/754,726 queries, 1s elapsed, ~1181 rows/s, ETA 639s\n"}
+,{"stream_name":"stdout","time":56.133636368,"data":"  50,000/754,726 queries, 21s elapsed, ~2468 rows/s, ETA 286s\n"}
+,{"stream_name":"stdout","time":77.170015441,"data":"  100,000/754,726 queries, 42s elapsed, ~2422 rows/s, ETA 270s\n"}
+,{"stream_name":"stdout","time":97.586472711,"data":"  150,000/754,726 queries, 62s elapsed, ~2431 rows/s, ETA 249s\n"}
+,{"stream_name":"stdout","time":118.929223113,"data":"  200,000/754,726 queries, 83s elapsed, ~2408 rows/s, ETA 230s\n"}
+,{"stream_name":"stdout","time":139.897429064,"data":"  250,000/754,726 queries, 104s elapsed, ~2404 rows/s, ETA 210s\n"}
+,{"stream_name":"stdout","time":162.037524731,"data":"  300,000/754,726 queries, 127s elapsed, ~2378 rows/s, ETA 191s\n"}
+,{"stream_name":"stdout","time":183.494632788,"data":"  350,000/754,726 queries, 148s elapsed, ~2371 rows/s, ETA 171s\n"}
+,{"stream_name":"stdout","time":205.776749168,"data":"  400,000/754,726 queries, 170s elapsed, ~2355 rows/s, ETA 151s\n"}
+,{"stream_name":"stdout","time":228.367836533,"data":"  450,000/754,726 queries, 193s elapsed, ~2338 rows/s, ETA 130s\n"}
+,{"stream_name":"stdout","time":250.644009756,"data":"  500,000/754,726 queries, 215s elapsed, ~2328 rows/s, ETA 109s\n"}
+,{"stream_name":"stdout","time":274.039345316,"data":"  550,000/754,726 queries, 239s elapsed, ~2310 rows/s, ETA 89s\n"}
+,{"stream_name":"stdout","time":296.877587292,"data":"  600,000/754,726 queries, 261s elapsed, ~2299 rows/s, ETA 67s\n"}
+,{"stream_name":"stdout","time":320.179021281,"data":"  650,000/754,726 queries, 285s elapsed, ~2287 rows/s, ETA 46s\n"}
+,{"stream_name":"stdout","time":342.571618484,"data":"  700,000/754,726 queries, 307s elapsed, ~2283 rows/s, ETA 24s\n"}
+,{"stream_name":"stdout","time":365.828955653,"data":"  750,000/754,726 queries, 330s elapsed, ~2273 rows/s, ETA 2s\n"}
+,{"stream_name":"stdout","time":367.76767614,"data":"building index ...\n"}
+,{"stream_name":"stdout","time":390.924527057,"data":"\n"}
+,{"stream_name":"stdout","time":390.924583394,"data":"Done in 383s. 37,736,300 neighbour edges written (top-50 per sentence, unfiltered - cosine cutoff applied at serve time in app/views_parallels.py). Query rows processed: 754,726.\n"}
+,{"stream_name":"stderr","time":395.565260426,"data":"/usr/local/lib/python3.12/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":395.565326298,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":395.891213663,"data":"/usr/local/lib/python3.12/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":395.891247098,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":396.650666617,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":398.050677248,"data":"[NbConvertApp] Writing 300561 bytes to __results__.html\n"}
+]
