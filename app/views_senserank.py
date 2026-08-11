@@ -34,21 +34,11 @@ pilot list - Fable's "pilot on ~20 famous polysemes before generalising"
 advice is followed at the VERIFICATION level this session (artha, dharma,
 guna, rasa - see this feature's commit message for results), not by
 restricting the feature's reach in code to those four words.
-
-260811: embedding calls run CONCURRENTLY (ThreadPoolExecutor), not
-sequentially. Found via live production testing: 1 context + up to ~9 sense
-calls run one after another could take 20-30s+ under real traffic (waitress
-runs only 4 worker threads total, shared with the whole site - a slow
-sequential request here starves everything else too). Firing all calls in
-parallel bounds worst-case wall time to roughly one call's timeout instead
-of N calls' worth, and stops this endpoint from monopolising a worker
-thread for the sum of several round-trips.
 """
 import json
 import math
 import re
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
 
 from flask import Blueprint, g, jsonify, request
 
@@ -60,7 +50,6 @@ bp = Blueprint("senserank", __name__)
 
 LLAMA_URL = "http://127.0.0.1:8090"
 MAX_SENSE_CHARS = 400   # keep per-sense embedding calls cheap; a gloss's opening matters most for sense identity
-MAX_CONCURRENT_EMBEDS = 10   # context + up to 9 senses in flight at once; bounds thread/connection fan-out
 _TAG_STRIP = re.compile(r"<[^>]+>")
 
 
@@ -105,14 +94,10 @@ def sense_rank():
         return jsonify({"lemma": lemma, "ranked": glosses, "note": "fewer than 2 senses - nothing to rank"})
 
     try:
-        sense_texts = [_strip_html(gl.get("html", ""))[:MAX_SENSE_CHARS] for gl in glosses]
-        # index 0 = reading context; indices 1..N = each gloss's sense text (empty string -> skip, score 0)
-        jobs = [context[:500]] + sense_texts
-        with ThreadPoolExecutor(max_workers=min(MAX_CONCURRENT_EMBEDS, len(jobs))) as pool:
-            vecs = list(pool.map(lambda t: _embed(t) if t else None, jobs))
-        ctx_vec = vecs[0]
-        for gl, sense_text, vec in zip(glosses, sense_texts, vecs[1:]):
-            gl["_score"] = _cosine(ctx_vec, vec) if sense_text and vec else 0.0
+        ctx_vec = _embed(context[:500])
+        for gl in glosses:
+            sense_text = _strip_html(gl.get("html", ""))[:MAX_SENSE_CHARS]
+            gl["_score"] = _cosine(ctx_vec, _embed(sense_text)) if sense_text else 0.0
     except Exception as e:
         # fail open to the ORIGINAL neutral order, not a broken response -
         # per this module's own docstring, a wrong ranking is worse than no
