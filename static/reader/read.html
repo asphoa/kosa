@@ -1193,10 +1193,17 @@ const T={
   aiTrTitle:{zh:'AI 即時翻譯（MITRA）',en:'AI translate (MITRA)',th:'AI แปล (MITRA)'},
   aiTrLoading:{zh:'AI 翻譯中（冷啟動可能要等 1–2 分鐘）…',en:'AI translating (cold start can take 1–2 min)…',th:'AI กำลังแปล (อาจใช้เวลา 1–2 นาที)…'},
   // 260804 補：aiTrLoading 那句「冷啟動可能要等1–2分鐘」是給 MITRA/Vāgdhenu（掛在
-  // Modal 上的 GPU 服務，真的有冷啟動）寫的。Gemini 直接走 Google 自己的 API，
-  // 沒有 Modal 冷啟動這回事——之前偷懶共用了同一句提示文字，被用戶看出來問「這話
-  // 是不是說錯了」，確實說錯了。Gemini 專用的路徑（aiTranslateDirect／
-  // aiTranslateGemini／runAiTranslateDirect）一律改用這句，不再共用 aiTrLoading。
+  // Modal 上的 GPU 服務，真的有冷啟動）寫的。這幾個按鈕當時直接走 Google 自己的
+  // API，沒有 Modal 冷啟動這回事——之前偷懶共用了同一句提示文字，被用戶看出來問
+  // 「這話是不是說錯了」，確實說錯了。這幾條路徑（aiTranslateDirect／
+  // aiTranslateGemini／runAiTranslateDirect／translateVerse）一律改用這句，
+  // 不再共用 aiTrLoading。260811：這幾個按鈕/標籤原本寫死顯示「Gemini」，
+  // 但底層 260810 起已經改走 byokOrSiteTranslate()——使用者在偏好設置「翻譯」
+  // 那一項選的是哪個模型（Claude／GPT／DeepSeek／Gemini 皆可透過 OpenRouter），
+  // 這幾顆按鈕就打哪個模型，寫死「Gemini」字樣會誤導使用者以為選不了。改成
+  // 通用標籤 aiTrLabel；回覆送達後 res.title 仍會顯示 byokOrSiteTranslate()
+  // 回傳的 engineLabel（實際打中的模型），滑鼠移上去看得到真相。
+  aiTrLabel:{zh:'AI 翻譯',en:'AI Translate',th:'AI แปล'},
   aiTrLoadingGemini:{zh:'AI 翻譯中…',en:'AI translating…',th:'AI กำลังแปล…'},
   aiTrErr:{zh:'AI 翻譯失敗',en:'AI translation failed',th:'AI แปลไม่สำเร็จ'},
   // 260810：站方/own:gemini 翻譯路徑整條退役後，沒有可解析引擎時的專屬說明——
@@ -1361,7 +1368,7 @@ const TR_LANGS=[['en-GB','🇬🇧 English (UK)'],['en-US','🇺🇸 English (US
 const ICON_AI='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" style="vertical-align:-0.15em"><path d="M12 2c.35 3.94 1.2 6.6 2.55 7.95C15.9 11.3 18.56 12.15 22.5 12.5c-3.94.35-6.6 1.2-7.95 2.55C13.2 16.4 12.35 19.06 12 23c-.35-3.94-1.2-6.6-2.55-7.95C8.1 13.7 5.44 12.85 1.5 12.5c3.94-.35 6.6-1.2 7.95-2.55C10.8 8.6 11.65 5.94 12 2z"/></svg>';
 const ICON_SPEAKER='<svg viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align:-0.15em"><path fill="currentColor" d="M10.6 5 5.8 9H2.5v6h3.3l4.8 4V5z"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M14.8 8.3a5.3 5.3 0 0 1 0 7.4"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity=".65" d="M17.4 5.7a9 9 0 0 1 0 12.6"/></svg>';
 function trDefLang(){return pref.trLang||(ui==='th'?'th':ui==='en'?'fr':'zh-CN');}
-function analyHTML(v,vi){let h='<div class="ana">';if(v.tr){const def=trDefLang();const sel='<select class="tr-lang">'+TR_LANGS.map(([c,n])=>`<option value="${c}"${c===def?' selected':''}>${n}</option>`).join('')+'</select>';h+=`<div class="tr"><span class="trlab" title="${esc(T.trlabTitle[ui])}">\u{1F4D6} ${esc(T.trlabel[ui])}</span>${esc(v.tr)}<span class="tr-ctrl">${sel}<button class="tr-btn" data-en="${esc(v.tr)}" title="Gemini">${ICON_AI}</button></span><span class="tr-res"></span></div>`;}h+='<div class="chips">';(v.w||[]).forEach((s,wi)=>{const noL=!s.l||s.l==='_';h+=noL?`<span class="chip dim" data-form="${esc(s.f)}" data-vi="${vi}" data-wi="${wi}" title="${esc(T.nolem[ui])}"><span class="cf">${esc(s.f)}</span><span class="ctag">${esc(T.cpd[ui])}?</span></span>`:`<span class="chip" data-vi="${vi}" data-wi="${wi}"><span class="cf">${esc(s.f&&s.f!=='_'?s.f:s.l)}</span></span>`;});
+function analyHTML(v,vi){let h='<div class="ana">';if(v.tr){const def=trDefLang();const sel='<select class="tr-lang">'+TR_LANGS.map(([c,n])=>`<option value="${c}"${c===def?' selected':''}>${n}</option>`).join('')+'</select>';h+=`<div class="tr"><span class="trlab" title="${esc(T.trlabTitle[ui])}">\u{1F4D6} ${esc(T.trlabel[ui])}</span>${esc(v.tr)}<span class="tr-ctrl">${sel}<button class="tr-btn" data-en="${esc(v.tr)}" title="${esc(T.aiTrLabel[ui])}">${ICON_AI}</button></span><span class="tr-res"></span></div>`;}h+='<div class="chips">';(v.w||[]).forEach((s,wi)=>{const noL=!s.l||s.l==='_';h+=noL?`<span class="chip dim" data-form="${esc(s.f)}" data-vi="${vi}" data-wi="${wi}" title="${esc(T.nolem[ui])}"><span class="cf">${esc(s.f)}</span><span class="ctag">${esc(T.cpd[ui])}?</span></span>`:`<span class="chip" data-vi="${vi}" data-wi="${wi}"><span class="cf">${esc(s.f&&s.f!=='_'?s.f:s.l)}</span></span>`;});
   extraTokens(v).forEach(tk=>{h+=`<span class="chip dim" data-form="${esc(tk)}" data-vi="${vi}" title="${esc(T.noannTitle[ui])}"><span class="cf">${esc(tk)}</span><span class="ctag">${esc(T.noann[ui])}</span></span>`;});
   h+='</div>';
   const mb=BYT5[String(vi)];
@@ -1671,7 +1678,7 @@ function renderTrBox(row,d){
   // 260804：加 Gemini 通用語言翻譯（沿用 TR_LANGS 同一份 19 語言清單），跟既有的
   // Typhoon 泰語按鈕並存——不拿掉 Typhoon（還在正常運作），只是 MITRA 這邊原本
   // 只能轉泰語，現在補齊跟下方人工翻譯「再次翻譯」同樣的任選語言能力。
-  box.innerHTML=`<span class="ailab">AI · MITRA</span>${esc(d.translation||'')}${cacheTag}<button type="button" class="ai-regen" data-kind="tr" data-i="${esc(row.dataset.i)}" title="${esc(T.aiRegenTitle[ui])}">🔄</button><span class="tr-ctrl">${sel}<button type="button" class="ai-tr-gemini" data-i="${esc(row.dataset.i)}" data-en="${esc(d.translation||'')}" title="Gemini">${ICON_AI}</button></span>`;
+  box.innerHTML=`<span class="ailab">AI · MITRA</span>${esc(d.translation||'')}${cacheTag}<button type="button" class="ai-regen" data-kind="tr" data-i="${esc(row.dataset.i)}" title="${esc(T.aiRegenTitle[ui])}">🔄</button><span class="tr-ctrl">${sel}<button type="button" class="ai-tr-gemini" data-i="${esc(row.dataset.i)}" data-en="${esc(d.translation||'')}" title="${esc(T.aiTrLabel[ui])}">${ICON_AI}</button></span>`;
   return box;
 }
 async function aiTranslateGemini(i,btn){
@@ -1718,11 +1725,12 @@ function renderTrErrorBox(row,msg){
   box.textContent=T.aiTrErr[ui]+'：'+msg;
   return box;
 }
-// 260804 補：直接把原文（IAST）送 Gemini，跳過 MITRA 那一hop——見 aitrDirect 按鈕注釋。
-// 跟 aiTranslateGemini（那個是「把 MITRA 的英譯再轉譯成別的語言」）刻意分開兩個函式，
-// 不合併：一個的輸入永遠是英文、一個永遠是原文梵語，內部呼叫的其實是同一個
-// /ai-demo/api/translate_gemini 端點（該端點本來就不管來源語言，260804 設計時就是
-// 這樣定的），只是這裡少了 MITRA 那一步。
+// 260804 補：直接把原文（IAST）送 AI 翻譯，跳過 MITRA 那一hop——見 aitrDirect
+// 按鈕注釋。跟 aiTranslateGemini（那個是「把 MITRA 的英譯再轉譯成別的語言」）
+// 刻意分開兩個函式，不合併：一個的輸入永遠是英文、一個永遠是原文梵語，內部
+// 呼叫的其實是同一個 byokOrSiteTranslate()（該函式本來就不管來源語言，260804
+// 設計時就是這樣定的），只是這裡少了 MITRA 那一步。260810：原本兩者都打站方
+// Gemini 端點（/ai-demo/api/translate_gemini，已整條 410），現在都改走 BYOK。
 async function runAiTranslateDirect(i,box,text,force){
   const tgt=box.querySelector('.ai-trd-lang').value;
   const res=box.querySelector('.ai-trd-res');
@@ -1752,7 +1760,7 @@ async function aiTranslateDirect(i,btn){
   const box=aiResultBox(row,'trdirect');
   const def=trDefLang();
   const sel='<select class="ai-trd-lang">'+TR_LANGS.map(([c,n])=>`<option value="${c}"${c===def?' selected':''}>${n}</option>`).join('')+'</select>';
-  box.innerHTML=`<span class="ailab">AI · Gemini</span><span class="ai-trd-res">${esc(T.aiTrLoadingGemini[ui])}</span>` +
+  box.innerHTML=`<span class="ailab">AI · ${esc(T.aiTrLabel[ui])}</span><span class="ai-trd-res">${esc(T.aiTrLoadingGemini[ui])}</span>` +
     `<button type="button" class="ai-trd-regen" title="${esc(T.aiRegenTitle[ui])}">🔄</button>` +
     `<span class="tr-ctrl">${sel}</span>`;
   box.querySelector('.ai-trd-lang').addEventListener('change',()=>runAiTranslateDirect(i,box,text,false));

@@ -506,6 +506,11 @@ _FAILURE_TEXT = {
     # 落到上面那條泛用 'cancelled' 分支）區分開來，讓使用者知道這不是自己
     # 手動取消的，是系統判定「沒有 worker 會來領」才自動收掉的。
     "never_claimed": "排隊超過 24 小時，始終沒有本機 worker 上線領取，已自動取消。",
+    # 260811：worker 端逐工具每日上限（見 bridge_worker/kosa_bridge_worker.py
+    # TOOL_DAILY_CAPS）——跟 QUOTA_EXCEEDED（伺服端 per-owner 建立任務上限）
+    # 是兩層不同的限制,這裡指的是 worker 自己那台機器今天已經跑過幾次這個
+    # 工具,不是網站這邊的配額。
+    "tool_quota_exceeded": "{tool} 今天在這台 worker 上已達每日執行上限，明天再試，或請站長調整上限。",
 }
 
 # 260811 T3.7：error_auth 的具體重新登入步驟——三個工具的實際流程不一樣

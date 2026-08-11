@@ -90,11 +90,25 @@ AGY_BIN = os.environ.get("KOSA_AGY_BIN", os.path.join(HOME, ".local/bin/agy"))
 # 不是內部 model id——用 id 會被靜默降級成 Flash，不會報錯。見專案記憶
 # reference_agy_model_name_trap.md。
 AGY_MODEL = os.environ.get("KOSA_AGY_MODEL", "Gemini 3.1 Pro (High)")
+# 260811 補：codex/claude 原本沒有對應 KOSA_AGY_MODEL 的旗標——兩邊的 CLI 都
+# 吃自己帳號登入時設定的預設模型，這裡不設就是「不覆蓋，用帳號預設」。跟
+# agy 不同：agy 的 --model 是必填（CLI 本身沒有「不傳就用預設」這個選項），
+# codex/claude 的 --model/-m 是選填覆蓋，語意本來就不對稱，不是遺漏。
+CODEX_MODEL = os.environ.get("KOSA_CODEX_MODEL") or None
+CLAUDE_MODEL = os.environ.get("KOSA_CLAUDE_MODEL") or None
 
 EXEC_TIMEOUT = int(os.environ.get("KOSA_WORKER_EXEC_TIMEOUT", "900"))  # 秒，必須 < 伺服端 lease 20 分鐘
 MAX_RESULT = 256 * 1024        # 256 KB，與伺服端 submit_result 的雙重檢查對齊
 DAILY_CAP = int(os.environ.get("KOSA_WORKER_DAILY_CAP", "20"))
-VERSION = "2.0.0"              # 260811 T3.6：多工具泛化版
+# 260811 補：agy 的每日上限獨立於 codex/claude，且預設值刻意低很多——三者的
+# 風險性質不一樣（見 bridge_worker/README.md「啟用 agy 之前」一節）：codex／
+# claude 是有真實訂閱背書的官方產品，超量頂多是「這次跑不了，等下個計費
+# 週期」；agy 走的是個人 Google 帳號、批量調用本身就是服務條款不允許的行為，
+# 呼叫次數本身就是風險的一部分，不是只看「有沒有超過某個技術速率上限」。
+# 兩個上限刻意分開設定，不共用 KOSA_WORKER_DAILY_CAP 這一個數字。
+AGY_DAILY_CAP = int(os.environ.get("KOSA_AGY_DAILY_CAP", "3"))
+TOOL_DAILY_CAPS = {"codex": DAILY_CAP, "claude": DAILY_CAP, "agy": AGY_DAILY_CAP}
+VERSION = "2.1.0"              # 260811：per-tool 每日上限 + codex/claude 可選模型覆蓋
 PROTOCOL_VERSION = 2           # 這個版本開始回報 tools 能力清單（見模組頂部說明）
 
 # 輸出敏感字串規則（read-only 沙箱擋寫不擋讀，這是間接 prompt injection 的殘餘
@@ -180,9 +194,16 @@ def codex_version() -> str:
 
 def build_argv_codex(outfile: str, cwd: str, prompt: str) -> list:
     """參照實作——其餘兩個轉接器都是照這支的形狀寫的。prompt 不進這個
-    argv，走 stdin（見 run_task() 的 prompt_via 分派）。"""
-    return [
-        CODEX_BIN, "exec",
+    argv，走 stdin（見 run_task() 的 prompt_via 分派）。
+
+    260811 補：KOSA_CODEX_MODEL 不設就不帶 -m/--model——codex 自己會用登入
+    帳號設定的預設模型，這裡沒有動這個行為，只是多開一個「要的話可以蓋掉」
+    的口子。`-m` 放在 `-s read-only` 之前或之後對 codex 的旗標解析沒有順序
+    要求，這裡選擇緊接在 exec 之後只是排版習慣，不是必要順序。"""
+    argv = [CODEX_BIN, "exec"]
+    if CODEX_MODEL:
+        argv += ["-m", CODEX_MODEL]
+    argv += [
         "--skip-git-repo-check",
         "--ignore-user-config",     # 不載 config.toml → MCP / hooks 一併不載
         "--ignore-rules",           # 不載 execpolicy .rules
@@ -194,6 +215,7 @@ def build_argv_codex(outfile: str, cwd: str, prompt: str) -> list:
         "-o", outfile,               # 最終訊息寫檔，不解析 stdout
         "-",                         # prompt 從 stdin 讀
     ]
+    return argv
 
 
 def claude_auth_probe() -> bool:
@@ -251,13 +273,19 @@ def build_argv_claude(outfile: str, cwd: str, prompt: str) -> list:
     260811 沒有在這裡實際發一次真呼叫去驗證（會真的燒一次額度），這是刻意
     的取捨：部署前建議操作者自己手動跑一次
     `printf 'hi' | claude -p --output-format text --tools "" --strict-mcp-config`
-    確認行為符合預期，再把 'claude' 加進 KOSA_WORKER_TOOLS。"""
-    return [
-        CLAUDE_BIN, "-p", "--output-format", "text",
+    確認行為符合預期，再把 'claude' 加進 KOSA_WORKER_TOOLS。
+
+    KOSA_CLAUDE_MODEL 同 codex 的 KOSA_CODEX_MODEL，不設就不帶 --model，
+    用帳號登入時的預設模型。"""
+    argv = [CLAUDE_BIN, "-p", "--output-format", "text"]
+    if CLAUDE_MODEL:
+        argv += ["--model", CLAUDE_MODEL]
+    argv += [
         "--tools", "",
         "--strict-mcp-config",
         "--permission-mode", "plan",
     ]
+    return argv
 
 
 def agy_auth_probe() -> bool:
@@ -381,20 +409,35 @@ else:
     ENABLED_TOOLS = [name for name, spec in TOOL_ADAPTERS.items() if spec["enabled_by_default"]]
 
 
-def ledger_count_today() -> int:
+def _ledger_today_by_tool() -> dict:
+    """今天這一天的 {tool: count}。260811 前的帳本格式是裸 int（那時只有
+    codex 一種工具，沒有分工具的必要）——讀到舊格式時當成 {'codex': 該數字}，
+    對舊帳本寬容，不因為升級腳本就讓既有 7 天帳本讀不出來。"""
     today = datetime.now(timezone.utc).date().isoformat()
     try:
         with open(LEDGER_PATH, "r", encoding="utf-8") as f:
             data = json.load(f)
     except (OSError, json.JSONDecodeError):
-        return 0
-    return data.get(today, 0)
+        return {}
+    raw = data.get(today, {})
+    if isinstance(raw, int):
+        return {"codex": raw}
+    return raw if isinstance(raw, dict) else {}
 
 
-def ledger_bump() -> None:
+def ledger_count_today(tool: str = None) -> int:
+    """`tool=None` 回今天全工具合計（poll() 上報用的粗粒度 used_today，決定
+    這一輪要不要跟伺服器要新任務）；指定 tool 回那個工具今天單獨的次數
+    （run_task() 執行前的逐工具上限判斷用，見 TOOL_DAILY_CAPS）。"""
+    day = _ledger_today_by_tool()
+    return sum(day.values()) if tool is None else day.get(tool, 0)
+
+
+def ledger_bump(tool: str) -> None:
     """領到任務就先記帳，不論跑不跑得完——保守側：寧可低估配額餘裕，也不要
-    因為「後來才知道跑失敗了」而漏記一次已經實際發生的呼叫。跨工具共用同一
-    本帳，不按工具分開算——今天只有一個每日總量上限，不是每個工具各自一個。"""
+    因為「後來才知道跑失敗了」而漏記一次已經實際發生的呼叫。260811 起按
+    工具分開記（agy 的每日上限遠低於 codex/claude，見 TOOL_DAILY_CAPS），
+    不再是單一數字。"""
     today = datetime.now(timezone.utc).date().isoformat()
     data = {}
     try:
@@ -402,7 +445,11 @@ def ledger_bump() -> None:
             data = json.load(f)
     except (OSError, json.JSONDecodeError):
         pass
-    data[today] = data.get(today, 0) + 1
+    day = data.get(today, {})
+    if isinstance(day, int):  # 舊格式，見 _ledger_today_by_tool()
+        day = {"codex": day}
+    day[tool] = day.get(tool, 0) + 1
+    data[today] = day
     data = {k: v for k, v in sorted(data.items())[-7:]}  # 只留最近 7 天
     with open(LEDGER_PATH, "w", encoding="utf-8") as f:
         json.dump(data, f)
@@ -435,7 +482,8 @@ def run_task(task: dict, tool_status: dict) -> dict:
     """`tool_status` 是這一輪 main() 已經探測過的 {tool: {"auth_ok":, "version":}}
     快取（同一輪不重複探測），除了失敗後的診斷性重探（見下方 codex_nonzero_exit
     分支同款邏輯，各工具版）之外都吃這份快取，不重探。"""
-    tool = task.get("tool") or "codex"  # ⚠ 見模組頂部「已知的伺服端缺口」說明
+    tool = task.get("tool") or "codex"  # 伺服端 260811 起會正確回報 tool，這裡的
+    # `or "codex"` 只是給還沒升級的極舊伺服端當退回值，正常情況不會用到。
     base = {"public_id": task["public_id"], "lease_token": task["lease_token"]}
 
     adapter = TOOL_ADAPTERS.get(tool)
@@ -448,6 +496,19 @@ def run_task(task: dict, tool_status: dict) -> dict:
         return {**base, "outcome": "error_crash", "failure_kind": "tool_not_configured",
                 "failure_detail": f"任務要求的 tool={tool!r} 有轉接器，但這台 worker 的 "
                                    f"KOSA_WORKER_TOOLS（{ENABLED_TOOLS}）沒有列它"}
+
+    # 260811 補：逐工具每日上限——這裡才是真正擋下超額執行的地方（poll() 的
+    # `capacity` 只是粗粒度、跨工具合計的「這一輪要不要跟伺服器要新任務」，
+    # 見 main() 對 used_today 的說明）。task 是這一輪領到手的，領都領了，
+    # 該記的帳（ledger_bump）之後照樣記，只是不真的執行——這樣「今天已經
+    # 跑了幾次」的數字對得上「伺服器實際見過幾次領取」，不會因為在這裡擋下
+    # 就悄悄漏記一筆。
+    tool_cap = TOOL_DAILY_CAPS.get(tool, DAILY_CAP)
+    tool_used = ledger_count_today(tool)
+    if tool_used >= tool_cap:
+        return {**base, "outcome": "error_crash", "failure_kind": "tool_quota_exceeded",
+                "failure_detail": f"{tool} 今天已執行 {tool_used} 次，達到每日上限 {tool_cap}"
+                                   f"（{tool} 專屬上限，非跨工具合計）"}
 
     st = tool_status.get(tool)
     if st is None or not st.get("auth_ok"):
@@ -604,7 +665,7 @@ def main() -> int:
 
     log(f"領到任務 {task['public_id']}（第 {task['attempt']} 次嘗試，"
         f"tool={task.get('tool') or 'codex'}）")
-    ledger_bump()
+    ledger_bump(task.get("tool") or "codex")
 
     try:
         payload = run_task(task, tool_status)
