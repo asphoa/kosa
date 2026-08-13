@@ -165,10 +165,14 @@
   // 快速加入清單——跟 static/reader/read.html 的 RT_QUICKADD_BASE 同一份
   // 前綴，各自維護一份是既有先例（該檔案自己的註解：「兩邊都是各自站內
   // 小範圍複用，暫不強行合併成共用模組」）。
+  // 260813c：DeepSeek 暫時拿掉，理由跟 read.html 那邊同一則註解——OpenRouter
+  // 上 DeepSeek 現在沒有免費版，付費版又容易撞上帳號的 Data Training 隱私
+  // 設定（「Allow paid endpoints that train on request data」關閉時全數
+  // endpoint 被篩掉）。displayLabel() 的 deepseek/ 分支不動，只是不再主動
+  // 推薦這個選項。
   var QUICKADD_BASE = [
     {label: 'Claude', prefix: 'anthropic/claude-sonnet'},
     {label: 'GPT', prefix: 'openai/gpt-5'},
-    {label: 'DeepSeek', prefix: 'deepseek/deepseek-v4'},
     {label: 'Gemini (OR)', prefix: 'google/gemini'},
   ];
   var agentCaps = null;
