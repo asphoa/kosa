@@ -55,6 +55,18 @@
     <tbody id="srcTableBody"></tbody>
   </table>
   <div class="src-empty" id="srcEmpty" style="display:none">{{ t('mysources_empty') }}</div>
+
+  <!-- 260813：第五塊「AI 對話記錄」——跟「我的文獻」同一套心智模型:純前端 JS
+       驅動(fetch /ai-demo/api/discuss/threads,不帶 book/i 參數即回全站所有討論
+       串),伺服器只給頁殼跟文案。點一列會跳回 read.html?t=<book>&thread=<id>,
+       由閱讀器自己的 windowManager.openThread() 開出原本那扇浮動視窗。 -->
+  <div class="page-head" style="margin-top:2.4rem">
+    <h1 style="font-size:1.4rem">{{ t('mydiscuss_h') }}</h1>
+    <p class="lede">{{ t('mydiscuss_lede') }}</p>
+  </div>
+  <div id="mdList"></div>
+  <div class="src-empty" id="mdEmpty" style="display:none">{{ t('mydiscuss_empty') }}</div>
 </div>
 <script src="{{ url_for('static', filename='js/my_sources.js') }}" data-lang="{{ lang }}"></script>
+<script src="{{ url_for('static', filename='js/my_discussions.js') }}" data-lang="{{ lang }}"></script>
 {% endblock %}

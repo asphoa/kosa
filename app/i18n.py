@@ -311,6 +311,14 @@ STRINGS = {
       "en": "Files you upload are for your personal study only — never shared, made public, or added to the site's public corpus. By uploading, you confirm you have the right to use this material this way (e.g. a copy you lawfully own or obtained). If a rights holder notifies us, we reserve the right to remove it on request.",
       "th": "เอกสารที่คุณอัปโหลดใช้เพื่อการศึกษาส่วนตัวเท่านั้น จะไม่ถูกแชร์ เผยแพร่ หรือรวมเข้ากับคลังข้อมูลสาธารณะของเว็บไซต์ การอัปโหลดถือว่าคุณยืนยันว่ามีสิทธิ์ใช้เอกสารนี้ในลักษณะนี้ หากเจ้าของสิทธิ์แจ้งขอให้ลบ เราขอสงวนสิทธิ์ในการลบตามคำขอ"},
 
+    # ---- 我的 AI 對話記錄(260813：/me 頁第五塊——跨書總覽,純前端 JS 驅動,
+    #      複用 /ai-demo/api/discuss/threads 既有的全域列表模式)----
+    "mydiscuss_h":    {"zh": "AI 對話記錄", "en": "AI Conversations", "th": "บทสนทนากับ AI"},
+    "mydiscuss_lede": {"zh": "你在本站所有書目底下開過的 AI 討論串，按書分組列出。點擊可回到原本的討論視窗。",
+                        "en": "Every AI discussion thread you've opened across the site, grouped by text. Click one to reopen it in its original discussion window.",
+                        "th": "กระทู้สนทนากับ AI ทั้งหมดที่คุณเปิดไว้ทั่วเว็บไซต์ จัดกลุ่มตามเล่ม คลิกเพื่อเปิดกระทู้เดิมอีกครั้ง"},
+    "mydiscuss_empty": {"zh": "還沒有任何 AI 討論記錄。", "en": "No AI discussions yet.", "th": "ยังไม่มีบทสนทนากับ AI"},
+
     # ---- 管理後台：文獻應通知刪除通道(260806b §9.1)----
     "admin_sources_title":  {"zh": "用戶文獻（應通知刪除）", "en": "User Sources (notice-and-takedown)", "th": "เอกสารผู้ใช้ (แจ้งลบ)"},
     "admin_sources_lede":   {"zh": "僅顯示元數據（標題/大小/日期/擁有者），不顯示內容——受理下架請求用。",

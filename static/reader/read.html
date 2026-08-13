@@ -3112,6 +3112,25 @@ function createDiscussWindow(){
     dLoadModuleChips();
     dq('dInput').focus();
   }
+  // 260812：從外部頁面（/me 的「AI 對話記錄」列表）深連結打開一個既有討論串
+  // ——跟上面兩個不同，這裡事先不知道是逐頌還是範圍、也不知道屬於哪本書，
+  // 全部交給 dLoadThread() 自己從伺服器讀回來決定（它本來就是這樣設計的：
+  // history 面板點一筆跨書的舊記錄也是走同一個函式，見 dq('dHistView') 的
+  // click handler）。這裡只負責視窗本身「歸零成待載入狀態」的那一段前置作業，
+  // 跟 openVerse() 開頭那幾行同一個目的，只是不預先假設 bookId/sentI。
+  function openThread(threadId){
+    inst.kind='thread';inst.threadId=threadId;
+    D._epoch++;
+    agentStopPolling();D.agentInflight=[];
+    D.open=true;D.collapsed=false;D.threadId=null;D.messages=[];
+    D.roundtable=false;D.participants=[];D.selectedPids=new Set();
+    D.scope='verse';D.scopeItems=[];D.scopeFidelity=null;D.scopeBusy=false;D.goldAttach=null;
+    dq('dHistView').style.display='none';dq('dBody').style.display='flex';
+    dq('dTitle').textContent=T.loading[ui];
+    dRenderMessages();
+    dLoadThread(threadId);
+    dLoadModuleChips();
+  }
 
   // 260811b：語言切換（applyUI，見檔尾）要能重新套用文案到「目前所有開著的
   // 窗」，這是 windowManager.refreshI18nAll() 對每扇窗呼叫的方法。
@@ -3327,8 +3346,8 @@ function createDiscussWindow(){
   }
 
   bindEvents();
-  Object.assign(inst,{el:root,kind:null,bookId:null,sentI:null,scope:null,scopeLabel:null,
-    openVerse,openScope,applyI18n,close:destroy});
+  Object.assign(inst,{el:root,kind:null,bookId:null,sentI:null,scope:null,scopeLabel:null,threadId:null,
+    openVerse,openScope,openThread,applyI18n,close:destroy});
   return inst;
 }
 
@@ -3424,9 +3443,20 @@ const windowManager=(function(){
     focus(inst);
     return inst;
   }
+  // 260812：從「AI 對話記錄」列表（/me 頁面）深連結打開一筆既有討論——去重
+  // 判準只看 threadId（不像 openVerse/openScope 還要比對 bookId/sentI 等
+  // 額外欄位），因為 thread id 本身已經是唯一鍵，不需要更多線索。
+  function openThread(threadId){
+    const found=all.find(x=>x.threadId===threadId);
+    if(found){focus(found);flashHighlight(found);return found;}
+    const inst=spawn();
+    inst.openThread(threadId);
+    focus(inst);
+    return inst;
+  }
   function refreshI18nAll(){all.forEach(inst=>inst.applyI18n());}
   function closeAll(){[...all].forEach(inst=>inst.close());}
-  return {openVerse,openScope,focus,register,_unregister,refreshI18nAll,closeAll};
+  return {openVerse,openScope,openThread,focus,register,_unregister,refreshI18nAll,closeAll};
 })();
 function authedCached(){try{return !!JSON.parse(localStorage.getItem('srsv1.who')).auth;}catch(e){return false;}}
 function liveWord(w,isParent){
@@ -4293,6 +4323,8 @@ function loadText(id){
     // 才能保證讀到的是這次載入真正的 DATA/CHAPTERS。
     loadDiscussMarks();
     const params=new URLSearchParams(location.search);
+    const threadParam=params.get('thread');
+    if(threadParam&&/^\d+$/.test(threadParam))windowManager.openThread(+threadParam);
     const ip=parseInt(params.get('i')||'',10);
     const chp=params.get('ch');
     if(ip>=1&&ip<=DATA.length&&CHAPTERS){

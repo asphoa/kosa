@@ -147,6 +147,19 @@ a:hover { color: var(--link-hover); text-decoration: underline; text-underline-o
 .src-actions .btn-xs { margin-left: .3rem; }
 .src-empty { margin-top: 1rem; color: var(--muted); font-size: .88rem; }
 
+/* ---------- 我的 AI 對話記錄（260813，/me 頁第五塊）---------- */
+.md-group { margin-top: 1.3rem; }
+.md-ghead { font-size: .8rem; font-weight: 600; color: var(--muted); margin-bottom: .3rem; }
+.md-row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+  padding: .55rem .1rem; border-bottom: 1px solid var(--line-soft);
+  color: inherit; text-decoration: none; cursor: pointer;
+}
+.md-row:hover .md-title { color: var(--accent); }
+.md-title { color: var(--ink); font-size: .9rem; }
+.md-scope { font-size: .74rem; color: var(--muted); margin-left: .4rem; }
+.md-date { font-size: .78rem; color: var(--muted); white-space: nowrap; }
+
 /* ---------- 區塊 ---------- */
 section.block { margin: 2.6rem 0; }
 section.block > h2 {
