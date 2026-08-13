@@ -330,7 +330,12 @@ _LOGIN_WALL_ENDPOINTS = frozenset({
 
 # 路徑前綴白名單：渲染**任何**頁面（含登錄/註冊頁本身）都需要的共用靜態資源。
 # 不含 /static/reader/、/static/learn/ 等內容目錄——那些正是這層要攔的東西。
-_LOGIN_WALL_PATH_PREFIXES = ("/static/css/", "/static/js/", "/static/img/")
+# /static/audio/ceremony/：260813 加，om 落地頁（匿名可見，Caddy 直服，本來就在
+# 登入牆之外）按 Enter 播放的典禮唱誦音檔，訪客本來就還沒登入，音檔若被登入牆攔下
+# 會靜默播放失敗（<audio> 收到 302 轉去 /login 的 HTML，不是音檔）。刻意只白名單這一個
+# 子目錄，不是整個 /static/audio/，避免以後別的音檔內容被誤放行。典禮結束後這段
+# 首頁播放邏輯會被撤掉，屆時這條白名單也一併移除。
+_LOGIN_WALL_PATH_PREFIXES = ("/static/css/", "/static/js/", "/static/img/", "/static/audio/ceremony/")
 
 
 def enforce_login_wall():
