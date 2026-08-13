@@ -108,7 +108,15 @@
         </div>
         {% endif %}
 
-        <a href="{{ url_for('main.my_content') }}" class="{{ 'active' if request.endpoint=='main.my_content' }}">{{ t('nav_mycontent') }}</a>
+        {% set _mycontent_active = request.endpoint in ['main.my_content','main.my_sources','main.my_discussions'] %}
+        <div class="nav-group">
+          <button type="button" class="nav-group-toggle{{ ' active' if _mycontent_active }}">{{ t('nav_mycontent') }}</button>
+          <div class="nav-dropdown"><div class="nav-dropdown-inner">
+            <a href="{{ url_for('main.my_content') }}" class="{{ 'active' if request.endpoint=='main.my_content' }}">{{ t('mycontent_nav_overview') }}</a>
+            <a href="{{ url_for('main.my_sources') }}" class="{{ 'active' if request.endpoint=='main.my_sources' }}">{{ t('mysources_h') }}</a>
+            <a href="{{ url_for('main.my_discussions') }}" class="{{ 'active' if request.endpoint=='main.my_discussions' }}">{{ t('mydiscuss_h') }}</a>
+          </div></div>
+        </div>
         <a href="{{ url_for('main.modules') }}" class="{{ 'active' if request.endpoint=='main.modules' }}">{{ t('nav_modules') }}</a>
         <a href="{{ url_for('messages.inbox') }}" class="{{ 'active' if request.endpoint=='messages.inbox' }}">{{ t('nav_messages') }}{% if unread_msg_count %}<span class="badge review nav-badge">{{ unread_msg_count }}</span>{% endif %}</a>
         <a href="{{ url_for('main.preferences') }}" class="nav-prefs{{ ' active' if request.endpoint=='main.preferences' }}" title="{{ t('nav_prefs') }}">⚙</a>

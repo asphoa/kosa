@@ -238,6 +238,7 @@ STRINGS = {
     "tools_watch":      {"zh": "在 YouTube 觀看", "en": "Watch on YouTube", "th": "ดูบน YouTube"},
     "tools_guide":      {"zh": "看圖文教程", "en": "Read the guide", "th": "อ่านคู่มือภาพ"},
     "tools_pdf":        {"zh": "下載原版 PDF", "en": "Download PDF", "th": "ดาวน์โหลด PDF"},
+    "tools_visit":      {"zh": "前往官網", "en": "Visit site", "th": "ไปที่เว็บไซต์"},
     # ---- 巴利讀本（SuttaCentral 三語段落對齊）----
     "pali_h":           {"zh": "巴利讀本", "en": "Pali Reader", "th": "อ่านบาลี"},
     "pali_lede":        {"zh": "段落對齊的巴利—泰—英三語讀本，數據來自 SuttaCentral（CC0 公版）。右上角可隱藏某一語言層。", "en": "A segment-aligned Pali–Thai–English reader; data from SuttaCentral (CC0 public domain). Hide a language layer at the top right.", "th": "คลังอ่านสามภาษา บาลี–ไทย–อังกฤษ แบบจัดเรียงตามท่อน ข้อมูลจาก SuttaCentral (CC0 สาธารณสมบัติ) ซ่อนภาษาใดภาษาหนึ่งได้ที่มุมขวาบน"},
@@ -294,6 +295,10 @@ STRINGS = {
     "mycontent_vocab_note": {"zh": "點擊前往生詞本複習", "en": "Click to review in the word bank", "th": "คลิกเพื่อทบทวนในคลังคำ"},
     "mycontent_drill":   {"zh": "詞形操練", "en": "Word-form drills", "th": "แบบฝึกผันรูปคำ"},
     "mycontent_drill_note": {"zh": "已練習過的詞形數", "en": "Number of forms practised", "th": "จำนวนรูปคำที่ฝึกแล้ว"},
+    # 260813b：導航「我的內容」拆成下拉選單後,第一個子項要跟選單按鈕本身
+    # （也叫「我的內容」）區分開,不能兩層都寫同一個字。
+    "mycontent_nav_overview": {"zh": "總覽", "en": "Overview", "th": "ภาพรวม"},
+    "mycontent_more_h": {"zh": "更多", "en": "More", "th": "เพิ่มเติม"},
 
     # ---- 我的文獻(260806c CP6：個人上傳文庫，第四塊)----
     "mysources_h":       {"zh": "我的文獻", "en": "My Sources", "th": "เอกสารของฉัน"},

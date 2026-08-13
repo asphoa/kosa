@@ -343,6 +343,23 @@ def my_content():
     )
 
 
+@bp.route("/me/sources")
+@login_required
+def my_sources():
+    """「我的內容」下拉選單第二項——獨立成頁,純前端 JS 驅動(my_sources.js),
+    伺服器只給頁殼,見該檔頂部註解。260813b 從 my_content.html 拆出來:三塊
+    互不相干的資料塞一頁使用者反映看不清楚。"""
+    return render_template("my_sources.html")
+
+
+@bp.route("/me/discussions")
+@login_required
+def my_discussions():
+    """「我的內容」下拉選單第三項——獨立成頁,純前端 JS 驅動(my_discussions.js)。
+    260813b 從 my_content.html 拆出來,理由同上。"""
+    return render_template("my_discussions.html")
+
+
 @bp.route("/library")
 @login_required
 def library():
