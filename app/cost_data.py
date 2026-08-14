@@ -108,6 +108,9 @@ VENDORS = {
             {"id": "5SL6RUPC-0006", "date": "2026-08-07", "amount": 10.80,
              "desc": {"zh": "額度儲值", "en": "Credit top-up", "th": "เติมเครดิต"},
              "file": "Invoice-5SL6RUPC-0006.pdf"},
+            {"id": "5SL6RUPC-0007", "date": "2026-08-14", "amount": 10.80,
+             "desc": {"zh": "額度儲值", "en": "Credit top-up", "th": "เติมเครดิต"},
+             "file": "Invoice-5SL6RUPC-0007.pdf"},
         ],
     },
     "perplexity": {
@@ -334,6 +337,11 @@ def run_rate():
     }
 
 
+# 已核對過信用卡帳單、確認是本人分次正常付款、不是重複扣款的發票號——
+# 從 duplicate_flags() 的自動偵測中排除,但保留機制本身給未來真正的異常用。
+CONFIRMED_NOT_DUPLICATE = {"BK4EELCO-0005", "BK4EELCO-0006", "BK4EELCO-0007"}
+
+
 def duplicate_flags():
     """同一供應商、同金額、間隔 ≤3 天的發票串成一組,提示去核對——不是自動判定真的重複。"""
     from datetime import date as _date
@@ -346,10 +354,10 @@ def duplicate_flags():
                (_date.fromisoformat(inv["date"]) - _date.fromisoformat(cluster[-1]["date"])).days <= 3:
                 cluster.append(inv)
             else:
-                if len(cluster) >= 2:
+                if len(cluster) >= 2 and not all(c["id"] in CONFIRMED_NOT_DUPLICATE for c in cluster):
                     flags.append(_mk_dup_flag(v, cluster))
                 cluster = [inv]
-        if len(cluster) >= 2:
+        if len(cluster) >= 2 and not all(c["id"] in CONFIRMED_NOT_DUPLICATE for c in cluster):
             flags.append(_mk_dup_flag(v, cluster))
     return flags
 
