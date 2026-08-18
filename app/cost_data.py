@@ -49,6 +49,9 @@ VENDORS = {
             {"id": "BK4EELCO-0008", "date": "2026-07-18", "amount": 214.00,
              "desc": {"zh": "Max 方案月費", "en": "Max plan monthly", "th": "แผน Max รายเดือน"},
              "file": "Invoice-BK4EELCO-0008.pdf"},
+            {"id": "BK4EELCO-0009", "date": "2026-08-18", "amount": 214.00,
+             "desc": {"zh": "Max 方案月費", "en": "Max plan monthly", "th": "แผน Max รายเดือน"},
+             "file": "Invoice-BK4EELCO-0009.pdf"},
         ],
     },
     "ovh": {
