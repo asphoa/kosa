@@ -2,234 +2,276 @@
 {% block title %}{{ t('nav_cost') }} · {{ SITE_TITLE }}{% endblock %}
 {% block body %}
 <style>
-  .cost-viz { --spent: #e34948; --avoided: #4a3aa7; }
-  .cost-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem; }
-  @media (max-width: 720px) { .cost-hero { grid-template-columns: 1fr; } }
-  .cost-stat {
-    background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius);
-    padding: 1.3rem 1.4rem; box-shadow: var(--shadow); border-left: 4px solid var(--c);
-  }
-  .cost-stat .v { font-size: 2.4rem; font-weight: 700; color: var(--c); line-height: 1;
-                  font-variant-numeric: tabular-nums; }
-  .cost-stat .v .u { font-size: 1.1rem; color: var(--ink-soft); font-weight: 400; margin-left: .3rem; }
-  .cost-stat .l { margin-top: .5rem; font-size: 1rem; color: var(--ink); font-weight: 600; }
-  .cost-stat .n { margin-top: .25rem; font-size: .85rem; color: var(--muted); }
-  .cost-bars { margin: 1.6rem 0 2.2rem; }
-  .cost-bar-row { display: flex; align-items: center; gap: .8rem; margin-bottom: .6rem; }
-  .cost-bar-row .name { width: 8.5rem; flex: none; font-size: .92rem; color: var(--ink-soft); }
-  .cost-bar-track { flex: 1; background: var(--line-soft); border-radius: 4px; height: 26px; position: relative; }
-  .cost-bar-fill { background: var(--spent); border-radius: 4px; height: 100%;
-                   display: flex; align-items: center; min-width: 2px; }
-  .cost-bar-fill .amt { color: #fff; font-size: .82rem; font-weight: 600; padding: 0 .55rem;
-                        white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .cost-bar-fill.small .amt { color: var(--ink); position: absolute; left: calc(100% + .5rem); }
-  table.cost-table { width: 100%; border-collapse: collapse; margin: 1rem 0 2.5rem; font-size: .95rem; }
-  table.cost-table th, table.cost-table td { padding: .6rem .8rem; text-align: left; border-bottom: 1px solid var(--line); }
-  table.cost-table th { color: var(--muted); font-weight: 600; font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; }
-  table.cost-table td.num, table.cost-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
-  table.cost-table tr.total-row td { font-weight: 700; border-top: 2px solid var(--ink-soft); border-bottom: none; }
-  table.cost-table tr:hover td { background: var(--surface-2); }
+  /* 色彩分工：品牌主色 = 支出合計；供應商分類色由 cost_data.VENDOR_COLORS 帶入（已過 CVD 驗證）；
+     警示紅只留給重複扣款框；未結算用赭金、已結算用綠——結算狀態不是警報。 */
+  .cost-viz { --avoided: #4a3aa7; --alert: #a02c22; }
 
+  .cost-section { margin: 0 0 2.8rem; }
   .cost-subhead { font-size: 1.15rem; margin: 0 0 .3rem; }
-  .cost-sublede { font-size: .88rem; color: var(--muted); margin: 0 0 .9rem; max-width: 62ch; }
+  .cost-sublede { font-size: .88rem; color: var(--muted); margin: 0 0 .9rem; max-width: 68ch; }
+  .cost-headline { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: .6rem; }
+  .cost-headline .sum { font-size: .9rem; color: var(--ink-soft); }
+  .cost-headline .sum b { font-variant-numeric: tabular-nums; }
 
-  .cost-dup-warn { background: rgba(227,73,72,.08); border: 1px solid var(--spent); border-left: 4px solid var(--spent);
-                   border-radius: var(--radius); padding: 1rem 1.2rem; margin: 0 0 2rem; }
-  .cost-dup-h { font-weight: 700; color: var(--spent); margin-bottom: .4rem; }
+  .cost-tablewrap { overflow-x: auto; }
+  table.cost-table { width: 100%; border-collapse: collapse; margin: .4rem 0 0; font-size: .95rem; }
+  table.cost-table th, table.cost-table td { padding: .55rem .8rem; text-align: left; border-bottom: 1px solid var(--line); }
+  table.cost-table th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+  table.cost-table td.num, table.cost-table th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.cost-table tr.total-row td { font-weight: 700; border-top: 2px solid var(--ink-soft); border-bottom: none; }
+  table.cost-table tbody tr:not(.month-row):not(.total-row):hover td { background: var(--surface-2); }
+  tr.month-row td { background: var(--surface-2); color: var(--muted); font-size: .78rem; font-weight: 700;
+                    text-transform: uppercase; letter-spacing: .08em; padding-top: .8rem; }
+  td.mono-date { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cost-desc { color: var(--muted); font-size: .88em; }
+  .cost-native { display: block; color: var(--muted); font-size: .82em; }
+
+  .cost-badge { display: inline-block; font-size: .76rem; font-weight: 600; padding: .12rem .55rem;
+                border-radius: 99px; white-space: nowrap; }
+  .cost-badge.settled { background: rgba(45,110,78,.13); color: #24593F; }
+  .cost-badge.unsettled { background: rgba(138,109,59,.15); color: #6E5528; }
+
+  .cost-dup-warn { background: rgba(160,44,34,.07); border: 1px solid var(--alert); border-left: 4px solid var(--alert);
+                   border-radius: var(--radius); padding: 1rem 1.2rem; margin: 1.2rem 0 0; }
+  .cost-dup-h { font-weight: 700; color: var(--alert); margin-bottom: .4rem; }
   .cost-dup-line { font-size: .88rem; color: var(--ink-soft); margin: .3rem 0; line-height: 1.5; }
 
-  .cost-runrate-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: .9rem 0 1rem; }
-  @media (max-width: 720px) { .cost-runrate-hero { grid-template-columns: 1fr; } }
+  .cost-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  @media (max-width: 900px) { .cost-kpis { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 480px) { .cost-kpis { grid-template-columns: 1fr; } }
+  .cost-stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius);
+               padding: 1.1rem 1.2rem; box-shadow: var(--shadow); border-left: 4px solid var(--c, var(--accent)); }
+  .cost-stat .v { font-size: 1.9rem; font-weight: 700; color: var(--ink); line-height: 1.1; }
+  .cost-stat .v .u { font-size: .95rem; color: var(--muted); font-weight: 400; margin-left: .25rem; }
+  .cost-stat .l { margin-top: .45rem; font-size: .92rem; color: var(--ink-soft); font-weight: 600; }
+  .cost-stat .n { margin-top: .2rem; font-size: .8rem; color: var(--muted); }
+  .cost-kpi-note { font-size: .8rem; color: var(--muted); margin: .7rem 0 0; max-width: 72ch; }
 
-  .cm-split-bar { display: flex; height: 22px; border-radius: 6px; overflow: hidden; margin: .8rem 0 .7rem; }
+  .cm-split-bar { display: flex; gap: 2px; height: 18px; border-radius: 5px; overflow: hidden; margin: 1.2rem 0 .55rem; }
   .cm-seg.committed { background: var(--accent); }
   .cm-seg.metered { background: var(--accent-2); }
-  .cm-split-labels { display: flex; gap: 1.6rem; font-size: .88rem; color: var(--ink-soft); flex-wrap: wrap; margin-bottom: 2.2rem; }
+  .cm-split-labels { display: flex; gap: 1.6rem; font-size: .86rem; color: var(--ink-soft); flex-wrap: wrap; }
   .cm-split-labels .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: .4rem; vertical-align: 1px; }
   .cm-split-labels .dot.committed { background: var(--accent); }
   .cm-split-labels .dot.metered { background: var(--accent-2); }
 
-  .cmc-wrap { margin: 1rem 0 .6rem; overflow-x: auto; }
-  .cost-monthly-chart { display: flex; align-items: flex-end; gap: 1.4rem; height: 200px; min-width: min-content;
-                         padding: 0 .3rem .8rem; border-bottom: 1px solid var(--line); }
-  .cmc-col { display: flex; flex-direction: column; align-items: center; flex: none; width: 64px; }
-  .cmc-bar { width: 44px; max-height: 160px; display: flex; flex-direction: column-reverse;
-             border-radius: 4px 4px 0 0; overflow: hidden; background: var(--line-soft); }
+  .cmc-wrap { overflow-x: auto; }
+  .cost-monthly-chart { display: flex; align-items: flex-end; gap: 1.6rem; min-width: min-content;
+                        padding: 0 .3rem; border-bottom: 1px solid var(--line); }
+  .cmc-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; flex: none; width: 58px; }
+  .cmc-total { font-size: .78rem; font-weight: 600; color: var(--ink-soft); font-variant-numeric: tabular-nums; margin-bottom: .3rem; }
+  .cmc-bar { width: 24px; display: flex; flex-direction: column-reverse; gap: 2px;
+             border-radius: 4px 4px 0 0; overflow: hidden; }
   .cmc-seg { width: 100%; }
-  .cmc-total { margin-top: .4rem; font-size: .78rem; font-weight: 600; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-  .cmc-label { margin-top: .1rem; font-size: .76rem; color: var(--muted); }
-  .cmc-legend { display: flex; flex-wrap: wrap; gap: .6rem 1.3rem; margin: .8rem 0 2.4rem; font-size: .82rem; color: var(--ink-soft); }
+  .cmc-label { margin-top: .35rem; font-size: .76rem; color: var(--muted); }
+  .cmc-legend { display: flex; flex-wrap: wrap; gap: .5rem 1.3rem; margin: .8rem 0 0; font-size: .82rem; color: var(--ink-soft); }
   .cmc-legend-item i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: .35rem; vertical-align: -1px; }
 
-  .cost-cum-wrap { margin: .8rem 0 .3rem; }
-  .cost-cum-line { fill: none; stroke: var(--spent); stroke-width: 2.5px; stroke-linejoin: round; stroke-linecap: round; }
-  .cost-cum-labels { display: flex; justify-content: space-between; font-size: .82rem; color: var(--muted); margin-top: .3rem; }
-  .cost-cum-labels .grand { color: var(--ink-soft); font-weight: 600; }
+  .v-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: .5rem; vertical-align: -1px; }
+  .v-share { display: flex; align-items: center; gap: .6rem; min-width: 9rem; }
+  .v-share .track { flex: 1; height: 8px; border-radius: 99px; background: var(--line-soft); overflow: hidden; }
+  .v-share .fill { display: block; height: 100%; border-radius: 99px; }
+  .v-share .pct { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .v-billing { display: inline-block; font-size: .72rem; color: var(--muted); border: 1px solid var(--line);
+               border-radius: 99px; padding: .05rem .5rem; margin-left: .45rem; white-space: nowrap; }
+  .v-basis { display: block; color: var(--muted); font-size: .78em; }
+
+  details.cost-report { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2);
+                        margin: 0 0 .8rem; }
+  details.cost-report > summary { cursor: pointer; padding: .8rem 1.1rem; font-weight: 600; color: var(--ink-soft);
+                                  list-style-position: inside; }
+  details.cost-report > summary:hover { color: var(--accent); }
+  details.cost-report[open] > summary { border-bottom: 1px solid var(--line); }
+  details.cost-report .prose { padding: .4rem 1.3rem 1.1rem; }
 </style>
 <div class="wrap cost-viz">
   <div class="page-head">
     <h1>{{ t('nav_cost') }}</h1>
   </div>
 
-  <div class="cost-hero">
-    <div class="cost-stat" style="--c: var(--spent)">
-      <div class="v">${{ "%.0f"|format(grand_total) }}<span class="u">USD</span></div>
-      <div class="l">{{ t('cost_spent_h') }}</div>
-      <div class="n">{{ t('cost_spent_lede') }}</div>
+  {# ── 1 · 逐筆台賬：整頁的第一眼。按月分組、每筆帶說明，供應商名即明細連結。 ── #}
+  <section class="cost-section">
+    <div class="cost-headline">
+      <h2 class="cost-subhead" style="margin:0">{{ t('cost_ledger_h') }}</h2>
+      <span class="sum">{{ t('cost_grand_total') }} <b>${{ "%.2f"|format(grand_total) }}</b>
+        {% if unsettled_total > 0 %}· {{ t('cost_settled_no') }} <b>${{ "%.2f"|format(unsettled_total) }}</b>{% endif %}</span>
     </div>
-    <div class="cost-stat" style="--c: var(--avoided)">
-      <div class="v">≈$650–700<span class="u">USD</span></div>
-      <div class="l">{{ t('cost_avoided_h') }}</div>
-      <div class="n">{{ t('cost_avoided_lede') }}</div>
-    </div>
-  </div>
-
-  {% if dup_flags %}
-  <div class="cost-dup-warn">
-    <div class="cost-dup-h">{{ t('cost_dup_h') }}</div>
-    {% for f in dup_flags %}
-    <p class="cost-dup-line">{{ t('cost_dup_line').format(vendor=f.vendor, count=f.count, amount=('%.2f'|format(f.amount)), currency=f.currency, dates=(f.dates|join('、')), ids=(f.ids|join('、'))) }}</p>
-    {% endfor %}
-  </div>
-  {% endif %}
-
-  <h2 class="cost-subhead">{{ t('cost_runrate_h') }}</h2>
-  <p class="cost-sublede">{{ t('cost_runrate_lede') }}</p>
-  <div class="cost-runrate-hero">
-    <div class="cost-stat" style="--c: var(--spent)">
-      <div class="v">${{ "%.0f"|format(run_rate.monthly_total) }}<span class="u">/mo</span></div>
-      <div class="l">{{ t('cost_runrate_monthly') }}</div>
-    </div>
-    <div class="cost-stat" style="--c: var(--accent-2)">
-      <div class="v">${{ "%.0f"|format(run_rate.annual_projected) }}<span class="u">/yr</span></div>
-      <div class="l">{{ t('cost_runrate_annual') }}</div>
-    </div>
-  </div>
-  <table class="cost-table" style="margin-bottom:2.4rem;">
-    <thead>
-      <tr><th>{{ t('cost_col_vendor') }}</th><th class="num">{{ t('cost_col_total') }}</th><th></th></tr>
-    </thead>
-    <tbody>
-      {% for r in run_rate.per_vendor %}
-      <tr>
-        <td>{{ r.name }}</td>
-        <td class="num">${{ "%.2f"|format(r.monthly_equiv) }}/mo</td>
-        <td style="color:var(--muted);font-size:.85em">{{ t('cost_runrate_basis_' + r.basis) }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-
-  <h2 class="cost-subhead">{{ t('cost_committed_h') }}</h2>
-  <p class="cost-sublede">{{ t('cost_committed_lede') }}</p>
-  <div class="cm-split-bar">
-    <div class="cm-seg committed" style="width: {{ committed_metered.committed_pct }}%"></div>
-    <div class="cm-seg metered" style="width: {{ committed_metered.metered_pct }}%"></div>
-  </div>
-  <div class="cm-split-labels">
-    <span><i class="dot committed"></i>{{ t('cost_committed') }}: ${{ "%.2f"|format(committed_metered.committed_usd) }} ({{ committed_metered.committed_pct }}%)</span>
-    <span><i class="dot metered"></i>{{ t('cost_metered') }}: ${{ "%.2f"|format(committed_metered.metered_usd) }} ({{ committed_metered.metered_pct }}%)</span>
-  </div>
-
-  <div class="cost-bars">
-    {% set max_total = vendor_rows[0].total_usd if vendor_rows else 1 %}
-    {% for row in vendor_rows %}
-    {% set pct = (row.total_usd / max_total * 100) if max_total else 0 %}
-    <div class="cost-bar-row">
-      <div class="name">{{ row.name }} <span style="color:var(--muted);font-size:.82em">· {{ row.pct_of_total }}%</span></div>
-      <div class="cost-bar-track">
-        <div class="cost-bar-fill{{ ' small' if pct < 18 else '' }}" style="width: {{ pct }}%">
-          <span class="amt">${{ "%.2f"|format(row.total_usd) }}</span>
-        </div>
-      </div>
-    </div>
-    {% endfor %}
-  </div>
-
-  <h2 class="cost-subhead">{{ t('cost_monthly_h') }}</h2>
-  <div class="cmc-wrap">
-    <div class="cost-monthly-chart">
-      {% for row in monthly_series.rows %}
-      <div class="cmc-col">
-        <div class="cmc-bar" style="height: {{ (row.total / monthly_series.max_month_total * 160) if monthly_series.max_month_total else 0 }}px">
-          {% for seg in row.segments %}
-          <div class="cmc-seg" style="height: {{ (seg.amount / row.total * 100) if row.total else 0 }}%; background: {{ seg.color }}"
-               title="{{ seg.vendor_key }}: ${{ '%.2f'|format(seg.amount) }}"></div>
+    <p class="cost-sublede" style="margin-bottom:.2rem">{{ t('cost_spent_lede') }}</p>
+    <div class="cost-tablewrap">
+      <table class="cost-table">
+        <thead>
+          <tr>
+            <th>{{ t('cost_col_date') }}</th>
+            <th>{{ t('cost_col_vendor') }}</th>
+            <th>{{ t('cost_col_desc') }}</th>
+            <th class="num">{{ t('cost_col_amount') }}</th>
+            <th>{{ t('cost_col_settled') }}</th>
+            <th>{{ t('cost_col_payer') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in ledger_months %}
+          <tr class="month-row">
+            <td colspan="3">{{ m.month }}</td>
+            <td class="num">${{ "%.2f"|format(m.subtotal_usd) }}</td>
+            <td colspan="2"></td>
+          </tr>
+          {% for r in m.rows %}
+          <tr>
+            <td class="mono-date">{{ r.date }}</td>
+            <td><a href="{{ url_for('main.cost_vendor', vendor=r.vendor_key) }}">{{ r.vendor_name }}</a></td>
+            <td class="cost-desc">{{ r.desc.get(lang) or r.desc['zh'] }}</td>
+            <td class="num">${{ "%.2f"|format(r.amount_usd) }}
+              {% if r.currency != 'USD' %}<span class="cost-native">{{ "%.2f"|format(r.amount_native) }} {{ r.currency }}</span>{% endif %}
+            </td>
+            <td>
+              {% if r.settled %}<span class="cost-badge settled">{{ t('cost_settled_yes') }}</span>
+              {% else %}<span class="cost-badge unsettled">{{ t('cost_settled_no') }}</span>{% endif %}
+            </td>
+            <td style="color:var(--muted);font-size:.88em">{{ r.payer }}</td>
+          </tr>
           {% endfor %}
-        </div>
-        <div class="cmc-total">${{ "%.0f"|format(row.total) }}</div>
-        <div class="cmc-label">{{ row.month }}</div>
+          {% endfor %}
+          <tr class="total-row">
+            <td colspan="3">{{ t('cost_grand_total') }}</td>
+            <td class="num">${{ "%.2f"|format(grand_total) }}</td>
+            <td colspan="2"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    {% if dup_flags %}
+    <div class="cost-dup-warn">
+      <div class="cost-dup-h">{{ t('cost_dup_h') }}</div>
+      {% for f in dup_flags %}
+      <p class="cost-dup-line">{{ t('cost_dup_line').format(vendor=f.vendor, count=f.count, amount=('%.2f'|format(f.amount)), currency=f.currency, dates=(f.dates|join('、')), ids=(f.ids|join('、'))) }}</p>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+
+  {# ── 2 · 整體概況：四格 KPI + 固定訂閱/按量一條分割 ── #}
+  <section class="cost-section">
+    <h2 class="cost-subhead">{{ t('cost_overview_h') }}</h2>
+    <div class="cost-kpis">
+      <div class="cost-stat" style="--c: var(--accent)">
+        <div class="v">${{ "%.0f"|format(grand_total) }}<span class="u">USD</span></div>
+        <div class="l">{{ t('cost_spent_h') }}</div>
       </div>
+      <div class="cost-stat" style="--c: var(--accent-2)">
+        <div class="v">${{ "%.0f"|format(run_rate.monthly_total) }}<span class="u">/mo</span></div>
+        <div class="l">{{ t('cost_runrate_h') }}</div>
+      </div>
+      <div class="cost-stat" style="--c: var(--accent-2)">
+        <div class="v">${{ "%.0f"|format(run_rate.annual_projected) }}<span class="u">/yr</span></div>
+        <div class="l">{{ t('cost_runrate_annual') }}</div>
+      </div>
+      <div class="cost-stat" style="--c: var(--avoided)">
+        <div class="v">≈$650–700<span class="u">USD</span></div>
+        <div class="l">{{ t('cost_avoided_h') }}</div>
+        <div class="n">{{ t('cost_avoided_lede') }}</div>
+      </div>
+    </div>
+    <p class="cost-kpi-note">{{ t('cost_runrate_lede') }}</p>
+
+    <div class="cm-split-bar">
+      <div class="cm-seg committed" style="width: {{ committed_metered.committed_pct }}%"></div>
+      <div class="cm-seg metered" style="width: {{ committed_metered.metered_pct }}%"></div>
+    </div>
+    <div class="cm-split-labels">
+      <span><i class="dot committed"></i>{{ t('cost_committed') }}: ${{ "%.2f"|format(committed_metered.committed_usd) }} ({{ committed_metered.committed_pct }}%)</span>
+      <span><i class="dot metered"></i>{{ t('cost_metered') }}: ${{ "%.2f"|format(committed_metered.metered_usd) }} ({{ committed_metered.metered_pct }}%)</span>
+    </div>
+    <p class="cost-kpi-note">{{ t('cost_committed_lede') }}</p>
+  </section>
+
+  {# ── 3 · 每月走勢：固定堆疊順序，段間 2px 留白，柱頂標月總額 ── #}
+  <section class="cost-section">
+    <h2 class="cost-subhead">{{ t('cost_monthly_h') }}</h2>
+    <div class="cmc-wrap">
+      <div class="cost-monthly-chart">
+        {% for row in monthly_series.rows %}
+        <div class="cmc-col">
+          <div class="cmc-total">${{ "%.0f"|format(row.total) }}</div>
+          <div class="cmc-bar" style="height: {{ '%.0f'|format(row.total / monthly_series.max_month_total * 160) if monthly_series.max_month_total else 0 }}px">
+            {% for seg in row.segments %}
+            <div class="cmc-seg" style="flex: {{ seg.amount }} 0 0; background: {{ seg.color }}"
+                 title="{{ seg.vendor_key }}: ${{ '%.2f'|format(seg.amount) }}"></div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="cost-monthly-chart" style="border-bottom:none;padding-top:0">
+        {% for row in monthly_series.rows %}
+        <div class="cmc-col"><div class="cmc-label">{{ row.month }}</div></div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="cmc-legend">
+      {% for v in monthly_series.vendors %}
+      <span class="cmc-legend-item"><i style="background:{{ v.color }}"></i>{{ v.name }}</span>
       {% endfor %}
     </div>
-  </div>
-  <div class="cmc-legend">
-    {% for v in monthly_series.vendors %}
-    <span class="cmc-legend-item"><i style="background:{{ v.color }}"></i>{{ v.name }}</span>
+  </section>
+
+  {# ── 4 · 供應商構成：一張合併表（小計＋佔比條＋月度等效），色點對應上圖 ── #}
+  <section class="cost-section">
+    <h2 class="cost-subhead">{{ t('cost_composition_h') }}</h2>
+    <div class="cost-tablewrap">
+      <table class="cost-table">
+        <thead>
+          <tr>
+            <th>{{ t('cost_col_vendor') }}</th>
+            <th>{{ t('cost_col_note') }}</th>
+            <th class="num">{{ t('cost_col_invoices') }}</th>
+            <th class="num">{{ t('cost_col_total') }}</th>
+            <th>{{ t('cost_col_share') }}</th>
+            <th class="num">{{ t('cost_col_monthly_equiv') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in vendor_rows %}
+          <tr>
+            <td style="white-space:nowrap"><span class="v-swatch" style="background:{{ row.color }}"></span><a href="{{ url_for('main.cost_vendor', vendor=row.key) }}">{{ row.name }}</a></td>
+            <td style="color:var(--muted)">{{ row.note[lang] if row.note[lang] else row.note.en }}<span class="v-billing">{{ t('cost_billing_' + row.billing) }}</span></td>
+            <td class="num">{{ row.n_invoices }}</td>
+            <td class="num">
+              {% if row.currency != 'USD' %}
+              ${{ "%.2f"|format(row.total_usd) }}<span class="cost-native">{{ row.native_total }} {{ row.currency }}</span>
+              {% else %}
+              ${{ "%.2f"|format(row.total_usd) }}
+              {% endif %}
+            </td>
+            <td><span class="v-share"><span class="track"><span class="fill" style="width:{{ row.pct_of_total }}%;background:{{ row.color }}"></span></span><span class="pct">{{ row.pct_of_total }}%</span></span></td>
+            <td class="num">{% if row.monthly_equiv is not none %}${{ "%.2f"|format(row.monthly_equiv) }}/mo<span class="v-basis">{{ t('cost_runrate_basis_' + row.basis) }}</span>{% else %}—{% endif %}</td>
+          </tr>
+          {% endfor %}
+          <tr class="total-row">
+            <td colspan="3">{{ t('cost_grand_total') }}</td>
+            <td class="num">${{ "%.2f"|format(grand_total) }}</td>
+            <td></td>
+            <td class="num">${{ "%.2f"|format(run_rate.monthly_total) }}/mo</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {# ── 5 · 歷史遺留的每任務成本報告：內容原樣，摺疊呈現 ── #}
+  <section class="cost-section">
+    <h2 class="cost-subhead" style="margin-bottom:.8rem">{{ t('cost_reports_h') }}</h2>
+    {% for d in docs %}
+    <details class="cost-report">
+      <summary>{{ d.title }}</summary>
+      <div class="prose">
+        {{ d.html|safe }}
+      </div>
+    </details>
+    {% else %}
+    <p style="color:var(--muted)">{{ t('cost_empty') }}</p>
     {% endfor %}
-  </div>
-
-  {% if cumulative %}
-  <h2 class="cost-subhead">{{ t('cost_cumulative_h') }}</h2>
-  <div class="cost-cum-wrap">
-    <svg viewBox="0 0 {{ cumulative.width }} {{ cumulative.height }}" preserveAspectRatio="none" style="width:100%;height:180px;">
-      <polyline class="cost-cum-line" points="{{ cumulative.points }}" />
-    </svg>
-    <div class="cost-cum-labels">
-      <span>{{ cumulative.first_date }}</span>
-      <span class="grand">${{ "%.2f"|format(cumulative.grand_total) }}</span>
-      <span>{{ cumulative.last_date }}</span>
-    </div>
-  </div>
-  {% endif %}
-
-  <table class="cost-table" style="margin-top:2.4rem;">
-    <thead>
-      <tr>
-        <th>{{ t('cost_col_vendor') }}</th>
-        <th>{{ t('cost_col_note') }}</th>
-        <th class="num">{{ t('cost_col_invoices') }}</th>
-        <th class="num">{{ t('cost_col_total') }}</th>
-        <th class="num">{{ t('cost_col_interval') }}</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for row in vendor_rows %}
-      <tr>
-        <td>{{ row.name }}</td>
-        <td style="color:var(--muted)">{{ row.note[lang] if row.note[lang] else row.note.en }}</td>
-        <td class="num">{{ row.n_invoices }}</td>
-        <td class="num">
-          {% if row.currency != 'USD' %}
-          {{ row.native_total }} {{ row.currency }}<br><span style="color:var(--muted);font-size:.85em">≈ ${{ "%.2f"|format(row.total_usd) }}</span>
-          {% else %}
-          ${{ "%.2f"|format(row.total_usd) }}
-          {% endif %}
-        </td>
-        <td class="num" style="color:var(--muted)">{{ (row.median_interval_days ~ ' d') if row.median_interval_days is not none else '—' }}</td>
-        <td><a href="{{ url_for('main.cost_vendor', vendor=row.key) }}">{{ t('cost_view_detail') }}</a></td>
-      </tr>
-      {% endfor %}
-      <tr class="total-row">
-        <td colspan="3">{{ t('cost_grand_total') }}</td>
-        <td class="num">${{ "%.2f"|format(grand_total) }}</td>
-        <td></td>
-        <td></td>
-      </tr>
-    </tbody>
-  </table>
-
-  <h2 style="font-size:1.3rem;margin:2rem 0 1rem;">{{ t('cost_reports_h') }}</h2>
-  {% for d in docs %}
-  <article class="doc about-doc">
-    <div class="prose">
-      {{ d.html|safe }}
-    </div>
-  </article>
-  {% if not loop.last %}<hr style="margin:2.5rem 0;border:0;border-top:1px solid var(--line)">{% endif %}
-  {% else %}
-  <p style="color:var(--muted)">{{ t('cost_empty') }}</p>
-  {% endfor %}
+  </section>
 </div>
 {% endblock %}

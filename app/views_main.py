@@ -190,14 +190,17 @@ def cost():
                 path = base                       # 回退中文
             body = _strip_frontmatter(path.read_text(encoding="utf-8"))
             html, _ = markdown_render.render(body)
-            docs.append({"slug": base.stem, "html": html})
-    vendor_rows = cost_data.vendor_summary()
+            # 摺疊區的標題：抽渲染後第一個 h1/h2 的純文字，抽不到就用檔名 slug
+            m = re.search(r"<h[12][^>]*>(.*?)</h[12]>", html, re.S)
+            title = re.sub(r"<[^>]+>", "", m.group(1)).strip() if m else base.stem
+            docs.append({"slug": base.stem, "html": html, "title": title})
     return render_template(
         "cost.html", docs=docs,
-        vendor_rows=vendor_rows,
+        vendor_rows=cost_data.vendor_summary(),
+        ledger_months=cost_data.ledger_months(),
         grand_total=cost_data.grand_total_usd(),
+        unsettled_total=cost_data.unsettled_total_usd(),
         monthly_series=cost_data.monthly_series(),
-        cumulative=cost_data.cumulative_svg_points(),
         committed_metered=cost_data.committed_vs_metered(),
         run_rate=cost_data.run_rate(),
         dup_flags=cost_data.duplicate_flags(),

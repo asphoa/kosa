@@ -4,13 +4,20 @@
 金額、日期均取自發票本身（pdftotext 核對過），不是估算。
 """
 
+# 供應商分類色——260821 用 dataviz 驗證器（OKLab CVD 模擬）重校過：
+# 亮度帶 L 0.43–0.77、彩度 C≥0.10、相鄰對 CVD ΔE≥8、常視力 ΔE≥15、對底色 ≥3:1 全過。
+# 相鄰性以 STACK_ORDER 為準；改色或改順序後須重跑驗證器，不要憑眼睛調。
 VENDOR_COLORS = {
-    "anthropic": "#6E2B2B",
-    "ovh": "#2D6E4E",
-    "deepseek": "#2B4C6E",
-    "openrouter": "#8A6D3B",
-    "perplexity": "#6B4A9E",
+    "anthropic": "#AE4340",   # 磚紅（承站方主色紅棕色相）
+    "deepseek": "#2E6FB8",    # 藍
+    "openrouter": "#B48230",  # 赭金
+    "ovh": "#256E3F",         # 深綠
+    "perplexity": "#8A70D6",  # 紫
 }
+
+# 堆疊圖／圖例的固定順序。刻意不按金額排：金額會隨時間變動，
+# 若順序跟着變，色段會跳位、相鄰色對的 CVD 驗證也會失效。
+STACK_ORDER = ["anthropic", "deepseek", "openrouter", "ovh", "perplexity"]
 
 VENDORS = {
     "anthropic": {
@@ -25,33 +32,33 @@ VENDORS = {
         "invoices": [
             {"id": "BK4EELCO-0001", "date": "2026-04-23", "amount": 21.40,
              "desc": {"zh": "Claude Pro 月費", "en": "Claude Pro", "th": "Claude Pro รายเดือน"},
-             "file": "Invoice-BK4EELCO-0001.pdf"},
+             "file": "Invoice-BK4EELCO-0001.pdf", "settled": False, "payer": "Asphodelus"},
             {"id": "BK4EELCO-0002", "date": "2026-05-14", "amount": 48.15,
              "desc": {"zh": "訂閱費用", "en": "Subscription charge", "th": "ค่าสมัครสมาชิก"},
-             "file": "Invoice-BK4EELCO-0002.pdf"},
+             "file": "Invoice-BK4EELCO-0002.pdf", "settled": False, "payer": "Asphodelus"},
             {"id": "BK4EELCO-0003", "date": "2026-05-18", "amount": 210.34,
              "desc": {"zh": "升級為 Max 方案（含未用 Pro 餘額折抵）",
                       "en": "Upgrade to Max plan (net of unused Pro credit)",
                       "th": "อัปเกรดเป็นแผน Max (หักส่วนที่เหลือของ Pro)"},
-             "file": "Invoice-BK4EELCO-0003.pdf"},
+             "file": "Invoice-BK4EELCO-0003.pdf", "settled": False, "payer": "Asphodelus"},
             {"id": "BK4EELCO-0004", "date": "2026-06-18", "amount": 214.00,
              "desc": {"zh": "Max 方案月費", "en": "Max plan monthly", "th": "แผน Max รายเดือน"},
-             "file": "Invoice-BK4EELCO-0004.pdf"},
+             "file": "Invoice-BK4EELCO-0004.pdf", "settled": False, "payer": "Asphodelus"},
             {"id": "BK4EELCO-0005", "date": "2026-07-09", "amount": 48.15,
              "desc": {"zh": "訂閱費用", "en": "Subscription charge", "th": "ค่าสมัครสมาชิก"},
-             "file": "Invoice-BK4EELCO-0005.pdf"},
+             "file": "Invoice-BK4EELCO-0005.pdf", "settled": False, "payer": "Asphodelus"},
             {"id": "BK4EELCO-0006", "date": "2026-07-09", "amount": 48.15,
              "desc": {"zh": "訂閱費用", "en": "Subscription charge", "th": "ค่าสมัครสมาชิก"},
-             "file": "Invoice-BK4EELCO-0006.pdf"},
+             "file": "Invoice-BK4EELCO-0006.pdf", "settled": False, "payer": "Asphodelus"},
             {"id": "BK4EELCO-0007", "date": "2026-07-12", "amount": 48.15,
              "desc": {"zh": "訂閱費用", "en": "Subscription charge", "th": "ค่าสมัครสมาชิก"},
-             "file": "Invoice-BK4EELCO-0007.pdf"},
+             "file": "Invoice-BK4EELCO-0007.pdf", "settled": False, "payer": "Asphodelus"},
             {"id": "BK4EELCO-0008", "date": "2026-07-18", "amount": 214.00,
              "desc": {"zh": "Max 方案月費", "en": "Max plan monthly", "th": "แผน Max รายเดือน"},
-             "file": "Invoice-BK4EELCO-0008.pdf"},
+             "file": "Invoice-BK4EELCO-0008.pdf", "settled": False, "payer": "Asphodelus"},
             {"id": "BK4EELCO-0009", "date": "2026-08-18", "amount": 214.00,
              "desc": {"zh": "Max 方案月費", "en": "Max plan monthly", "th": "แผน Max รายเดือน"},
-             "file": "Invoice-BK4EELCO-0009.pdf"},
+             "file": "Invoice-BK4EELCO-0009.pdf", "settled": False, "payer": "Asphodelus"},
         ],
     },
     "ovh": {
@@ -66,7 +73,7 @@ VENDORS = {
         "invoices": [
             {"id": "ASIA408142", "date": "2026-07-31", "amount": 89.00,
              "desc": {"zh": "RISE-1 伺服器租用", "en": "RISE-1 server rental", "th": "ค่าเช่าเซิร์ฟเวอร์ RISE-1"},
-             "file": "Invoice_ASIA408142.pdf"},
+             "file": "Invoice_ASIA408142.pdf", "settled": False, "payer": "Asphodelus"},
         ],
     },
     "deepseek": {
@@ -83,7 +90,7 @@ VENDORS = {
             {"id": "26332000006657722296", "date": "2026-08-02", "amount": 690.00,
              "desc": {"zh": "技術服務費（電子發票）", "en": "Technical service fee (e-fapiao)",
                       "th": "ค่าบริการทางเทคนิค (ใบกำกับภาษีอิเล็กทรอนิกส์)"},
-             "file": "20260802_个人_26332000006657722296_690.00.pdf"},
+             "file": "20260802_个人_26332000006657722296_690.00.pdf", "settled": False, "payer": "Asphodelus"},
         ],
     },
     "openrouter": {
@@ -98,22 +105,22 @@ VENDORS = {
         "invoices": [
             {"id": "5SL6RUPC-0003", "date": "2026-04-16", "amount": 5.83,
              "desc": {"zh": "額度儲值", "en": "Credit top-up", "th": "เติมเครดิต"},
-             "file": "Invoice-5SL6RUPC-0003.pdf"},
+             "file": "Invoice-5SL6RUPC-0003.pdf", "settled": False, "payer": "Asphodelus"},
             {"id": "5SL6RUPC-0002", "date": "2026-07-03", "amount": 5.80,
              "desc": {"zh": "額度儲值", "en": "Credit top-up", "th": "เติมเครดิต"},
-             "file": "Invoice-5SL6RUPC-0002.pdf"},
+             "file": "Invoice-5SL6RUPC-0002.pdf", "settled": False, "payer": "Asphodelus"},
             {"id": "5SL6RUPC-0005", "date": "2026-07-19", "amount": 10.80,
              "desc": {"zh": "額度儲值", "en": "Credit top-up", "th": "เติมเครดิต"},
-             "file": "Invoice-5SL6RUPC-0005.pdf"},
+             "file": "Invoice-5SL6RUPC-0005.pdf", "settled": False, "payer": "Asphodelus"},
             {"id": "5SL6RUPC-0004", "date": "2026-08-02", "amount": 21.10,
              "desc": {"zh": "額度儲值", "en": "Credit top-up", "th": "เติมเครดิต"},
-             "file": "Invoice-5SL6RUPC-0004.pdf"},
+             "file": "Invoice-5SL6RUPC-0004.pdf", "settled": False, "payer": "Asphodelus"},
             {"id": "5SL6RUPC-0006", "date": "2026-08-07", "amount": 10.80,
              "desc": {"zh": "額度儲值", "en": "Credit top-up", "th": "เติมเครดิต"},
-             "file": "Invoice-5SL6RUPC-0006.pdf"},
+             "file": "Invoice-5SL6RUPC-0006.pdf", "settled": False, "payer": "Asphodelus"},
             {"id": "5SL6RUPC-0007", "date": "2026-08-14", "amount": 10.80,
              "desc": {"zh": "額度儲值", "en": "Credit top-up", "th": "เติมเครดิต"},
-             "file": "Invoice-5SL6RUPC-0007.pdf"},
+             "file": "Invoice-5SL6RUPC-0007.pdf", "settled": False, "payer": "Asphodelus"},
         ],
     },
     "perplexity": {
@@ -130,7 +137,7 @@ VENDORS = {
              "desc": {"zh": "Perplexity Pro 年費（原價$200，教育折扣5折，含紐約州稅）",
                       "en": "Perplexity Pro annual (list $200, 50% education discount, incl. NY tax)",
                       "th": "Perplexity Pro รายปี (ราคาปกติ $200, ส่วนลดการศึกษา 50%, รวมภาษี NY)"},
-             "file": "Invoice-IWRBRG75-0002.pdf"},
+             "file": "Invoice-IWRBRG75-0002.pdf", "settled": False, "payer": "Asphodelus"},
         ],
     },
 }
@@ -146,22 +153,10 @@ def grand_total_usd() -> float:
     return round(sum(vendor_total_usd(k) for k in VENDORS), 2)
 
 
-def _median_interval_days(invoices):
-    """發票日期間隔中位數。少於 3 筆時樣本太小，回傳 None（模板顯示「—」）。"""
-    if len(invoices) < 3:
-        return None
-    from datetime import date as _date
-    dates = sorted(_date.fromisoformat(inv["date"]) for inv in invoices)
-    gaps = [(dates[i + 1] - dates[i]).days for i in range(len(dates) - 1)]
-    gaps.sort()
-    n = len(gaps)
-    mid = n // 2
-    return gaps[mid] if n % 2 else round((gaps[mid - 1] + gaps[mid]) / 2)
-
-
 def vendor_summary():
-    """給首頁 Excel 式總覽表用：每家供應商一行。"""
+    """成本頁「供應商構成」合併表用：每家一行，含佔比、計費型態與月度等效（run_rate 併入）。"""
     grand = grand_total_usd()
+    rr = {r["key"]: r for r in run_rate()["per_vendor"]}
     rows = []
     for key, v in VENDORS.items():
         total = vendor_total_usd(key)
@@ -169,12 +164,15 @@ def vendor_summary():
             "key": key,
             "name": v["name"],
             "note": v["note"],
+            "color": VENDOR_COLORS.get(key, "#999"),
+            "billing": v.get("billing", "metered"),
             "n_invoices": len(v["invoices"]),
             "total_usd": total,
             "currency": v["currency"],
             "native_total": round(sum(inv["amount"] for inv in v["invoices"]), 2),
             "pct_of_total": round(total / grand * 100, 1) if grand else 0,
-            "median_interval_days": _median_interval_days(v["invoices"]),
+            "monthly_equiv": rr[key]["monthly_equiv"] if key in rr else None,
+            "basis": rr[key]["basis"] if key in rr else None,
         })
     rows.sort(key=lambda r: r["total_usd"], reverse=True)
     return rows
@@ -207,6 +205,50 @@ def _all_invoices():
     return out
 
 
+def ledger_months():
+    """頁面第一眼那張逐筆台賬：按月分組（新月在前，月內新在前），每月帶小計。
+
+    回傳 [{"month": "2026-08", "subtotal_usd": float, "rows": [...]}, ...]；
+    row 帶 desc（多語 dict）與原幣金額，讓表格自己能講清楚每筆是什麼。
+    """
+    flat = []
+    for key, v in VENDORS.items():
+        fx = v.get("fx_to_usd", 1.0)
+        for inv in v["invoices"]:
+            flat.append({
+                "date": inv["date"],
+                "vendor_key": key,
+                "vendor_name": v["name"],
+                "id": inv["id"],
+                "desc": inv["desc"],
+                "amount_native": inv["amount"],
+                "currency": v["currency"],
+                "amount_usd": round(inv["amount"] / fx, 2),
+                "settled": inv.get("settled", False),
+                "payer": inv.get("payer", "—"),
+            })
+    flat.sort(key=lambda i: i["date"], reverse=True)
+    months = []
+    for r in flat:
+        mk = _month_key(r["date"])
+        if not months or months[-1]["month"] != mk:
+            months.append({"month": mk, "subtotal_usd": 0.0, "rows": []})
+        months[-1]["rows"].append(r)
+        months[-1]["subtotal_usd"] = round(months[-1]["subtotal_usd"] + r["amount_usd"], 2)
+    return months
+
+
+def unsettled_total_usd():
+    """未結算金額合計（USD）——台賬表頭那行「合計 X · 未結算 Y」用。"""
+    total = 0.0
+    for key, v in VENDORS.items():
+        fx = v.get("fx_to_usd", 1.0)
+        for inv in v["invoices"]:
+            if not inv.get("settled", False):
+                total += inv["amount"] / fx
+    return round(total, 2)
+
+
 def monthly_series():
     """每月一欄，欄內按供應商分色堆疊。缺票的月份不補零之外的欄位——月份本身仍列出。"""
     invs = _all_invoices()
@@ -224,7 +266,7 @@ def monthly_series():
         if m > 12:
             m = 1
             y += 1
-    vendor_order = [r["key"] for r in vendor_summary()]
+    vendor_order = [k for k in STACK_ORDER if k in VENDORS]
     rows = []
     max_month_total = 0.0
     for mk in months:
@@ -243,38 +285,6 @@ def monthly_series():
                     for vk in vendor_order],
         "rows": rows,
         "max_month_total": max_month_total,
-    }
-
-
-def cumulative_svg_points(width=640, height=200, pad_left=8, pad_right=8, pad_top=16, pad_bottom=8):
-    """算好座標，模板只需吐出一條 <polyline points="...">，不必在 Jinja 裡做數學。"""
-    invs = _all_invoices()
-    if not invs:
-        return None
-    from datetime import date as _date
-    d0 = _date.fromisoformat(invs[0]["date"])
-    d1 = _date.fromisoformat(invs[-1]["date"])
-    span_days = max((d1 - d0).days, 1)
-    running = 0.0
-    pts = []
-    for inv in invs:
-        running = round(running + inv["amount_usd"], 2)
-        d = _date.fromisoformat(inv["date"])
-        x = pad_left + (width - pad_left - pad_right) * ((d - d0).days / span_days)
-        pts.append((x, running, inv["date"], running))
-    grand = running
-    plot_h = height - pad_top - pad_bottom
-    poly = []
-    # 起點補在最左、y=0，讓曲線從零開始
-    poly.append(f"{pad_left:.1f},{height - pad_bottom:.1f}")
-    for x, y, _, _ in pts:
-        y_px = height - pad_bottom - (plot_h * (y / grand) if grand else 0)
-        poly.append(f"{x:.1f},{y_px:.1f}")
-    return {
-        "points": " ".join(poly),
-        "width": width, "height": height,
-        "first_date": invs[0]["date"], "last_date": invs[-1]["date"],
-        "grand_total": grand,
     }
 
 
