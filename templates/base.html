@@ -38,7 +38,7 @@
         {% endfor %}
         {% set zh_active = zh_variants | selectattr('active') | list | first %}
         <div class="nav-group lang-group{{ ' active' if zh_active }}">
-          <button type="button" class="nav-group-toggle lang-group-toggle{{ ' active' if zh_active }}">{{ zh_active.name if zh_active else '中文' }}</button>
+          <button type="button" class="nav-group-toggle lang-group-toggle{{ ' active' if zh_active }}">中文</button>
           <div class="nav-dropdown lang-dropdown"><div class="nav-dropdown-inner">
             {% for L in zh_variants %}<a href="{{ L.url }}" class="{{ 'active' if L.active }}" hreflang="{{ L.code }}">{{ L.name }}</a>{% endfor %}
           </div></div>
