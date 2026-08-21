@@ -377,8 +377,6 @@ function buildAudio(){
   lp.connect(master); master.connect(analyser); analyser.connect(actx.destination);
 }
 
-var droneAutoOffTimer = null;
-
 function droneOn(){
   if (!actx) buildAudio();
   if (actx.state !== "running") actx.resume(); /* covers iOS "interrupted" too */
@@ -389,12 +387,9 @@ function droneOn(){
   master.gain.linearRampToValueAtTime(DRONE_MAX, t + 2.2);
   bindu.classList.add("on");
   bindu.setAttribute("aria-pressed", "true");
-  if (droneAutoOffTimer) clearTimeout(droneAutoOffTimer);
-  droneAutoOffTimer = setTimeout(droneOff, 10000); /* 260813 ceremony-day: auto-stop 10s after it starts */
 }
 
 function droneOff(){
-  if (droneAutoOffTimer) { clearTimeout(droneAutoOffTimer); droneAutoOffTimer = null; }
   soundOn = false;
   if (actx && master) {
     var t = actx.currentTime;
