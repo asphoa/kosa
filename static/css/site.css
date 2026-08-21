@@ -426,6 +426,16 @@ section.block > h2 .meta { font-size: .82rem; color: var(--muted); font-weight: 
 .lang-link:hover{background:rgba(138,109,59,.12)}
 .lang-link.active{background:var(--accent,#6E2B2B);color:#fff}
 
+/* 中文（繁/簡）下拉——沿用 .nav-group/.nav-dropdown 機制，按鈕外觀比照 .lang-link
+   而不是導航條那個灰色文字樣式，維持跟 EN/ไทย 平行連結同一個視覺量級 */
+.lang-group{font-size:inherit}
+.lang-group-toggle{color:var(--accent-2,#8A6D3B);padding:.12rem .55rem;border-radius:.4rem;
+  font-size:.82rem;line-height:1.4}
+.lang-group-toggle:hover{background:rgba(138,109,59,.12)}
+.lang-group-toggle.active{background:var(--accent,#6E2B2B);color:#fff}
+.lang-dropdown{min-width:auto}
+.lang-dropdown .nav-dropdown-inner a{font-size:.82rem}
+
 /* ── 理念 / About ── */
 .about-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
   gap:1rem;margin-top:1.2rem}

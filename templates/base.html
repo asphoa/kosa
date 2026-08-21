@@ -29,7 +29,21 @@
         <span class="sub">{{ SITE_SUBTITLE }}</span>
       </div>
       <div class="lang-bar">
-        {% for L in lang_switch() %}<a href="{{ L.url }}" class="lang-link {{ 'active' if L.active }}" hreflang="{{ L.code }}">{{ L.name }}</a>{% endfor %}
+        {# 260814：中文(zh/hans)收進一個下拉，其餘語言維持原本的平行連結；
+           分組依據來自 i18n.lang_switch() 的 group 欄位，不在模板裡判斷語言代碼。 #}
+        {% set zh_variants = [] %}
+        {% set other_langs = [] %}
+        {% for L in lang_switch() %}
+          {% if L.group == 'zh' %}{% set _ = zh_variants.append(L) %}{% else %}{% set _ = other_langs.append(L) %}{% endif %}
+        {% endfor %}
+        {% set zh_active = zh_variants | selectattr('active') | list | first %}
+        <div class="nav-group lang-group{{ ' active' if zh_active }}">
+          <button type="button" class="nav-group-toggle lang-group-toggle{{ ' active' if zh_active }}">{{ zh_active.name if zh_active else '中文' }}</button>
+          <div class="nav-dropdown lang-dropdown"><div class="nav-dropdown-inner">
+            {% for L in zh_variants %}<a href="{{ L.url }}" class="{{ 'active' if L.active }}" hreflang="{{ L.code }}">{{ L.name }}</a>{% endfor %}
+          </div></div>
+        </div>
+        {% for L in other_langs %}<a href="{{ L.url }}" class="lang-link {{ 'active' if L.active }}" hreflang="{{ L.code }}">{{ L.name }}</a>{% endfor %}
       </div>
       <nav class="nav">
       {% if current_user %}

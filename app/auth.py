@@ -1,6 +1,7 @@
 """帳號邏輯：密碼哈希（標准庫 scrypt，無第三方二進制依賴）、註冊、登錄校驗、登錄保護裝飾器。"""
 import hashlib
 import hmac
+import os
 import secrets
 import functools
 from flask import session, redirect, url_for, request, g, abort
@@ -14,15 +15,24 @@ _N, _R, _P, _DKLEN = 2 ** 14, 8, 1, 32
 # 沒改前的 8，改完後這裡才統一成 12）。兩處都改成 import 這裡，不要各自維護
 # 一份會走鐘的規則，這正是這次審查另外抓到的 make_students.py 密碼雜湊重複
 # 實作同一個形狀的錯（兩份實作，一份忘了同步，於是悄悄不一致）。
+#
+# 260814：NIST SP 800-63B-4（2025）明文要求純密碼登入（無 MFA）最少 15 位；
+# 12 是介於新標準跟舊直覺之間的折衷，不下修到 8。同一次改動把常見弱密碼
+# 黑名單從 30 條擴到 SecLists 的萬條常用密碼清單（data/common_passwords.txt），
+# 30 條量級擋不住太多，NIST 對這類黑名單篩查的期待本來就是這個數量級。
 MIN_PASSWORD_LEN = 12
-_COMMON_PASSWORDS = frozenset({
-    "password", "password1", "password123", "123456789", "1234567890",
-    "12345678901", "123456789012", "qwertyuiop", "qwerty123", "letmein123",
-    "welcome123", "admin1234", "iloveyou1", "sunshine1", "princess1",
-    "football1", "baseball1", "dragon123", "monkey123", "abc123456",
-    "trustno1x", "superman1", "1qaz2wsx3e", "zaq1zaq123", "changeme1",
-    "passw0rd1", "p@ssw0rd12", "letmein1234", "sanskrit123", "wearemodern",
-})
+
+
+def _load_common_passwords() -> frozenset:
+    path = os.path.join(os.path.dirname(__file__), "data", "common_passwords.txt")
+    with open(path, encoding="utf-8") as f:
+        wordlist = {line.strip().lower() for line in f if line.strip()}
+    # kosa 站專屬追加項（不在通用清單裡，但明顯猜得到）
+    wordlist |= {"sanskrit123", "wearemodern", "kosa123456789"}
+    return frozenset(wordlist)
+
+
+_COMMON_PASSWORDS = _load_common_passwords()
 
 
 def is_common_password(pw: str) -> bool:

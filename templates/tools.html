@@ -12,12 +12,18 @@
   <div class="tv-grid">
     {% for v in tools %}
     <div class="tv-card content-card">
+      {% if v.youtube_id %}
       <div class="tv-embed">
         <iframe src="https://www.youtube-nocookie.com/embed/{{ v.youtube_id }}"
                 title="{{ v.title }}" loading="lazy"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
       </div>
+      {% elif v.cover %}
+      <div class="tv-embed tv-embed--img">
+        <img src="{{ v.cover }}" alt="{{ v.title }}" loading="lazy">
+      </div>
+      {% endif %}
       <div class="tv-body">
         <h2 class="tv-title">{{ v.title }}</h2>
         <div class="tv-badges">
@@ -28,7 +34,11 @@
         <div class="tv-meta">
           {% if v.guide %}<a class="tv-guide cta-button" href="{{ url_for('tools.guide', slug=v.slug) }}">{{ t('tools_guide') }} →</a>{% endif %}
           {% if v.rel_url and v.rel_label %}<a class="tv-rel" href="{{ v.rel_url }}">{{ t('tools_related') }}：{{ v.rel_label }}</a>{% endif %}
+          {% if v.youtube_id %}
           <a class="tv-yt" href="https://www.youtube.com/watch?v={{ v.youtube_id }}" target="_blank" rel="noopener">{{ t('tools_watch') }} ↗</a>
+          {% elif v.external_url %}
+          <a class="tv-yt" href="{{ v.external_url }}" target="_blank" rel="noopener">{{ t('tools_visit') }} ↗</a>
+          {% endif %}
         </div>
       </div>
     </div>
@@ -42,6 +52,8 @@
 .tv-card{padding:0;overflow:hidden;display:flex;flex-direction:column}
 .tv-embed{position:relative;width:100%;padding-top:56.25%;background:#000}
 .tv-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tv-embed--img{background:var(--surface-2);border-bottom:1px solid var(--line)}
+.tv-embed--img img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;padding:10%;box-sizing:border-box}
 .tv-body{padding:1rem 1.2rem 1.15rem;display:flex;flex-direction:column;flex:1}
 .tv-title{font-size:1.08rem;line-height:1.4;font-weight:700;color:var(--ink);font-family:"Noto Serif",Georgia,serif;margin:0 0 .5rem}
 .tv-badges{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.55rem}

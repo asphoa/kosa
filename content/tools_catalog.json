@@ -1,15 +1,22 @@
 {
-  "_note": "「工具介紹」欄目數據——配置梵語學習工具的教程（作者自製，泰語講解）。每個工具＝視頻＋三語圖文教程詳情頁。三語，缺譯回退 zh，與代碼分離。youtube_id 只放純 id（模板套 youtube-nocookie 從 0:00 播）。guide=true 者有 /tools/<slug> 詳情頁，正文走 content/tools/<slug>.md（+.en.md/.th.md）。pdf=原版 PDF 文件名（放 static/files/，可選下載）。related=站上對應功能交叉鏈接。",
-  "title": {"zh": "工具介紹", "en": "Study Tools", "th": "เครื่องมือเรียน"},
+  "_note": "「工具介紹」欄目數據——配置梵語學習工具的教程（作者自製，泰語講解），也收錄純連結的外部工具介紹。每個影片類工具＝視頻＋三語圖文教程詳情頁。三語，缺譯回退 zh，與代碼分離。youtube_id 只放純 id（模板套 youtube-nocookie 從 0:00 播）。guide=true 者有 /tools/<slug> 詳情頁，正文走 content/tools/<slug>.md（+.en.md/.th.md）。pdf=原版 PDF 文件名（放 static/files/，可選下載）。related=站上對應功能交叉鏈接。無 youtube_id 的純連結工具（如 transkribus/dharmamitra-guides）：external_url=官網連結，cover=卡片頭圖（放 static/img/tools/<slug>/cover.png，優先用對方官方 og:image／logo 素材，不用截圖），guide 恆為 false（沒有站內教程頁）。",
+  "title": {
+    "zh": "工具介紹",
+    "en": "Study Tools",
+    "th": "เครื่องมือเรียน",
+    "hans": "工具介绍"
+  },
   "lede": {
     "zh": "配置梵語學習工具的教程——手把手教你裝好 GoldenDict（離線詞典）、Anki（記憶卡片），導入站上的數據、調到最順手。每個工具都有視頻和逐步圖文教程。",
     "en": "Guides for setting up your Sanskrit study tools — installing GoldenDict (offline dictionaries) and Anki (flashcards), importing the site's data and tuning them for daily use. Each tool has a video and a step-by-step illustrated guide.",
-    "th": "คู่มือติดตั้งและตั้งค่าเครื่องมือสำหรับเรียนสันสกฤต — ติดตั้ง GoldenDict (พจนานุกรมออฟไลน์) และ Anki (บัตรคำ) นำเข้าข้อมูลจากเว็บ แล้วปรับให้ใช้งานสะดวก แต่ละเครื่องมือมีทั้งวิดีโอและคู่มือภาพทีละขั้น"
+    "th": "คู่มือติดตั้งและตั้งค่าเครื่องมือสำหรับเรียนสันสกฤต — ติดตั้ง GoldenDict (พจนานุกรมออฟไลน์) และ Anki (บัตรคำ) นำเข้าข้อมูลจากเว็บ แล้วปรับให้ใช้งานสะดวก แต่ละเครื่องมือมีทั้งวิดีโอและคู่มือภาพทีละขั้น",
+    "hans": "配置梵语学习工具的教程——手把手教你装好 GoldenDict（脱机词典）、Anki（记忆卡片），导入站上的数据、调到最顺手。每个工具都有视频和逐步图文教程。"
   },
   "note": {
     "zh": "視頻為泰語講解；操作步驟以畫面演示為主，配合下面的圖文教程即可跟着做。",
     "en": "The videos are narrated in Thai; the steps are shown on screen, and the illustrated guide below follows along.",
-    "th": "วิดีโอบรรยายเป็นภาษาไทย เน้นสาธิตบนหน้าจอ อ่านคู่กับคู่มือภาพด้านล่างได้เลย"
+    "th": "วิดีโอบรรยายเป็นภาษาไทย เน้นสาธิตบนหน้าจอ อ่านคู่กับคู่มือภาพด้านล่างได้เลย",
+    "hans": "视频为泰语讲解；操作步骤以画面演示为主，配合下面的图文教程即可跟着做。"
   },
   "tools": [
     {
@@ -18,19 +25,26 @@
       "title": {
         "zh": "GoldenDict：離線梵語詞典",
         "en": "GoldenDict: Offline Sanskrit Dictionaries",
-        "th": "GoldenDict: พจนานุกรมสันสกฤตออฟไลน์"
+        "th": "GoldenDict: พจนานุกรมสันสกฤตออฟไลน์",
+        "hans": "GoldenDict：脱机梵语词典"
       },
       "blurb": {
         "zh": "開源離線詞典軟件。裝好後在任意程序裏劃詞，就能同屏並排看幾十部梵語詞典的釋義。教程涵蓋安裝、導入詞典、按語言分組、設置一鍵查詞。",
         "en": "A free, open-source offline dictionary reader. Once set up, select any word in any app and see dozens of Sanskrit dictionaries side by side. The guide covers install, importing dictionaries, grouping by language, and one-key lookup.",
-        "th": "โปรแกรมพจนานุกรมออฟไลน์แบบโอเพนซอร์ส เมื่อตั้งค่าแล้ว เลือกคำใดก็ได้ในโปรแกรมใดก็ได้ แล้วเห็นพจนานุกรมสันสกฤตหลายสิบเล่มเรียงเทียบกัน คู่มือครอบคลุมการติดตั้ง นำเข้าพจนานุกรม จัดกลุ่มตามภาษา และค้นคำด้วยปุ่มเดียว"
+        "th": "โปรแกรมพจนานุกรมออฟไลน์แบบโอเพนซอร์ส เมื่อตั้งค่าแล้ว เลือกคำใดก็ได้ในโปรแกรมใดก็ได้ แล้วเห็นพจนานุกรมสันสกฤตหลายสิบเล่มเรียงเทียบกัน คู่มือครอบคลุมการติดตั้ง นำเข้าพจนานุกรม จัดกลุ่มตามภาษา และค้นคำด้วยปุ่มเดียว",
+        "hans": "开源脱机词典软件。装好后在任意程序里划词，就能同屏并排看几十部梵语词典的释义。教程涵盖安装、导入词典、按语言分组、设置一键查词。"
       },
       "duration": "31:42",
       "lang_badge": "ภาษาไทย",
       "guide": true,
       "pdf": "goldendict-introduction.pdf",
       "related": {
-        "label": {"zh": "站上的 MDX 詞典", "en": "MDX dictionaries", "th": "พจนานุกรม MDX"},
+        "label": {
+          "zh": "站上的 MDX 詞典",
+          "en": "MDX dictionaries",
+          "th": "พจนานุกรม MDX",
+          "hans": "站上的 MDX 词典"
+        },
         "url": "/dictionaries"
       }
     },
@@ -40,20 +54,63 @@
       "title": {
         "zh": "Anki：間隔重複記憶卡片",
         "en": "Anki: Spaced-Repetition Flashcards",
-        "th": "Anki: บัตรคำแบบทบทวนเว้นช่วง"
+        "th": "Anki: บัตรคำแบบทบทวนเว้นช่วง",
+        "hans": "Anki：间隔重复记忆卡片"
       },
       "blurb": {
         "zh": "基於間隔重複的記憶卡片軟件。教程涵蓋安裝、導入梵語牌組、配置 TTS 語音插件讓卡片朗讀梵語。站上內建的「生詞本」是同類的在線工具。",
         "en": "A spaced-repetition flashcard app. The guide covers install, importing a Sanskrit deck, and setting up a TTS add-on so cards read Sanskrit aloud. The site's built-in Word bank is an online counterpart.",
-        "th": "โปรแกรมบัตรคำแบบทบทวนเว้นช่วง คู่มือครอบคลุมการติดตั้ง นำเข้าเด็คสันสกฤต และตั้งค่าโปรแกรมเสริม TTS ให้บัตรคำอ่านสันสกฤตออกเสียง ส่วน \"คลังคำ\" ในเว็บก็เป็นเครื่องมือออนไลน์แบบเดียวกัน"
+        "th": "โปรแกรมบัตรคำแบบทบทวนเว้นช่วง คู่มือครอบคลุมการติดตั้ง นำเข้าเด็คสันสกฤต และตั้งค่าโปรแกรมเสริม TTS ให้บัตรคำอ่านสันสกฤตออกเสียง ส่วน \"คลังคำ\" ในเว็บก็เป็นเครื่องมือออนไลน์แบบเดียวกัน",
+        "hans": "基于间隔重复的记忆卡片软件。教程涵盖安装、导入梵语牌组、配置 TTS 语音插件让卡片朗读梵语。站上内置的「生词本」是同类的在线工具。"
       },
       "duration": "18:58",
       "lang_badge": "ภาษาไทย",
       "guide": true,
       "related": {
-        "label": {"zh": "站上的生詞本", "en": "Word bank", "th": "คลังคำ"},
+        "label": {
+          "zh": "站上的生詞本",
+          "en": "Word bank",
+          "th": "คลังคำ",
+          "hans": "站上的生词本"
+        },
         "url": "/static/reader/srs.html"
       }
+    },
+    {
+      "slug": "transkribus",
+      "external_url": "https://app.transkribus.org/",
+      "cover": "/static/img/tools/transkribus/cover.png",
+      "title": {
+        "zh": "Transkribus：手寫文獻自動識別（HTR）",
+        "en": "Transkribus: Handwritten Text Recognition (HTR)",
+        "th": "Transkribus: การรู้จำลายมือเขียนอัตโนมัติ (HTR)",
+        "hans": "Transkribus：手写文献自动识别（HTR）"
+      },
+      "blurb": {
+        "zh": "AI 手寫／印刷文獻識別平台，支援 100 多種語言與歷史字體，可用來把梵語、藏語等寫本掃描件轉成可搜尋的文字。每月有 50 點免費額度，另有付費方案與開發者 API。",
+        "en": "An AI-powered handwritten and printed text recognition (HTR/OCR) platform supporting 100+ languages and historical scripts — useful for turning scanned Sanskrit, Tibetan, or other manuscripts into searchable text. The free tier gives 50 credits a month; paid plans and a developer API are also available.",
+        "th": "แพลตฟอร์ม AI สำหรับรู้จำตัวอักษรลายมือเขียนและตัวพิมพ์ (HTR/OCR) รองรับกว่า 100 ภาษาและอักษรโบราณ ใช้แปลงต้นฉบับที่สแกนไว้ เช่น สันสกฤตหรือทิเบต ให้เป็นข้อความค้นหาได้ มีโควตาฟรี 50 เครดิตต่อเดือน และมีแผนเสียเงินพร้อม API สำหรับนักพัฒนา",
+        "hans": "AI 手写／印刷文献识别平台，支持 100 多种语言与历史字体，可用来把梵语、藏语等写本扫描件转成可搜索的文本。每月有 50 点免费额度，另有付费方案与开发者 API。"
+      },
+      "guide": false
+    },
+    {
+      "slug": "dharmamitra-guides",
+      "external_url": "https://dharmamitra.github.io/dharmamitra-guides/",
+      "cover": "/static/img/tools/dharmamitra-guides/cover.png",
+      "title": {
+        "zh": "Dharmamitra 使用指南",
+        "en": "Dharmamitra Guides",
+        "th": "คู่มือใช้งาน Dharmamitra",
+        "hans": "Dharmamitra 使用指南"
+      },
+      "blurb": {
+        "zh": "Dharmamitra 是整合 NLP、OCR、檢索與文本互見比對等工具的佛學研究平台，涵蓋梵語、巴利語、文言文與藏語。此頁是官方使用指南文檔，說明各工具模組的用法。",
+        "en": "Dharmamitra is a research platform bundling NLP, OCR, information-retrieval, and intertextuality tools for Sanskrit, Pāli, Classical Chinese, and Tibetan Buddhist texts. This page is the project's official user-guide documentation for its various tool modules.",
+        "th": "Dharmamitra คือแพลตฟอร์มวิจัยที่รวมเครื่องมือ NLP, OCR, การสืบค้นข้อมูล และการเปรียบเทียบข้อความระหว่างฉบับ สำหรับข้อความสันสกฤต บาลี จีนคลาสสิก และทิเบตที่เกี่ยวกับพุทธศาสนา หน้านี้คือเอกสารคู่มือใช้งานอย่างเป็นทางการของโมดูลเครื่องมือต่างๆ",
+        "hans": "Dharmamitra 是集成 NLP、OCR、检索与文本互见比对等工具的佛学研究平台，涵盖梵语、巴利语、文言文与藏语。此页是官方使用指南文档，说明各工具模块的用法。"
+      },
+      "guide": false
     }
   ]
 }

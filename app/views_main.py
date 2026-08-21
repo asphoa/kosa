@@ -12,7 +12,10 @@ from .auth import login_required
 bp = Blueprint("main", __name__)
 log = logging.getLogger(__name__)
 
-_LANG_SUFFIX = {"zh": "", "en": ".en", "th": ".th"}
+_LANG_SUFFIX = {"zh": "", "hans": ".hans", "en": ".en", "th": ".th"}
+# 非中文（繁體）語言的檔名後綴，用來把譯本從「基準文檔」清單裡濾掉。
+# 直接由 _LANG_SUFFIX 導出，新增語言時不必再記得回來補一條 endswith。
+_TRANSLATED_MD = tuple(f"{s}.md" for s in _LANG_SUFFIX.values() if s)
 
 
 def _project():
@@ -172,14 +175,14 @@ def achievements():
 @bp.route("/cost")
 @roles.admin_only
 def cost():
-    """AI 使用成本報告（每任務一份）。content/cost/<slug>.md（+ .en.md/.th.md），按界面語言挑、新在前。"""
+    """AI 使用成本報告（每任務一份）。content/cost/<slug>.md（+ .hans.md/.en.md/.th.md），按界面語言挑、新在前。"""
     lang = g.get("lang", "zh")
     suffix = _LANG_SUFFIX.get(lang, "")
     cdir = config.CONTENT_DIR / "cost"
     docs = []
     if cdir.exists():
         bases = sorted([p for p in cdir.glob("*.md")
-                        if not p.name.endswith(".en.md") and not p.name.endswith(".th.md")],
+                        if not p.name.endswith(_TRANSLATED_MD)],
                        reverse=True)
         for base in bases:
             path = cdir / f"{base.stem}{suffix}.md"

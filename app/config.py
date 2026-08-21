@@ -15,7 +15,7 @@ CONTENT_ROOT = Path(
 
 DB_PATH = Path(os.environ.get("KOSA_DB", str(DATA_DIR / "kosa.db")))
 PROJECT_JSON = CONTENT_DIR / "project.json"
-ABOUT_DIR = CONTENT_DIR / "about"   # 對外理念/方法五篇（zh 為 .md，en/th 為 .en.md/.th.md）
+ABOUT_DIR = CONTENT_DIR / "about"   # 對外理念/方法五篇（zh 為 .md，hans/en/th 為 .hans.md/.en.md/.th.md）
 CAPSULE_DIR = CONTENT_DIR / "capsule"   # 膠囊庫教材（三語，每 doc <slug>.{md,en.md,th.md}）
 
 # 泰-梵借詞表（隨 content/ 同步）

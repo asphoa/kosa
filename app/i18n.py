@@ -1,15 +1,24 @@
-"""輕量三語 i18n（zh / en / th）。缺譯一律回退中文，永不報錯。
+"""輕量四語 i18n（zh 繁體 / hans 簡體 / en / th）。缺譯一律回退繁體中文，永不報錯。
 
 語言解析優先級：?lang=xx 查詢參數 → cookie → 默認 zh。
 模板裡用 {{ t('key') }} 取字串、{{ status_label(s) }} 取狀態顯示、{{ lang_switch() }} 取切換鏈接。
+
+260814：新增 hans（簡體）。做法是「只加不改」——`zh` 的資料完全不動，簡體字串另外
+存在 app/i18n_hans.py（由 scripts/gen_zh_hans.py 用 OpenCC tw2sp 批量生成，不是手寫），
+在本檔案載入時合併進 STRINGS/STATUS 各自的 "hans" 欄位。i18n_hans.py 尚未生成時
+（例如全新環境還沒跑過那支腳本）import 會失敗，此處吞掉例外——任何缺 "hans" 的
+key，既有的 t()/status_label() 容錯邏輯會自動退回繁體 zh，不會 500。
 """
 from urllib.parse import urlencode
 from flask import g, request
 
-LANGS = ("zh", "en", "th")
+LANGS = ("zh", "hans", "en", "th")
 DEFAULT_LANG = "zh"
-LANG_NAMES = {"zh": "中文", "en": "EN", "th": "ไทย"}
-HTML_LANG = {"zh": "zh-Hant", "en": "en", "th": "th"}
+LANG_NAMES = {"zh": "中文", "hans": "简体", "en": "EN", "th": "ไทย"}
+HTML_LANG = {"zh": "zh-Hant", "hans": "zh-Hans", "en": "en", "th": "th"}
+# 語言切換器裡，zh/hans 兩個要合併成一個「中文」下拉選單顯示的子選項名稱
+# （跟 LANG_NAMES["zh"]="中文" 不同——那個是給其他地方讀取單一語言標籤用的）
+ZH_VARIANT_NAMES = {"zh": "繁體", "hans": "简体"}
 
 
 def resolve_lang() -> str:
@@ -48,7 +57,9 @@ def status_label(status: str) -> str:
 
 
 def lang_switch():
-    """當前頁切換到各語言的鏈接，供模板渲染切換器。"""
+    """當前頁切換到各語言的鏈接，供模板渲染切換器。
+    zh/hans 兩項多帶一個 group="zh" 標記，模板據此把它們收進同一個「中文」
+    下拉選單；en/th 沒有 group，維持原本的平行連結。"""
     args = request.args.to_dict(flat=True)
     cur = getattr(g, "lang", DEFAULT_LANG)
     out = []
@@ -57,7 +68,8 @@ def lang_switch():
         a["lang"] = code
         out.append({
             "code": code,
-            "name": LANG_NAMES[code],
+            "name": ZH_VARIANT_NAMES.get(code, LANG_NAMES[code]),
+            "group": "zh" if code in ZH_VARIANT_NAMES else None,
             "url": request.path + "?" + urlencode(a),
             "active": code == cur,
         })
@@ -454,7 +466,7 @@ STRINGS = {
     "admin_btn_edit_profile":    {"zh": "改資料", "en": "Edit profile", "th": "แก้ไขข้อมูล"},
     "admin_email_placeholder":   {"zh": "Email", "en": "Email", "th": "อีเมล"},
     "admin_btn_change_pw":       {"zh": "改密碼", "en": "Change password", "th": "เปลี่ยนรหัสผ่าน"},
-    "admin_pw_placeholder":      {"zh": "新密碼（≥ 8 位）", "en": "New password (≥ 8 characters)", "th": "รหัสผ่านใหม่ (≥ 8 ตัวอักษร)"},
+    "admin_pw_placeholder":      {"zh": "新密碼（≥ 12 位）", "en": "New password (≥ 12 characters)", "th": "รหัสผ่านใหม่ (≥ 12 ตัวอักษร)"},
     "admin_btn_confirm":         {"zh": "確認", "en": "Confirm", "th": "ยืนยัน"},
     "admin_confirm_delete_user": {"zh": "確定刪除用戶「{name}」？此操作不可逆。", "en": "Delete user “{name}”? This cannot be undone.", "th": "ยืนยันลบผู้ใช้ “{name}” ใช่หรือไม่? การกระทำนี้ย้อนกลับไม่ได้"},
     "admin_btn_delete":          {"zh": "刪除", "en": "Delete", "th": "ลบ"},
@@ -670,7 +682,7 @@ STRINGS = {
     "hint_username": {"zh": "3–32 位，字母、數字、下劃線、連字符。",
                       "en": "3–32 chars: letters, digits, underscore, hyphen.",
                       "th": "3–32 ตัวอักษร: ตัวอักษร ตัวเลข ขีดล่าง ยัติภังค์"},
-    "hint_password": {"zh": "至少 8 位。", "en": "At least 8 characters.", "th": "อย่างน้อย 8 ตัวอักษร"},
+    "hint_password": {"zh": "至少 12 位——用三四個隨機詞就很好用。", "en": "At least 12 characters — three or four random words work well.", "th": "อย่างน้อย 12 ตัวอักษร — ใช้คำสุ่มสามสี่คำก็เพียงพอ"},
     "f_password2": {"zh": "確認密碼", "en": "Confirm password", "th": "ยืนยันรหัสผ่าน"},
     "f_email": {"zh": "電郵", "en": "Email", "th": "อีเมล"},
     "hint_email": {"zh": "用於找回密碼與重要通知，不會公開或分享。",
@@ -883,3 +895,20 @@ STRINGS = {
         "th": "โมดูลคือคำสั่งบวกกับผู้ร่วมสนทนา AI หนึ่งคนขึ้นไป เมื่อสร้างแล้วสามารถกดใช้งานได้ทันทีจากตัวอ่านกับข้อความหรือขอบเขตปัจจุบัน — โมดูลผู้ร่วมคนเดียวทำงานเหมือนการแปล/อภิปราย ส่วนหลายคนก็คือโต๊ะกลม"},
     "modules_new_btn": {"zh": "＋ 新增模組", "en": "＋ New module", "th": "＋ สร้างโมดูลใหม่"},
 }
+
+
+# ---- 簡體中文合併（260814）----
+# i18n_hans.py 由 scripts/gen_zh_hans.py 生成，不手寫、不進 git diff 手改。
+# 缺這個檔案（尚未跑過生成腳本）時吞掉 ImportError：STRINGS/STATUS 裡的每一項
+# 就只是沒有 "hans" 欄位，t()/status_label() 既有的容錯會自動退回繁體 zh。
+try:
+    from .i18n_hans import STRINGS_HANS, STATUS_HANS
+    for _k, _v in STRINGS_HANS.items():
+        if _k in STRINGS:
+            STRINGS[_k]["hans"] = _v
+    for _k, _v in STATUS_HANS.items():
+        if _k in STATUS:
+            STATUS[_k]["hans"] = _v
+    del _k, _v
+except ImportError:
+    pass
