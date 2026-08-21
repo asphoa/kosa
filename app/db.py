@@ -196,6 +196,18 @@ CREATE TABLE IF NOT EXISTS admin_audit_log (
     created_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_audit_created ON admin_audit_log(created_at DESC);
+-- 260821：發票的結算狀態／付款人是唯一會被改動的欄位（其餘日期/金額/供應商
+-- 都是 app/cost_data.py 裡核對過 PDF 的靜態事實，不該可寫）。獨立成表、
+-- 用 invoice_id 當鍵覆蓋 cost_data.py 的預設值——不要把這兩個可寫欄位直接
+-- 加進 cost_data.py 的 dict 字面量裡讓網頁去改它：那個檔案在正式環境的
+-- app 目錄下是唯讀的（systemd ProtectSystem=strict），寫入只能落在
+-- appdata，這裡就是照同一條規矩來的。
+CREATE TABLE IF NOT EXISTS cost_ledger_status (
+    invoice_id  TEXT PRIMARY KEY,
+    settled     INTEGER NOT NULL DEFAULT 0,
+    payer       TEXT NOT NULL DEFAULT 'Asphodelus',
+    updated_at  TEXT NOT NULL
+);
 -- 260811 Phase 3 T3.1：agent_tasks／agent_worker_status 兩張表已搬出 kosa.db，
 -- 遷到獨立的 bridge.db（見 app/bridge_db.py 的 SCHEMA、app/agent_tasks.py 的
 -- 業務邏輯、scripts/migrate_agent_tasks_to_bridge.py 的一次性遷移腳本）。

@@ -210,16 +210,58 @@ def _all_invoices():
     return out
 
 
+PAYER_OPTIONS = ["Asphodelus", "Fund"]
+
+
+def _ledger_overrides():
+    """讀 cost_ledger_status 表：{invoice_id: {"settled": bool, "payer": str}}。
+
+    這張表只存「哪些發票被改過」，不是每筆發票都有一列——沒改過的用
+    cost_data.py 裡寫死的預設值（settled=False, payer="Asphodelus"），
+    改過一次才會在這裡出現一列並從此蓋過預設值。
+    """
+    from . import db
+    conn = db.get_db()
+    try:
+        rows = conn.execute("SELECT invoice_id, settled, payer FROM cost_ledger_status").fetchall()
+    finally:
+        conn.close()
+    return {r["invoice_id"]: {"settled": bool(r["settled"]), "payer": r["payer"]} for r in rows}
+
+
+def set_ledger_status(invoice_id: str, settled: bool, payer: str) -> None:
+    """網頁下拉選單寫入的唯一入口——結算狀態／付款人的資料落在 kosa.db（appdata，
+    可寫），不落在這個檔案（app 目錄，正式環境唯讀）。"""
+    if payer not in PAYER_OPTIONS:
+        raise ValueError(f"payer 必須是 {PAYER_OPTIONS} 之一，收到 {payer!r}")
+    from . import db
+    from datetime import datetime, timezone
+    conn = db.get_db()
+    try:
+        with conn:
+            conn.execute(
+                "INSERT INTO cost_ledger_status (invoice_id, settled, payer, updated_at) VALUES (?, ?, ?, ?) "
+                "ON CONFLICT(invoice_id) DO UPDATE SET "
+                "settled=excluded.settled, payer=excluded.payer, updated_at=excluded.updated_at",
+                (invoice_id, int(settled), payer, datetime.now(timezone.utc).isoformat()),
+            )
+    finally:
+        conn.close()
+
+
 def ledger_months():
     """頁面第一眼那張逐筆台賬：按月分組（新月在前，月內新在前），每月帶小計。
 
     回傳 [{"month": "2026-08", "subtotal_usd": float, "rows": [...]}, ...]；
     row 帶 desc（多語 dict）與原幣金額，讓表格自己能講清楚每筆是什麼。
+    settled/payer 先看 cost_ledger_status 表的覆蓋值，沒有才落回 cost_data.py 預設。
     """
+    overrides = _ledger_overrides()
     flat = []
     for key, v in VENDORS.items():
         fx = v.get("fx_to_usd", 1.0)
         for inv in v["invoices"]:
+            ov = overrides.get(inv["id"])
             flat.append({
                 "date": inv["date"],
                 "vendor_key": key,
@@ -229,8 +271,8 @@ def ledger_months():
                 "amount_native": inv["amount"],
                 "currency": v["currency"],
                 "amount_usd": round(inv["amount"] / fx, 2),
-                "settled": inv.get("settled", False),
-                "payer": inv.get("payer", "—"),
+                "settled": ov["settled"] if ov else inv.get("settled", False),
+                "payer": ov["payer"] if ov else inv.get("payer", "Asphodelus"),
             })
     flat.sort(key=lambda i: i["date"], reverse=True)
     months = []
@@ -245,11 +287,14 @@ def ledger_months():
 
 def unsettled_total_usd():
     """未結算金額合計（USD）——台賬表頭那行「合計 X · 未結算 Y」用。"""
+    overrides = _ledger_overrides()
     total = 0.0
     for key, v in VENDORS.items():
         fx = v.get("fx_to_usd", 1.0)
         for inv in v["invoices"]:
-            if not inv.get("settled", False):
+            ov = overrides.get(inv["id"])
+            settled = ov["settled"] if ov else inv.get("settled", False)
+            if not settled:
                 total += inv["amount"] / fx
     return round(total, 2)
 

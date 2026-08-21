@@ -31,6 +31,16 @@
   .cost-badge.settled { background: rgba(45,110,78,.13); color: #24593F; }
   .cost-badge.unsettled { background: rgba(138,109,59,.15); color: #6E5528; }
 
+  .cost-status-select { font: inherit; font-size: .82rem; font-weight: 600; border: none; border-radius: 99px;
+                         padding: .18rem 1.6rem .18rem .65rem; cursor: pointer; appearance: none;
+                         -webkit-appearance: none;
+                         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237A715F'/%3E%3C/svg%3E");
+                         background-repeat: no-repeat; background-position: right .6rem center; }
+  select.cost-status-select.settled { background-color: rgba(45,110,78,.13); color: #24593F; }
+  select.cost-status-select.unsettled { background-color: rgba(138,109,59,.15); color: #6E5528; }
+  select.cost-status-select[data-field="payer"] { background-color: var(--line-soft); color: var(--ink-soft); }
+  .cost-status-msg { display: inline-block; margin-left: .5rem; font-size: .78rem; color: var(--muted); }
+
   .cost-dup-warn { background: rgba(160,44,34,.07); border: 1px solid var(--alert); border-left: 4px solid var(--alert);
                    border-radius: var(--radius); padding: 1rem 1.2rem; margin: 1.2rem 0 0; }
   .cost-dup-h { font-weight: 700; color: var(--alert); margin-bottom: .4rem; }
@@ -125,10 +135,20 @@
               {% if r.currency != 'USD' %}<span class="cost-native">{{ "%.2f"|format(r.amount_native) }} {{ r.currency }}</span>{% endif %}
             </td>
             <td>
-              {% if r.settled %}<span class="cost-badge settled">{{ t('cost_settled_yes') }}</span>
-              {% else %}<span class="cost-badge unsettled">{{ t('cost_settled_no') }}</span>{% endif %}
+              <select class="cost-status-select{{ ' settled' if r.settled else ' unsettled' }}"
+                      data-invoice-id="{{ r.id }}" data-field="settled">
+                <option value="0" {{ 'selected' if not r.settled }}>{{ t('cost_settled_no') }}</option>
+                <option value="1" {{ 'selected' if r.settled }}>{{ t('cost_settled_yes') }}</option>
+              </select>
             </td>
-            <td style="color:var(--muted);font-size:.88em">{{ r.payer }}</td>
+            <td>
+              <select class="cost-status-select" data-invoice-id="{{ r.id }}" data-field="payer">
+                {% for p in payer_options %}
+                <option value="{{ p }}" {{ 'selected' if r.payer == p }}>{{ p if p == 'Asphodelus' else t('cost_payer_fund') }}</option>
+                {% endfor %}
+              </select>
+              <span class="cost-status-msg"></span>
+            </td>
           </tr>
           {% endfor %}
           {% endfor %}
@@ -274,4 +294,46 @@
     {% endfor %}
   </section>
 </div>
+<script>
+(function () {
+  "use strict";
+  var SAVING = {{ t('cost_status_saving')|tojson }};
+  var SAVED = {{ t('cost_status_saved')|tojson }};
+  var ERROR = {{ t('cost_status_error')|tojson }};
+
+  document.querySelectorAll(".cost-status-select").forEach(function (sel) {
+    sel.addEventListener("change", function () {
+      var tr = sel.closest("tr");
+      var invoiceId = sel.dataset.invoiceId;
+      var settledSel = tr.querySelector('[data-field="settled"]');
+      var payerSel = tr.querySelector('[data-field="payer"]');
+      var settled = settledSel.value === "1";
+      var payer = payerSel.value;
+      settledSel.classList.toggle("settled", settled);
+      settledSel.classList.toggle("unsettled", !settled);
+      var msg = tr.querySelector(".cost-status-msg");
+      if (msg) msg.textContent = SAVING;
+
+      fetch("/cost/ledger/" + encodeURIComponent(invoiceId) + "/status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ settled: settled, payer: payer }),
+      })
+        .then(function (r) {
+          if (!r.ok) throw new Error("save failed");
+          return r.json();
+        })
+        .then(function () {
+          if (msg) {
+            msg.textContent = SAVED;
+            setTimeout(function () { msg.textContent = ""; }, 1500);
+          }
+        })
+        .catch(function () {
+          if (msg) msg.textContent = ERROR;
+        });
+    });
+  });
+})();
+</script>
 {% endblock %}

@@ -204,8 +204,27 @@ def cost():
         committed_metered=cost_data.committed_vs_metered(),
         run_rate=cost_data.run_rate(),
         dup_flags=cost_data.duplicate_flags(),
+        payer_options=cost_data.PAYER_OPTIONS,
         is_admin=roles.is_admin(g.get("user")),
     )
+
+
+@bp.route("/cost/ledger/<invoice_id>/status", methods=["POST"])
+@roles.admin_only
+def cost_ledger_status(invoice_id):
+    """台賬表格那兩顆下拉選單的寫入端點。找不到這個發票號一律 404，
+    payer 不在白名單內一律 400——不接受任意字串，這欄位是要長期記帳用的。"""
+    invoice_ids = {inv["id"] for v in cost_data.VENDORS.values() for inv in v["invoices"]}
+    if invoice_id not in invoice_ids:
+        abort(404)
+    data = request.get_json(silent=True) or {}
+    settled = bool(data.get("settled"))
+    payer = data.get("payer")
+    try:
+        cost_data.set_ledger_status(invoice_id, settled, payer)
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    return jsonify({"ok": True, "invoice_id": invoice_id, "settled": settled, "payer": payer})
 
 
 @bp.route("/cost/spend/<vendor>")
