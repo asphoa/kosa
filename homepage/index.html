@@ -299,22 +299,6 @@
   </svg>
 </div>
 
-<!--
-  260813: Īśopaniṣad chanting, played on click of #enter, per launch-ceremony request.
-  SOURCE STATUS — UNRESOLVED: placeholder pulled from an Internet Archive
-  community upload (archive.org/details/shukla-yajur-veda_recitation, file
-  "...Adhyaya 40, Eeshavasya Upanishath (Kanva).mp3"), no license/rights
-  statement found on that item. 15s clip starts at 4.3s into the source
-  (the actual "oṃ īśāvāsyam idaṃ sarvaṃ..." opening verse — the source has
-  no separate "pūrṇamadaḥ" invocation, it's a straight adhyāya recitation).
-  Owner instructed direct deploy 260813 despite unresolved licensing; swap
-  `src` for a properly cleared recording once one is available, and this
-  whole ceremony-day behaviour (autoplay drone + chant-on-Enter) is meant
-  to be REMOVED after the launch event, on the owner's word — see
-  000_Claude discussion 260813.
--->
-<audio id="ishaChant" preload="none" src="https://kosa.asphodelus.me/static/audio/ceremony/isha_upanishad_clip15s_UNLICENSED.mp3"></audio>
-
 <script>
 (function(){
 "use strict";
@@ -350,13 +334,9 @@ if ("IntersectionObserver" in window && !document.body.classList.contains("stati
 }
 
 /* ---------- bindu: sound ---------- */
-/* 260813 ceremony-day setting: the drone autoplays (faded in, capped at
-   DRONE_MAX) instead of waiting for a click; remove this autoplay block
-   (and revert to click-to-toggle only) once the launch event is over. */
 var bindu = document.getElementById("bindu");
 var actx = null, master = null, analyser = null, tdata = null, soundOn = false;
 var audioLevel = 0;
-var DRONE_MAX = 0.6;
 
 function buildAudio(){
   actx = new (window.AudioContext || window.webkitAudioContext)();
@@ -377,89 +357,30 @@ function buildAudio(){
   lp.connect(master); master.connect(analyser); analyser.connect(actx.destination);
 }
 
-function droneOn(){
+bindu.addEventListener("click", function(){
   if (!actx) buildAudio();
   if (actx.state !== "running") actx.resume(); /* covers iOS "interrupted" too */
-  soundOn = true;
+  soundOn = !soundOn;
   var t = actx.currentTime;
   master.gain.cancelScheduledValues(t);
   master.gain.setValueAtTime(master.gain.value, t);
-  master.gain.linearRampToValueAtTime(DRONE_MAX, t + 2.2);
-  bindu.classList.add("on");
-  bindu.setAttribute("aria-pressed", "true");
-}
-
-function droneOff(){
-  soundOn = false;
-  if (actx && master) {
-    var t = actx.currentTime;
-    master.gain.cancelScheduledValues(t);
-    master.gain.setValueAtTime(master.gain.value, t);
-    master.gain.linearRampToValueAtTime(0, t + 0.9);
+  master.gain.linearRampToValueAtTime(soundOn ? 0.5 : 0.0, t + (soundOn ? 2.2 : 0.9));
+  bindu.classList.toggle("on", soundOn);
+  bindu.setAttribute("aria-pressed", String(soundOn));
+  if (!soundOn) {
+    setTimeout(function(){
+      if (!soundOn && actx && actx.state === "running") actx.suspend();
+    }, 1200);
   }
-  bindu.classList.remove("on");
-  bindu.setAttribute("aria-pressed", "false");
-  setTimeout(function(){
-    if (!soundOn && actx && actx.state === "running") actx.suspend();
-  }, 1200);
-}
-
-bindu.addEventListener("click", function(){
-  if (soundOn) droneOff(); else droneOn();
 });
 
-/* autoplay attempt on load */
-try { droneOn(); } catch(e){}
-/* most browsers block audio before any real user gesture — as soon as one
-   happens anywhere on the page, start the drone if it hasn't caught on yet */
-["pointerdown","keydown","touchstart"].forEach(function(evt){
-  document.addEventListener(evt, function(){
-    if (!soundOn || !actx || actx.state !== "running") { try { droneOn(); } catch(e){} }
-  }, {once:true, passive:true});
-});
-
-/* ---------- Īśopaniṣad chant on Enter ---------- */
-/* 260813 ceremony-day only: plays a 15s clip on Enter, fading the ambient
-   drone out first. Remove this whole block after the launch event. */
-(function(){
-  var enterBtn = document.getElementById("enter");
-  var chant = document.getElementById("ishaChant");
-  if (!enterBtn) return;
-  var dest = enterBtn.href;
-  var proceeded = false;
-
-  function proceed(){
-    if (proceeded) return;
-    proceeded = true;
-    if (chant) { try { chant.pause(); } catch(e){} }
-    window.location.href = dest;
+/* first-visit nudge */
+try {
+  if (!sessionStorage.getItem("om-nudged")) {
+    setTimeout(function(){ bindu.classList.add("nudge"); }, 2600);
+    sessionStorage.setItem("om-nudged", "1");
   }
-
-  enterBtn.addEventListener("click", function(e){
-    if (proceeded) return;
-    e.preventDefault();
-
-    droneOff();
-
-    /* safety valve: clip is 15s, never leave the ceremony stuck if it fails to load */
-    var safety = setTimeout(proceed, 18000);
-
-    if (!chant) { proceed(); return; }
-    chant.currentTime = 0;
-    chant.volume = 0;
-    chant.addEventListener("ended", proceed, {once:true});
-    var playPromise = chant.play();
-    if (playPromise && playPromise.catch) {
-      playPromise.catch(function(){ clearTimeout(safety); proceed(); });
-    }
-    var vol = 0;
-    var fadeTimer = setInterval(function(){
-      vol = Math.min(1, vol + 0.1);
-      chant.volume = vol;
-      if (vol >= 1) clearInterval(fadeTimer);
-    }, 100);
-  });
-})();
+} catch(e){}
 
 function sampleAudio(){
   if (!soundOn || !analyser) { audioLevel += (0 - audioLevel) * 0.04; return; }
