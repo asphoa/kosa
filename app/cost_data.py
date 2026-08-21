@@ -142,6 +142,11 @@ VENDORS = {
     },
 }
 
+# 加新供應商時容易忘記同步 STACK_ORDER，導致 monthly_series() 在 by_vendor[key] 炸 KeyError——
+# 啟動時就炸比頁面 500 早，而且不會靜默漏掉某家供應商的月度數據。
+assert set(STACK_ORDER) == set(VENDORS), \
+    f"STACK_ORDER 與 VENDORS 不同步：{set(STACK_ORDER) ^ set(VENDORS)}"
+
 
 def vendor_total_usd(key: str) -> float:
     v = VENDORS[key]

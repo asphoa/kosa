@@ -235,7 +235,7 @@
           {% for row in vendor_rows %}
           <tr>
             <td style="white-space:nowrap"><span class="v-swatch" style="background:{{ row.color }}"></span><a href="{{ url_for('main.cost_vendor', vendor=row.key) }}">{{ row.name }}</a></td>
-            <td style="color:var(--muted)">{{ row.note[lang] if row.note[lang] else row.note.en }}<span class="v-billing">{{ t('cost_billing_' + row.billing) }}</span></td>
+            <td style="color:var(--muted)">{{ row.note.get(lang) or row.note.zh }}<span class="v-billing">{{ t('cost_billing_' + row.billing) }}</span></td>
             <td class="num">{{ row.n_invoices }}</td>
             <td class="num">
               {% if row.currency != 'USD' %}
