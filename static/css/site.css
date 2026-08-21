@@ -432,7 +432,7 @@ section.block > h2 .meta { font-size: .82rem; color: var(--muted); font-weight: 
 .lang-group-toggle{color:var(--accent-2,#8A6D3B);padding:.12rem .55rem;border-radius:.4rem;
   font-size:.82rem;line-height:1.4}
 .lang-group-toggle:hover{background:rgba(138,109,59,.12)}
-.lang-group-toggle.active{background:var(--accent,#6E2B2B);color:#fff}
+.lang-group-toggle.active,.nav-group-toggle.lang-group-toggle.active{background:var(--accent,#6E2B2B);color:#fff}
 .lang-dropdown{min-width:auto}
 .lang-dropdown .nav-dropdown-inner a{font-size:.82rem}
 

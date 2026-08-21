@@ -206,14 +206,19 @@ def cost():
         dup_flags=cost_data.duplicate_flags(),
         payer_options=cost_data.PAYER_OPTIONS,
         is_admin=roles.is_admin(g.get("user")),
+        is_creator=roles.is_creator(g.get("user")),
     )
 
 
 @bp.route("/cost/ledger/<invoice_id>/status", methods=["POST"])
-@roles.admin_only
+@roles.creator_required
 def cost_ledger_status(invoice_id):
-    """台賬表格那兩顆下拉選單的寫入端點。找不到這個發票號一律 404，
-    payer 不在白名單內一律 400——不接受任意字串，這欄位是要長期記帳用的。"""
+    """台賬表格那兩顆下拉選單的寫入端點。260821：改結算狀態/付款人只留給 creator——
+    這頁面本身是 admin_only（任何 admin 都能看，包含資助人本人的 admin 帳號），
+    但誰欠誰錢、算不算結算是站長一個人的記帳判斷，不該任何 admin 都能改。
+    非 creator（含其他 admin）一律 404，跟 toggle_admin 同一套裝飾器同一條理由。
+    找不到這個發票號一律 404，payer 不在白名單內一律 400——不接受任意字串，
+    這欄位是要長期記帳用的。"""
     invoice_ids = {inv["id"] for v in cost_data.VENDORS.values() for inv in v["invoices"]}
     if invoice_id not in invoice_ids:
         abort(404)
