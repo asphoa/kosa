@@ -121,15 +121,31 @@ def api_upload_source():
         tmp.write(file_bytes)
         tmp_path_holder["path"] = tmp.name
     from pathlib import Path
+    tmp_path = Path(tmp_path_holder["path"])
     try:
-        result = extractor(Path(tmp_path_holder["path"]))
-    finally:
+        result = extractor(tmp_path)
+    except Exception:
         try:
-            os.unlink(tmp_path_holder["path"])
+            os.unlink(tmp_path)
         except OSError:
             pass
+        raise
 
     if not result["ok"]:
+        # 260829 判斷②：無文字層（掃描版）時，先試着分類版面/文種再拒收——
+        # 暫存檔要留到這一步用完才刪，其餘拒收原因（頁數超標／檔案本身壞掉）
+        # 不觸發分類，維持原本「抽取完立刻清暫存檔」的既有紀律。
+        classification = None
+        if ext == "pdf" and result.get("reason") == us.NO_TEXT_LAYER_REASON:
+            classify = us.classify_scanned_pdf(tmp_path)
+            if classify["ok"]:
+                classification = classify["classification"]
+            # classify 本身失敗（渲染失敗／AI基礎設施失敗）不額外處理——
+            # 退回下面原本的純文字拒收訊息，不假裝有分類結果。
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
         conn.close()
         # 260807：抽取改在受限子行程裏跑（見 user_sources 頂部「受限子行程」一節），
         # 多了一種新的失敗形態——「抽取通道正忙、根本還沒開始處理」。這一種是
@@ -140,7 +156,18 @@ def api_upload_source():
             resp = jsonify({"error": result["error"]})
             resp.headers["Retry-After"] = "10"
             return resp, 503
-        return jsonify({"error": result["error"]}), 422
+        payload = {"error": result["error"]}
+        if classification is not None:
+            # 只回報觀察到的特徵，不回報/不觸發任何 OCR 引擎選擇——判斷①②
+            # 分工見 gemini_layout_client.py 頂部說明，OCR 執行本身還沒做，
+            # 這裡純粹是「告知偵測結果」（架構設計 P1 階段：只告知不執行）。
+            payload["layout_classification"] = classification
+        return jsonify(payload), 422
+
+    try:
+        os.unlink(tmp_path)
+    except OSError:
+        pass
 
     full_text = result["full_text"]
     chunks = us.build_chunks(full_text, result.get("page_lens"))
