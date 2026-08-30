@@ -14,6 +14,7 @@ deploy/.secret_key.txt
 
 # 學生站 pāṭha 的 TTS 朗讀音頻——部署 rsync 同步，不入 git（reader 大數據同理走 static/reader/data）
 static/learn/**/audio/
+static/reader/audio/
 # 同上：學生站的借詞/連聲等 JSON 資料（約 3.3MB）走 rsync，不入 git。
 # 這條以前是被上面那條無錨定的 'data/' 順帶擋掉的；'data/' 改成 '/data/' 後
 # 必須明寫出來，否則會變成未追蹤檔案冒出來。deploy/sync.sh 的 rsync 不吃
