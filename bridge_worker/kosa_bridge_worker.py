@@ -600,6 +600,20 @@ def run_task(task: dict, tool_status: dict) -> dict:
 
 
 def main() -> int:
+    # 日誌單層輪替（260830）：launchd 的 StandardOutPath 是 append 模式的
+    # log 檔案描述符，只有在 launchd 「啟動子進程前」才會重新開檔——這支腳本
+    # 本身是單次執行、每 30 秒被 launchd 重新喚起（見檔頭說明），所以「在每
+    # 一輪最開頭、任何一行 log()/print() 之前」改名舊檔，下一輪 launchd 重
+    # 啟動時就會在原路徑建立全新的空檔案，達到輪替效果。只留一份 `.old`，
+    # 不做多層滾動。必須放在 main() 最開頭，早於任何寫入 log 的動作。
+    log_path = f"{WORKDIR}/worker.log"
+    log_rotate_threshold = 10 * 1024 * 1024  # 10MB
+    if os.path.exists(log_path) and os.path.getsize(log_path) > log_rotate_threshold:
+        old_path = f"{log_path}.old"
+        if os.path.exists(old_path):
+            os.remove(old_path)
+        os.rename(log_path, old_path)
+
     os.makedirs(WORKDIR + "/run", exist_ok=True)
     os.makedirs(WORKDIR + "/tmp", exist_ok=True)
 
