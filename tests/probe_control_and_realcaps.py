@@ -4,10 +4,29 @@
 問題**打本站真實的上限（圓桌500／討論1000／自訂動作800），量一下這個 bug 到底
 是理論風險還是天天在發生。
 """
-import json, os, pathlib, urllib.request, urllib.error
+import json, os, pathlib, subprocess, sys, urllib.request, urllib.error
 
 SP = pathlib.Path(__file__).resolve().parent / "fixtures"
-GKEY = pathlib.Path(os.path.expanduser("~/.gemini_key")).read_text().strip()
+
+
+def _keychain(service: str) -> str:
+    r = subprocess.run(["/usr/bin/security", "find-generic-password", "-s", f"llm-{service}", "-w"],
+                       capture_output=True, text=True)
+    if r.returncode != 0 or not r.stdout.strip():
+        raise RuntimeError(f"鑰匙圈裡沒有 llm-{service}（exit {r.returncode}）")
+    return r.stdout.strip()
+
+
+def _load_key(env_name: str, service: str) -> str:
+    k = os.environ.get(env_name)
+    if k:
+        return k
+    if sys.platform == "darwin":
+        return _keychain(service)
+    raise RuntimeError(f"{env_name} 未設定，且非 macOS 無鑰匙圈可讀")
+
+
+GKEY = _load_key("GEMINI_API_KEY", "gemini-transcribe")
 URL = ("https://generativelanguage.googleapis.com/v1beta/models/"
        f"gemini-flash-lite-latest:generateContent?key={GKEY}")
 
