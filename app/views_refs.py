@@ -30,6 +30,7 @@ AiG I/II,1/III）本身已公有領域，此前只是隨板塊一併連坐鎖住
 import json
 import os
 import urllib.parse
+import urllib.error
 import urllib.request
 
 from flask import Blueprint, g, render_template, request, jsonify
@@ -89,6 +90,21 @@ def api():
     try:
         with urllib.request.urlopen(f"{BACKEND}/api/refs/search?{params}", timeout=60) as r:
             data = json.load(r)
+    except urllib.error.HTTPError as e:
+        try:
+            if e.code == 503:
+                try:
+                    detail = json.load(e).get("detail", {})
+                except (ValueError, AttributeError):
+                    detail = {}
+                if isinstance(detail, dict) and detail.get("error") == "refs_embedding_unavailable":
+                    reason = detail.get("reason")
+                    if reason not in {"encoder_busy", "encoder_timeout", "encoder_unavailable"}:
+                        reason = "encoder_unavailable"
+                    return jsonify({"error": "refs embedding unavailable", "reason": reason}), 503
+            return jsonify({"error": "refs backend unavailable"}), 502
+        finally:
+            e.close()
     except Exception as e:
         return jsonify({"error": f"refs backend unavailable: {e.__class__.__name__}"}), 502
 

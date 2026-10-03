@@ -30,14 +30,31 @@
 const PATH_LABEL = {sentence: "{{ t('search_path_sent') }}",
                     passage:  "{{ t('search_path_pass') }}",
                     lemma:    "{{ t('search_path_lemma') }}"};
+const DEGRADED_REASON = {
+  encoder_timeout: {{ t('search_reason_encoder_timeout') | tojson }},
+  encoder_unavailable: {{ t('search_reason_encoder_unavailable') | tojson }},
+  encoder_busy: {{ t('search_reason_encoder_busy') | tojson }},
+  encoder_request_rejected: {{ t('search_reason_encoder_request_rejected') | tojson }},
+  encoder_circuit_open: {{ t('search_reason_encoder_circuit_open') | tojson }}
+};
 
 function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
 
 function render(data){
   const ol = document.getElementById('results'); ol.innerHTML = '';
-  document.getElementById('status').textContent =
-    data.results.length ? `${data.results.length} ${'{{ t("search_nres") }}'} · ${(data.total_ms/1000).toFixed(1)}s`
-                        : '{{ t("search_none") }}';
+  let status = data.results.length
+    ? `${data.results.length} ${'{{ t("search_nres") }}'} · ${(data.total_ms/1000).toFixed(1)}s`
+    : {{ t('search_none') | tojson }};
+  if(data.degraded){
+    const notice = data.search_mode === 'unavailable'
+      ? {{ t('search_degraded_unavailable') | tojson }}
+      : data.results.length
+        ? {{ t('search_degraded_lexical') | tojson }}
+        : {{ t('search_degraded_none') | tojson }};
+    const reason = DEGRADED_REASON[data.reason] || DEGRADED_REASON.encoder_unavailable;
+    status = `${notice}（${reason}） · ${status}`;
+  }
+  document.getElementById('status').textContent = status;
   for(const h of data.results){
     let body = esc(h.text);
     if(h.highlight){
