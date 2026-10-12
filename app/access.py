@@ -113,6 +113,7 @@ RESTRICTED_SECTIONS = frozenset()
 # endpoint（精確名）→ 板塊
 _ENDPOINT_SECTION = {
     "main.library": "library", "main.reader": "library", "main.book_download": "library",
+    "main.facsimile": "library", "main.facsimile_image": "library",
     "main.study_book": "library", "main.study_book_file": "library",
     "main.reader_lib_index": "readinglib",
     "main.dictionaries": "dictionaries", "main.dict_download": "dictionaries",
@@ -233,6 +234,8 @@ def enforce():
 # endpoint → (view_args 裏放 slug 的參數名, 受限清單 kind)
 _ITEM_GUARD = {
     "main.reader":           ("slug", "book"),        # /library/<slug>
+    "main.facsimile":        ("slug", "book"),        # /library/<slug>/page/<n>
+    "main.facsimile_image":  ("slug", "book"),        # /library/<slug>/page/<n>/image
     "main.book_download":    ("slug", "book"),        # /library/<slug>/download
     "main.study_book":       ("slug", "html_book"),   # /library/study/<slug>/
     "main.study_book_file":  ("slug", "html_book"),   # /library/study/<slug>/<file>

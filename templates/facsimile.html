@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.title }} · 原頁 {{ n }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<style>
+  .facsimile nav { display: flex; flex-wrap: wrap; gap: 1.5rem; margin: 1rem 0; }
+  .facsimile img { display: block; max-width: 100%; height: auto; margin: auto; }
+</style>
+<main class="wrap facsimile">
+  <h1>{{ meta.title }}</h1>
+  <p>原頁 {{ n }} / {{ total }} · 印刷頁碼 {{ page.printed_label_ocr }}（OCR 未驗）</p>
+  <nav aria-label="原頁導航">
+    {% if n > 1 %}<a rel="prev" href="{{ url_for('main.facsimile', slug=slug, n=n-1) }}">上一頁</a>{% endif %}
+    <a href="{{ url_for('main.reader', slug=slug, _anchor=anchor) }}">回讀本</a>
+    {% if n < total %}<a rel="next" href="{{ url_for('main.facsimile', slug=slug, n=n+1) }}">下一頁</a>{% endif %}
+  </nav>
+  <img src="{{ url_for('main.facsimile_image', slug=slug, n=n) }}" alt="{{ meta.title }}，原頁 {{ n }}">
+</main>
+{% endblock %}

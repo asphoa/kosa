@@ -164,12 +164,62 @@ def get_book_meta(slug: str):
     return None
 
 
+def _page_map_path(slug: str):
+    if not _SAFE_SLUG.fullmatch(slug or ""):
+        return None
+    return config.FACSIMILE_ROOT / slug / "page_map.json"
+
+
+def _page_map_mtime(slug: str) -> int:
+    path = _page_map_path(slug)
+    if path is None:
+        return 0
+    try:
+        return path.stat().st_mtime_ns
+    except FileNotFoundError:
+        return 0
+
+
+@functools.lru_cache(maxsize=32)
+def _page_map_cached(path: Path, mtime: int):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def get_page_map(slug: str):
+    """讀取衍生頁圖索引；缺檔返回 None，檔案 mtime 改變即重新讀取。"""
+    path = _page_map_path(slug)
+    if path is None:
+        return None
+    try:
+        return _page_map_cached(path, path.stat().st_mtime_ns)
+    except FileNotFoundError:
+        return None
+
+
+_FILE_PAGE_RE = re.compile(r"<\\?!-- file page (\d+) -->")
+_FACSIMILE_PLACEHOLDER_RE = re.compile(r"<p>KOSAFACSIMILE-(\d+)</p>")
+
+
 @functools.lru_cache(maxsize=8)
-def _render_cached(slug: str, mtime: float):
+def _render_cached(slug: str, mtime: float, page_map_mtime: int):
     book_dir = config.CONTENT_ROOT / slug
     md = _main_md(book_dir)
     text = md.read_text(encoding="utf-8")
-    return markdown_render.render(text)
+    if get_page_map(slug) is None:
+        return markdown_render.render(text)
+    text = _FILE_PAGE_RE.sub(
+        lambda m: f"\n\nKOSAFACSIMILE-{int(m.group(1)):04d}\n\n", text)
+    html, toc = markdown_render.render(text)
+
+    def page_link(match):
+        n = int(match.group(1))
+        return (f'<a class="facsimile-link" id="scan-{n:04d}" '
+                f'href="/library/{slug}/page/{n}">[原頁 {n}]</a>')
+
+    html = _FACSIMILE_PLACEHOLDER_RE.sub(page_link, html)
+    if "KOSAFACSIMILE-" in html:
+        raise ValueError(f"Unreplaced facsimile placeholder in {slug}")
+    return html, toc
 
 
 def _trim_toc(toc):
@@ -193,7 +243,7 @@ def get_book_html(slug: str):
     if md is None:
         return None
     meta = get_book_meta(slug)
-    html, toc = _render_cached(slug, md.stat().st_mtime)
+    html, toc = _render_cached(slug, md.stat().st_mtime, _page_map_mtime(slug))
     return meta, html, _trim_toc(toc)
 
 

@@ -411,6 +411,42 @@ def reader(slug):
     return render_template("reader.html", meta=meta, body=html, toc=toc)
 
 
+def _facsimile_page(slug, n):
+    page_map = content.get_page_map(slug)
+    if page_map is None or n < 1 or n > len(page_map["pages"]):
+        abort(404)
+    page = page_map["pages"][n - 1]
+    if page["scan_index"] != n:
+        abort(404)
+    return page_map, page
+
+
+@bp.route("/library/<slug>/page/<int:n>")
+@login_required
+def facsimile(slug, n):
+    page_map, page = _facsimile_page(slug, n)
+    return render_template(
+        "facsimile.html", slug=slug, meta=content.get_book_meta(slug),
+        page=page, n=n, total=len(page_map["pages"]), anchor=f"scan-{n:04d}")
+
+
+@bp.route("/library/<slug>/page/<int:n>/image")
+@login_required
+def facsimile_image(slug, n):
+    _, page = _facsimile_page(slug, n)
+    book_dir = (config.FACSIMILE_ROOT / slug).resolve()
+    try:
+        image_path = (book_dir / page["image_file"]).resolve()
+        image_path.relative_to(book_dir)
+    except (ValueError, TypeError, OSError, RuntimeError):
+        abort(404)
+    if not image_path.is_file():
+        abort(404)
+    response = send_file(image_path, mimetype="image/jpeg", max_age=3600)
+    response.headers["Cache-Control"] = "private, max-age=3600"
+    return response
+
+
 @bp.route("/library/<slug>/download")
 @login_required
 def book_download(slug):

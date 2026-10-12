@@ -12,6 +12,9 @@ CONTENT_DIR = BASE_DIR / "content"
 CONTENT_ROOT = Path(
     os.environ.get("KOSA_CONTENT_ROOT", str(Path.home() / "Claude/ocr/06_completed"))
 )
+FACSIMILE_ROOT = Path(
+    os.environ.get("KOSA_FACSIMILE_ROOT", str(Path.home() / "Claude/ocr/07_facsimile"))
+)
 
 DB_PATH = Path(os.environ.get("KOSA_DB", str(DATA_DIR / "kosa.db")))
 PROJECT_JSON = CONTENT_DIR / "project.json"
