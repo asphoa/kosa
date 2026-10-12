@@ -3,6 +3,7 @@ import logging
 import re
 import io
 import json
+from pathlib import Path
 import zipfile
 from flask import Blueprint, render_template, redirect, url_for, abort, g, send_file, send_from_directory, Response
 from flask import request, jsonify
@@ -413,10 +414,14 @@ def reader(slug):
 
 def _facsimile_page(slug, n):
     page_map = content.get_page_map(slug)
-    if page_map is None or n < 1 or n > len(page_map["pages"]):
+    if not isinstance(page_map, dict) or not isinstance(page_map.get("pages"), list):
+        abort(404)
+    if n < 1 or n > len(page_map["pages"]):
         abort(404)
     page = page_map["pages"][n - 1]
-    if page["scan_index"] != n:
+    if (not isinstance(page, dict) or type(page.get("scan_index")) is not int
+            or page["scan_index"] != n or not isinstance(page.get("image_file"), str)
+            or not page["image_file"]):
         abort(404)
     return page_map, page
 
@@ -436,11 +441,13 @@ def facsimile_image(slug, n):
     _, page = _facsimile_page(slug, n)
     book_dir = (config.FACSIMILE_ROOT / slug).resolve()
     try:
+        if Path(page["image_file"]).suffix != ".jpg":
+            abort(404)
         image_path = (book_dir / page["image_file"]).resolve()
         image_path.relative_to(book_dir)
     except (ValueError, TypeError, OSError, RuntimeError):
         abort(404)
-    if not image_path.is_file():
+    if image_path.suffix != ".jpg" or not image_path.is_file():
         abort(404)
     response = send_file(image_path, mimetype="image/jpeg", max_age=3600)
     response.headers["Cache-Control"] = "private, max-age=3600"

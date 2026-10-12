@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
 """獨立腳本：臨時數據庫與三頁合成書，不依賴真書、Pillow 或外置硬盤。"""
+import hashlib
 import json
 import os
 import pathlib
 import re
+import subprocess
 import sys
 import tempfile
 
@@ -192,6 +194,84 @@ def main():
             check(f"{username} 受限書與 reader 守衛一致", codes == [codes[0]] * 3
                   and (codes[0] != 200 if username == "student1" else codes[0] == 200), codes)
 
+        valid_page = dict(page_map["pages"][0])
+        invalid_pages = [
+            (f"缺 {field}", {key: value for key, value in valid_page.items() if key != field})
+            for field in ("image_file", "scan_index")
+        ] + [
+            (f"{field}={value!r}", dict(valid_page, **{field: value}))
+            for field, value in (("image_file", None), ("image_file", 1),
+                                 ("image_file", []), ("image_file", ""),
+                                 ("scan_index", None), ("scan_index", "1"),
+                                 ("scan_index", 1.0), ("scan_index", True))
+        ] + [("頁項目不是物件", None)]
+        for name, invalid_page in invalid_pages:
+            page_map["pages"][0] = invalid_page
+            write_map(page_map)
+            for suffix in ("", "/image"):
+                with student.get(f"{url}/page/1{suffix}") as response:
+                    check(f"索引 {name} {suffix or 'page'} → 404", response.status_code == 404)
+        page_map["pages"][0] = dict(valid_page, image_file="page_map.json")
+        write_map(page_map)
+        with student.get(f"{url}/page/1/image") as response:
+            check("書夾內真實 page_map.json 不能當 JPEG 發送", response.status_code == 404)
+        page_map["pages"][0] = dict(valid_page, printed_label_ocr="<script>alert(1)</script>")
+        write_map(page_map)
+        with student.get(f"{url}/page/1") as response:
+            html = response.get_data(as_text=True)
+            check("OCR 印刷頁碼 HTML 已轉義", response.status_code == 200
+                  and "<script>alert(1)" not in html
+                  and "&lt;script&gt;alert(1)&lt;/script&gt;" in html)
+        page_map["pages"][0] = valid_page
+        write_map(page_map)
+
+        # 純函式及 CLI 共用同一套渲染；預檢書沒有索引、子行程也沒有帳號。
+        precheck_md = source / NO_MAP_SLUG / f"{NO_MAP_SLUG}_complete.md"
+        precheck_out = tmp / "precheck.json"
+        precheck_env = dict(os.environ, KOSA_DB=str(tmp / "precheck-no-db" / "kosa.db"),
+                            KOSA_BRIDGE_DB=str(tmp / "precheck-no-db" / "bridge.db"),
+                            KOSA_ALLOW_DB_INIT="0")
+
+        def run_precheck(text):
+            precheck_md.write_text(text, encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(SITE / "scripts/check_facsimile.py"),
+                 "--precheck", "--slug", NO_MAP_SLUG, "--out", str(precheck_out)],
+                cwd=SITE, env=precheck_env, capture_output=True, text=True, timeout=60)
+            return result, json.loads(precheck_out.read_text(encoding="utf-8"))
+
+        html, residuals = content.render_with_facsimile_links(TEXT, NO_MAP_SLUG)
+        check("純函式不依賴 page_map", content.get_page_map(NO_MAP_SLUG) is None
+              and html.count('id="scan-') == 3 and residuals == [])
+        result, report = run_precheck(TEXT)
+        check("三頁預檢退出碼 0", result.returncode == 0, result.stderr)
+        check("三頁預檢 markers==anchors==3", report["markers"] == report["anchors"] == 3)
+        check("三頁預檢通過且無殘留", report["pass"] is True
+              and report["residual_count"] == 0 and report["residual_sample"] == [])
+        check("預檢記錄 mode、slug 與原檔 sha256", report["mode"] == "precheck"
+              and report["slug"] == NO_MAP_SLUG
+              and report["complete_md_sha256"] == hashlib.sha256(precheck_md.read_bytes()).hexdigest())
+
+        unclosed_fence = "# 未閉合圍欄\n\n```\n" + TEXT
+        html, residuals = content.render_with_facsimile_links(unclosed_fence, NO_MAP_SLUG)
+        check("未閉合 Markdown 圍欄回傳非空殘留", len(residuals) == 3
+              and "<pre><code>" in html and "KOSAFACSIMILE-0001" in residuals)
+        result, report = run_precheck(unclosed_fence)
+        check("未閉合圍欄預檢非零退出且不通過", result.returncode != 0 and report["pass"] is False)
+        check("未閉合圍欄預檢報告殘留", report["markers"] == 3 and report["anchors"] == 0
+              and report["residual_count"] == 3 and report["residual_sample"] == residuals)
+        result, report = run_precheck("```\n" + TEXT + TEXT)
+        check("預檢殘留樣本最多五個", result.returncode != 0
+              and report["residual_count"] == 6 and len(report["residual_sample"]) == 5)
+        result, report = run_precheck(TEXT + TEXT)
+        check("錨點重複即使計數相等仍不通過", result.returncode != 0 and report["pass"] is False
+              and report["markers"] == report["anchors"] == 6 and report["residual_count"] == 0)
+        result, report = run_precheck("# 沒有頁界\n\n正文。\n")
+        check("零頁界預檢不通過", result.returncode != 0 and report["pass"] is False
+              and report["markers"] == report["anchors"] == 0)
+        check("預檢不建立數據庫", not (tmp / "precheck-no-db").exists())
+        precheck_md.write_text(TEXT, encoding="utf-8")
+
         # 渲染後若標記落在不支援的上下文，必須顯式失敗。
         md = source / SLUG / f"{SLUG}_complete.md"
         old_mtime = md.stat().st_mtime_ns
@@ -202,6 +282,7 @@ def main():
                 content.get_book_html(SLUG)
         except ValueError as exc:
             check("殘留佔位字串拋錯", "Unreplaced facsimile placeholder" in str(exc))
+            check("殘留錯誤包含 slug 與數量", SLUG in str(exc) and "1 residual(s)" in str(exc))
         else:
             check("殘留佔位字串拋錯", False)
 

@@ -64,11 +64,32 @@ def atomic_write(path, writer):
             temp_path = Path(stream.name)
             writer(stream)
             stream.flush()
+            os.fchmod(stream.fileno(), 0o644)
             os.fsync(stream.fileno())
         os.replace(temp_path, path)
     finally:
         if temp_path is not None and temp_path.exists():
             temp_path.unlink()
+
+
+def validate_precheck(report_path, slug, complete_bytes):
+    """預檢必須成功且對應當前正文；呼叫前後均不得改動輸出。"""
+    try:
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"預檢報告不可讀或不是 JSON：{exc}") from exc
+    if not isinstance(report, dict):
+        raise ValueError("預檢報告必須是 JSON 物件")
+    if report.get("mode") != "precheck":
+        raise ValueError("預檢報告 mode 必須為 precheck")
+    if report.get("slug") != slug:
+        raise ValueError("預檢報告 slug 與本書不符")
+    if report.get("pass") is not True:
+        raise ValueError("預檢報告未通過（pass 必須為 true）")
+    if type(report.get("residual_count")) is not int or report["residual_count"] != 0:
+        raise ValueError("預檢報告 residual_count 必須為 0")
+    if report.get("complete_md_sha256") != hashlib.sha256(complete_bytes).hexdigest():
+        raise ValueError("預檢報告 complete_md_sha256 與當前正文不符；請重新預檢")
 
 
 def build(args, counts):
@@ -88,11 +109,13 @@ def build(args, counts):
     if not destination.is_relative_to(root) or destination.is_relative_to(source_root):
         raise ValueError("輸出不得越出 root，也不得放進 source-root 正本區")
 
+    complete = source / f"{args.slug}_complete.md"
+    complete_bytes = complete.read_bytes()
+    validate_precheck(args.precheck_report.expanduser(), args.slug, complete_bytes)
     pages = sorted((source / "pages").glob("*.md"))
     images = sorted((source / "images").glob("*.png"))
     counts["pages_md"], counts["images_png"] = len(pages), len(images)
-    complete = source / f"{args.slug}_complete.md"
-    markers = [int(n) for n in FILE_PAGE_RE.findall(complete.read_text(encoding="utf-8"))]
+    markers = [int(n) for n in FILE_PAGE_RE.findall(complete_bytes.decode("utf-8"))]
     counts["file_page_markers"] = len(markers)
     if not len(pages) == len(images) == len(markers):
         raise ValueError("三個來源數不相等；不寫 page_map.json")
@@ -119,22 +142,28 @@ def build(args, counts):
         image_file = f"page_{n:04d}.jpg"
         jpeg = destination / image_file
         previous = old_pages.get(n, {})
-        if (same_settings and previous.get("source_sha256") == digest
-                and previous.get("image_file") == image_file
-                and jpeg.is_file() and not jpeg.is_symlink()):
-            width, height = previous["width"], previous["height"]
-            counts["jpeg_skipped"] += 1
-        else:
-            with Image.open(png) as source_image:
-                gray = source_image.convert("L")
-                scale = args.long_edge / max(gray.size)
-                size = tuple(max(1, round(d * scale)) for d in gray.size)
-                with gray:
+        with Image.open(png) as source_image:
+            scale = min(1.0, args.long_edge / max(source_image.size))
+            size = tuple(max(1, round(d * scale)) for d in source_image.size)
+            skip = False
+            if (same_settings and previous.get("source_sha256") == digest
+                    and previous.get("image_file") == image_file
+                    and jpeg.is_file() and not jpeg.is_symlink()):
+                try:
+                    with Image.open(jpeg) as existing:
+                        skip = existing.format == "JPEG" and existing.size == size
+                except (OSError, ValueError):
+                    pass  # 舊 JPEG 不可解碼時重寫。
+            if skip:
+                jpeg.chmod(0o644)
+                counts["jpeg_skipped"] += 1
+            else:
+                with source_image.convert("L") as gray:
                     with gray.resize(size, Image.Resampling.LANCZOS) as resized:
                         atomic_write(jpeg, lambda stream: resized.save(
                             stream, format="JPEG", quality=args.quality, optimize=True))
-                width, height = size
-            counts["jpeg_written"] += 1
+                counts["jpeg_written"] += 1
+            width, height = size
         with page_files[n].open(encoding="utf-8") as stream:
             label = PRINTED_PAGE_RE.fullmatch(stream.readline().strip())
         output_pages.append({
@@ -156,6 +185,7 @@ def build(args, counts):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--slug", required=True)
+    parser.add_argument("--precheck-report", type=Path, required=True)
     parser.add_argument("--source-root", type=Path, default=Path("~/Claude/ocr/06_completed"))
     parser.add_argument("--root", type=Path, default=Path("~/Claude/ocr/07_facsimile"))
     parser.add_argument("--long-edge", type=int, default=1600)

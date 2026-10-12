@@ -198,6 +198,25 @@ def get_page_map(slug: str):
 
 _FILE_PAGE_RE = re.compile(r"<\\?!-- file page (\d+) -->")
 _FACSIMILE_PLACEHOLDER_RE = re.compile(r"<p>KOSAFACSIMILE-(\d+)</p>")
+_FACSIMILE_RESIDUAL_RE = re.compile(r"KOSAFACSIMILE-\d*")
+
+
+def _facsimile_markdown(text: str) -> str:
+    return _FILE_PAGE_RE.sub(
+        lambda m: f"\n\nKOSAFACSIMILE-{int(m.group(1)):04d}\n\n", text)
+
+
+def render_with_facsimile_links(text: str, slug: str) -> tuple[str, list[str]]:
+    """純渲染：不讀索引、不拋殘留錯誤，供生成預檢與讀本共用。"""
+    html, _ = markdown_render.render(_facsimile_markdown(text))
+
+    def page_link(match):
+        n = int(match.group(1))
+        return (f'<a class="facsimile-link" id="scan-{n:04d}" '
+                f'href="/library/{slug}/page/{n}">[原頁 {n}]</a>')
+
+    html = _FACSIMILE_PLACEHOLDER_RE.sub(page_link, html)
+    return html, _FACSIMILE_RESIDUAL_RE.findall(html)
 
 
 @functools.lru_cache(maxsize=8)
@@ -207,18 +226,11 @@ def _render_cached(slug: str, mtime: float, page_map_mtime: int):
     text = md.read_text(encoding="utf-8")
     if get_page_map(slug) is None:
         return markdown_render.render(text)
-    text = _FILE_PAGE_RE.sub(
-        lambda m: f"\n\nKOSAFACSIMILE-{int(m.group(1)):04d}\n\n", text)
-    html, toc = markdown_render.render(text)
-
-    def page_link(match):
-        n = int(match.group(1))
-        return (f'<a class="facsimile-link" id="scan-{n:04d}" '
-                f'href="/library/{slug}/page/{n}">[原頁 {n}]</a>')
-
-    html = _FACSIMILE_PLACEHOLDER_RE.sub(page_link, html)
-    if "KOSAFACSIMILE-" in html:
-        raise ValueError(f"Unreplaced facsimile placeholder in {slug}")
+    html, residuals = render_with_facsimile_links(text, slug)
+    if residuals:
+        raise ValueError(f"Unreplaced facsimile placeholder in {slug}: {len(residuals)} residual(s)")
+    # TOC 仍從與第一輪相同的佔位後文本取得，不改變標題 id／文字。
+    _, toc = markdown_render.render(_facsimile_markdown(text))
     return html, toc
 
 

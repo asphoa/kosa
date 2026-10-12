@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""在 kosa .venv 用 test_client 對真書執行 §B.6 A1–A7；不啟動伺服器。"""
+"""在 kosa .venv 執行生成前預檢，或以 test_client 對真書執行 §B.6 A1–A7。"""
 import argparse
 from collections import deque
+import hashlib
 from html.parser import HTMLParser
 import json
 import os
@@ -16,7 +17,6 @@ import unicodedata
 
 
 SITE = Path(__file__).resolve().parents[1]
-EXPECTED_PAGES = 194
 FILE_PAGE_RE = re.compile(r"<\\?!-- file page (\d+) -->")
 
 
@@ -37,11 +37,45 @@ def latin_words(text):
             and all("LATIN" in unicodedata.name(char, "") for char in word)}
 
 
+def precheck(args):
+    """不初始化應用或帳號，也不讀取 page_map。"""
+    report = {"mode": "precheck", "slug": args.slug, "complete_md_sha256": None,
+              "markers": 0, "anchors": 0, "residual_count": 0,
+              "residual_sample": [], "pass": False}
+    try:
+        from app import config, content
+
+        complete = config.CONTENT_ROOT / args.slug / f"{args.slug}_complete.md"
+        payload = complete.read_bytes()
+        report["complete_md_sha256"] = hashlib.sha256(payload).hexdigest()
+        text = payload.decode("utf-8")
+        report["markers"] = len(FILE_PAGE_RE.findall(text))
+        html, residuals = content.render_with_facsimile_links(text, args.slug)
+        parser = ScanLinks()
+        parser.feed(html)
+        ids = [anchor for _, anchor, _ in parser.anchors]
+        anchors = sum(tag == "a" for tag, _, _ in parser.anchors)
+        report.update(anchors=anchors, residual_count=len(residuals),
+                      residual_sample=residuals[:5])
+        report["pass"] = (not residuals and anchors == report["markers"]
+                          and report["markers"] > 0 and len(ids) == len(set(ids)))
+    except Exception as exc:
+        report["error"] = f"{type(exc).__name__}: {exc}"
+    args.out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False))
+    return 0 if report["pass"] else 1
+
+
 def alignment_check(page_map, source, destination):
+    page_count = len(page_map["pages"])
+    sample_count = min(10, page_count)
     rng = random.Random(20261012)
-    initial = rng.sample(range(1, EXPECTED_PAGES + 1), 10)
+    initial = rng.sample(range(1, page_count + 1), sample_count)
     detail = {"seed": 20261012, "initial_sample": sorted(initial), "samples": [],
               "not_applicable": [], "threshold": {"better_than_adjacent": 9, "hit_ge_0.5": 8}}
+    if page_count < 2:
+        detail["error"] = "不足兩頁，無法與鄰頁比較"
+        return False, detail
     tesseract = shutil.which("tesseract")
     if tesseract is None and Path("/opt/homebrew/bin/tesseract").is_file():
         tesseract = "/opt/homebrew/bin/tesseract"
@@ -54,7 +88,7 @@ def alignment_check(page_map, source, destination):
         return False, detail
     pages = {page["scan_index"]: page for page in page_map["pages"]}
     pending = deque(initial)
-    remaining = [n for n in range(1, EXPECTED_PAGES + 1) if n not in initial]
+    remaining = [n for n in range(1, page_count + 1) if n not in initial]
     while pending:
         n = pending.popleft()
         jpeg = (destination / pages[n]["image_file"]).resolve()
@@ -71,13 +105,18 @@ def alignment_check(page_map, source, destination):
         words = latin_words(result.stdout)
         if not words and n in (1, 3):
             # 繼續同一 RNG 狀態，每次從未用頁號取下一個，不重置種子。
+            if not remaining:
+                detail["not_applicable"].append({"scan_index": n, "reason": "W 為空",
+                                                  "replacement": None, "command": command})
+                detail["error"] = "沒有未用頁面可替換空白頁樣本"
+                return False, detail
             replacement = rng.sample(remaining, 1)[0]
             remaining.remove(replacement)
             pending.append(replacement)
             detail["not_applicable"].append({"scan_index": n, "reason": "W 為空",
                                               "replacement": replacement, "command": command})
             continue
-        adjacent = n + 1 if n < EXPECTED_PAGES else n - 1
+        adjacent = n + 1 if n < page_count else n - 1
         page_words = latin_words((source / "pages" / f"page_{n:04d}.md").read_text(encoding="utf-8"))
         adjacent_words = latin_words((source / "pages" / f"page_{adjacent:04d}.md").read_text(encoding="utf-8"))
         hit = len(words & page_words) / len(words) if words else 0.0
@@ -89,7 +128,7 @@ def alignment_check(page_map, source, destination):
     better = sum(s["hit_n"] > s["hit_adj"] for s in samples)
     half = sum(s["hit_n"] >= 0.5 for s in samples)
     detail.update(better_than_adjacent=better, hit_ge_0_5=half)
-    return len(samples) == 10 and better >= 9 and half >= 8, detail
+    return len(samples) == sample_count and better >= 9 and half >= 8, detail
 
 
 def check_all(args):
@@ -117,6 +156,8 @@ def check_all(args):
     source = config.CONTENT_ROOT / args.slug
     destination = config.FACSIMILE_ROOT / args.slug
     reader_url = f"/library/{args.slug}"
+    page_map = content.get_page_map(args.slug)
+    expected_pages = len(page_map["pages"]) if page_map is not None else 0
     results = []
 
     def run(check_id, check):
@@ -138,11 +179,15 @@ def check_all(args):
             "map_pages": len(page_map["pages"]) if page_map is not None else 0,
             "jpeg_files": len(list(destination.glob("*.jpg"))),
         }
-        return all(n == EXPECTED_PAGES for n in counts.values()), counts
+        passed = expected_pages > 0 and all(n == expected_pages for n in counts.values())
+        if args.expect_pages is not None:
+            counts["expect_pages"] = args.expect_pages
+            passed = passed and expected_pages == args.expect_pages
+        return passed, counts
 
     def a2():
         failures = []
-        for n in range(1, EXPECTED_PAGES + 1):
+        for n in range(1, expected_pages + 1):
             for suffix in ("", "/image"):
                 url = f"{reader_url}/page/{n}{suffix}"
                 with student.get(url) as response:
@@ -156,12 +201,12 @@ def check_all(args):
                                          "content_type": response.content_type,
                                          "content_length": response.content_length})
         bounds = []
-        for n in (0, EXPECTED_PAGES + 1):
+        for n in (0, expected_pages + 1):
             for suffix in ("", "/image"):
                 with student.get(f"{reader_url}/page/{n}{suffix}") as response:
                     bounds.append(response.status_code)
         return not failures and bounds == [404] * 4, {
-            "requests": EXPECTED_PAGES * 2, "failures": failures, "bounds": bounds}
+            "requests": expected_pages * 2, "failures": failures, "bounds": bounds}
 
     def a3():
         responses = []
@@ -180,7 +225,9 @@ def check_all(args):
             with student.get(f"/library/{restricted}{suffix}") as response:
                 codes.append(response.status_code)
         return codes[0] != 200 and codes == [codes[0]] * 3, {
-            "slug": restricted, "reader": codes[0], "page": codes[1], "image": codes[2]}
+            "slug": restricted, "reader": codes[0], "page": codes[1], "image": codes[2],
+            "probe_strength": ("strong" if content.get_page_map(restricted) is not None else
+                               "weak: restricted slug has no page_map; 404 is not evidence that the guard ran")}
 
     def a5():
         with student.get(reader_url) as response:
@@ -189,7 +236,7 @@ def check_all(args):
         parser = ScanLinks()
         parser.feed(html)
         expected = [("a", f"scan-{n:04d}", f"{reader_url}/page/{n}")
-                    for n in range(1, EXPECTED_PAGES + 1)]
+                    for n in range(1, expected_pages + 1)]
         failures = []
         for _, anchor, href in parser.anchors:
             if href is None or not href.startswith(reader_url + "/page/"):
@@ -229,6 +276,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--slug", required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--precheck", action="store_true")
+    parser.add_argument("--expect-pages", type=int)
     parser.add_argument("--restricted-slug", default="Goldman_Devavanipravesika")
     args = parser.parse_args()
     if any(not re.fullmatch(r"[A-Za-z0-9_-]+", slug)
@@ -236,6 +285,8 @@ def main():
         parser.error("slug 含非法字符")
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(SITE))
+    if args.precheck:
+        return precheck(args)
     with tempfile.TemporaryDirectory(prefix="kosa_facsimile_check_") as tmp:
         os.environ.update(KOSA_DB=str(Path(tmp) / "kosa.db"),
                           KOSA_BRIDGE_DB=str(Path(tmp) / "bridge.db"),
