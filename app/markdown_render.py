@@ -11,7 +11,7 @@ import unicodedata
 from markdown_it import MarkdownIt
 
 _COMMENT_RE = re.compile(r"<\\?!--.*?-->", re.DOTALL)        # 含被 OCR 轉義的 <\!-- -->
-_CODE_FENCE_WRAP_RE = re.compile(r"^```markdown\s*\n(.*?)\n```\s*$", re.DOTALL | re.MULTILINE)
+_CODE_FENCE_WRAP_RE = re.compile(r"^```markdown\s*\n(.*?)\n```[ \t]*$", re.DOTALL | re.MULTILINE)
 
 
 def _preprocess(text: str) -> str:
