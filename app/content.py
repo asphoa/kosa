@@ -213,7 +213,7 @@ def render_with_facsimile_links(text: str, slug: str) -> tuple[str, list[str]]:
     def page_link(match):
         n = int(match.group(1))
         return (f'<a class="facsimile-link" id="scan-{n:04d}" '
-                f'href="/library/{slug}/page/{n}">[原頁 {n}]</a>')
+                f'href="/library/{slug}/page/{n}">▸ 對照原書掃描頁 {n}</a>')
 
     html = _FACSIMILE_PLACEHOLDER_RE.sub(page_link, html)
     return html, _FACSIMILE_RESIDUAL_RE.findall(html)

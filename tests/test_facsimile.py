@@ -143,7 +143,7 @@ def main():
             anchors = re.findall(r'id="scan-(\d{4})"', html)
             check("讀本恰有三個不重複錨點", response.status_code == 200 and anchors == ["0001", "0002", "0003"], anchors)
             check("讀本沒有佔位字串", "KOSAFACSIMILE-" not in html)
-            check("兩種頁界標記均有鏈接", all(f'href="{url}/page/{n}">[原頁 {n}]</a>' in html for n in range(1, 4)))
+            check("兩種頁界標記均有鏈接", all(f'href="{url}/page/{n}">▸ 對照原書掃描頁 {n}</a>' in html for n in range(1, 4)))
 
         # 沒有索引的書：同一次測試直接對照未改動的 render(原文)。
         baseline, _ = markdown_render.render(TEXT)
