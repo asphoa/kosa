@@ -73,7 +73,7 @@ sync_code() {
     --exclude '.venv/' --exclude '.git/' --exclude '__pycache__/' \
     --exclude '/data/' --exclude '.DS_Store' --exclude '.claude/' \
     --exclude 'static/reader/data' --exclude 'static/reader/audio_cache' \
-    --exclude 'deploy/.secret_key.txt' --exclude 'deploy/kosa.env' \
+    --exclude 'deploy/.secret_key.txt' --exclude 'deploy/kosa.env*' --exclude '/app/cost_data.local.json' \
     "$APP_DIR/" "$REMOTE:/opt/kosa/app/"
 
   # ⚠ 2026-08-03：chown + restart 以前只是最後印一行「記得手動執行」的提示，
