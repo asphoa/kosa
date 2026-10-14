@@ -138,9 +138,14 @@ git revert <出問題的 commit>
 對不上——`discussions.db`/`model_catalog.db`/`ai_cache.db` 曾經完全沒被任何一條
 線覆蓋到，見下表「涵蓋範圍」欄）：
 
+**🔴 260830 補記：防線①的存放地已於 260829 由 DMIT 遷至 Onidel**（`restic@<backup-host>:
+/home/restic/kosa-restic`，改用專用 `restic` 系統帳號，不再是 `ubuntu@<old-backup-host>`），
+下表「存放地」欄仍寫 DMIT，原樣保留供歷史對照，實際操作以 Obsidian
+`000_Claude/15_IT基建/2608291324 - Onidel新加坡伺服器檔案與DMIT遷移紀錄.md` 第六節為準：
+
 | 防線 | 腳本 | 觸發 | 對象 | 存放地 | 保留 |
 |---|---|---|---|---|---|
-| ① 伺服器→DMIT | `/usr/local/bin/backup_kosa_restic.sh`（伺服器上，root，`kosa-restic-backup.timer`） | 每小時 | 四庫（`.backup()` 快照＋integrity_check）+ `/opt/kosa/data` | DMIT（`<old-backup-host>`，restic） | keep-hourly 24 + daily 7 + weekly 4 + monthly 6 |
+| ① 伺服器→DMIT（已遷 Onidel，見上方 260830 註） | `/usr/local/bin/backup_kosa_restic.sh`（伺服器上，root，`kosa-restic-backup.timer`） | 每小時 | 四庫（`.backup()` 快照＋integrity_check）+ `/opt/kosa/data` | DMIT（`<old-backup-host>`，restic） | keep-hourly 24 + daily 7 + weekly 4 + monthly 6 |
 | ② Mac→本機/Zeit（帳號庫專用） | `~/Claude/scripts/ovh_rise1_accountdb_hourly.sh`（launchd `me.asphodelus.ovhrise1accountdb`） | 每小時 | 只有 `kosa.db`（`.backup()` 快照＋users 計數校驗） | `~/Claude/backups/ovh-rise1-accountdb/`（+ Zeit 有掛載再多一份） | 72 份（3 天） |
 | ③ Mac→本機/Zeit（全站鏡像） | `~/Claude/scripts/ovh_rise1_backup.sh`（launchd `me.asphodelus.ovhrise1backup`） | 每日 09:15 | `kosa.db`（`.backup()`）+ `/opt/kosa/{app,data,content}` 鏡像 + 三個靜態站 + Caddyfile/systemd 單元 + restic 快照到 Zeit；順帶核對防線①的心跳檔新鮮度 | `~/Claude/backups/ovh-rise1-mirror/` + `/Volumes/Zeit/Claude/backups/restic-ovh-rise1` | restic：14 日 + 8 週 + 6 月 |
 
@@ -151,7 +156,8 @@ git revert <出問題的 commit>
 因此格外重要，見下方驗證第 2 層。
 
 **方法**：一律 `sqlite3` 一致性快照（`.backup()` API，不要直接複製活著的 .db 檔）。
-備份存放地必須跟 OVH 賬號本身物理獨立（Oracle 鎖死事故的教訓）——DMIT 與 Mac/Zeit
+備份存放地必須跟 OVH 賬號本身物理獨立（Oracle 鎖死事故的教訓）——DMIT（今已遷 Onidel，
+見上方 260830 註，獨立性結論不變）與 Mac/Zeit
 都不在 OVH 底下，兩個供應商都掛只是巧合概率低，不是同一次事故能一起拖死的關係。
 
 **驗證（這是之前缺的一環）——三層，缺一層都不算數：**

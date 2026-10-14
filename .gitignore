@@ -27,3 +27,8 @@ content/invoices/
 # 橋接 worker 的憑證/設定檔——正確位置本來就不該在這個目錄下（見
 # bridge_worker/README.md），這條只是防手滑的第二道防線
 bridge_worker/*.env
+
+# 2026-10-14: host configuration and backed-up generated data
+/.claude/launch.json
+/deploy/*.env*
+/app/cost_data.local.json

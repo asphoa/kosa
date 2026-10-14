@@ -434,3 +434,14 @@ def _mk_dup_flag(v, cluster):
         "dates": [c["date"] for c in cluster],
         "ids": [c["id"] for c in cluster],
     }
+
+
+# Host-local billing updates stay outside version control (2026-10-14).
+# A missing override preserves the repository defaults; malformed data fails visibly.
+from pathlib import Path as _CostPath
+import json as _cost_json
+_cost_override = _CostPath(__file__).with_name("cost_data.local.json")
+if _cost_override.exists():
+    _cost_values = _cost_json.loads(_cost_override.read_text(encoding="utf-8"))
+    for _cost_key in ("VENDOR_COLORS", "STACK_ORDER", "VENDORS"):
+        globals()[_cost_key] = _cost_values[_cost_key]
