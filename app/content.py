@@ -128,7 +128,6 @@ def list_books():
             "slug": d.name,
             "title": meta.get("title") or _pretty(d.name),
             "subtitle": meta.get("subtitle"),
-            "study_edition": meta.get("study_edition"),
             "author": meta.get("author") or "—",
             "year": meta.get("year") or prov.get("year"),
             "category": meta.get("category", "D"),
@@ -226,7 +225,7 @@ def _render_cached(slug: str, mtime: float, page_map_mtime: int):
     md = _main_md(book_dir)
     text = md.read_text(encoding="utf-8")
     if get_page_map(slug) is None:
-        return markdown_render.render(text)
+        return markdown_render.render(text, scholarly_markup=(slug == "Goto_2013"))
     html, residuals = render_with_facsimile_links(text, slug)
     if residuals:
         raise ValueError(f"Unreplaced facsimile placeholder in {slug}: {len(residuals)} residual(s)")
@@ -280,6 +279,8 @@ def list_html_books():
     cat = _catalog().get("html_books", {})
     out = []
     for slug, meta in cat.items():
+        if meta.get("listed") is False:
+            continue
         if _hidden(slug, "html_book"):   # St James 7 本：對 student/匿名不列出
             continue
         d = HTML_BOOK_ROOT / slug

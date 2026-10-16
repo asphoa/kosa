@@ -34,7 +34,7 @@ def _make_md() -> MarkdownIt:
     return md
 
 
-def render(text: str, toc_max_level: int = 3):
+def render(text: str, toc_max_level: int = 3, *, scholarly_markup: bool = False):
     """返回 (html, toc)。toc 是 [{level, id, text}, ...]。"""
     md = _make_md()
     tokens = md.parse(_preprocess(text))
@@ -53,4 +53,16 @@ def render(text: str, toc_max_level: int = 3):
         if level <= toc_max_level and title.strip():
             toc.append({"level": level, "id": slug, "text": title})
     html = md.renderer.render(tokens, md.options, {})
+    if scholarly_markup:
+        # Opt-in for the approved Gotō transcription only. All other HTML
+        # remains escaped; never enable MarkdownIt's global html option.
+        for tag in ("sup", "sub", "em", "strong", "br", "br/"):
+            for slash in ("", "/"):
+                escaped = "&lt;" + slash + tag + "&gt;"
+                html = html.replace(escaped, "<" + slash + tag + ">")
+        html = html.replace('&lt;span style=&quot;border:1px solid currentColor&quot;&gt;',
+                            '<span style="border:1px solid currentColor">')
+        html = html.replace('&lt;/span&gt;', '</span>')
+        html = re.sub(r'&lt;a id=&quot;(page-\d{3})&quot;&gt;&lt;/a&gt;',
+                      r'<a id="\1"></a>', html)
     return html, toc

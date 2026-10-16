@@ -405,10 +405,6 @@ def library():
 @bp.route("/library/<slug>")
 @login_required
 def reader(slug):
-    meta = content.get_book_meta(slug)
-    study = meta.get("study_edition") if meta else None
-    if study and content.html_book_dir(study) is not None:
-        return redirect(url_for("main.study_book", slug=study))
     result = content.get_book_html(slug)
     if result is None:
         abort(404)
