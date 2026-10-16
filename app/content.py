@@ -128,6 +128,7 @@ def list_books():
             "slug": d.name,
             "title": meta.get("title") or _pretty(d.name),
             "subtitle": meta.get("subtitle"),
+            "study_edition": meta.get("study_edition"),
             "author": meta.get("author") or "—",
             "year": meta.get("year") or prov.get("year"),
             "category": meta.get("category", "D"),

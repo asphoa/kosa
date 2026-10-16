@@ -306,6 +306,7 @@ _STJAMES_TH_BASIS = (
     "整書供學生正是審計點名的核心暴露。本泰語互動學習版為其派生。")
 
 HTML_BOOKS = {
+    "Goto_2013": _e(RESTRICTED, "R1。Gotō 2013 核定閱讀版；沿用整書限制，含 HTML、EPUB、PDF 與校訂記錄。"),
     "StJames_Stories_of_Krishna_1_TH": _e(RESTRICTED, _STJAMES_TH_BASIS),
     "StJames_Stories_of_Krishna_2_TH": _e(RESTRICTED, _STJAMES_TH_BASIS),
     "StJames_Story_of_Rama_1_TH": _e(RESTRICTED, _STJAMES_TH_BASIS),

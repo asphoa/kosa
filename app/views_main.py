@@ -405,6 +405,10 @@ def library():
 @bp.route("/library/<slug>")
 @login_required
 def reader(slug):
+    meta = content.get_book_meta(slug)
+    study = meta.get("study_edition") if meta else None
+    if study and content.html_book_dir(study) is not None:
+        return redirect(url_for("main.study_book", slug=study))
     result = content.get_book_html(slug)
     if result is None:
         abort(404)
@@ -473,7 +477,13 @@ def book_download(slug):
 @bp.route("/library/study/<slug>/")
 @login_required
 def study_book(slug):
-    return study_book_file(slug, content.html_book_entry(slug))
+    entry = content.html_book_entry(slug)
+    # Nested editions need their actual URL so relative fonts/PDF links resolve.
+    if "/" in entry:
+        if content.html_book_dir(slug) is None:
+            abort(404)
+        return redirect(url_for("main.study_book_file", slug=slug, fname=entry))
+    return study_book_file(slug, entry)
 
 
 @bp.route("/library/study/<slug>/<path:fname>")

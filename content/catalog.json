@@ -138,11 +138,13 @@
       "status": "OCR 完成"
     },
     "Goto_2013": {
-      "title": "Old Indo-Aryan Morphology and Word-formation",
+      "title": "Old Indo-Aryan Morphology and Its Indo-Iranian Background",
       "author": "Toshifumi Gotō",
       "year": 2013,
       "category": "D",
-      "status": "已歸檔"
+      "status": "第三輪用戶核定版",
+      "subtitle": "2026-10-15 核定 · 231 個原 PDF 頁面",
+      "study_edition": "Goto_2013"
     },
     "Perry_A_Sanskrit_Primer": {
       "title": "A Sanskrit Primer",
@@ -351,6 +353,14 @@
       "author": "St James School, Sanskrit Dept. (eds. W. & E. Jessup)",
       "status": "學習版",
       "entry": "index.html"
+    },
+    "Goto_2013": {
+      "title": "Old Indo-Aryan Morphology and Its Indo-Iranian Background",
+      "author": "Toshifumi Gotō",
+      "year": 2013,
+      "status": "第三輪用戶核定版",
+      "subtitle": "逐頁閱讀、原頁連結、EPUB 與校訂記錄",
+      "entry": "Goto_2013_HTML/Goto_2013_閱讀版.html"
     }
   }
 }
