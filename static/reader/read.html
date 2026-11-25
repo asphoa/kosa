@@ -1414,7 +1414,8 @@ function disp(v){
     let s=v[script]||'';
     if(script==='d'&&s.includes(' / '))s=s.replace(/ \/ /g,' । ')+' ॥';
     else if(script==='h'&&s.includes(' / '))s=s.replace(/ \/ /g,' ฯ ')+' ๚';
-    else if(script==='t'&&s.includes(' / '))s=s.replace(/ \/ /g,' । ')+' ॥';  // 2026-11-25: IAST 也用 daṇḍa（半頌 ।、頌末 ॥），不顯示斜槓
+    else if(script==='t'&&s.includes(' / '))s=s.replace(/ \/ /g,' । ')+' ॥';
+    if(v._p&&!s.includes(' / ')&&!/[।॥๚ฯ]\s*$/.test(s))s+=script==='h'?(v._p===2?' ๚':' ฯ'):(v._p===2?' ॥':' ।');  // 2026-11-25: IAST 也用 daṇḍa（半頌 ।、頌末 ॥），不顯示斜槓
     return s;
   }
   const iast=v.t||'';
@@ -4312,9 +4313,11 @@ function loadText(id){
     fetch('audio/'+encodeURIComponent(id)+'/manifest.json').then(r=>r.ok?r.json():{verses:{}}).catch(()=>({verses:{}})),
     fetch('data/'+encodeURIComponent(id)+'.chapters.json').then(r=>r.ok?r.json():null).catch(()=>null),
     fetch('data/'+encodeURIComponent(id)+'.grammar.json').then(r=>r.ok?r.json():{}).catch(()=>({})),
-    fetch('data/kale_grammar_points.json').then(r=>r.ok?r.json():{}).catch(()=>({}))
-  ]).then(([d,g,b,a,ch,gi,gp])=>{if(TID!==id)return;
-    DATA=d;GLOSSES=g;BYT5=b;AUDIO_MAP=a.verses||{};CHAUDIO=a.chapters||{};CREDIT=a.credit||'';
+    fetch('data/kale_grammar_points.json').then(r=>r.ok?r.json():{}).catch(()=>({})),
+    fetch('data/'+encodeURIComponent(id)+'.danda.json').then(r=>r.ok?r.json():{}).catch(()=>({}))
+  ]).then(([d,g,b,a,ch,gi,gp,dn])=>{if(TID!==id)return;
+    DATA=d;{const mk=(dn&&dn.marks)||{};for(const k in mk){const x=DATA[+k];if(x)x._p=mk[k];}}  // 2026-11-25 half-verse daṇḍa marks (1=।, 2=॥) for books whose entries are half-verses
+    GLOSSES=g;BYT5=b;AUDIO_MAP=a.verses||{};CHAUDIO=a.chapters||{};CREDIT=a.credit||'';
     GRAMMAR_INDEX=(gi&&gi.index)||{};GRAMMAR_POINTS=gp||{};
     GRAMMAR_LEGEND=(gi&&Array.isArray(gi.legend))?gi.legend:null;
     GRAMMAR_SETS=(gi&&Array.isArray(gi.sets))?gi.sets:null;
