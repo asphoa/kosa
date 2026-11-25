@@ -1414,6 +1414,7 @@ function disp(v){
     let s=v[script]||'';
     if(script==='d'&&s.includes(' / '))s=s.replace(/ \/ /g,' । ')+' ॥';
     else if(script==='h'&&s.includes(' / '))s=s.replace(/ \/ /g,' ฯ ')+' ๚';
+    else if(script==='t'&&s.includes(' / '))s=s.replace(/ \/ /g,' । ')+' ॥';  // 2026-11-25: IAST 也用 daṇḍa（半頌 ।、頌末 ॥），不顯示斜槓
     return s;
   }
   const iast=v.t||'';
