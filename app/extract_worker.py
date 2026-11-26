@@ -47,6 +47,7 @@ app 套件（flask、全部 blueprint、三個 SQLite 模組）拖進來，既�
 父行程據「退出碼 ＋ 有沒有寫出結果檔」分辨四種結局：正常結果、可預期的拒收、
 撞上資源上限、被系統殺掉。
 """
+import base64
 import json
 import os
 import resource
@@ -66,6 +67,8 @@ REASON_UNSAFE_ARCHIVE = "unsafe_archive"
 REASON_BAD_DOCX = "bad_docx"
 REASON_TOO_MANY_PAGES = "too_many_pages"
 REASON_NO_TEXT_LAYER = "no_text_layer"
+REASON_ENCRYPTED = "encrypted_pdf"
+REASON_RENDER_FAILED = "render_failed"
 
 # ---- 抽取參數 ----
 CHARS_PER_PAGE_BORN_DIGITAL_THRESHOLD = 100  # 低於此值判為掃描版/文字層損壞
@@ -107,6 +110,30 @@ _ZIP_READ_CHUNK = 64 * 1024  # 串流實測的分塊大小；實測峰值 0.4MB
 # 逾時值。生產環境跑過 scripts/verify_extract_sandbox.py 之後，若實測偏慢，
 # 要嘛調高逾時、要嘛把這個數字降到 1200–1500。
 MAX_PDF_PAGES = 2000
+
+# ---- 抽樣渲染參數（260829 KOSA判斷②：掃描版 PDF 的版面/文種判斷）----
+#
+# 這裡渲染出來的圖片是給多模態模型「看版面長怎樣」用的，不是給人看的縮圖，
+# 也不是給 OCR 用的高解析度來源——解析度刻意壓得很低，圖片 token 成本跟著
+# 長邊像素數走，判斷版面/文種完全不需要 OCR 級別的清晰度。
+RENDER_MAX_LONG_EDGE = 1400   # 輸出圖片長邊像素上限
+RENDER_JPEG_QUALITY = 70
+SAMPLE_PAGE_COUNT = 3         # 目標抽樣頁數
+# 抽樣位置優先序（以頁面總數的比例表示）：中段優先，避開最前面幾頁——
+# 260829 四路AI互校（ChatGPT/Gemini/DeepSeek/Perplexity）一致指出固定抽
+# 前1-3頁是常見誤判來源（版權頁/出版社標誌/空白頁/英文前言，會讓模型誤判
+# 整本書的文種版面）。多個候選是為了讓下面的空白頁檢測有得選。
+SAMPLE_FRACTIONS = (0.5, 0.15, 0.85, 0.3, 0.7, 0.05, 0.95)
+# 低於這個比例視為近乎空白，換下一個候選頁。
+# ⚠ 260829 實測校正：合成測試頁量出「真正空白頁」ink_ratio 恆為 0.0，
+# 「有正常密度文字內容」的頁面約 0.003~0.02 之間（文字筆畫細，即使滿版文字
+# 稀疏取樣量到的暗像素比例也遠低於直覺）——原本設的 0.02 門檻太高，會把
+# 正常內容頁也判成空白（60頁合成測試裡把 6/7 個候選頁全部誤判掉，只剩最後
+# 一個候選被硬選中）。這個 0.001 是用合成頁校準的，還沒有拿真實掃描件驗證
+# 過（真實掃描件可能有掃描雜訊/陰影，讓「真正空白頁」的比例不是乾淨的 0）——
+# 上線前應該用 KOSA 實際會遇到的掃描樣本重新校準這個數字，不要直接信合成
+# 測試的結果。
+MIN_INK_RATIO = 0.001
 
 
 def apply_rlimits(address_space_bytes: int, cpu_seconds: int,
@@ -309,6 +336,104 @@ def run_pdf(path: str) -> dict:
     return {"status": "ok", "full_text": full_text, "page_lens": page_lens}
 
 
+# ---------------------------------------------------------- pdf render sample
+
+def _ink_ratio(pix) -> float:
+    """粗略估計一頁渲染圖的「非空白比例」（0~1）。用稀疏取樣掃過 pixmap 的
+    原始位元組，不引入 numpy/Pillow 依賴——只需要粗略判斷「這頁近乎空白嗎」，
+    不需要精確直方圖，抽約 2 萬個位元組足夠這個粗篩用途。"""
+    samples = pix.samples
+    n = len(samples)
+    if n == 0:
+        return 0.0
+    step = max(1, n // 20000)
+    dark = total = 0
+    for i in range(0, n, step):
+        total += 1
+        if samples[i] < 245:   # 接近白色（255）判定為背景
+            dark += 1
+    return dark / total if total else 0.0
+
+
+def _render_page_jpeg(page):
+    """回傳 (jpeg_bytes, pix)。長邊縮放到 RENDER_MAX_LONG_EDGE，不做高解析度
+    渲染——這一步只需要模型判斷版面/文種，不是給 OCR 用的來源圖。"""
+    rect = page.rect
+    long_edge_pt = max(rect.width, rect.height) or 1.0
+    zoom = min(RENDER_MAX_LONG_EDGE / long_edge_pt, 3.0)
+    zoom = max(zoom, 0.1)
+    import fitz
+    mat = fitz.Matrix(zoom, zoom)
+    pix = page.get_pixmap(matrix=mat, colorspace=fitz.csRGB, alpha=False)
+    return pix.tobytes("jpeg", jpg_quality=RENDER_JPEG_QUALITY), pix
+
+
+def _pick_sample_pages(n_pages: int) -> list:
+    """回傳待嘗試的候選頁碼（1-indexed，中段優先、避開封面），依
+    SAMPLE_FRACTIONS 的順序去重後排列——見該常數上方的說明。"""
+    if n_pages <= 0:
+        return []
+    seen, out = set(), []
+    for f in SAMPLE_FRACTIONS:
+        p = max(1, min(n_pages, round(n_pages * f)))
+        if p not in seen:
+            seen.add(p)
+            out.append(p)
+    return out
+
+
+def run_pdf_render_sample(path: str) -> dict:
+    """抽樣渲染 PDF 的代表性頁面為 JPEG，供上層送給多模態模型做版面/文種
+    判斷（KOSA 判斷②）。跟 run_pdf() 共用同一個受限子行程／RLIMIT_AS，
+    不是另開一條不受資源上限管的路徑。
+
+    失敗一律回 {"status":"refuse","reason":...}，不回傳猜測性的預設頁面——
+    呼叫端（gemini_layout_client）據此決定要不要進人工複核，不能假裝有
+    分類結果。"""
+    import fitz   # PyMuPDF，惰性 import，同本檔案其餘解析庫的既定慣例
+    try:
+        doc = fitz.open(path)
+    except Exception:
+        return {"status": "refuse", "reason": REASON_UNSAFE_ARCHIVE}
+    try:
+        if doc.is_encrypted:
+            return {"status": "refuse", "reason": REASON_ENCRYPTED}
+        n_pages = doc.page_count
+        if n_pages <= 0 or n_pages > MAX_PDF_PAGES:
+            return {"status": "refuse", "reason": REASON_TOO_MANY_PAGES}
+
+        candidates = _pick_sample_pages(n_pages)
+        chosen = []
+        for idx, p in enumerate(candidates):
+            if len(chosen) >= SAMPLE_PAGE_COUNT:
+                break
+            try:
+                page = doc.load_page(p - 1)
+                jpeg_bytes, pix = _render_page_jpeg(page)
+            except MemoryError:
+                raise
+            except Exception:
+                continue
+            ink = _ink_ratio(pix)
+            has_more_candidates = idx < len(candidates) - 1
+            if ink < MIN_INK_RATIO and has_more_candidates:
+                continue   # 近乎空白且還有其他候選——換下一個，不將就湊數
+            chosen.append({
+                "page_number": p,
+                "jpeg_b64": base64.b64encode(jpeg_bytes).decode("ascii"),
+                "ink_ratio": round(ink, 4),
+            })
+        if not chosen:
+            return {"status": "refuse", "reason": REASON_RENDER_FAILED}
+        return {"status": "ok", "pages": chosen, "total_pages": n_pages}
+    except MemoryError:
+        raise
+    except Exception:
+        return {"status": "refuse", "reason": REASON_RENDER_FAILED}
+    finally:
+        doc.close()
+
+
 # ---------------------------------------------------------------- entry
 
 def main(argv) -> int:
@@ -332,7 +457,15 @@ def main(argv) -> int:
     )
 
     try:
-        result = run_pdf(in_path) if kind == "pdf" else run_docx(in_path)
+        if kind == "pdf":
+            result = run_pdf(in_path)
+        elif kind == "docx":
+            result = run_docx(in_path)
+        elif kind == "pdf_render_sample":
+            result = run_pdf_render_sample(in_path)
+        else:
+            print(f"unknown kind: {kind!r}", file=sys.stderr)
+            return EXIT_BAD_SPEC
     except MemoryError:
         # RLIMIT_AS 生效的「乾淨」路徑：malloc 失敗，CPython 抛得出例外。
         # 另一條路徑是核心直接 SIGKILL（父行程看到負退出碼），兩條都要能處理。

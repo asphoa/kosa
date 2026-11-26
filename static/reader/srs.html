@@ -6,13 +6,13 @@
 <title>Word Bank · SRS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Noto+Serif+Thai:wght@400;600&family=Noto+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Noto+Serif+Thai:wght@400;600&family=Noto+Sans:wght@400;600&family=Noto+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root{--bg:#faf7f0;--panel:#fff;--ink:#2b2722;--muted:#8a8175;--line:#e3dccd;--accent:#7a5230;--soft:#f0e6d6;
     --hi:#c8442b;--gold:#0F6E56;--goldbg:#E1F5EE;
-    --iast:"Gentium Plus","Charis SIL","Brill","Times New Roman",serif;
+    --iast:"Noto Serif","Charis SIL","Brill",serif;
     --thai:"Noto Serif Thai","Sarabun","Thonburi",serif;
-    --sans:"Noto Sans KR","Noto Sans CJK KR","PingFang TC","Helvetica Neue",system-ui,sans-serif;}
+    --sans:"Noto Sans","Noto Sans KR","Noto Sans CJK KR","PingFang TC","Helvetica Neue",system-ui,sans-serif;}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6}
   header{padding:1.2rem 2rem .6rem;border-bottom:1px solid var(--line)}
@@ -173,6 +173,34 @@ function clozeParts(e){
   return null;
 }
 function buildQueue(){queue=SRS.cards.queue();curIdx=0;flipped=false;}
+/* ---- 語境例句(item 3, 260807c/d): 複習卡片附一句真實原典用例，語境庫按
+   閘門過濾(app/readability.py)，不是靜態存的 e.ctx。session 內按 lemma 快取，
+   不寫回卡片本身(卡片 schema 是前端管的同步物件，改動風險見
+   app/views_wordusage.py example_sentence() 的說明)，每次複習 session 重抓，
+   閘門只會隨用戶已知詞彙增長而更準，重抓比存舊的更好。 ---- */
+const EXAMPLE_CACHE={};
+function ensureExample(lemma){
+  const c=EXAMPLE_CACHE[lemma];
+  if(c)return;
+  EXAMPLE_CACHE[lemma]={loading:true};
+  fetch(`/api/example-sentence?lemma=${encodeURIComponent(lemma)}`)
+    .then(r=>r.json()).then(d=>{
+      EXAMPLE_CACHE[lemma]={loading:false,data:d.example||null};
+      if(queue[curIdx]&&queue[curIdx].entry.lemma===lemma)renderRev();
+    }).catch(()=>{EXAMPLE_CACHE[lemma]={loading:false,data:null};});
+}
+function exampleHtml(lemma){
+  const c=EXAMPLE_CACHE[lemma];
+  if(!c||c.loading||!c.data)return '';
+  const ex=c.data;
+  let mid='';
+  if(ex.char_start!=null&&ex.char_end!=null){
+    mid=esc(ex.text.slice(0,ex.char_start))+'<mark>'+esc(ex.text.slice(ex.char_start,ex.char_end))+'</mark>'+esc(ex.text.slice(ex.char_end));
+  }else{
+    mid=esc(ex.text);
+  }
+  return `<div class="example" style="margin-top:.6rem;padding-top:.5rem;border-top:1px dashed var(--soft);font-size:.92rem;font-family:var(--iast)">${mid}<div style="opacity:.55;font-size:.85em;margin-top:.2em;font-family:inherit">${esc(ex.work||'')}${ex.chapter?' · '+esc(ex.chapter):''}</div></div>`;
+}
 function renderRev(){
   const area=document.getElementById('revArea');
   const q=queue.slice(curIdx);
@@ -181,6 +209,7 @@ function renderRev(){
   if(!SRS.bank.count()){area.innerHTML=`<p class="empty">${esc(T.emptyRev[ui])}</p>`;return;}
   if(!q.length){area.innerHTML=`<div class="done">${esc(T.done[ui])}</div>`;return;}
   const e=q[0].entry;
+  ensureExample(e.lemma);
   const cp=frontMode==='cloze'?clozeParts(e):null;
   let inner=cp?'':`<div class="front">${esc(e.lemma)}</div>`;
   if(!flipped){
@@ -191,12 +220,14 @@ function renderRev(){
       `<div class="front" style="font-size:1.3rem;margin-top:.5rem">${esc(e.lemma)}</div>`+
       `<div><span class="morph">${esc(e.morph||'')}</span></div>`+
       `<div class="gloss">${esc(e.gloss||'')}</div>`+
-      `<div class="src">${esc(e.text||'')} · #${(e.sent||0)+1}</div>`;
+      `<div class="src">${esc(e.text||'')} · #${(e.sent||0)+1}</div>`+
+      exampleHtml(e.lemma);
   }else{
     inner+=`<div><span class="morph">${esc(e.morph||'')}</span></div>`+
       `<div class="gloss">${esc(e.gloss||'')}</div>`+
       `<div class="ctx">${esc(e.ctx||'')}</div>`+
-      `<div class="src">${esc(e.text||'')} · #${(e.sent||0)+1} · ${esc(e.form||'')}</div>`;
+      `<div class="src">${esc(e.text||'')} · #${(e.sent||0)+1} · ${esc(e.form||'')}</div>`+
+      exampleHtml(e.lemma);
   }
   let h=`<div class="card" id="revCard">${inner}</div>`;
   if(flipped){

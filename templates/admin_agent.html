@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}codex agent 橋接 · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <div class="page-head">
+    <p class="kicker">管理員專用 · 個人工具</p>
+    <h1>codex agent 橋接</h1>
+    <p class="meta">送出翻譯/討論任務，交給本機 Mac 上的 codex 處理，結果會顯示在下方任務列表裡。只有你自己能用，不對學生開放。</p>
+  </div>
+
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}
+    <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  {% if not agent_enabled %}
+  <div class="flash error">此功能尚未設定（伺服器未設 KOSA_BRIDGE_TOKEN），無法使用。</div>
+  {% endif %}
+
+  <section class="block" id="worker-status" style="margin-bottom:1rem">
+    <strong>Worker 狀態：</strong>
+    <span id="worker-status-text">
+      {% if worker %}
+      最後上線 <span data-last-seen="{{ worker['last_seen_at'] }}">{{ worker['last_seen_at'] }}</span>
+      {% if not worker['auth_ok'] %}<span class="badge" style="background:#a33">codex 認證失效</span>{% endif %}
+      · 今日已跑 {{ worker['quota_used_today'] }} 次
+      {% if worker['stale_results'] %}· <span style="color:#b06">遲到結果 {{ worker['stale_results'] }} 次</span>{% endif %}
+      {% else %}
+      從未連線過（尚未在 Mac 上註冊 launchd worker）
+      {% endif %}
+    </span>
+  </section>
+
+  <section class="block" style="margin-bottom:1.2rem">
+    <form method="post" action="{{ url_for('agent.create') }}">
+      {{ csrf_field() }}
+      <div style="margin-bottom:.5rem">
+        <label><input type="radio" name="task_type" value="translate" checked> 翻譯</label>
+        &nbsp;
+        <label><input type="radio" name="task_type" value="discuss"> 討論</label>
+      </div>
+      <textarea name="prompt" rows="6" style="width:100%;max-width:640px" placeholder="輸入內容…" maxlength="20000" {{ '' if agent_enabled else 'disabled' }}></textarea><br>
+      <button class="btn" type="submit" style="margin-top:.5rem" {{ '' if agent_enabled else 'disabled' }}>送出</button>
+    </form>
+  </section>
+
+  <section class="block">
+    <h2 style="font-size:1.05rem">近期任務</h2>
+    {% if not tasks %}
+    <p class="meta">尚無任務。</p>
+    {% endif %}
+    <table style="width:100%;border-collapse:collapse">
+      <thead>
+        <tr style="text-align:left;border-bottom:1px solid var(--line,#e3dccd)">
+          <th style="padding:.3rem">類型</th>
+          <th style="padding:.3rem">狀態</th>
+          <th style="padding:.3rem">建立時間</th>
+          <th style="padding:.3rem">結果</th>
+          <th style="padding:.3rem"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in tasks %}
+        <tr class="agent-task-row" data-public-id="{{ r['public_id'] }}" data-status="{{ r['status'] }}" style="border-bottom:1px solid var(--line,#e3dccd)">
+          <td style="padding:.3rem">{{ '翻譯' if r['task_type']=='translate' else '討論' }}</td>
+          <td style="padding:.3rem"><span class="agent-status-badge">{{ r['status'] }}</span></td>
+          <td style="padding:.3rem meta">{{ r['created_at'] }}</td>
+          <td style="padding:.3rem"><div class="agent-result-cell"></div></td>
+          <td style="padding:.3rem">
+            {% if r['status'] in ('pending', 'running') %}
+            <form method="post" action="{{ url_for('agent.cancel', public_id=r['public_id']) }}" style="display:inline">
+              {{ csrf_field() }}
+              <button class="btn ghost" type="submit">取消</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<script>
+// 只在 status 有變化時才重繪那一格，避免整頁閃爍。所有內容一律用 textContent
+// 寫入，絕不用 innerHTML——codex 的輸出是不可信內容，這裡是唯一的防線
+// （見 kosa-agent 橋接方案 §階段0 XSS 探針要求：不能只靠 Jinja2 autoescape，
+// 因為這條路徑走的是前端 JS fetch，不是伺服器端模板渲染）。
+(function () {
+  const STATUS_LABEL = {
+    pending: '排隊中', running: '執行中', done: '完成', cancelled: '已取消',
+    error_timeout: '逾時', error_auth: 'codex 認證失效', error_crash: '執行失敗',
+    error_oversize: '結果過大', error_blocked: '輸出被攔截',
+  };
+  const STATUS_COLOR = {
+    done: '#2a7', error_timeout: '#a33', error_auth: '#a33', error_crash: '#a33',
+    error_oversize: '#c80', error_blocked: '#a33', pending: '#888', running: '#37c',
+    cancelled: '#888',
+  };
+
+  function renderRow(row, data) {
+    row.dataset.status = data.status;
+    const badge = row.querySelector('.agent-status-badge');
+    badge.textContent = STATUS_LABEL[data.status] || data.status;
+    badge.style.color = STATUS_COLOR[data.status] || '';
+
+    const cell = row.querySelector('.agent-result-cell');
+    cell.textContent = '';  // 清空重繪，全程 textContent
+
+    if (data.status === 'done') {
+      const pre = document.createElement('pre');
+      pre.style.whiteSpace = 'pre-wrap';
+      pre.style.margin = '0';
+      pre.style.fontFamily = 'inherit';
+      pre.textContent = data.result;   // ⚠ 不是 innerHTML
+      cell.appendChild(pre);
+    } else if (data.status.startsWith('error_')) {
+      const p = document.createElement('p');
+      p.className = 'meta';
+      p.style.color = '#a33';
+      p.textContent = data.failure_detail || '（無詳細訊息）';
+      cell.appendChild(p);
+    } else if (data.status === 'pending') {
+      const created = new Date(row.querySelector('td:nth-child(3)').textContent.trim() + 'Z');
+      const waitedSec = (Date.now() - created.getTime()) / 1000;
+      const p = document.createElement('p');
+      p.className = 'meta';
+      p.textContent = waitedSec > 60
+        ? '等待本機 worker 領取——請確認 Mac 開機且 codex agent worker 正在跑'
+        : '排隊中…';
+      cell.appendChild(p);
+    }
+  }
+
+  function poll() {
+    document.querySelectorAll('.agent-task-row').forEach((row) => {
+      const st = row.dataset.status;
+      if (st !== 'pending' && st !== 'running') return;  // 已終結的不再輪詢
+      const id = row.dataset.publicId;
+      fetch(`/admin/agent/tasks/${id}.json`, { credentials: 'same-origin' })
+        .then((r) => r.ok ? r.json() : null)
+        .then((data) => { if (data) renderRow(row, data); })
+        .catch(() => {});
+    });
+  }
+
+  function pollWorkerStatus() {
+    // worker 狀態列沒有現成的 JSON 端點，沿用頁面初始渲染值即可——這個頁面
+    // 本身每次載入都會重取，不需要為了一個狀態列另開一條輪詢端點。
+  }
+
+  if (document.querySelector('.agent-task-row')) {
+    poll();
+    setInterval(poll, 5000);
+  }
+})();
+</script>
+{% endblock %}

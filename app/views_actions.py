@@ -17,9 +17,8 @@ from . import db
 from . import discussions
 from . import llm_chat
 from . import openai_compat
-from . import gemini_byok
 from . import views_scope
-from .openai_compat import CITE_DISCIPLINE
+from . import retired
 
 bp = Blueprint("actions", __name__)
 
@@ -175,110 +174,26 @@ def prepare_action(action_id):
             return jsonify({"error": "缺少或無效的句號 i"}), 400
         vtext = llm_chat.verse_text(book, sent_i)
         ctx = llm_chat.assemble_context(book, sent_i) if action["attach_context"] else ""
-    spec = openai_compat.prepare_action_request(
-        dict(action), vtext, context=ctx, ui_lang=ui_lang, model_id=model_id)
+    try:
+        spec = openai_compat.prepare_action_request(
+            dict(action), vtext, context=ctx, ui_lang=ui_lang, model_id=model_id)
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
     return jsonify(spec)
 
 
 @bp.route("/api/ai-actions/<int:action_id>/prepare_own", methods=["POST"])
 @login_required
 def prepare_own_action(action_id):
-    """260805c：自訂動作的「用戶自帶 Gemini 免費層金鑰」版——跟上面 OpenRouter
-    版共用 openai_compat.build_action_prompt 同一份組裝，只是回傳 Gemini 形狀。"""
-    data = request.get_json(silent=True) or {}
-    ui_lang = (data.get("ui") or "en").strip()
-
-    conn = db.get_db()
-    action = db.get_ai_action(conn, g.user["id"], action_id)
-    conn.close()
-    if not action:
-        return jsonify({"error": "找不到這個動作"}), 404
-
-    scope_text, scope_ctx, _fidelity, err = _action_text_and_context(data)
-    if err:
-        return err
-    if scope_text is not None:
-        vtext, ctx = scope_text, scope_ctx
-    else:
-        book = (data.get("book") or "").strip()[:200]
-        try:
-            sent_i = int(data.get("i"))
-        except (TypeError, ValueError):
-            return jsonify({"error": "缺少或無效的句號 i"}), 400
-        vtext = llm_chat.verse_text(book, sent_i)
-        ctx = llm_chat.assemble_context(book, sent_i) if action["attach_context"] else ""
-    spec = gemini_byok.prepare_own_action_request(dict(action), vtext, context=ctx, ui_lang=ui_lang)
-    return jsonify(spec)
+    """260810 退役：自訂動作的「用戶自帶 Gemini 免費層金鑰」版——own:gemini
+    整條刪除，改用 OpenRouter BYOK（/api/ai-actions/<id>/prepare）。見
+    app/retired.py。"""
+    return retired.gone("Own-key Gemini custom action")
 
 
 @bp.route("/api/ai-actions/<int:action_id>/run", methods=["POST"])
 @login_required
 def run_action(action_id):
-    data = request.get_json(silent=True) or {}
-    ui_lang = (data.get("ui") or "en").strip()
-    in_thread_id = data.get("thread_id")
-
-    conn = db.get_db()
-    action = db.get_ai_action(conn, g.user["id"], action_id)
-    conn.close()
-    if not action:
-        return jsonify({"error": "找不到這個動作"}), 404
-
-    # user_ai_actions 活在 kosa.db（帳號資料，見 db.py），但配額/線程活在
-    # discussions.db（獨立庫，見 discussions.py 頂部說明）——兩個連接不可混用，
-    # 上面用完 kosa.db 連接就關掉，這裡另開一個 discussions.db 的連接。
-    dconn = discussions.get_conn()
-    remaining = discussions.remaining_today(dconn, g.user["id"])
-    if remaining <= 0:
-        dconn.close()
-        return jsonify({
-            "error": "QUOTA_EXCEEDED",
-            "message": "今日 AI 額度已用盡，明日重置。",
-        }), 429
-
-    scope_text, scope_ctx, fidelity, err = _action_text_and_context(data)
-    if err:
-        dconn.close()
-        return err
-    if scope_text is not None:
-        vtext, verse_context = scope_text, scope_ctx
-        book, sent_i = None, None
-    else:
-        book = (data.get("book") or "").strip()[:200]
-        try:
-            sent_i = int(data.get("i"))
-        except (TypeError, ValueError):
-            dconn.close()
-            return jsonify({"error": "缺少或無效的句號 i"}), 400
-        verse_context = llm_chat.assemble_context(book, sent_i)
-        vtext = llm_chat.verse_text(book, sent_i)
-
-    parts = [action["prompt_text"].strip()]
-    if action["attach_cite"]:
-        parts.append(CITE_DISCIPLINE)
-    parts.append(f"Answer in {ui_lang}.")
-    system_prompt = "\n\n".join(parts)
-    user_content = vtext if not action["attach_context"] else f"{verse_context}\n\n{vtext}"
-
-    try:
-        reply = llm_chat.chat_custom(user_content, system_prompt)
-    except RuntimeError as e:
-        dconn.close()
-        if str(e) == "QUOTA_EXCEEDED":
-            return jsonify({"error": "QUOTA_EXCEEDED", "message": "站方 AI 額度暫時耗盡，請稍後再試。"}), 429
-        return jsonify({"error": f"執行失敗：{e}"}), 502
-
-    title = f"☆{action['name']}"
-    # 260806c CP4-2：範圍模式下，動作結果附進使用者原本就開着的那條範圍線程
-    # （thread_id 已由 _action_text_and_context 核過歸屬），不是每次執行都
-    # 另開一條斷了範圍脈絡的新線程；verse 模式維持既有「每次執行都是新線程」
-    # 行為不變。
-    thread_id = int(in_thread_id) if scope_text is not None else \
-        discussions.create_thread(dconn, g.user["id"], book, sent_i, title)
-    discussions.add_message(dconn, thread_id, "user", title)
-    discussions.add_message(dconn, thread_id, "assistant", reply, engine="gemini_flash_lite · " + action["name"])
-    weight = 2 if scope_text is not None else 1  # 260806a §4.1：範圍類型權重，非保真度
-    discussions.bump_usage(dconn, g.user["id"], by=weight)
-    remaining = discussions.remaining_today(dconn, g.user["id"])
-    dconn.close()
-    return jsonify({"thread_id": thread_id, "reply": reply, "remaining_today": remaining})
+    """260810 退役：自訂動作的站方引擎執行路徑——站方 Gemini 金鑰已吊銷，改用
+    OpenRouter BYOK（/api/ai-actions/<id>/prepare）。見 app/retired.py。"""
+    return retired.gone("Site-engine custom action")

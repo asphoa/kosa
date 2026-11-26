@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% block title %}{{ t('nav_prefs') }} · {{ SITE_TITLE }}{% endblock %}
 {% block body %}
+{# 260807：文字系統選擇器每個選項帶一個該文字的示範字形（ཀ မ ក ᬩ ꦗ 𑌗 𑆯 𑖭 𑀩 ᠮ…），
+   base.html 只載主字族，十種延伸文字要在本頁自己載，否則非 Mac 平台示範字形出 tofu。
+   （base.html 沒有 head block，link 放 body 開頭——HTML 實務允許且既有 <style> 也在 body。）#}
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tibetan&family=Noto+Serif+Myanmar&family=Noto+Serif+Khmer&family=Noto+Serif+Balinese&family=Noto+Sans+Javanese&family=Noto+Serif+Grantha&family=Noto+Sans+Sharada&family=Noto+Sans+Siddham&family=Noto+Sans+Brahmi&family=Noto+Sans+Mongolian&display=swap" rel="stylesheet">
 <div class="pref-page">
   <h1 class="pref-h1" id="prefH1"></h1>
 
@@ -24,17 +28,7 @@
 
   <section class="pref-card">
     <h2 class="pref-sec-h" id="engH"></h2>
-    <p class="pref-hint" id="engHint"></p>
-
-    <div class="eng-tier eng-tier-gemini">
-      <div class="eng-tier-head">
-        <span class="eng-tier-badge" id="engGeminiRecBadge"></span>
-        <span class="eng-tier-title" id="engGeminiTitle"></span>
-      </div>
-      <p class="eng-tier-sub" id="engGeminiSub"></p>
-      <div id="geminiStatus"></div>
-      <p class="or-err" id="geminiErr" style="display:none"></p>
-    </div>
+    <div class="pref-hint" id="engHint"></div>
 
     <div class="eng-tier eng-tier-or">
       <div class="eng-tier-head">
@@ -50,6 +44,17 @@
       <p class="or-perfn-hint" id="orPerFnHint2"></p>
       <table class="or-perfn-table" id="orPerFnTable"></table>
     </details>
+  </section>
+
+  <section class="pref-card">
+    <h2 class="pref-sec-h" id="bridgeH"></h2>
+    <p class="pref-hint" id="bridgeHint"></p>
+    <div id="bridgeList"></div>
+    <div id="bridgeTokenBox" class="bridge-token-box" style="display:none"></div>
+    <div class="bridge-add-row">
+      <input type="text" id="bridgeNewName" maxlength="60">
+      <button type="button" class="btn ghost" id="bridgeAddBtn"></button>
+    </div>
   </section>
 
   <section class="pref-card">
@@ -83,7 +88,7 @@
 
 <style>
 .pref-page{max-width:720px;margin:2rem auto;padding:0 1.5rem 4rem}
-.pref-h1{font-family:var(--iast, serif);font-size:1.4rem;margin:0 0 1.5rem;color:var(--accent,#7a5230)}
+.pref-h1{font-family:var(--font-serif, serif);font-size:1.4rem;margin:0 0 1.5rem;color:var(--accent,#7a5230)}
 .pref-card{background:#fff;border:1px solid var(--line,#e3dccd);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1.25rem}
 .pref-sec-h{font-size:.95rem;font-weight:700;margin:0 0 .35rem;color:var(--ink,#2b2722)}
 .pref-hint{font-size:.78rem;color:var(--muted,#8a8175);margin:0 0 1rem;line-height:1.55}
@@ -94,7 +99,9 @@
 .pref-opt:hover{border-color:var(--accent,#7a5230)}
 .pref-opt.sel{border-color:var(--accent,#7a5230);background:var(--soft,#f0e6d6)}
 .pref-opt input[type=radio]{accent-color:var(--accent,#7a5230);width:12px;height:12px;margin:0;cursor:pointer}
-.pref-opt .sc-d{font-family:"Gentium Plus","Charis SIL",serif}
+/* 示範字形逐字符匹配落到對應字族：拉丁(IAST)→Noto Serif，印度系→系統字型後備，
+   十種延伸文字→上面 <link> 載入的 Noto 家族。 */
+.pref-opt .sc-d{font-family:"Noto Serif","Charis SIL","Noto Serif Tibetan","Noto Serif Myanmar","Noto Serif Khmer","Noto Serif Balinese","Noto Sans Javanese","Noto Serif Grantha","Noto Sans Sharada","Noto Sans Siddham","Noto Sans Brahmi","Noto Sans Mongolian",serif}
 .pref-opt .sc-n{font-size:.7rem;color:var(--muted,#8a8175);margin-left:.15em}
 .pref-opt.async-sc .sc-n::after{content:" ✦";color:#b09060;font-size:.6rem}
 .pref-note{font-size:.72rem;color:var(--muted,#8a8175);margin-top:.6rem;line-height:1.6}
@@ -115,7 +122,8 @@
 .or-test:disabled{opacity:.5;cursor:wait}
 .or-testresult{margin-top:.7rem;padding:.6rem .8rem;border-radius:8px;background:#F6F5FD;border:1px solid #E0DEF7;font-size:.84rem;line-height:1.5}
 .or-err{color:var(--hi,#c8442b);font-size:.8rem;margin-top:.6rem}
-/* 260805c：兩個引擎連接分區——自帶 Gemini（首推）／OpenRouter（進階） */
+/* 260810：原本兩個引擎連接分區（自帶 Gemini／OpenRouter）已收斂成一個——
+   own:gemini 整條退役，現在只剩 .eng-tier-or 這一區，.eng-tier 是共用外框樣式。 */
 .eng-tier{border:1px solid var(--line,#e3dccd);border-radius:10px;padding:.8rem .9rem;margin-bottom:.8rem}
 .eng-tier-head{display:flex;align-items:center;gap:.5rem;margin-bottom:.15rem}
 .eng-tier-title{font-size:.9rem;font-weight:700;color:var(--ink,#2b2722)}
@@ -168,9 +176,23 @@
 .wcm-name{flex:1;font-size:.88rem}
 .wcm-toggle{display:inline-flex;align-items:center;cursor:pointer}
 .wcm-toggle input{width:2.2em;height:1.2em;accent-color:var(--gold,#0F6E56);cursor:pointer}
+/* 260811 T3.7：本機橋接 worker 列表——沿用 .wcm-row 的列外框，只加自己的
+   徽章樣式（線上/離線/已撤銷/協定過舊），不重新發明一套列布局。 */
+.bridge-badge{font-size:.68rem;border-radius:99px;padding:.15rem .55rem;font-weight:600;white-space:nowrap}
+.bridge-badge.online{background:var(--goldbg,#E1F5EE);color:var(--gold,#0F6E56)}
+.bridge-badge.offline{background:#f2efe6;color:var(--muted,#8a8175)}
+.bridge-badge.revoked{background:#fdf0ee;color:var(--hi,#c8442b)}
+.bridge-badge.protocol-old{background:#fdf0ee;color:var(--hi,#c8442b)}
+.bridge-meta{font-size:.72rem;color:var(--muted,#8a8175);margin-left:.5rem}
+.bridge-token-box{margin-top:.8rem;padding:.7rem .9rem;background:var(--goldbg,#E1F5EE);border:1px solid var(--gold,#0F6E56);border-radius:8px;font-size:.82rem;line-height:1.6}
+.bridge-token-box code{display:block;word-break:break-all;background:#fff;border:1px solid var(--line,#e3dccd);border-radius:6px;padding:.5rem .6rem;margin:.5rem 0;font-size:.8rem}
+.bridge-token-actions{display:flex;gap:.5rem;margin-top:.5rem}
+.bridge-add-row{display:flex;gap:.5rem;align-items:center;margin-top:.8rem}
+.bridge-add-row input[type=text]{flex:1;max-width:280px;padding:.4rem .6rem;border:1px solid var(--line,#e3dccd);border-radius:8px;font-size:.85rem;font-family:inherit;background:#faf7f0;color:var(--ink,#2b2722)}
 @media(max-width:640px){.pref-page{padding:0 1rem 3rem}.pref-card{padding:1rem}}
 </style>
 
+<script src="{{ url_for('static', filename='reader/model_picker.js') }}"></script>
 <script>
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
@@ -202,22 +224,13 @@ const STRINGS = {
   wcmDict:   {zh:'詞典釋義（含 Heritage）', en:'Dictionary entries (incl. Heritage)', th:'รายการพจนานุกรม (รวม Heritage)'},
   wcmVidyut: {zh:'Vidyut 獨立分析', en:'Vidyut independent analysis', th:'การวิเคราะห์อิสระของ Vidyut'},
   engH:      {zh:'AI 引擎連接', en:'AI Engine Connections', th:'การเชื่อมต่อเอนจิน AI'},
-  engHint:   {zh:'不接任何東西也能用——會走站方免費 Gemini 試用額度（每日條數有限）。想要更充裕的額度，接下面任一個：多數學生本來就有 Google 帳號自帶的 Gemini 免費層，門檻最低，建議先接這個；想用其他家模型（Claude／GPT／DeepSeek…）或願意自己付費，再接 OpenRouter。兩個都可以接，之後在下面「各功能分別指定模型」裡配置哪裡用哪個。',
-              en:'Works with nothing connected — it falls back to the site’s free Gemini trial quota (limited per day). For more headroom, connect either of the two below: most students already have a free-tier Gemini key from their Google account, so that\'s the lowest-friction option — connect that first. Connect OpenRouter too if you want other model families (Claude/GPT/DeepSeek/…) or are willing to pay. You can connect both and configure which function uses which in the per-function table below.',
-              th:'ใช้งานได้แม้ไม่เชื่อมต่ออะไรเลย — จะใช้โควตาทดลอง Gemini ฟรีของเว็บไซต์ (จำกัดต่อวัน) หากต้องการโควตาที่มากขึ้น เชื่อมต่ออย่างใดอย่างหนึ่งด้านล่าง: นักเรียนส่วนใหญ่มีคีย์ Gemini ฟรีจากบัญชี Google อยู่แล้ว จึงแนะนำให้เชื่อมต่ออันนี้ก่อน ส่วน OpenRouter เหมาะกับผู้ที่ต้องการโมเดลอื่น (Claude/GPT/DeepSeek/…) หรือยินดีจ่ายเอง'},
-  engGeminiRecBadge: {zh:'首推', en:'Recommended', th:'แนะนำ'},
-  engGeminiTitle: {zh:'你自己的 Gemini（免費層）', en:'Your own Gemini (free tier)', th:'Gemini ของคุณเอง (ระดับฟรี)'},
-  engGeminiSub: {
-    zh:'用你 Google 帳號自帶的 Gemini API 免費額度，跟站方共用額度完全分開——多數學生應該已經有。沒有的話，去 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> 免費申請一把（不是 Vertex／不是付費 GCP），複製貼到下面。金鑰只存你的瀏覽器，我們的伺服器不會經手。',
-    en:'Uses the free Gemini API quota your Google account already has — completely separate from the site\'s shared quota; most students should already have this. If not, get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (not Vertex, not billed GCP) and paste it below. The key stays only in your browser — our server never handles it.',
-    th:'ใช้โควตา Gemini API ฟรีจากบัญชี Google ของคุณเอง — แยกจากโควตาของเว็บไซต์โดยสิ้นเชิง หากยังไม่มี ไปขอฟรีได้ที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> แล้ววางไว้ด้านล่าง กุญแจจะอยู่ในเบราว์เซอร์ของคุณเท่านั้น'},
-  engGeminiPh: {zh:'貼上你的 Gemini API 金鑰', en:'Paste your Gemini API key', th:'วางคีย์ Gemini API ของคุณ'},
-  engGeminiConnect: {zh:'連接', en:'Connect', th:'เชื่อมต่อ'},
-  engGeminiConnected: {zh:'已連接 · 你自己的 Gemini', en:'Connected · your own Gemini', th:'เชื่อมต่อแล้ว · Gemini ของคุณ'},
-  engOrTitle: {zh:'OpenRouter（進階：其他模型，需自行負擔費用）', en:'OpenRouter (advanced: other models, you pay)', th:'OpenRouter (ขั้นสูง: โมเดลอื่น คุณจ่ายเอง)'},
-  engOrSub: {zh:'想用 Claude／GPT／DeepSeek 等其他家模型，或願意付費換更強的模型時再接這個。',
-             en:'Connect this if you want other model families (Claude/GPT/DeepSeek/…) or are willing to pay for a stronger model.',
-             th:'เชื่อมต่ออันนี้หากต้องการโมเดลตระกูลอื่น (Claude/GPT/DeepSeek/…) หรือยินดีจ่ายเพื่อโมเดลที่แรงกว่า'},
+  engHint:   {zh:'<p>AI 功能（翻譯／討論／自訂動作）現在都需要你自己接一個 <a href="https://openrouter.ai" target="_blank" rel="noopener">OpenRouter</a> 帳號才能用——沒接的話，用到這些功能時會清楚告訴你「請先連接」，不會悄悄走網站自己的額度（網站原本的免費 Gemini 額度已經停用）。OpenRouter 一個帳號可以叫到 Claude／GPT／DeepSeek／Gemini 等多家模型，費用直接算在你自己的帳號上，很多模型也有免費版可選。接好後，可以在下面「各功能分別指定模型」裡配置哪個功能用哪個模型。</p>',
+              en:'<p>AI features (translation / discussion / custom actions) now require you to connect your own <a href="https://openrouter.ai" target="_blank" rel="noopener">OpenRouter</a> account — without one, these features will tell you clearly to connect first, rather than silently falling back to a site-funded quota (the site\'s old free Gemini quota has been retired). One OpenRouter account reaches Claude/GPT/DeepSeek/Gemini and more; usage is billed to your own account, and many models have a free tier. Once connected, configure which function uses which model in the per-function table below.</p>',
+              th:'<p>ฟีเจอร์ AI (แปล/สนทนา/การกระทำที่กำหนดเอง) ตอนนี้ต้องเชื่อมต่อบัญชี <a href="https://openrouter.ai" target="_blank" rel="noopener">OpenRouter</a> ของคุณเองก่อนจึงจะใช้ได้ — หากยังไม่เชื่อมต่อ ฟีเจอร์เหล่านี้จะแจ้งให้เชื่อมต่อก่อนอย่างชัดเจน แทนที่จะแอบใช้โควตาของเว็บไซต์ (โควตา Gemini ฟรีเดิมของเว็บไซต์ถูกยกเลิกแล้ว) บัญชี OpenRouter บัญชีเดียวเข้าถึง Claude/GPT/DeepSeek/Gemini และอื่น ๆ ได้ ค่าใช้จ่ายจะคิดกับบัญชีของคุณเอง และหลายโมเดลมีระดับฟรีให้เลือก เมื่อเชื่อมต่อแล้ว กำหนดค่าว่าแต่ละฟังก์ชันใช้โมเดลใดได้ในตารางด้านล่าง</p>'},
+  engOrTitle: {zh:'連接 OpenRouter', en:'Connect OpenRouter', th:'เชื่อมต่อ OpenRouter'},
+  engOrSub: {zh:'翻譯／討論／自訂動作都靠這個——選 Claude／GPT／DeepSeek／Gemini 等模型，很多有免費版。',
+             en:'Translation, discussion, and custom actions all run through this — pick Claude/GPT/DeepSeek/Gemini and more; many have a free tier.',
+             th:'การแปล/สนทนา/การกระทำที่กำหนดเองทั้งหมดทำงานผ่านสิ่งนี้ — เลือก Claude/GPT/DeepSeek/Gemini และอื่น ๆ หลายรุ่นมีระดับฟรี'},
   orConnect: {zh:'連接 OpenRouter', en:'Connect OpenRouter', th:'เชื่อมต่อ OpenRouter'},
   orConnected:{zh:'已連接', en:'Connected', th:'เชื่อมต่อแล้ว'},
   orDisconnect:{zh:'中斷連接', en:'Disconnect', th:'ยกเลิกการเชื่อมต่อ'},
@@ -227,17 +240,15 @@ const STRINGS = {
   orErrLost: {zh:'連接流程遺失驗證碼，請重新連接一次。', en:'Lost the verification code mid-flow — please connect again.', th:'รหัสยืนยันหายไประหว่างขั้นตอน กรุณาเชื่อมต่อใหม่'},
   orErrFail: {zh:'連接失敗：', en:'Connection failed: ', th:'การเชื่อมต่อล้มเหลว: '},
   orLoadingModels: {zh:'模型清單載入中…', en:'Loading model list…', th:'กำลังโหลดรายชื่อโมเดล…'},
-  orNoModels: {zh:'目前解析不到推薦模型（目錄可能還在同步）', en:'No recommended models resolved yet (catalog may still be syncing)', th:'ยังไม่พบโมเดลแนะนำ (แคตตาล็อกอาจกำลังซิงค์)'},
-  orMoreModels: {zh:'更多模型…（搜尋全部）', en:'More models… (search all)', th:'โมเดลเพิ่มเติม… (ค้นหาทั้งหมด)'},
   orSearchPh: {zh:'搜尋 id / 名稱', en:'Search id / name', th:'ค้นหา id / ชื่อ'},
   orFreeOnly: {zh:'僅顯示免費模型', en:'Free models only', th:'เฉพาะโมเดลฟรี'},
   orFree: {zh:'免費', en:'Free', th:'ฟรี'},
   orNoMatch: {zh:'沒有符合的模型', en:'No matching models', th:'ไม่พบโมเดลที่ตรงกัน'},
-  orPerFnH: {zh:'各功能分別指定模型', en:'Per-function model assignment', th:'กำหนดโมเดลตามฟังก์ชัน'},
-  orPerFnHint: {zh:'沒特別設定的功能會跟隨上面選的主力模型。', en:'Functions left unset follow the primary model chosen above.', th:'ฟังก์ชันที่ไม่ได้ตั้งค่าจะใช้โมเดลหลักที่เลือกไว้ด้านบน'},
+  orPerFnH: {zh:'翻譯／討論分別指定模型', en:'Model for Translate / Discussion', th:'โมเดลสำหรับแปล/สนทนา'},
+  orPerFnHint: {zh:'沒特別設定的話會跟隨上面選的主力模型。想針對特定用途（文法解說、義理注疏、詞義辨析…）用不同模型？去 <a href="/modules">AI 模組</a> 頁面建一個模組——範本庫已經幫你準備好幾種常用指令，模型是模組本身的一部分，不用在這裡另外設定。',
+    en:'Functions left unset follow the primary model chosen above. Want a different model for a specific purpose (grammar notes, doctrine & commentary, word-sense analysis…)? Create a module on the <a href="/modules">AI Modules</a> page — the template library already has starting points for these, and the model is part of the module itself, no separate setting needed here.',
+    th:'ฟังก์ชันที่ไม่ได้ตั้งค่าจะใช้โมเดลหลักที่เลือกไว้ด้านบน ต้องการโมเดลอื่นสำหรับวัตถุประสงค์เฉพาะ (หมายเหตุไวยากรณ์ หลักธรรมและอรรถกถา วิเคราะห์ความหมายคำ…)? สร้างโมดูลที่หน้า <a href="/modules">โมดูล AI</a> — คลังแม่แบบมีจุดเริ่มต้นให้แล้ว และโมเดลเป็นส่วนหนึ่งของโมดูลเอง ไม่ต้องตั้งค่าแยกที่นี่'},
   orFollowDefault: {zh:'跟隨主力模型', en:'Follow primary model', th:'ตามโมเดลหลัก'},
-  orSiteFree: {zh:'站方免費 Gemini', en:'Site free Gemini', th:'Gemini ฟรีของเว็บไซต์'},
-  orOwnGemini: {zh:'你自己的 Gemini（免費）', en:'Your own Gemini (free)', th:'Gemini ของคุณเอง (ฟรี)'},
   orPrimaryLabel: {zh:'主力模型：', en:'Primary model: ', th:'โมเดลหลัก: '},
   orPrimaryNone: {zh:'尚未選擇主力模型——目前跟隨站方免費引擎', en:'No primary model chosen yet — currently following the site free engine', th:'ยังไม่ได้เลือกโมเดลหลัก — ใช้เอนจินฟรีของเว็บไซต์อยู่'},
   actH: {zh:'我的自訂 AI 動作', en:'My custom AI actions', th:'การกระทำ AI ที่กำหนดเอง'},
@@ -260,6 +271,33 @@ const STRINGS = {
   actUnpin: {zh:'取消釘選', en:'Unpin', th:'เลิกปักหมุด'},
   actEmpty: {zh:'還沒有任何自訂動作。', en:'No custom actions yet.', th:'ยังไม่มีการกระทำที่กำหนดเอง'},
   actPinnedNote: {zh:'（已釘選，會出現在討論面板 chips 列，最多 3 個）', en:'(pinned — shows in the discussion panel chip row, max 3)', th:'(ปักหมุดแล้ว — แสดงในแถบชิปของแผงสนทนา สูงสุด 3 อัน)'},
+  // 260811 T3.7：本機橋接 worker——這裡是 workers 表第一個 UI 呈現面（見
+  // app/views_bridge_workers.py 頂部說明：這三個端點是 @login_required，
+  // 任何登入使用者都能替自己註冊，不只 creator；能不能真的把工作派出去
+  // 是另一層判斷，見 app/engines.py engine_spec_ok()）。
+  bridgeH: {zh:'本機橋接 Worker', en:'Local Bridge Workers', th:'เวิร์กเกอร์เชื่อมต่อในเครื่อง'},
+  bridgeHint: {zh:'「本機橋接」是你自己電腦上跑的一支輪詢腳本，讓圓桌討論可以點名本機安裝的 codex／claude／agy 這類 CLI 工具（不是站方付費 API）。這裡管理你自己註冊過的 worker 身分；能不能真的執行任務由另一道權限判斷（今天預設只有站長本人）。',
+              en:'A "local bridge" is a small script running on your own computer that lets roundtable discussions call locally installed CLI tools like codex/claude/agy (not the site\'s paid API). This manages the worker identities you\'ve registered for yourself; whether they can actually run tasks is a separate permission (today, the site owner only, by default).',
+              th:'"บริดจ์ในเครื่อง" คือสคริปต์เล็ก ๆ ที่รันบนคอมพิวเตอร์ของคุณเอง ทำให้การสนทนาแบบโต๊ะกลมเรียกใช้เครื่องมือ CLI ที่ติดตั้งในเครื่อง เช่น codex/claude/agy ได้ (ไม่ใช่ API แบบเสียเงินของเว็บไซต์) หน้านี้จัดการตัวตนเวิร์กเกอร์ที่คุณลงทะเบียนไว้เอง ส่วนจะรันงานได้จริงหรือไม่เป็นสิทธิ์อีกชั้นหนึ่ง (ปัจจุบันตามค่าเริ่มต้นมีแต่เจ้าของเว็บไซต์)'},
+  bridgeEmpty: {zh:'尚未註冊任何 worker。', en:'No workers registered yet.', th:'ยังไม่ได้ลงทะเบียนเวิร์กเกอร์'},
+  bridgeAdd: {zh:'＋ 新增 worker', en:'＋ Add worker', th:'＋ เพิ่มเวิร์กเกอร์'},
+  bridgeNamePh: {zh:'名稱（例如：我的 MacBook Air）', en:'Name (e.g. My MacBook Air)', th:'ชื่อ (เช่น MacBook Air ของฉัน)'},
+  bridgeOnline: {zh:'在線', en:'Online', th:'ออนไลน์'},
+  bridgeOffline: {zh:'離線', en:'Offline', th:'ออฟไลน์'},
+  bridgeRevoked: {zh:'已撤銷', en:'Revoked', th:'ถูกเพิกถอน'},
+  bridgeRevoke: {zh:'撤銷', en:'Revoke', th:'เพิกถอน'},
+  bridgeRevokeConfirm: {zh:'確定要撤銷這個 worker？撤銷後它手上的權杖立刻失效，需要重新註冊才能再用。',
+                         en:'Revoke this worker? Its token stops working immediately — you\'ll need to register a new one to use it again.',
+                         th:'เพิกถอนเวิร์กเกอร์นี้หรือไม่? โทเค็นจะใช้งานไม่ได้ทันที ต้องลงทะเบียนใหม่ถึงจะใช้ได้อีก'},
+  bridgeProtocolOld: {zh:v=>`⚠ 協定版本過舊（${v.have}，伺服器最低要求 ${v.min}）——需要更新這台機器上的 worker 腳本`,
+                       en:v=>`⚠ Protocol version too old (${v.have}, server requires ≥ ${v.min}) — this machine's worker script needs updating`,
+                       th:v=>`⚠ เวอร์ชันโพรโทคอลเก่าเกินไป (${v.have} ต่ำกว่าที่เซิร์ฟเวอร์ต้องการ ${v.min}) — ต้องอัปเดตสคริปต์เวิร์กเกอร์บนเครื่องนี้`},
+  bridgeTokenNotice: {zh:'這把權杖只會顯示這一次——請立刻複製到這台機器的 worker 設定檔（環境變量 KOSA_WORKER_TOKEN），關閉本頁後就再也拿不回來了。',
+                       en:'This token is shown only once — copy it into this machine\'s worker config (the KOSA_WORKER_TOKEN environment variable) now. Once you close this page it cannot be retrieved again.',
+                       th:'โทเค็นนี้จะแสดงเพียงครั้งเดียว — คัดลอกไปใส่ในไฟล์ตั้งค่าเวิร์กเกอร์ของเครื่องนี้ (ตัวแปรสภาพแวดล้อม KOSA_WORKER_TOKEN) ทันที ปิดหน้านี้แล้วจะดึงกลับมาไม่ได้อีก'},
+  bridgeTokenClose: {zh:'我已複製，關閉', en:'I\'ve copied it, close', th:'คัดลอกแล้ว ปิด'},
+  bridgeTokenCopy: {zh:'複製', en:'Copy', th:'คัดลอก'},
+  bridgeTokenCopied: {zh:'✓ 已複製', en:'✓ Copied', th:'✓ คัดลอกแล้ว'},
 };
 const SCRIPT_GROUPS = [
   {label:{zh:'標準',en:'Standard',th:'มาตรฐาน'},scripts:[
@@ -453,14 +491,11 @@ async function pkceChallenge(verifier) {
 }
 
 document.getElementById('engH').textContent = STRINGS.engH[L];
-document.getElementById('engHint').textContent = STRINGS.engHint[L];
-document.getElementById('engGeminiRecBadge').textContent = STRINGS.engGeminiRecBadge[L];
-document.getElementById('engGeminiTitle').textContent = STRINGS.engGeminiTitle[L];
-document.getElementById('engGeminiSub').innerHTML = STRINGS.engGeminiSub[L];
+document.getElementById('engHint').innerHTML = STRINGS.engHint[L];
 document.getElementById('engOrTitle').textContent = STRINGS.engOrTitle[L];
 document.getElementById('engOrSub').textContent = STRINGS.engOrSub[L];
 document.getElementById('orPerFnH2').textContent = STRINGS.orPerFnH[L];
-document.getElementById('orPerFnHint2').textContent = STRINGS.orPerFnHint[L];
+document.getElementById('orPerFnHint2').innerHTML = STRINGS.orPerFnHint[L];
 
 function orShowErr(msg) {
   const e = document.getElementById('orErr');
@@ -470,138 +505,20 @@ function orClearErr() {
   document.getElementById('orErr').style.display = 'none';
 }
 
-// ── 260805c：自帶 Gemini 免費層金鑰 ──────────────────────────────────────
-// 跟 OpenRouter 不同：Gemini/Google 沒有給第三方站點的「自動代辦申請金鑰」
-// OAuth 端點（OpenRouter 特地做了 /auth/keys 這條給第三方用；Google AI Studio
-// 的金鑰頁是純自家後台，沒有對應的公開 API）。所以這裡是手動貼上，不是
-// OAuth PKCE 跳轉——比 OpenRouter 那套簡單，但用戶要多做「去 aistudio 複製」
-// 這一步，說明文案（engGeminiSub）裡已經把連結放進去。
-const GEMINI_KEY = 'kosa_gemini_key';
+// 260810：自帶 Gemini 免費層金鑰（own:gemini）整條區塊已刪除——GEMINI_KEY
+// 常量、syncGeminiKeyMetadata／connectOwnGemini／disconnectOwnGemini／
+// translateWithOwnGemini／testOwnGemini／renderGeminiStatus 全部隨站方 Gemini
+// 金鑰吊銷、own:gemini 路徑整條退役一併移除（見 app/retired.py）。
 
-async function syncGeminiKeyMetadata(key) {
-  // 跟 syncKeyMetadata（OpenRouter 那份）故意用不同欄位名——兩把金鑰各自的
-  // 顯示用中繼資料互不覆蓋，用戶可以同時連兩個。
-  try {
-    const r = await fetch('/api/prefs', {headers: {Accept: 'application/json'}});
-    const d = r.ok ? await r.json() : null;
-    const data = (d && d.data) || {};
-    if (key) { data.geminiKeyLast4 = key.slice(-4); data.geminiKeyConnectedAt = Date.now(); }
-    else { delete data.geminiKeyLast4; delete data.geminiKeyConnectedAt; }
-    await fetch('/api/prefs', {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({data, updated: Date.now()})});
-  } catch (e) { /* 顯示用 metadata 同步失敗不影響金鑰本身已經存在瀏覽器裡，靜默即可 */ }
-}
-
-async function connectOwnGemini() {
-  const inp = document.getElementById('gmKeyInput');
-  const val = (inp.value || '').trim();
-  if (!val) return;
-  localStorage.setItem(GEMINI_KEY, val);
-  await syncGeminiKeyMetadata(val);
-  renderGeminiStatus();
-}
-function disconnectOwnGemini() {
-  localStorage.removeItem(GEMINI_KEY);
-  syncGeminiKeyMetadata(null);
-  renderGeminiStatus();
-}
-
-// 跟 translateWithOwnKey（OpenRouter 版）同一個安全模型與 text-first-parse
-// 紀律，差別只是打 Gemini 原生 generateContent 形狀、金鑰用 ?key= 帶在網址上
-// （Gemini API 的既定用法，不是 Authorization header）。
-async function translateWithOwnGemini(text, targetLang, context) {
-  const key = localStorage.getItem(GEMINI_KEY);
-  if (!key) throw new Error('not connected');
-  const prepRes = await fetch('/ai-demo/api/prepare_own_translate', {
-    method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({text, target_lang: targetLang, context}),
-  });
-  const prepRaw = await prepRes.text();
-  let prep;
-  try { prep = JSON.parse(prepRaw); }
-  catch (e) { throw new Error(`站內請求失敗 HTTP ${prepRes.status}：${prepRaw.slice(0, 150)}`); }
-  if (prep.error) throw new Error(prep.error);
-  const res = await fetch(prep.url + '?key=' + encodeURIComponent(key), {
-    method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify(prep.body),
-  });
-  const raw = await res.text();
-  let data;
-  try { data = JSON.parse(raw); }
-  catch (e) { throw new Error(`HTTP ${res.status}，回應不是 JSON：${raw.slice(0, 150)}`); }
-  if (!res.ok) throw new Error((data.error && (data.error.message || data.error)) || ('HTTP ' + res.status));
-  const cand = (data.candidates || [])[0];
-  const reply = cand && cand.content && cand.content.parts && cand.content.parts[0] && cand.content.parts[0].text;
-  if (!reply) {
-    const reason = (cand && cand.finishReason) || 'unknown';
-    throw new Error(`Gemini 未返回可用回覆（finishReason=${reason}）`);
-  }
-  return {text: reply.trim(), model: prep.model};
-}
-
-async function testOwnGemini() {
-  const btn = document.getElementById('gmTestBtn');
-  const out = document.getElementById('gmTestResult');
-  btn.disabled = true; btn.textContent = STRINGS.orTesting[L];
-  out.innerHTML = '';
-  try {
-    const r = await translateWithOwnGemini('dharmakṣetre kurukṣetre samavetā yuyutsavaḥ',
-      L === 'zh' ? 'zh-TW' : L === 'th' ? 'th' : 'en', 'Bhagavad Gītā 1.1');
-    out.innerHTML = `<div class="or-testresult">${STRINGS.orTestOk[L]}<br>“${r.text.replace(/</g,'&lt;')}”<br>
-      <span style="opacity:.6">(${r.model})</span></div>`;
-  } catch (e) {
-    out.innerHTML = `<div class="or-testresult" style="color:var(--hi,#c8442b);background:#fdf0ee;border-color:#f3d5d0">${STRINGS.orErrFail[L]}${e.message}</div>`;
-  } finally {
-    btn.disabled = false; btn.textContent = STRINGS.orTest[L];
-  }
-}
-
-function renderGeminiStatus() {
-  const box = document.getElementById('geminiStatus');
-  const key = localStorage.getItem(GEMINI_KEY);
-  if (!key) {
-    box.innerHTML = `
-      <div class="gm-connect-row">
-        <input type="text" id="gmKeyInput" placeholder="${STRINGS.engGeminiPh[L]}">
-        <button class="or-connect" id="gmConnectBtn" type="button">${STRINGS.engGeminiConnect[L]}</button>
-      </div>`;
-    document.getElementById('gmConnectBtn').addEventListener('click', connectOwnGemini);
-    document.getElementById('gmKeyInput').addEventListener('keydown', e => {
-      if (e.key === 'Enter') { e.preventDefault(); connectOwnGemini(); }
-    });
-    return;
-  }
-  const last4 = key.slice(-4);
-  box.innerHTML = `
-    <div class="or-connected">
-      <span class="or-badge"><span class="dot"></span>${STRINGS.engGeminiConnected[L]} ···${last4}</span>
-      <button class="or-test" id="gmTestBtn" type="button">${STRINGS.orTest[L]}</button>
-      <button class="or-disconnect" id="gmDiscBtn" type="button">${STRINGS.orDisconnect[L]}</button>
-    </div>
-    <div id="gmTestResult"></div>`;
-  document.getElementById('gmDiscBtn').addEventListener('click', disconnectOwnGemini);
-  document.getElementById('gmTestBtn').addEventListener('click', testOwnGemini);
-}
-
-// 260804 補：三層模型選擇器（260804f §2 線框）。未連接態＝單選項呈現站方免費層
-// vs 連接 OpenRouter，不是只有一顆孤零零的連接按鈕；已連接態＝推薦卡＋全列表，
-// 選中的模型存進 user_prefs 的 ai_engines.default（260804f §3.2 的存儲約定，
-// 為之後「按功能分別選引擎」預留同一把鑰匙，這裡先只寫 default 這一格）。
-const RECOMMENDED_CARDS = [
-  {key:'cheap', prefix:'deepseek/deepseek-v4',
-   label:{zh:'省錢主力',en:'Cheapest',th:'ประหยัดสุด'},
-   note:{zh:'最便宜，日常問答首選',en:'Cheapest — good for everyday use',th:'ถูกที่สุด เหมาะกับการใช้งานทั่วไป'}},
-  {key:'steady', prefix:'anthropic/claude-sonnet',
-   label:{zh:'穩健主力',en:'Reliable',th:'มั่นคง'},
-   note:{zh:'答得穩，會標明沒把握的引用',en:'Steady — flags uncertain citations',th:'มั่นคง แจ้งเมื่อไม่มั่นใจในการอ้างอิง'}},
-  {key:'reason', prefix:'openai/gpt-5',
-   label:{zh:'論述最強',en:'Best reasoning',th:'ให้เหตุผลดีที่สุด'},
-   note:{zh:'哲學／思想史論述最強',en:'Strongest for philosophical discussion',th:'ให้เหตุผลเชิงปรัชญาดีที่สุด'}},
-  {key:'balanced', prefix:'google/gemini',
-   label:{zh:'均衡便宜',en:'Balanced & cheap',th:'สมดุลและถูก'},
-   note:{zh:'便宜均衡',en:'Good balance of cost and quality',th:'สมดุลระหว่างราคาและคุณภาพ'}},
-];
+// 260811 Task 1.4：RECOMMENDED_CARDS（一份「省錢主力／穩健主力／論述最強／
+// 均衡便宜」四張策展推薦卡）已刪除——這是站方替用戶做模型分級/推薦的機制，
+// 跟同一輪刪除的 app/openai_compat.py _DEFAULT_MODEL_PREFIX（伺服器端沒指定
+// 模型時的隱性預設）同一類東西，一起下架。選模型現在只有一種路徑：主力模型
+// 狀態行 + 下面的全量可搜尋清單（renderModelPicker），沒有策展捷徑。
+//
 // 260804b 實測依據的場景警示——選中對應模型時提醒，不是禁用（見 260804c §1.2）。
+// ⚠ MODEL_CAUTIONS 刻意保留，不隨上面的推薦卡一起刪：這是對特定模型「精確
+// 引用不可靠」的實測負面結果，不是替用戶分級/推薦的機制，兩者性質不同。
 const MODEL_CAUTIONS = [
   {prefix:'perplexity/', msg:{zh:'⚠ 此模型在精確經文編號上實測不可靠，查出處請換模型',
     en:'⚠ Unreliable for precise citation numbers in testing — use another model for citations',
@@ -620,12 +537,9 @@ async function loadModelCatalog() {
   return MODEL_CATALOG;
 }
 
-function resolvePrefix(models, prefix) {
-  const matches = models.filter(m => m.id.startsWith(prefix) && !m.id.startsWith('~'));
-  if (!matches.length) return null;
-  matches.sort((a, b) => a.id.localeCompare(b.id));
-  return matches[matches.length - 1];
-}
+// 260810 Task 1.3：resolvePrefix() 挪到 static/reader/model_picker.js 的
+// kosaResolveModelPrefix()（單一正本，跟 read.html 的 rtResolvePrefix() 共用），
+// 本檔案改為呼叫該全域函式，不再自己維護一份重複邏輯。
 
 function estCost(m) {
   // 260804c §1.1：典型輪次用量常數估計（輸入1.5K/輸出0.6K token），折算成「每次約 $X」。
@@ -663,14 +577,17 @@ async function renderOrStatus() {
   const box = document.getElementById('orStatus');
   const key = localStorage.getItem(OR_KEY);
   if (!key) {
-    // 260805c：不再內建「站方免費 vs BYOK」二選一單選——那套二分法在只有
-    // OpenRouter 一個 BYOK 選項時才有意義；現在免費層已經是「你自己的 Gemini」
-    // 那個獨立分區在扛，這裡單純是「要不要多接一個能選其他模型的進階選項」。
+    // 260810：站方免費 Gemini 額度已停用，own:gemini 分區也已整條刪除——
+    // AI 功能現在唯一的路徑就是連接 OpenRouter，沒接的話直接顯示這顆按鈕，
+    // 不再有「先選哪個免費層/要不要多接一個進階選項」這種分岔可言。
     box.innerHTML = `<button class="or-connect" id="orConnectBtn" type="button">${STRINGS.orConnect[L]}</button>`;
     document.getElementById('orConnectBtn').addEventListener('click', connectOpenRouter);
     return;
   }
   const last4 = key.slice(-4);
+  // 260811 Task 1.4：推薦卡（.or-cards）與「更多模型…」摺疊（<details>）已拿掉
+  // ——沒有推薦卡可以常駐展示了，全量可搜尋清單本身就是選模型的唯一介面，
+  // 不該再摺疊在一個「更多」的次要位置底下，改成常駐展開。
   box.innerHTML = `
     <div class="or-connected">
       <span class="or-badge"><span class="dot"></span>${STRINGS.orConnected[L]} · OpenRouter ···${last4}</span>
@@ -678,30 +595,31 @@ async function renderOrStatus() {
       <button class="or-disconnect" id="orDiscBtn" type="button">${STRINGS.orDisconnect[L]}</button>
     </div>
     <div id="orTestResult"></div>
-    <div class="or-cards" id="orCards"><span class="or-loading">${STRINGS.orLoadingModels[L]}</span></div>
-    <details class="or-more">
-      <summary>${STRINGS.orMoreModels[L]}</summary>
-      <div class="or-filter">
-        <input type="text" id="orSearch" placeholder="${STRINGS.orSearchPh[L]}">
-        <label class="or-freeonly"><input type="checkbox" id="orFreeOnly">${STRINGS.orFreeOnly[L]}</label>
-      </div>
-      <div class="or-list" id="orList"></div>
-    </details>`;
+    <div id="orPrimaryStatus" class="or-primary-status">${esc(STRINGS.orLoadingModels[L])}</div>
+    <div class="or-filter">
+      <input type="text" id="orSearch" placeholder="${STRINGS.orSearchPh[L]}">
+      <label class="or-freeonly"><input type="checkbox" id="orFreeOnly">${STRINGS.orFreeOnly[L]}</label>
+    </div>
+    <div class="or-list" id="orList"></div>`;
   document.getElementById('orDiscBtn').addEventListener('click', disconnectOpenRouter);
   document.getElementById('orTestBtn').addEventListener('click', testOpenRouter);
   renderModelPicker();
 }
 
-// 260804f §3：按功能分別綁定引擎。hintPrefix 只在該功能有 260804b 實測依據時給，
-// 不是每個功能都要湊一個推薦——沒有實測依據的功能就老實留空，不瞎推薦。
+// 260804f §3：按功能分別綁定引擎。
+// 260811：從 7 個功能砍到 2 個——查過全站程式碼，grammar／background／
+// doctrine／wordsense／sources 這 5 個 key 從來沒有任何呼叫端讀過
+// engines[key]（唯一被 kosaResolveEngine() 真正用到的是 'translate' 跟
+// 'general'，見 static/reader/read.html）。這張表原本是給這 7 種「功能」
+// 分別指定模型，但另外 5 種從一開始就不是真的獨立功能，只是這裡多列了
+// 5 行從來沒有代碼在讀的下拉選單。它們真正該去的地方是 AI 模組範本庫
+// （app/module_templates.py 已經補上 doctrine-commentary／
+// word-sense-analysis 兩個範本，加上原本就有的 grammar-analysis／
+// historical-context／compare-sources）——使用者要為這些用途指定模型，
+// 去 /modules 建一個模組，模型是模組本身的一部分，不需要另外一張全站表。
 const AI_FUNCTIONS = [
-  {key:'translate', label:{zh:'翻譯',en:'Translation',th:'การแปล'}, hintPrefix:'google/gemini', hintLabel:{zh:'💡 Gemini 系',en:'💡 Gemini family',th:'💡 ตระกูล Gemini'}},
-  {key:'grammar', label:{zh:'語法解說',en:'Grammar',th:'ไวยากรณ์'}},
-  {key:'background', label:{zh:'背景與典故',en:'Background & context',th:'บริบทและที่มา'}},
-  {key:'doctrine', label:{zh:'義理與注疏',en:'Doctrine & commentary',th:'หลักธรรมและอรรถกถา'}, hintPrefix:'openai/gpt-5', hintLabel:{zh:'💡 GPT 系',en:'💡 GPT family',th:'💡 ตระกูล GPT'}},
-  {key:'wordsense', label:{zh:'詞義辨析',en:'Word sense',th:'ความหมายคำ'}},
-  {key:'sources', label:{zh:'互見／查出處',en:'Cross-references',th:'การอ้างอิง'}},
-  {key:'general', label:{zh:'自由問答',en:'Free Q&A',th:'ถามตอบอิสระ'}},
+  {key:'translate', label:{zh:'翻譯',en:'Translation',th:'การแปล'}},
+  {key:'general', label:{zh:'討論（預設）',en:'Discussion (default)',th:'สนทนา (ค่าเริ่มต้น)'}},
 ];
 
 // 解析鏈：功能專屬 → 用戶主力模型 → null（呼叫端自行決定要不要落到站方免費層）。
@@ -712,28 +630,34 @@ function resolveEngineForFunction(fn) {
   return engines[fn] || engines.default || null;
 }
 
+// 260811：這份 <option> 清單的構造跟 fillActEngineSelect() 幾乎逐字重複——
+// 兩處都是「跟隨預設 + 全量模型目錄」，抽成共用函式，不各寫一份走鐘。
+function modelOptionsHTML(models, curValue, followLabel) {
+  const opts = [`<option value=""${curValue===''?' selected':''}>${esc(followLabel)}</option>`];
+  models.forEach(m => {
+    const v = 'or:' + m.id;
+    const cost = m.is_free ? STRINGS.orFree[L] : fmtCost(estCost(m));
+    const label = cost ? `${m.name}（${cost}）` : m.name;
+    opts.push(`<option value="${esc(v)}"${curValue===v?' selected':''}>${esc(label)}</option>`);
+  });
+  return opts.join('');
+}
+
 async function renderPerFunctionTable() {
   const table = document.getElementById('orPerFnTable');
   if (!table) return;
   const {models} = await loadModelCatalog();
   if (!document.getElementById('orPerFnTable')) return;  // 競態：用戶可能已經切走
   const engines = getAiEngines();
+  // 260811：hint 提示欄（fn.hintPrefix/hintLabel）與 RECOMMENDED_CARDS 一起
+  // 刪除——選單改列全量模型目錄，不再只給 4 張策展推薦卡當捷徑（見上方
+  // RECOMMENDED_CARDS 刪除說明）。260810：site:gemini／own:gemini 已整條退役
+  // （app/retired.py），本來就不在新選項清單裡。
   table.innerHTML = AI_FUNCTIONS.map(fn => {
     const cur = engines[fn.key] || '';
-    const hint = fn.hintPrefix ? resolvePrefix(models, fn.hintPrefix) : null;
-    const opts = [`<option value=""${cur===''?' selected':''}>${esc(STRINGS.orFollowDefault[L])}</option>`,
-      `<option value="site:gemini"${cur==='site:gemini'?' selected':''}>${esc(STRINGS.orSiteFree[L])}</option>`,
-      `<option value="own:gemini"${cur==='own:gemini'?' selected':''}>${esc(STRINGS.orOwnGemini[L])}</option>`]
-      .concat(RECOMMENDED_CARDS.map(c => {
-        const m = resolvePrefix(models, c.prefix);
-        if (!m) return '';
-        const v = 'or:' + m.id;
-        return `<option value="${esc(v)}"${cur===v?' selected':''}>${esc(c.label[L])} · ${esc(m.name.replace(/^[^:]+:\s*/, ''))}</option>`;
-      }).filter(Boolean));
     return `<tr data-fn="${fn.key}">
       <td class="or-perfn-label">${esc(fn.label[L])}</td>
-      <td><select class="or-perfn-sel">${opts.join('')}</select></td>
-      <td class="or-perfn-hint2">${hint && cur==='' ? esc(fn.hintLabel[L]) : ''}</td>
+      <td><select class="or-perfn-sel">${modelOptionsHTML(models, cur, STRINGS.orFollowDefault[L])}</select></td>
     </tr>`;
   }).join('');
   table.querySelectorAll('.or-perfn-sel').forEach(sel => {
@@ -755,36 +679,18 @@ async function renderPerFunctionTable() {
   });
 }
 
+// 260811 Task 1.4：推薦卡（.or-card 按鈕、RECOMMENDED_CARDS）已刪除——選模型
+// 現在只剩「主力模型狀態行」+「全量可搜尋清單」兩塊，見 renderOrStatus() 的
+// HTML 骨架改動。沒有卡片可以點了，狀態行純顯示、不再是可點擊 UI 的一部分。
 async function renderModelPicker() {
   const {models} = await loadModelCatalog();
-  const cardsBox = document.getElementById('orCards');
-  if (!cardsBox) return;  // 使用者可能已經切換走了（連接/中斷之間的競態）
+  const statusBox = document.getElementById('orPrimaryStatus');
+  const listBox = document.getElementById('orList');
+  if (!statusBox || !listBox) return;  // 使用者可能已經切換走了（連接/中斷之間的競態）
 
-  // 260805 補（260805a §6 第 3 點）：重載頁面後，若選的模型不在推薦卡／未過濾
-  // 前 80 條列表裡，介面上完全沒地方顯示「你現在的主力模型是什麼」——加一行
-  // 常駐狀態行，從 aiEngines.default 直接解析目錄渲染，不依賴卡片/列表有沒有
-  // 命中這個 id。
-  const statusBox = document.createElement('div');
-  statusBox.className = 'or-primary-status';
-  const curId0 = (getAiEngines().default || '').replace(/^or:/, '');
-  const curModel0 = curId0 ? models.find(m => m.id === curId0) : null;
-  statusBox.textContent = curModel0
-    ? `${STRINGS.orPrimaryLabel[L]}${curModel0.name}（${fmtCost(estCost(curModel0))}）`
-    : (curId0 ? `${STRINGS.orPrimaryLabel[L]}${curId0}` : STRINGS.orPrimaryNone[L]);
-  cardsBox.parentNode.insertBefore(statusBox, cardsBox);
-
-  cardsBox.innerHTML = RECOMMENDED_CARDS.map(c => {
-    const m = resolvePrefix(models, c.prefix);
-    if (!m) return '';  // 260804c §1.2：解析不到就整卡隱藏（模型下架），不是空卡
-    const cost = fmtCost(estCost(m));
-    const sel = m.id === curId0 ? ' sel' : '';
-    return `<button type="button" class="or-card${sel}" data-model="${esc(m.id)}">
-      <span class="or-card-label">${esc(c.label[L])}</span>
-      <span class="or-card-name">${esc(m.name.replace(/^[^:]+:\s*/, ''))}</span>
-      <span class="or-card-cost">${cost}</span>
-      <span class="or-card-note">${esc(c.note[L])}</span>
-    </button>`;
-  }).join('') || `<span class="or-loading">${STRINGS.orNoModels[L]}</span>`;
+  // 260805 補（260805a §6 第 3 點）：若選的模型不在未過濾前 80 條列表裡，
+  // 介面上完全沒地方顯示「你現在的主力模型是什麼」——這行狀態直接從
+  // aiEngines.default 解析目錄渲染，不依賴列表有沒有命中這個 id。
   function refreshPrimaryStatus() {
     const curId = (getAiEngines().default || '').replace(/^or:/, '');
     const m = curId ? models.find(x => x.id === curId) : null;
@@ -792,17 +698,8 @@ async function renderModelPicker() {
       ? `${STRINGS.orPrimaryLabel[L]}${m.name}（${fmtCost(estCost(m))}）`
       : (curId ? `${STRINGS.orPrimaryLabel[L]}${curId}` : STRINGS.orPrimaryNone[L]);
   }
-  cardsBox.querySelectorAll('.or-card').forEach(btn => {
-    btn.addEventListener('click', () => {
-      setDefaultEngine(btn.dataset.model);
-      cardsBox.querySelectorAll('.or-card').forEach(b => b.classList.remove('sel'));
-      btn.classList.add('sel');
-      refreshPrimaryStatus();
-      if (typeof renderList === 'function') renderList();
-    });
-  });
+  refreshPrimaryStatus();
 
-  const listBox = document.getElementById('orList');
   const searchEl = document.getElementById('orSearch');
   const freeEl = document.getElementById('orFreeOnly');
   function renderList() {
@@ -832,8 +729,6 @@ async function renderModelPicker() {
         setDefaultEngine(el.dataset.model);
         listBox.querySelectorAll('.or-list-item').forEach(x => x.classList.remove('sel'));
         el.classList.add('sel');
-        cardsBox.querySelectorAll('.or-card').forEach(b =>
-          b.classList.toggle('sel', b.dataset.model === el.dataset.model));
         refreshPrimaryStatus();
       });
     });
@@ -970,7 +865,6 @@ async function testOpenRouter() {
   }
 }
 
-renderGeminiStatus();
 handleOAuthCallback().then(renderOrStatus);
 renderPerFunctionTable();
 
@@ -1022,15 +916,10 @@ async function fillActEngineSelect() {
   const sel = document.getElementById('actEngine');
   document.getElementById('actEngineLabelEl').textContent = STRINGS.actEngineLabel[L];
   const {models} = await loadModelCatalog().catch(() => ({models: []}));
-  const opts = [`<option value="">${esc(STRINGS.actEngineFollow[L])}</option>`,
-    `<option value="site:gemini">${esc(STRINGS.orSiteFree[L])}</option>`,
-    `<option value="own:gemini">${esc(STRINGS.orOwnGemini[L])}</option>`]
-    .concat(RECOMMENDED_CARDS.map(c => {
-      const m = resolvePrefix(models, c.prefix);
-      if (!m) return '';
-      return `<option value="or:${esc(m.id)}">${esc(c.label[L])} · ${esc(m.name.replace(/^[^:]+:\s*/, ''))}</option>`;
-    }).filter(Boolean));
-  sel.innerHTML = opts.join('');
+  // 260810：own:gemini 選項已拿掉——整條路徑退役（見 app/retired.py）。
+  // 260811：改列全量模型目錄，不再只給 RECOMMENDED_CARDS 四張推薦卡當捷徑
+  // （見上方 modelOptionsHTML／RECOMMENDED_CARDS 刪除說明）。
+  sel.innerHTML = modelOptionsHTML(models, '', STRINGS.actEngineFollow[L]);
 }
 document.getElementById('actAddBtn').addEventListener('click', () => {
   document.getElementById('actForm').style.display = '';
@@ -1066,6 +955,118 @@ document.getElementById('actSaveBtn').addEventListener('click', async () => {
   } finally { btn.disabled = false; }
 });
 renderActionsList();
+
+// ── 本機橋接 worker（260811 T3.7：workers 表第一個 UI 呈現面）──────────
+// 任何登入使用者都能替自己註冊（app/views_bridge_workers.py 是
+// @login_required，不是 @admin_required／@creator_required）——這裡不做
+// 身份判斷，直接對所有訪問這個頁面的登入使用者顯示這個區塊。能不能真的
+// 執行任務是另一層判斷（見 app/engines.py::engine_spec_ok()），worker 身分
+// 本身允許任何人先建，不必等那道權限開放。
+document.getElementById('bridgeH').textContent = STRINGS.bridgeH[L];
+document.getElementById('bridgeHint').textContent = STRINGS.bridgeHint[L];
+document.getElementById('bridgeAddBtn').textContent = STRINGS.bridgeAdd[L];
+document.getElementById('bridgeNewName').placeholder = STRINGS.bridgeNamePh[L];
+
+async function fetchBridgeWorkers() {
+  try {
+    const r = await fetch('/api/bridge/workers', {headers:{Accept:'application/json'}});
+    if (!r.ok) return {workers: [], min_protocol_version: 1};
+    return await r.json();
+  } catch(e) { return {workers: [], min_protocol_version: 1}; }
+}
+
+async function renderBridgeWorkers() {
+  const box = document.getElementById('bridgeList');
+  const d = await fetchBridgeWorkers();
+  const workers = d.workers || [];
+  const minProto = d.min_protocol_version || 1;
+  if (!workers.length) {
+    box.innerHTML = `<p class="pref-hint">${esc(STRINGS.bridgeEmpty[L])}</p>`;
+    return;
+  }
+  box.innerHTML = workers.map(w => {
+    let statusBadge;
+    if (w.revoked) {
+      statusBadge = `<span class="bridge-badge revoked">${esc(STRINGS.bridgeRevoked[L])}</span>`;
+    } else if (w.online) {
+      statusBadge = `<span class="bridge-badge online">${esc(STRINGS.bridgeOnline[L])}</span>`;
+    } else {
+      statusBadge = `<span class="bridge-badge offline">${esc(STRINGS.bridgeOffline[L])}</span>`;
+    }
+    // 260811 T3.7：協定版本徽章——今天 MIN_PROTOCOL_VERSION=1，任何既有
+    // worker 都不會觸發這個分支（見 app/agent_tasks.py 的說明）；這個 UI
+    // 元素現在就存在、現在就正確，是為了未來真的調高門檻時只改伺服端那
+    //一個數字，不必再回頭補前端。
+    const protocolBadge = (w.protocol_version < minProto)
+      ? `<span class="bridge-badge protocol-old">${esc(STRINGS.bridgeProtocolOld[L]({have: w.protocol_version, min: minProto}))}</span>`
+      : '';
+    const revokeBtn = w.revoked ? '' :
+      `<button type="button" class="btn ghost bridge-revoke" style="font-size:.72rem;color:var(--hi,#c8442b)">${esc(STRINGS.bridgeRevoke[L])}</button>`;
+    return `
+      <div class="wcm-row" data-id="${w.id}">
+        <span class="wcm-name">${esc(w.name)}
+          <span class="bridge-meta">protocol v${w.protocol_version}${w.last_seen_at ? ' · ' + esc(w.last_seen_at) : ''}</span>
+        </span>
+        ${protocolBadge}
+        ${statusBadge}
+        ${revokeBtn}
+      </div>`;
+  }).join('');
+}
+
+document.getElementById('bridgeList').addEventListener('click', async (e) => {
+  const btn = e.target.closest('.bridge-revoke');
+  if (!btn) return;
+  const row = e.target.closest('.wcm-row');
+  const id = row.dataset.id;
+  if (!confirm(STRINGS.bridgeRevokeConfirm[L])) return;
+  btn.disabled = true;
+  try {
+    await fetch('/api/bridge/workers/' + id, {method: 'DELETE'});
+    await renderBridgeWorkers();
+  } finally { btn.disabled = false; }
+});
+
+document.getElementById('bridgeAddBtn').addEventListener('click', async () => {
+  const input = document.getElementById('bridgeNewName');
+  const name = input.value.trim();
+  if (!name) return;
+  const btn = document.getElementById('bridgeAddBtn');
+  btn.disabled = true;
+  try {
+    const r = await fetch('/api/bridge/workers', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({name}),
+    });
+    const d = await r.json();
+    if (!r.ok || !d.ok) { alert(d.error || 'error'); return; }
+    input.value = '';
+    // ⚠ token 只在這一次回應裡出現——見 app/agent_tasks.py create_worker()
+    // 的說明，這裡是全站唯一一個顯示它的地方，關掉這個框之後再也拿不回來。
+    const tokenBox = document.getElementById('bridgeTokenBox');
+    tokenBox.innerHTML = `
+      <div>${esc(STRINGS.bridgeTokenNotice[L])}</div>
+      <code id="bridgeTokenText">${esc(d.token)}</code>
+      <div class="bridge-token-actions">
+        <button type="button" class="btn ghost" id="bridgeTokenCopyBtn">${esc(STRINGS.bridgeTokenCopy[L])}</button>
+        <button type="button" class="btn ghost" id="bridgeTokenCloseBtn">${esc(STRINGS.bridgeTokenClose[L])}</button>
+      </div>`;
+    tokenBox.style.display = '';
+    document.getElementById('bridgeTokenCopyBtn').addEventListener('click', async (ev) => {
+      try {
+        await navigator.clipboard.writeText(d.token);
+        ev.target.textContent = STRINGS.bridgeTokenCopied[L];
+        setTimeout(() => { ev.target.textContent = STRINGS.bridgeTokenCopy[L]; }, 1800);
+      } catch (e) { /* 剪貼簿權限被拒——使用者仍能從 <code> 區塊手動選取複製 */ }
+    });
+    document.getElementById('bridgeTokenCloseBtn').addEventListener('click', () => {
+      tokenBox.style.display = 'none';
+      tokenBox.innerHTML = '';
+    });
+    await renderBridgeWorkers();
+  } finally { btn.disabled = false; }
+});
+renderBridgeWorkers();
 
 // Save
 document.getElementById('prefSave').addEventListener('click', () => {

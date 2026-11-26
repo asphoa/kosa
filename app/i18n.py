@@ -1,15 +1,24 @@
-"""輕量三語 i18n（zh / en / th）。缺譯一律回退中文，永不報錯。
+"""輕量四語 i18n（zh 繁體 / hans 簡體 / en / th）。缺譯一律回退繁體中文，永不報錯。
 
 語言解析優先級：?lang=xx 查詢參數 → cookie → 默認 zh。
 模板裡用 {{ t('key') }} 取字串、{{ status_label(s) }} 取狀態顯示、{{ lang_switch() }} 取切換鏈接。
+
+260814：新增 hans（簡體）。做法是「只加不改」——`zh` 的資料完全不動，簡體字串另外
+存在 app/i18n_hans.py（由 scripts/gen_zh_hans.py 用 OpenCC tw2sp 批量生成，不是手寫），
+在本檔案載入時合併進 STRINGS/STATUS 各自的 "hans" 欄位。i18n_hans.py 尚未生成時
+（例如全新環境還沒跑過那支腳本）import 會失敗，此處吞掉例外——任何缺 "hans" 的
+key，既有的 t()/status_label() 容錯邏輯會自動退回繁體 zh，不會 500。
 """
 from urllib.parse import urlencode
 from flask import g, request
 
-LANGS = ("zh", "en", "th")
+LANGS = ("zh", "hans", "en", "th")
 DEFAULT_LANG = "zh"
-LANG_NAMES = {"zh": "中文", "en": "EN", "th": "ไทย"}
-HTML_LANG = {"zh": "zh-Hant", "en": "en", "th": "th"}
+LANG_NAMES = {"zh": "中文", "hans": "简体", "en": "EN", "th": "ไทย"}
+HTML_LANG = {"zh": "zh-Hant", "hans": "zh-Hans", "en": "en", "th": "th"}
+# 語言切換器裡，zh/hans 兩個要合併成一個「中文」下拉選單顯示的子選項名稱
+# （跟 LANG_NAMES["zh"]="中文" 不同——那個是給其他地方讀取單一語言標籤用的）
+ZH_VARIANT_NAMES = {"zh": "繁體", "hans": "简体"}
 
 
 def resolve_lang() -> str:
@@ -48,7 +57,9 @@ def status_label(status: str) -> str:
 
 
 def lang_switch():
-    """當前頁切換到各語言的鏈接，供模板渲染切換器。"""
+    """當前頁切換到各語言的鏈接，供模板渲染切換器。
+    zh/hans 兩項多帶一個 group="zh" 標記，模板據此把它們收進同一個「中文」
+    下拉選單；en/th 沒有 group，維持原本的平行連結。"""
     args = request.args.to_dict(flat=True)
     cur = getattr(g, "lang", DEFAULT_LANG)
     out = []
@@ -57,7 +68,8 @@ def lang_switch():
         a["lang"] = code
         out.append({
             "code": code,
-            "name": LANG_NAMES[code],
+            "name": ZH_VARIANT_NAMES.get(code, LANG_NAMES[code]),
+            "group": "zh" if code in ZH_VARIANT_NAMES else None,
             "url": request.path + "?" + urlencode(a),
             "active": code == cur,
         })
@@ -93,6 +105,7 @@ STRINGS = {
     "nav_search":       {"zh": "語義檢索", "en": "Search", "th": "ค้นหา"},
     "nav_vidyut":       {"zh": "Vidyut 斷詞", "en": "Vidyut", "th": "Vidyut"},
     "nav_refs":         {"zh": "參考書", "en": "Reference", "th": "หนังสืออ้างอิง"},
+    "nav_qid":          {"zh": "引文溯源", "en": "Find Quote", "th": "ค้นหาที่มา"},
 
     # ---- 語義檢索 ----
     "search_pagetitle":  {"zh": "語義檢索", "en": "Semantic Search", "th": "ค้นหาเชิงความหมาย"},
@@ -106,6 +119,14 @@ STRINGS = {
     "search_nres":       {"zh": "條結果", "en": "results", "th": "ผลลัพธ์"},
     "search_none":       {"zh": "沒有找到結果", "en": "No results", "th": "ไม่พบผลลัพธ์"},
     "search_err":        {"zh": "檢索服務暫不可用", "en": "Search service unavailable", "th": "บริการค้นหาไม่พร้อมใช้งาน"},
+    "search_degraded_lexical": {"zh": "語義檢索暫不可用；以下僅為 IAST 詞面匹配", "en": "Semantic search is temporarily unavailable; these are IAST lemma matches only", "th": "การค้นหาเชิงความหมายไม่พร้อมใช้งานชั่วคราว ผลลัพธ์นี้จับคู่คำ IAST เท่านั้น"},
+    "search_degraded_none": {"zh": "語義檢索暫不可用；IAST 詞面也沒有找到結果", "en": "Semantic search is temporarily unavailable; no IAST lemma match was found", "th": "การค้นหาเชิงความหมายไม่พร้อมใช้งานชั่วคราว และไม่พบคำ IAST ที่ตรงกัน"},
+    "search_degraded_unavailable": {"zh": "語義檢索暫不可用；查詢沒有可用的 IAST 詞面詞，請稍後重試", "en": "Semantic search is temporarily unavailable; this query has no usable IAST lemma, so please retry later", "th": "การค้นหาเชิงความหมายไม่พร้อมใช้งานชั่วคราว และคำค้นนี้ไม่มีคำ IAST ที่ใช้ค้นหาได้ โปรดลองอีกครั้งภายหลัง"},
+    "search_reason_encoder_timeout": {"zh": "編碼器超時", "en": "encoder timed out", "th": "ตัวเข้ารหัสหมดเวลา"},
+    "search_reason_encoder_unavailable": {"zh": "編碼器連接失敗或返回無效", "en": "encoder unavailable or returned invalid data", "th": "ตัวเข้ารหัสไม่พร้อมใช้งานหรือส่งข้อมูลไม่ถูกต้อง"},
+    "search_reason_encoder_busy": {"zh": "編碼器忙碌", "en": "encoder busy", "th": "ตัวเข้ารหัสไม่ว่าง"},
+    "search_reason_encoder_request_rejected": {"zh": "查詢超出編碼器限制", "en": "query exceeds encoder limits", "th": "คำค้นเกินขีดจำกัดของตัวเข้ารหัส"},
+    "search_reason_encoder_circuit_open": {"zh": "最近編碼失敗，暫停重試", "en": "retry paused after a recent encoder failure", "th": "พักการลองใหม่หลังจากตัวเข้ารหัสล้มเหลว"},
     "search_path_sent":  {"zh": "句", "en": "sent", "th": "ประโยค"},
     "search_path_pass":  {"zh": "段", "en": "pass", "th": "ย่อหน้า"},
     "search_path_lemma": {"zh": "詞", "en": "lemma", "th": "ศัพท์"},
@@ -145,6 +166,17 @@ STRINGS = {
     "refs_nres":       {"zh": "條結果", "en": "results", "th": "ผลลัพธ์"},
     "refs_none":       {"zh": "沒有找到結果(換個說法試試)", "en": "No results (try rephrasing)", "th": "ไม่พบผลลัพธ์"},
     "refs_err":        {"zh": "檢索服務暫不可用", "en": "Search service unavailable", "th": "บริการค้นหาไม่พร้อมใช้งาน"},
+    # ---- 引文溯源(quotation identifier) ----
+    "qid_pagetitle":  {"zh": "引文溯源", "en": "Quotation Identifier", "th": "ค้นหาที่มาของคำคม"},
+    "qid_kicker":     {"zh": "貼上半記得的偈頌 · 找出處", "en": "Paste a half-remembered verse · find its source", "th": "วางบทกลอนที่จำได้บางส่วน · หาที่มา"},
+    "qid_h":          {"zh": "引文溯源", "en": "Quotation Identifier", "th": "ค้นหาที่มาของคำคม"},
+    "qid_lede":       {"zh": "跟語義檢索不同：這裏找的是原文出處,不是意思相近的段落。天城體、IAST(帶不帶變音符皆可)、Harvard-Kyoto 都能貼。就算引文有訛變、漏字、詞序調換也能試着找。", "en": "Different job from semantic search: this finds the SOURCE passage, not passages with similar meaning. Paste Devanagari, IAST (with or without diacritics), or Harvard-Kyoto. Tolerates some corruption, missing words, or reordering.", "th": "ต่างจากการค้นหาเชิงความหมาย: นี่คือการหาต้นฉบับ ไม่ใช่ข้อความที่มีความหมายคล้ายกัน วางได้ทั้งเทวนาครี, IAST (มีหรือไม่มีเครื่องหมายเสียงก็ได้), หรือ Harvard-Kyoto รองรับข้อความที่คลาดเคลื่อน ขาดคำ หรือสลับลำดับคำได้บ้าง"},
+    "qid_placeholder": {"zh": "貼上偈頌…", "en": "Paste a verse…", "th": "วางบทกลอน…"},
+    "qid_btn":        {"zh": "查出處", "en": "Find source", "th": "ค้นหาที่มา"},
+    "qid_running":    {"zh": "搜尋中…", "en": "Searching…", "th": "กำลังค้นหา…"},
+    "qid_nres":       {"zh": "個候選出處", "en": "candidate sources", "th": "แหล่งที่มาที่เป็นไปได้"},
+    "qid_none":       {"zh": "沒有找到候選出處", "en": "No candidate sources found", "th": "ไม่พบแหล่งที่มาที่เป็นไปได้"},
+    "qid_err":        {"zh": "檢索服務暫不可用", "en": "Search service unavailable", "th": "บริการค้นหาไม่พร้อมใช้งาน"},
     "nav_achievements": {"zh": "成果", "en": "Achievements", "th": "ผลงาน"},
     "nav_cost":         {"zh": "成本", "en": "Cost", "th": "ต้นทุน"},
     "lw_allconf":       {"zh": "— 全部置信 —", "en": "— All confidence —", "th": "— ทุกระดับความเชื่อมั่น —"},
@@ -168,6 +200,45 @@ STRINGS = {
     "cost_download_admin_only": {"zh": "（僅 admin/creator 可下載原始 PDF）", "en": "(raw PDF download: admin/creator only)", "th": "(ดาวน์โหลด PDF ต้นฉบับ: admin/creator เท่านั้น)"},
     "cost_download_btn":{"zh": "下載", "en": "Download", "th": "ดาวน์โหลด"},
     "cost_reports_h":   {"zh": "各項任務詳細報告", "en": "Per-task detailed reports", "th": "รายงานรายละเอียดแต่ละงาน"},
+    "cost_dup_h":       {"zh": "⚠ 疑似重複扣款，建議核對", "en": "⚠ Possible duplicate charges — worth checking", "th": "⚠ อาจมีการเรียกเก็บซ้ำ ควรตรวจสอบ"},
+    "cost_dup_line":    {"zh": "{vendor}：{count} 筆 {amount} {currency}，日期 {dates}（發票號 {ids}）——可能是重覆計費，也可能是正常的多筆訂閱，建議對照信用卡帳單核實。",
+                          "en": "{vendor}: {count} charges of {amount} {currency} on {dates} (invoice IDs {ids}) — may be a genuine duplicate bill, or just multiple legitimate subscriptions. Worth checking against the card statement.",
+                          "th": "{vendor}: {count} รายการ {amount} {currency} วันที่ {dates} (เลขที่ใบแจ้งหนี้ {ids}) — อาจเป็นการเรียกเก็บซ้ำจริง หรือเป็นการสมัครสมาชิกหลายรายการที่ถูกต้อง ควรตรวจสอบกับใบแจ้งยอดบัตร"},
+    "cost_monthly_h":   {"zh": "每月支出走勢（按供應商分色）", "en": "Monthly spend by vendor", "th": "ค่าใช้จ่ายรายเดือนแยกตามผู้ให้บริการ"},
+    "cost_runrate_h":   {"zh": "目前花錢步調（估算）", "en": "Current run rate (estimate)", "th": "อัตราการใช้จ่ายปัจจุบัน (ประมาณการ)"},
+    "cost_runrate_lede":{"zh": "以近期發票估算的月度等效值：訂閱按最近一期金額計，年繳按 ÷12 攤銷，按量計費按已滿月份均值——非精確預測。",
+                          "en": "Monthly-equivalent estimate from recent invoices: subscriptions use the latest invoice, annual plans are amortised ÷12, metered vendors use the average of complete months — not a precise forecast.",
+                          "th": "ประมาณการรายเดือนจากใบแจ้งหนี้ล่าสุด: การสมัครสมาชิกใช้ใบแจ้งหนี้ล่าสุด รายปีหารเฉลี่ย 12 เดือน ผู้ให้บริการแบบจ่ายตามการใช้งานใช้ค่าเฉลี่ยของเดือนที่ครบสมบูรณ์ — ไม่ใช่การพยากรณ์ที่แม่นยำ"},
+    "cost_runrate_monthly": {"zh": "月度", "en": "Monthly", "th": "รายเดือน"},
+    "cost_runrate_annual":  {"zh": "年度推算", "en": "Annualised", "th": "คาดการณ์รายปี"},
+    "cost_runrate_basis_latest_invoice": {"zh": "以最近一期為準", "en": "latest invoice", "th": "อิงใบแจ้งหนี้ล่าสุด"},
+    "cost_runrate_basis_annual_amortized": {"zh": "年繳÷12攤銷", "en": "annual ÷12", "th": "รายปีหาร 12"},
+    "cost_runrate_basis_metered_avg": {"zh": "已滿月份均值", "en": "avg. of complete months", "th": "ค่าเฉลี่ยเดือนที่ครบ"},
+    "cost_runrate_basis_single_point": {"zh": "僅單筆數據，僅供參考", "en": "single data point — rough only", "th": "ข้อมูลจุดเดียว — เป็นเพียงการประมาณคร่าวๆ"},
+    "cost_committed_h": {"zh": "固定訂閱 vs. 按量計費", "en": "Committed subscriptions vs. metered", "th": "ค่าสมัครสมาชิกประจำ vs. จ่ายตามการใช้งาน"},
+    "cost_committed_lede": {"zh": "固定訂閱是即使停工也持續產生的「底線」支出；按量計費隨用量增減，可隨時收放。",
+                             "en": "Committed subscriptions are the \"floor\" spend that continues even if work stops; metered spend scales with actual use and can be throttled anytime.",
+                             "th": "ค่าสมัครสมาชิกประจำคือค่าใช้จ่าย \"พื้นฐาน\" ที่เกิดขึ้นต่อเนื่องแม้หยุดทำงาน ส่วนแบบจ่ายตามการใช้งานปรับขึ้นลงตามการใช้จริงและหยุดได้ทุกเมื่อ"},
+    "cost_committed":   {"zh": "固定訂閱", "en": "Committed", "th": "ค่าสมัครสมาชิกประจำ"},
+    "cost_metered":     {"zh": "按量計費", "en": "Metered", "th": "จ่ายตามการใช้งาน"},
+    "cost_concentration": {"zh": "{vendor} 佔總支出 {pct}%", "en": "{vendor} accounts for {pct}% of total spend", "th": "{vendor} คิดเป็น {pct}% ของค่าใช้จ่ายทั้งหมด"},
+    "cost_ledger_h": {"zh": "逐筆台賬", "en": "Ledger", "th": "บัญชีรายการ"},
+    "cost_overview_h": {"zh": "整體概況", "en": "Overview", "th": "ภาพรวม"},
+    "cost_composition_h": {"zh": "供應商構成", "en": "By vendor", "th": "แยกตามผู้ให้บริการ"},
+    "cost_col_share": {"zh": "佔比", "en": "Share", "th": "สัดส่วน"},
+    "cost_col_monthly_equiv": {"zh": "月度等效", "en": "Monthly equiv.", "th": "เทียบเท่ารายเดือน"},
+    "cost_billing_monthly": {"zh": "月訂閱", "en": "monthly sub", "th": "สมาชิกรายเดือน"},
+    "cost_billing_annual": {"zh": "年訂閱", "en": "annual sub", "th": "สมาชิกรายปี"},
+    "cost_billing_metered": {"zh": "按量", "en": "metered", "th": "ตามการใช้งาน"},
+    "cost_month_subtotal": {"zh": "月小計", "en": "month subtotal", "th": "ยอดรวมเดือน"},
+    "cost_col_settled": {"zh": "結算狀態", "en": "Settled", "th": "สถานะการชำระ"},
+    "cost_col_payer": {"zh": "支付者", "en": "Payer", "th": "ผู้จ่าย"},
+    "cost_settled_yes": {"zh": "已結算", "en": "Settled", "th": "ชำระแล้ว"},
+    "cost_settled_no": {"zh": "未結算", "en": "Unsettled", "th": "ยังไม่ชำระ"},
+    "cost_payer_fund": {"zh": "資助方", "en": "Fund", "th": "กองทุน"},
+    "cost_status_saving": {"zh": "儲存中…", "en": "Saving…", "th": "กำลังบันทึก…"},
+    "cost_status_saved": {"zh": "已儲存", "en": "Saved", "th": "บันทึกแล้ว"},
+    "cost_status_error": {"zh": "儲存失敗，重試", "en": "Save failed, retry", "th": "บันทึกล้มเหลว ลองใหม่"},
     "nav_roadmap":      {"zh": "進行中", "en": "Roadmap", "th": "แผนงาน"},
     "nav_loanwords":    {"zh": "泰梵借詞", "en": "Thai–Skt", "th": "คำยืมสันสกฤต"},
     "nav_about":        {"zh": "理念", "en": "Methodology", "th": "วิธีการศึกษา"},
@@ -202,6 +273,7 @@ STRINGS = {
     "tools_watch":      {"zh": "在 YouTube 觀看", "en": "Watch on YouTube", "th": "ดูบน YouTube"},
     "tools_guide":      {"zh": "看圖文教程", "en": "Read the guide", "th": "อ่านคู่มือภาพ"},
     "tools_pdf":        {"zh": "下載原版 PDF", "en": "Download PDF", "th": "ดาวน์โหลด PDF"},
+    "tools_visit":      {"zh": "前往官網", "en": "Visit site", "th": "ไปที่เว็บไซต์"},
     # ---- 巴利讀本（SuttaCentral 三語段落對齊）----
     "pali_h":           {"zh": "巴利讀本", "en": "Pali Reader", "th": "อ่านบาลี"},
     "pali_lede":        {"zh": "段落對齊的巴利—泰—英三語讀本，數據來自 SuttaCentral（CC0 公版）。右上角可隱藏某一語言層。", "en": "A segment-aligned Pali–Thai–English reader; data from SuttaCentral (CC0 public domain). Hide a language layer at the top right.", "th": "คลังอ่านสามภาษา บาลี–ไทย–อังกฤษ แบบจัดเรียงตามท่อน ข้อมูลจาก SuttaCentral (CC0 สาธารณสมบัติ) ซ่อนภาษาใดภาษาหนึ่งได้ที่มุมขวาบน"},
@@ -258,6 +330,10 @@ STRINGS = {
     "mycontent_vocab_note": {"zh": "點擊前往生詞本複習", "en": "Click to review in the word bank", "th": "คลิกเพื่อทบทวนในคลังคำ"},
     "mycontent_drill":   {"zh": "詞形操練", "en": "Word-form drills", "th": "แบบฝึกผันรูปคำ"},
     "mycontent_drill_note": {"zh": "已練習過的詞形數", "en": "Number of forms practised", "th": "จำนวนรูปคำที่ฝึกแล้ว"},
+    # 260813b：導航「我的內容」拆成下拉選單後,第一個子項要跟選單按鈕本身
+    # （也叫「我的內容」）區分開,不能兩層都寫同一個字。
+    "mycontent_nav_overview": {"zh": "總覽", "en": "Overview", "th": "ภาพรวม"},
+    "mycontent_more_h": {"zh": "更多", "en": "More", "th": "เพิ่มเติม"},
 
     # ---- 我的文獻(260806c CP6：個人上傳文庫，第四塊)----
     "mysources_h":       {"zh": "我的文獻", "en": "My Sources", "th": "เอกสารของฉัน"},
@@ -274,6 +350,14 @@ STRINGS = {
     "mysources_tos": {"zh": "你上傳的文獻僅供個人研習使用，不會被分享、公開或用於本站的公開語料庫。上傳前請確認你有權以此方式使用該文獻（例如：你本人購買/取得的合法副本）。若權利人通知本站移除，我們保留應要求移除的權利。",
       "en": "Files you upload are for your personal study only — never shared, made public, or added to the site's public corpus. By uploading, you confirm you have the right to use this material this way (e.g. a copy you lawfully own or obtained). If a rights holder notifies us, we reserve the right to remove it on request.",
       "th": "เอกสารที่คุณอัปโหลดใช้เพื่อการศึกษาส่วนตัวเท่านั้น จะไม่ถูกแชร์ เผยแพร่ หรือรวมเข้ากับคลังข้อมูลสาธารณะของเว็บไซต์ การอัปโหลดถือว่าคุณยืนยันว่ามีสิทธิ์ใช้เอกสารนี้ในลักษณะนี้ หากเจ้าของสิทธิ์แจ้งขอให้ลบ เราขอสงวนสิทธิ์ในการลบตามคำขอ"},
+
+    # ---- 我的 AI 對話記錄(260813：/me 頁第五塊——跨書總覽,純前端 JS 驅動,
+    #      複用 /ai-demo/api/discuss/threads 既有的全域列表模式)----
+    "mydiscuss_h":    {"zh": "AI 對話記錄", "en": "AI Conversations", "th": "บทสนทนากับ AI"},
+    "mydiscuss_lede": {"zh": "你在本站所有書目底下開過的 AI 討論串，按書分組列出。點擊可回到原本的討論視窗。",
+                        "en": "Every AI discussion thread you've opened across the site, grouped by text. Click one to reopen it in its original discussion window.",
+                        "th": "กระทู้สนทนากับ AI ทั้งหมดที่คุณเปิดไว้ทั่วเว็บไซต์ จัดกลุ่มตามเล่ม คลิกเพื่อเปิดกระทู้เดิมอีกครั้ง"},
+    "mydiscuss_empty": {"zh": "還沒有任何 AI 討論記錄。", "en": "No AI discussions yet.", "th": "ยังไม่มีบทสนทนากับ AI"},
 
     # ---- 管理後台：文獻應通知刪除通道(260806b §9.1)----
     "admin_sources_title":  {"zh": "用戶文獻（應通知刪除）", "en": "User Sources (notice-and-takedown)", "th": "เอกสารผู้ใช้ (แจ้งลบ)"},
@@ -405,7 +489,7 @@ STRINGS = {
     "admin_btn_edit_profile":    {"zh": "改資料", "en": "Edit profile", "th": "แก้ไขข้อมูล"},
     "admin_email_placeholder":   {"zh": "Email", "en": "Email", "th": "อีเมล"},
     "admin_btn_change_pw":       {"zh": "改密碼", "en": "Change password", "th": "เปลี่ยนรหัสผ่าน"},
-    "admin_pw_placeholder":      {"zh": "新密碼（≥ 8 位）", "en": "New password (≥ 8 characters)", "th": "รหัสผ่านใหม่ (≥ 8 ตัวอักษร)"},
+    "admin_pw_placeholder":      {"zh": "新密碼（≥ 12 位）", "en": "New password (≥ 12 characters)", "th": "รหัสผ่านใหม่ (≥ 12 ตัวอักษร)"},
     "admin_btn_confirm":         {"zh": "確認", "en": "Confirm", "th": "ยืนยัน"},
     "admin_confirm_delete_user": {"zh": "確定刪除用戶「{name}」？此操作不可逆。", "en": "Delete user “{name}”? This cannot be undone.", "th": "ยืนยันลบผู้ใช้ “{name}” ใช่หรือไม่? การกระทำนี้ย้อนกลับไม่ได้"},
     "admin_btn_delete":          {"zh": "刪除", "en": "Delete", "th": "ลบ"},
@@ -530,6 +614,7 @@ STRINGS = {
                      "th": "หน้านี้ไม่มีอยู่ หรือคุณยังไม่มีสิทธิ์เข้าถึง"},
     "notfound_back": {"zh": "← 回首頁", "en": "← Back to home", "th": "← กลับหน้าแรก"},
     "nav_prefs":        {"zh": "偏好設置", "en": "Preferences", "th": "ตั้งค่า"},
+    "nav_modules":      {"zh": "AI 模組", "en": "AI Modules", "th": "โมดูล AI"},
     "logout":           {"zh": "登出", "en": "Log out", "th": "ออกจากระบบ"},
 
     # ---- 登錄/註冊錯誤消息 ----
@@ -620,7 +705,7 @@ STRINGS = {
     "hint_username": {"zh": "3–32 位，字母、數字、下劃線、連字符。",
                       "en": "3–32 chars: letters, digits, underscore, hyphen.",
                       "th": "3–32 ตัวอักษร: ตัวอักษร ตัวเลข ขีดล่าง ยัติภังค์"},
-    "hint_password": {"zh": "至少 8 位。", "en": "At least 8 characters.", "th": "อย่างน้อย 8 ตัวอักษร"},
+    "hint_password": {"zh": "至少 12 位——用三四個隨機詞就很好用。", "en": "At least 12 characters — three or four random words work well.", "th": "อย่างน้อย 12 ตัวอักษร — ใช้คำสุ่มสามสี่คำก็เพียงพอ"},
     "f_password2": {"zh": "確認密碼", "en": "Confirm password", "th": "ยืนยันรหัสผ่าน"},
     "f_email": {"zh": "電郵", "en": "Email", "th": "อีเมล"},
     "hint_email": {"zh": "用於找回密碼與重要通知，不會公開或分享。",
@@ -821,4 +906,32 @@ STRINGS = {
         "en": "The original parts of this site (the website, OCR-edited texts, multilingual translations) are released under {lic}: free to share and adapt, with attribution, non-commercially, and derivatives under the same licence. Upstream materials (CDSL, Héritage, etc.) remain under their own licences.",
         "th": "ส่วนที่เป็นงานต้นฉบับของเว็บไซต์นี้ (ตัวเว็บ ข้อความ OCR คำแปลหลายภาษา) เผยแพร่ภายใต้ {lic}: แบ่งปันและดัดแปลงได้ โดยต้องให้เครดิต ไม่ใช่เชิงพาณิชย์ และงานต่อยอดต้องใช้สัญญาเดียวกัน ส่วนวัสดุต้นทาง (CDSL, Héritage ฯลฯ) ยังอยู่ภายใต้สัญญาของตน"},
     "credits_back": {"zh": "← 返回", "en": "← Back", "th": "← กลับ"},
+
+    # ---- AI 模組（260811 Phase 2）：templates/modules.html 靜態殼層字串。
+    # 動態渲染的清單項目/表單內文字（含錯誤訊息、按鈕態）走頁面自己的 JS 端
+    # T 字典（同 static/reader/read.html 既有做法：AI 面板高頻互動內容用
+    # 客戶端 T，不是每個狀態切換都跑一趟 Jinja），這裡只收伺服器渲染一次的殼。
+    "modules_h1": {"zh": "AI 模組", "en": "AI Modules", "th": "โมดูล AI"},
+    "modules_hint": {
+        "zh": "模組＝一段指令＋一或多位 AI 參與者。建一個模組，之後就能在閱讀器裡一鍵對當前段落或範圍觸發它——單人模組像一次翻譯／討論，多人模組就是一場圓桌。",
+        "en": "A module is an instruction plus one or more AI participants. Once created, trigger it with one click from the reader against the current passage or scope — a single-participant module behaves like a translate/discuss action, a multi-participant one is a roundtable.",
+        "th": "โมดูลคือคำสั่งบวกกับผู้ร่วมสนทนา AI หนึ่งคนขึ้นไป เมื่อสร้างแล้วสามารถกดใช้งานได้ทันทีจากตัวอ่านกับข้อความหรือขอบเขตปัจจุบัน — โมดูลผู้ร่วมคนเดียวทำงานเหมือนการแปล/อภิปราย ส่วนหลายคนก็คือโต๊ะกลม"},
+    "modules_new_btn": {"zh": "＋ 新增模組", "en": "＋ New module", "th": "＋ สร้างโมดูลใหม่"},
 }
+
+
+# ---- 簡體中文合併（260814）----
+# i18n_hans.py 由 scripts/gen_zh_hans.py 生成，不手寫、不進 git diff 手改。
+# 缺這個檔案（尚未跑過生成腳本）時吞掉 ImportError：STRINGS/STATUS 裡的每一項
+# 就只是沒有 "hans" 欄位，t()/status_label() 既有的容錯會自動退回繁體 zh。
+try:
+    from .i18n_hans import STRINGS_HANS, STATUS_HANS
+    for _k, _v in STRINGS_HANS.items():
+        if _k in STRINGS:
+            STRINGS[_k]["hans"] = _v
+    for _k, _v in STATUS_HANS.items():
+        if _k in STATUS:
+            STATUS[_k]["hans"] = _v
+    del _k, _v
+except ImportError:
+    pass

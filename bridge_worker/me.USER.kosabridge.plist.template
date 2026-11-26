@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  kosa-site 橋接 worker 的 launchd 樣板 — 照抄既有 me.asphodelus.kosaagent.plist
+  （T3.1-T3.5 版、單工具 codex）的形狀，只是腳本路徑換成 repo 裡的新版。
+
+  使用方式：
+    1. 把下面所有 __KOSA_HOME__ 換成你自己的家目錄絕對路徑
+       （例如 /Users/yourname），__KOSA_REPO_DIR__ 換成這個 repo 的絕對路徑
+       （例如 /Users/yourname/Claude/kosa-site）。一條 sed 就能做完：
+         sed -e "s#__KOSA_HOME__#$HOME#g" \
+             -e "s#__KOSA_REPO_DIR__#$HOME/Claude/kosa-site#g" \
+             bridge_worker/me.USER.kosabridge.plist.template \
+             > ~/Library/LaunchAgents/me.$(whoami).kosabridge.plist
+    2. 把 Label 裡的 USER 换成你自己的短使用者名（跟檔名一致，非必要但建議）。
+    3. 確認 bridge_worker/kosa_bridge_worker.env.example 已經複製、填好、
+       chmod 600，放在 ~/Claude/kosa_bridge_worker.env（或你在
+       KOSA_BRIDGE_WORKER_ENV 另外指定的位置）。
+    4. launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/me.<USER>.kosabridge.plist
+       （這一步在 Claude Code 沙箱裡會因為 launchd XPC 被擋，需要人工在自己
+       的終端機跑，或請 Claude Code 用 dangerouslyDisableSandbox 執行——見
+       kosa-site 專案 CLAUDE.md 對 launchctl bootstrap 這一類操作的既有說明）。
+    5. 遷移完成、驗證新 worker 穩定運作幾天之後，退役舊的
+       me.asphodelus.kosaagent.plist（見 bridge_worker/README.md「遷移舊
+       worker」一節，這是需要人工動作的步驟，本腳本/流程不會自動刪除任何
+       東西）。
+
+  ⚠ 這裡的 EnvironmentVariables 只是 launchd 啟動這個 python3 進程時給的
+  環境——跟腳本內部 child_env() 給子進程（codex/claude/agy）的白名單環境
+  是兩層不同的東西，不要混為一談。KOSA_WORKER_TOKEN 等真正的憑證不寫在
+  這裡，寫在 kosa_bridge_worker.env 那個檔案裡（見上面第 3 步）。
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>me.USER.kosabridge</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>__KOSA_REPO_DIR__/bridge_worker/kosa_bridge_worker.py</string>
+    </array>
+    <key>StartInterval</key>
+    <integer>30</integer>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>HOME</key>
+        <string>__KOSA_HOME__</string>
+        <key>PATH</key>
+        <string>/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>LANG</key>
+        <string>en_US.UTF-8</string>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>__KOSA_HOME__/Claude/tmp/kosa-bridge-worker/worker.log</string>
+    <key>StandardErrorPath</key>
+    <string>__KOSA_HOME__/Claude/tmp/kosa-bridge-worker/worker.err</string>
+    <key>WorkingDirectory</key>
+    <string>__KOSA_HOME__/Claude/tmp/kosa-bridge-worker</string>
+    <key>ProcessType</key>
+    <string>Background</string>
+    <key>Nice</key>
+    <integer>5</integer>
+</dict>
+</plist>

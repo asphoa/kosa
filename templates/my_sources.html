@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ t('mysources_h') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <div class="page-head">
+    <h1>{{ t('mysources_h') }}</h1>
+    <p class="lede">{{ t('mysources_lede') }}</p>
+  </div>
+  <!-- Gate D（260806c CP7 前置）：ToS 一段，常駐顯示在上傳框正上方，不是一次性
+       彈窗——用戶每次來這頁都看得到，不是「點一次同意就再也不出現」。 -->
+  <p class="meta" style="max-width:70ch">{{ t('mysources_tos') }}</p>
+  <div class="src-usage" id="srcUsage"></div>
+  <div class="src-dropzone" id="srcDropzone" tabindex="0">
+    <span id="srcDropLabel">{{ t('mysources_drop') }}</span>
+    <span class="src-drop-limit" id="srcDropLimit"></span>
+    <input type="file" id="srcFileInput" accept=".pdf,.docx" style="display:none">
+  </div>
+  <div class="src-upload-progress" id="srcUploadProgress" style="display:none">
+    <div class="src-upload-bar"><div id="srcUploadBarFill"></div></div>
+    <span id="srcUploadPct"></span>
+  </div>
+  <div class="src-upload-err" id="srcUploadErr" style="display:none"></div>
+  <table class="src-table" id="srcTable" style="display:none">
+    <thead><tr>
+      <th>{{ t('mysources_col_title') }}</th><th>{{ t('mysources_col_type') }}</th>
+      <th>{{ t('mysources_col_size') }}</th><th>{{ t('mysources_col_date') }}</th><th></th>
+    </tr></thead>
+    <tbody id="srcTableBody"></tbody>
+  </table>
+  <div class="src-empty" id="srcEmpty" style="display:none">{{ t('mysources_empty') }}</div>
+</div>
+<script src="{{ url_for('static', filename='js/my_sources.js') }}" data-lang="{{ lang }}"></script>
+{% endblock %}

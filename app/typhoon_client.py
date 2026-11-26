@@ -4,16 +4,16 @@ MITRA 梵→英的輸出，或書本身就有的英譯）轉成道地的泰語�
 
 260804 為 KOSA Reading Library 加泰語翻譯功能而建。API 呼叫方式沿用
 ~/Claude/Spoken Sanskrit/_work/translate_typhoon_check.py 已驗證過的寫法
-（urllib + Bearer token，讀 ~/.typhoon_key）。呼叫端（views_ai_demo.py）自己
-負責走 ai_cache 快取，這裡不做快取。
+（urllib + Bearer token；金鑰：環境變數 TYPHOON_API_KEY，macOS 開發機退而讀鑰匙圈
+llm-typhoon）。呼叫端（views_ai_demo.py）自己負責走 ai_cache 快取，這裡不做快取。
 """
 import json
 import os
+import subprocess
+import sys
 import urllib.error
 import urllib.request
-from pathlib import Path
 
-_KEY_PATH = Path(os.path.expanduser("~/.typhoon_key"))
 BASE_URL = "https://api.opentyphoon.ai/v1/chat/completions"
 MODEL = "typhoon-v2.5-30b-a3b-instruct"
 
@@ -25,10 +25,21 @@ SYSTEM_PROMPT = (
 )
 
 
+def _keychain(service: str) -> str:
+    r = subprocess.run(["/usr/bin/security", "find-generic-password", "-s", f"llm-{service}", "-w"],
+                       capture_output=True, text=True)
+    if r.returncode != 0 or not r.stdout.strip():
+        raise RuntimeError(f"鑰匙圈裡沒有 llm-{service}（exit {r.returncode}）")
+    return r.stdout.strip()
+
+
 def _key() -> str:
-    if not _KEY_PATH.exists():
-        raise RuntimeError(f"找不到 Typhoon 金鑰檔：{_KEY_PATH}")
-    return _KEY_PATH.read_text().strip()
+    k = os.environ.get("TYPHOON_API_KEY")
+    if k:
+        return k
+    if sys.platform == "darwin":
+        return _keychain("typhoon")
+    raise RuntimeError("TYPHOON_API_KEY 未設定，且非 macOS 無鑰匙圈可讀")
 
 
 def translate_to_thai(english_text: str, timeout: int = 60) -> str:

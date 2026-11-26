@@ -1,13 +1,34 @@
 .venv/
-data/
+# 錨定前導斜線：只排除倉庫根目錄的 data/（帳號庫、密鑰等），
+# 不要連 app/data/（弱密碼黑名單等隨碼發布的資料檔）一起吞掉。
+/data/
 __pycache__/
 *.pyc
 .DS_Store
 deploy/kosa.env
 deploy/.secret_key.txt
 
+# 本機 LaunchAgent 常駐開發伺服器(me.asphodelus.kosasite-dev)的日誌
+.dev-server.log
+.dev-server.err.log
+
 # 學生站 pāṭha 的 TTS 朗讀音頻——部署 rsync 同步，不入 git（reader 大數據同理走 static/reader/data）
 static/learn/**/audio/
+static/reader/audio/
+# 同上：學生站的借詞/連聲等 JSON 資料（約 3.3MB）走 rsync，不入 git。
+# 這條以前是被上面那條無錨定的 'data/' 順帶擋掉的；'data/' 改成 '/data/' 後
+# 必須明寫出來，否則會變成未追蹤檔案冒出來。deploy/sync.sh 的 rsync 不吃
+# .gitignore，用的是自己的 --exclude 清單，所以線上檔案不受這條影響。
+static/learn/**/assets/data/
 
 # 個人財務/帳單資訊，不進版控（即使是私有倉庫）
 content/invoices/
+
+# 橋接 worker 的憑證/設定檔——正確位置本來就不該在這個目錄下（見
+# bridge_worker/README.md），這條只是防手滑的第二道防線
+bridge_worker/*.env
+
+# 2026-10-14: host configuration and backed-up generated data
+/.claude/launch.json
+/deploy/*.env*
+/app/cost_data.local.json

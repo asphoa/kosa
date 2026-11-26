@@ -12,10 +12,13 @@ CONTENT_DIR = BASE_DIR / "content"
 CONTENT_ROOT = Path(
     os.environ.get("KOSA_CONTENT_ROOT", str(Path.home() / "Claude/ocr/06_completed"))
 )
+FACSIMILE_ROOT = Path(
+    os.environ.get("KOSA_FACSIMILE_ROOT", str(Path.home() / "Claude/ocr/07_facsimile"))
+)
 
 DB_PATH = Path(os.environ.get("KOSA_DB", str(DATA_DIR / "kosa.db")))
 PROJECT_JSON = CONTENT_DIR / "project.json"
-ABOUT_DIR = CONTENT_DIR / "about"   # 對外理念/方法五篇（zh 為 .md，en/th 為 .en.md/.th.md）
+ABOUT_DIR = CONTENT_DIR / "about"   # 對外理念/方法五篇（zh 為 .md，hans/en/th 為 .hans.md/.en.md/.th.md）
 CAPSULE_DIR = CONTENT_DIR / "capsule"   # 膠囊庫教材（三語，每 doc <slug>.{md,en.md,th.md}）
 
 # 泰-梵借詞表（隨 content/ 同步）
@@ -84,6 +87,28 @@ CREATOR_USERNAME = (os.environ.get("KOSA_CREATOR") or "asphodelus").strip().lowe
 def _parse_admins(raw: str) -> frozenset:
     """KOSA_ADMINS：逗號分隔的 username 或 email，大小寫不敏感、忽略空項。"""
     return frozenset(p.strip().lower() for p in (raw or "").split(",") if p.strip())
+
+
+# ─── local:<tool> 橋接存取門檻（KOSA_AGENT_ACCESS），260811 T3.8 ──────────
+# 純粹的開放**機制**——今天的預設行為（未設此變量）逐字節等同「只有
+# creator 能用 local:<tool>」，這是 app/engines.py::engine_spec_ok() 在
+# T3.4 之前就有的寫死行為。這裡只是把它從「寫死 is_creator()」改成「可由
+# 環境變量配置的三檔」，讓將來若要開放給更多使用者，只需要改一個環境變量、
+# 不需要再回頭改程式碼——**是否真的要開放是一個獨立、尚未拍板的產品決策**，
+# 這一輪不動這件事，見 app/roles.py::agent_allowed() 的完整說明。
+#
+#   creator（預設，未設此變量時的行為）→ 只有 creator。
+#   list                              → creator ∪ KOSA_AGENT_USERS 白名單。
+#   all                               → 任何登入使用者。
+#
+# 未知值一律當成 creator（fail-closed）——見 roles.agent_allowed()。
+AGENT_ACCESS_MODE = (os.environ.get("KOSA_AGENT_ACCESS") or "creator").strip().lower()
+
+# KOSA_AGENT_USERS：逗號分隔的 username 或 email，大小寫不敏感——解析邏輯
+# 直接複用 _parse_admins()（下面 KOSA_ADMINS 用的那個），不新寫一份：兩者
+# 語法承諾相同（逗號分隔、大小寫不敏感、忽略空段），沒有理由分岔成兩份
+# 幾乎一樣又可能各自漂移的解析器。
+AGENT_USER_WHITELIST = _parse_admins(os.environ.get("KOSA_AGENT_USERS", ""))
 
 
 # admin 白名單。**目前刻意為空**——導師、投資方都還沒註冊帳號。
@@ -189,3 +214,38 @@ def _load_secret_key() -> str:
 
 
 SECRET_KEY = _load_secret_key()
+
+
+# ============================================================
+#  kosa ⇄ Mac codex agent 橋接（純個人管理員專用，不對學生開放）
+# ============================================================
+# 260811 Phase 3 T3.2：單一共享的 KOSA_BRIDGE_TOKEN 已被 per-worker token 取代
+# （見 app/agent_tasks.py 的 workers 表／app/views_bridge_workers.py／
+# app/views_agent_bridge.py 的鑑權重寫）——worker 現在各自在 bridge.db 的
+# workers 表裡有一把獨立的 bearer token，鑑權查的是 token 的 sha256 雜湊，
+# 不再依賴這裡的單一環境變量。故 `KOSA_BRIDGE_TOKEN` 這個環境變量與這裡原本
+# 讀它的那行代碼一起**退役**——留這段註解而不是悄悄刪掉，是因為
+# `KOSA_BRIDGE_TOKEN` 這個名字在 deploy/RUNBOOK.md、Mac 端
+# ~/Claude/scripts/kosa_agent_worker.env 等地方仍可能被人找到，要讓後來的人
+# 一眼看懂它為什麼消失、消失去了哪裡（那兩處尚未在本輪一併更新，屬於部署
+# 相關的收尾，不在本輪 T3.1/T3.2 的程式碼改動範圍內）。
+#
+# AGENT_ENABLED 過去身兼兩職：①「這個功能有沒有被配置」的旗標（沒設 token
+# 就 fail closed，整條路徑連 UI 都不出現）；②橋接鑑權本身的一部分（沒 token
+# 就恆拒絕）。per-worker token 模式下②不再需要它——沒有任何已註冊、未撤銷的
+# worker 時，bridge.db 的 workers 表是空的，find_worker_by_token() 天然找不到
+# 任何相符的行，鑑權本來就會全部 401；fail-closed 的性質現在活在「有沒有
+# 已註冊且未撤銷的 worker」這個資料庫事實裡，不再需要一個獨立的環境變量來
+# 代表它。①（local:codex 這個工具本身要不要對 creator 開放）現在恆真——
+# 工具層的授權邊界仍然完整地在 app/engines.py::engine_spec_ok() 的
+# is_creator() 檢查那裡，這裡從來就不是唯一的閘門，拿掉它不會讓任何原本被
+# 擋住的請求通過。
+#
+# ⚠ 這是本輪一個值得標記的行為變化，不是純粹的重構：舊版下若忘了設
+# KOSA_BRIDGE_TOKEN，local:codex 整條路徑（包括 UI 按鈕）對 creator 都不可見；
+# 新版下 creator 恆能看到並嘗試建立 local:codex 任務，即使還沒註冊任何
+# worker——建出來的任務會停在 pending，直到有 worker 上線領取。這不是一個
+# 授權層面的退步（任務仍然只有已註冊、未撤銷的 worker 才能領取，且
+# engine_spec_ok() 仍然把它鎖在 creator），只是把「這個功能配置好了嗎」的
+# 訊號從一個環境變量搬到了「worker 狀態」那個既有的 UI 區塊裡。
+AGENT_ENABLED = True

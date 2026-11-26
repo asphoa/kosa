@@ -3,6 +3,7 @@ import logging
 import re
 import io
 import json
+from pathlib import Path
 import zipfile
 from flask import Blueprint, render_template, redirect, url_for, abort, g, send_file, send_from_directory, Response
 from flask import request, jsonify
@@ -12,7 +13,10 @@ from .auth import login_required
 bp = Blueprint("main", __name__)
 log = logging.getLogger(__name__)
 
-_LANG_SUFFIX = {"zh": "", "en": ".en", "th": ".th"}
+_LANG_SUFFIX = {"zh": "", "hans": ".hans", "en": ".en", "th": ".th"}
+# 非中文（繁體）語言的檔名後綴，用來把譯本從「基準文檔」清單裡濾掉。
+# 直接由 _LANG_SUFFIX 導出，新增語言時不必再記得回來補一條 endswith。
+_TRANSLATED_MD = tuple(f"{s}.md" for s in _LANG_SUFFIX.values() if s)
 
 
 def _project():
@@ -172,14 +176,14 @@ def achievements():
 @bp.route("/cost")
 @roles.admin_only
 def cost():
-    """AI 使用成本報告（每任務一份）。content/cost/<slug>.md（+ .en.md/.th.md），按界面語言挑、新在前。"""
+    """AI 使用成本報告（每任務一份）。content/cost/<slug>.md（+ .hans.md/.en.md/.th.md），按界面語言挑、新在前。"""
     lang = g.get("lang", "zh")
     suffix = _LANG_SUFFIX.get(lang, "")
     cdir = config.CONTENT_DIR / "cost"
     docs = []
     if cdir.exists():
         bases = sorted([p for p in cdir.glob("*.md")
-                        if not p.name.endswith(".en.md") and not p.name.endswith(".th.md")],
+                        if not p.name.endswith(_TRANSLATED_MD)],
                        reverse=True)
         for base in bases:
             path = cdir / f"{base.stem}{suffix}.md"
@@ -187,14 +191,46 @@ def cost():
                 path = base                       # 回退中文
             body = _strip_frontmatter(path.read_text(encoding="utf-8"))
             html, _ = markdown_render.render(body)
-            docs.append({"slug": base.stem, "html": html})
-    vendor_rows = cost_data.vendor_summary()
+            # 摺疊區的標題：抽渲染後第一個 h1/h2 的純文字，抽不到就用檔名 slug
+            m = re.search(r"<h[12][^>]*>(.*?)</h[12]>", html, re.S)
+            title = re.sub(r"<[^>]+>", "", m.group(1)).strip() if m else base.stem
+            docs.append({"slug": base.stem, "html": html, "title": title})
     return render_template(
         "cost.html", docs=docs,
-        vendor_rows=vendor_rows,
+        vendor_rows=cost_data.vendor_summary(),
+        ledger_months=cost_data.ledger_months(),
         grand_total=cost_data.grand_total_usd(),
+        unsettled_total=cost_data.unsettled_total_usd(),
+        monthly_series=cost_data.monthly_series(),
+        committed_metered=cost_data.committed_vs_metered(),
+        run_rate=cost_data.run_rate(),
+        dup_flags=cost_data.duplicate_flags(),
+        payer_options=cost_data.PAYER_OPTIONS,
         is_admin=roles.is_admin(g.get("user")),
+        is_creator=roles.is_creator(g.get("user")),
     )
+
+
+@bp.route("/cost/ledger/<invoice_id>/status", methods=["POST"])
+@roles.creator_required
+def cost_ledger_status(invoice_id):
+    """台賬表格那兩顆下拉選單的寫入端點。260821：改結算狀態/付款人只留給 creator——
+    這頁面本身是 admin_only（任何 admin 都能看，包含資助人本人的 admin 帳號），
+    但誰欠誰錢、算不算結算是站長一個人的記帳判斷，不該任何 admin 都能改。
+    非 creator（含其他 admin）一律 404，跟 toggle_admin 同一套裝飾器同一條理由。
+    找不到這個發票號一律 404，payer 不在白名單內一律 400——不接受任意字串，
+    這欄位是要長期記帳用的。"""
+    invoice_ids = {inv["id"] for v in cost_data.VENDORS.values() for inv in v["invoices"]}
+    if invoice_id not in invoice_ids:
+        abort(404)
+    data = request.get_json(silent=True) or {}
+    settled = bool(data.get("settled"))
+    payer = data.get("payer")
+    try:
+        cost_data.set_ledger_status(invoice_id, settled, payer)
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    return jsonify({"ok": True, "invoice_id": invoice_id, "settled": settled, "payer": payer})
 
 
 @bp.route("/cost/spend/<vendor>")
@@ -269,6 +305,15 @@ def preferences():
     return render_template("preferences.html")
 
 
+@bp.route("/modules")
+@login_required
+def modules():
+    """260811 Phase 2 T2.4：通用「模組」管理頁——列表/建立/編輯/刪除，資料全走
+    app/views_modules.py 的 JSON API，這裡只出殼（同 preferences 的既定作法：
+    路由只 render_template，狀態與互動邏輯留給頁面自己的 JS）。"""
+    return render_template("modules.html")
+
+
 @bp.route("/")
 def index():
     if g.get("user") is None:
@@ -329,6 +374,23 @@ def my_content():
     )
 
 
+@bp.route("/me/sources")
+@login_required
+def my_sources():
+    """「我的內容」下拉選單第二項——獨立成頁,純前端 JS 驅動(my_sources.js),
+    伺服器只給頁殼,見該檔頂部註解。260813b 從 my_content.html 拆出來:三塊
+    互不相干的資料塞一頁使用者反映看不清楚。"""
+    return render_template("my_sources.html")
+
+
+@bp.route("/me/discussions")
+@login_required
+def my_discussions():
+    """「我的內容」下拉選單第三項——獨立成頁,純前端 JS 驅動(my_discussions.js)。
+    260813b 從 my_content.html 拆出來,理由同上。"""
+    return render_template("my_discussions.html")
+
+
 @bp.route("/library")
 @login_required
 def library():
@@ -350,6 +412,48 @@ def reader(slug):
     return render_template("reader.html", meta=meta, body=html, toc=toc)
 
 
+def _facsimile_page(slug, n):
+    page_map = content.get_page_map(slug)
+    if not isinstance(page_map, dict) or not isinstance(page_map.get("pages"), list):
+        abort(404)
+    if n < 1 or n > len(page_map["pages"]):
+        abort(404)
+    page = page_map["pages"][n - 1]
+    if (not isinstance(page, dict) or type(page.get("scan_index")) is not int
+            or page["scan_index"] != n or not isinstance(page.get("image_file"), str)
+            or not page["image_file"]):
+        abort(404)
+    return page_map, page
+
+
+@bp.route("/library/<slug>/page/<int:n>")
+@login_required
+def facsimile(slug, n):
+    page_map, page = _facsimile_page(slug, n)
+    return render_template(
+        "facsimile.html", slug=slug, meta=content.get_book_meta(slug),
+        page=page, n=n, total=len(page_map["pages"]), anchor=f"scan-{n:04d}")
+
+
+@bp.route("/library/<slug>/page/<int:n>/image")
+@login_required
+def facsimile_image(slug, n):
+    _, page = _facsimile_page(slug, n)
+    book_dir = (config.FACSIMILE_ROOT / slug).resolve()
+    try:
+        if Path(page["image_file"]).suffix != ".jpg":
+            abort(404)
+        image_path = (book_dir / page["image_file"]).resolve()
+        image_path.relative_to(book_dir)
+    except (ValueError, TypeError, OSError, RuntimeError):
+        abort(404)
+    if image_path.suffix != ".jpg" or not image_path.is_file():
+        abort(404)
+    response = send_file(image_path, mimetype="image/jpeg", max_age=3600)
+    response.headers["Cache-Control"] = "private, max-age=3600"
+    return response
+
+
 @bp.route("/library/<slug>/download")
 @login_required
 def book_download(slug):
@@ -369,7 +473,13 @@ def book_download(slug):
 @bp.route("/library/study/<slug>/")
 @login_required
 def study_book(slug):
-    return study_book_file(slug, content.html_book_entry(slug))
+    entry = content.html_book_entry(slug)
+    # Nested editions need their actual URL so relative fonts/PDF links resolve.
+    if "/" in entry:
+        if content.html_book_dir(slug) is None:
+            abort(404)
+        return redirect(url_for("main.study_book_file", slug=slug, fname=entry))
+    return study_book_file(slug, entry)
 
 
 @bp.route("/library/study/<slug>/<path:fname>")

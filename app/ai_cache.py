@@ -249,40 +249,7 @@ def put_audio(book_id: str, sent_i: int, text: str, wav_bytes: bytes,
     return rel_path
 
 
-# ---- 章摘要（260806a §2.5：F3 骨架用的懶生成快取，全站共享，不跟用戶資料混）----
-
-DIGEST_VER = 1
-
-
-def get_digest(book_id: str, ch_label: str, text: str):
-    """命中回傳摘要字串；未命中或原文已變（hash 對不上）回傳 None。"""
-    h = _hash(text)
-    conn = get_conn()
-    try:
-        row = conn.execute(
-            "SELECT content, text_hash FROM digests WHERE book_id=? AND ch_label=? AND digest_ver=?",
-            (book_id, ch_label, DIGEST_VER),
-        ).fetchone()
-    finally:
-        conn.close()
-    if row and row["text_hash"] == h:
-        return row["content"]
-    return None
-
-
-def put_digest(book_id: str, ch_label: str, text: str, content: str) -> None:
-    h = _hash(text)
-    conn = get_conn()
-    try:
-        conn.execute(
-            """INSERT INTO digests (book_id, ch_label, text_hash, digest_ver, content, created_at)
-               VALUES (?,?,?,?,?,?)
-               ON CONFLICT(book_id, ch_label, digest_ver) DO UPDATE SET
-                 text_hash=excluded.text_hash,
-                 content=excluded.content,
-                 created_at=excluded.created_at""",
-            (book_id, ch_label, h, DIGEST_VER, content, time.time()),
-        )
-        conn.commit()
-    finally:
-        conn.close()
+# 260811：get_digest()/put_digest()/DIGEST_VER（F3 骨架章摘要的懶生成快取存取層）
+# 刪除——唯一呼叫端 llm_chat.get_or_generate_digest() 隨 F3 骨架整組退役（見
+# app/llm_chat.py 開頭說明）。下面的 `digests` 表結構原樣保留（低風險空表，
+# 沒有理由連 schema 一起動）。

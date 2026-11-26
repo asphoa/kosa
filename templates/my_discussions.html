@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ t('mydiscuss_h') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+<div class="wrap">
+  <div class="page-head">
+    <h1>{{ t('mydiscuss_h') }}</h1>
+    <p class="lede">{{ t('mydiscuss_lede') }}</p>
+  </div>
+  <div id="mdList"></div>
+  <div class="src-empty" id="mdEmpty" style="display:none">{{ t('mydiscuss_empty') }}</div>
+</div>
+<script src="{{ url_for('static', filename='js/my_discussions.js') }}" data-lang="{{ lang }}"></script>
+{% endblock %}

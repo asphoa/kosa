@@ -97,6 +97,47 @@ def _migrate(conn):
     if "scope" not in tcols:
         conn.execute("ALTER TABLE threads ADD COLUMN scope TEXT NOT NULL DEFAULT 'verse'")
         conn.execute("ALTER TABLE threads ADD COLUMN scope_label TEXT")
+    # 260808：messages 加 truncated——這則 AI 回覆是不是撞到模型輸出長度上限
+    # 被腰斬的。舊行預設 0 並不是「已查證完整」，而是「本欄位上線前不可考」：
+    # 上線前存下的截斷回覆沒有任何痕跡可以回溯標記，這一點必須講明，不能讓
+    # 一整欄 0 被日後的人讀成「歷史記錄全部乾淨」。
+    if "truncated" not in cols:
+        conn.execute("ALTER TABLE messages ADD COLUMN "
+                     "truncated INTEGER NOT NULL DEFAULT 0")
+    # 260809：local:codex 席位的非同步失敗要有地方放。不能只存在前端（關頁就
+    # 消失，回到 kosa-agent 橋接方案早期被否決的同一個洞），也不能塞進正常的
+    # role='assistant' 訊息（重載後跟真的模型輸出在資料層完全無法區分,踩中
+    # CLAUDE.md「無 provenance 的單元算失敗」原則）。NULL=非失敗記錄（含全部
+    # 舊行、其他引擎的正常回覆）；非 NULL=失敗記錄，值是機讀短碼
+    # （'error_timeout'/'error_auth'/... 對應 agent_tasks.status，見
+    # app/roundtable.py 的 _reconcile）。
+    if "failure_kind" not in cols:
+        conn.execute("ALTER TABLE messages ADD COLUMN failure_kind TEXT")
+    # 260811 Phase 2 T2.1：模組發起的線程──module_id 是純溯源（跨庫指到
+    # kosa.db 的 ai_modules.id，兩個獨立 SQLite 檔案無法建外鍵，孤兒引用容忍
+    # 由應用層處理，同 agent_tasks.thread_id 那條既有先例）；module_instruction
+    # 是**快照**，不是活引用——寫入時機是 /start 那一刻，之後模組被編輯或刪除
+    # 都不會回頭改動已經開始的線程（見 app/views_modules.py 的 /start 端點與
+    # tests/test_modules.py 的快照不變式測試）。
+    if "module_id" not in tcols:
+        conn.execute("ALTER TABLE threads ADD COLUMN module_id INTEGER")
+        conn.execute("ALTER TABLE threads ADD COLUMN module_instruction TEXT")
+    # 260811 Phase 3 T3.5：跨庫和解（bridge.db 的 agent_tasks → discussions.db
+    # 的 messages）的冪等錨點。舊版和解是「先在 bridge.db 標定案、再寫
+    # messages」（見 app/views_roundtable.py 舊版 _reconcile()），若進程剛好
+    # 死在兩步中間，那則回覆就永久遺失——這一欄＋下面的 partial UNIQUE index
+    # 讓和解可以反過來做「先寫、寫失敗當作已寫過、最後才標定案」：把
+    # agent_tasks.public_id 原樣存進來，唯一索引保證同一個 public_id 不可能
+    # 被寫進兩則 messages，重試因此天然冪等（撞到 IntegrityError＝已經寫過，
+    # 不是錯誤）。NULL＝這則訊息不是 local:<tool> 非同步任務的回覆（含全部
+    # 舊行、其他引擎的正常回覆、主持人發言）——partial index 的 WHERE 子句
+    # 把這些排除在唯一性約束之外，彼此本來就沒有「同一個 public_id」這回事。
+    if "agent_public_id" not in cols:
+        conn.execute("ALTER TABLE messages ADD COLUMN agent_public_id TEXT")
+    conn.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_messages_agent_pid "
+        "ON messages(agent_public_id) WHERE agent_public_id IS NOT NULL"
+    )
 
 
 def get_conn() -> sqlite3.Connection:
@@ -249,13 +290,36 @@ def delete_all_for_user(conn, user_id) -> dict:
     return counts
 
 
-def add_message(conn, thread_id, role, content, engine=None, participant_id=None):
+def add_message(conn, thread_id, role, content, engine=None, participant_id=None,
+                truncated=False, failure_kind=None, agent_public_id=None):
+    """truncated（260808）：這則 AI 回覆撞到模型輸出長度上限、內容不完整。
+    寫進獨立欄位而不是只靠正文裡那行警告——正文警告是給人看的（會被複製、
+    匯出、釘選一起帶走），欄位是給程式看的（線程重載時前端據此加樣式，
+    日後要統計/清理也有得查）。兩層都要，缺一層就會有一個角度看不見降級。
+
+    failure_kind（260809）：這則「訊息」其實是 local:<tool> 非同步任務失敗的
+    記錄，不是模型的真實輸出。呼叫端（app/views_roundtable.py 的 _reconcile）
+    必須在這種情況下把 content 寫成人類可讀的失敗說明，**不是**憑空編造一個
+    看起來像回覆的內容——這條紀律靠呼叫端遵守，這個函式只負責如實落庫拿到
+    的值。
+
+    agent_public_id（260811 T3.5）：這則訊息若是跨庫和解寫回的，帶上
+    bridge.db 那筆 agent_tasks 的 public_id——這是和解冪等的唯一錨點，見
+    上方 _migrate() 對 idx_messages_agent_pid 這個 partial UNIQUE index 的
+    說明。呼叫端在非和解場景（主持人發言、BYOK 同步回覆）一律不傳，維持
+    NULL，這個函式不替呼叫端判斷「這是不是和解寫入」，只負責如實落庫。
+
+    ⚠ 呼叫端若傳了非 NULL 的 agent_public_id 而該值已存在於別的行，這個
+    INSERT 會拋 `sqlite3.IntegrityError`——這是刻意的（唯一索引的全部意義
+    就在這裡），呼叫端必須接住它當成「已經寫過，不是錯誤」，不能讓它變成
+    使用者看到的 500。"""
     ts = time.time()
     with conn:
         conn.execute(
-            "INSERT INTO messages (thread_id, role, content, engine, participant_id, created_at) "
-            "VALUES (?,?,?,?,?,?)",
-            (thread_id, role, content, engine, participant_id, ts),
+            "INSERT INTO messages (thread_id, role, content, engine, participant_id, "
+            "truncated, failure_kind, agent_public_id, created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+            (thread_id, role, content, engine, participant_id, 1 if truncated else 0,
+             failure_kind, agent_public_id, ts),
         )
         conn.execute("UPDATE threads SET updated_at=? WHERE id=?", (ts, thread_id))
 
@@ -327,6 +391,18 @@ def create_roundtable(conn, user_id, book_id, sent_i, title, participants,
                  it["s"], it["n"], it["label"], ts),
             )
     return thread_id
+
+
+def set_thread_module(conn, thread_id, module_id, module_instruction):
+    """260811 Phase 2 T2.3：模組發起的線程──寫入來源模組 id（純溯源）與
+    **快照**指令（見上方 _migrate 對這兩欄的說明）。呼叫端是
+    app/views_modules.py 的 /start 端點，且只在建線程當下呼叫一次——沒有任何
+    路徑會在線程建立後回頭更新這一欄，這正是「快照不是活引用」不變式的落實處。"""
+    with conn:
+        conn.execute(
+            "UPDATE threads SET module_id=?, module_instruction=? WHERE id=?",
+            (module_id, module_instruction, thread_id),
+        )
 
 
 def add_participant(conn, thread_id, name, engine_spec):

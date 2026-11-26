@@ -25,36 +25,21 @@
     </a>
   </div>
 
-  <!-- 260806c CP6-1：第四塊「我的文獻」——跟上面三塊不同，這塊是唯一有寫入互動
-       的（上傳/改名/刪除），純前端 JS 驅動（fetch /api/sources 系列端點），
-       伺服器端只給靜態文案跟頁殼,不做初始資料的 SSR（保持跟其餘三塊一樣「唯讀
-       彙總頁」的簡單心智模型,同時避免雙寫兩套渲染邏輯）。 -->
+  <!-- 260813b：「我的文獻」「AI 對話記錄」兩塊已拆成獨立頁面（見導航「我的內容」
+       下拉選單），這裡只留卡片式入口——三塊資料互不相干，全塞一頁使用者反映
+       看不清楚,拆開後這裡只當總覽/導覽用。 -->
   <div class="page-head" style="margin-top:2.4rem">
-    <h1 style="font-size:1.4rem">{{ t('mysources_h') }}</h1>
-    <p class="lede">{{ t('mysources_lede') }}</p>
+    <h1 style="font-size:1.4rem">{{ t('mycontent_more_h') }}</h1>
   </div>
-  <!-- Gate D（260806c CP7 前置）：ToS 一段，常駐顯示在上傳框正上方，不是一次性
-       彈窗——用戶每次來這頁都看得到，不是「點一次同意就再也不出現」。 -->
-  <p class="meta" style="max-width:70ch">{{ t('mysources_tos') }}</p>
-  <div class="src-usage" id="srcUsage"></div>
-  <div class="src-dropzone" id="srcDropzone" tabindex="0">
-    <span id="srcDropLabel">{{ t('mysources_drop') }}</span>
-    <span class="src-drop-limit" id="srcDropLimit"></span>
-    <input type="file" id="srcFileInput" accept=".pdf,.docx" style="display:none">
+  <div class="stat-grid" style="grid-template-columns:repeat(2,1fr)">
+    <a class="stat" href="{{ url_for('main.my_sources') }}">
+      <div class="l" style="font-size:1.05rem;color:var(--ink)">{{ t('mysources_h') }}</div>
+      <div class="n">{{ t('mysources_lede') }}</div>
+    </a>
+    <a class="stat" href="{{ url_for('main.my_discussions') }}">
+      <div class="l" style="font-size:1.05rem;color:var(--ink)">{{ t('mydiscuss_h') }}</div>
+      <div class="n">{{ t('mydiscuss_lede') }}</div>
+    </a>
   </div>
-  <div class="src-upload-progress" id="srcUploadProgress" style="display:none">
-    <div class="src-upload-bar"><div id="srcUploadBarFill"></div></div>
-    <span id="srcUploadPct"></span>
-  </div>
-  <div class="src-upload-err" id="srcUploadErr" style="display:none"></div>
-  <table class="src-table" id="srcTable" style="display:none">
-    <thead><tr>
-      <th>{{ t('mysources_col_title') }}</th><th>{{ t('mysources_col_type') }}</th>
-      <th>{{ t('mysources_col_size') }}</th><th>{{ t('mysources_col_date') }}</th><th></th>
-    </tr></thead>
-    <tbody id="srcTableBody"></tbody>
-  </table>
-  <div class="src-empty" id="srcEmpty" style="display:none">{{ t('mysources_empty') }}</div>
 </div>
-<script src="{{ url_for('static', filename='js/my_sources.js') }}" data-lang="{{ lang }}"></script>
 {% endblock %}

@@ -24,11 +24,11 @@ from flask import Blueprint, render_template, request, jsonify, g
 from .auth import login_required
 from .iast2ipa import iast2ipa
 from . import ai_cache
-from . import gemini_client
+from . import prompts
 from . import openai_compat
-from . import gemini_byok
 from . import model_catalog
 from . import discussions
+from . import retired
 
 bp = Blueprint("ai_demo", __name__)
 
@@ -39,10 +39,10 @@ bp = Blueprint("ai_demo", __name__)
 # 就能把後端資源刷乾。兩種後果不一樣,但都是真的:
 #   · Modal 上的四個 GPU 後端(dots.ocr / ByT5 / MITRA / Matcha / Vāgdhenu)按 GPU
 #     秒數實際計費,刷的是站方的錢。
-#   · api_translate_gemini 與 api_tts_cloud 走 gemini_client,而 llm_chat._key()
-#     就是 `return gemini_client._key()`——**跟 /ai-demo/api/discuss 共用同一把**
-#     個人免費層金鑰(~/.gemini_key)。刷爆這兩個端點會連帶讓全站的 AI 討論功能
-#     一起 429。這是加配額最急的理由。
+#   · （260810 更新：api_translate_gemini／api_prepare_own_translate／
+#     api_prepare_own_tts 這批走站方 Gemini 金鑰的路徑已整條退役為 410，見
+#     app/retired.py；這段歷史描述的 ~/.gemini_key 用量問題已不適用，本檔案
+#     其餘端點的配額紀律不受影響，故保留此節其餘說明。）
 #
 # 沿用 discussions.py 既有的 daily_usage 那一套(DEFAULT_DAILY_QUOTA=30),不另開
 # 一個配額系統:對使用者來說「今天還剩幾次 AI」本來就該是一個數字,而不是討論一個
@@ -267,55 +267,10 @@ def api_translate():
 @bp.route("/ai-demo/api/translate_gemini", methods=["POST"])
 @login_required
 def api_translate_gemini():
-    """Gemini 翻譯——260804 用戶實測比較後要求接入，取代/補充 Typhoon 在古典文本上
-    偏生硬的問題。一個端點服務全部語言方向（en/th/zh），target_lang 決定輸出語言。
-
-    text 可以是梵語原文（IAST），也可以是 MITRA/書本身已有的英譯再轉譯——不管
-    來源，只管「翻成 target_lang」。context 可選，
-    傳書名/章節資訊給 gemini_client 調語域用（見該檔案 SYSTEM_PROMPT 的說明）。
-
-    快取鍵沿用 (book, i)，engine=f"gemini_{target_lang}"，跟 mitra_en/typhoon_th
-    互不覆蓋（見 ai_cache.py 的 (book_id, sent_i, engine) 主鍵設計）。"""
-    data = request.get_json(silent=True) or {}
-    text = (data.get("text") or "").strip()[:2000]
-    if not text:
-        return jsonify({"error": "請提供要翻譯的文字"}), 400
-    # 語言代碼跟 read.html 的 TR_LANGS 一致（大小寫敏感，如 zh-CN/zh-TW），
-    # 不能像 target_lang.lower() 那樣統一轉小寫，否則 zh-CN/zh-TW 會撞在一起。
-    target_lang = (data.get("target_lang") or "en").strip()
-    if target_lang not in gemini_client.LANG_NAMES:
-        return jsonify({"error": f"不支援的目標語言：{target_lang}"}), 400
-    context = (data.get("context") or "").strip()[:200]
-    book = (data.get("book") or "").strip()[:200]
-    try:
-        sent_i = int(data.get("i"))
-    except (TypeError, ValueError):
-        sent_i = None
-    force = bool(data.get("force"))
-    engine = f"gemini_{target_lang}"
-    cacheable = bool(book and sent_i is not None)
-
-    if cacheable and not force:
-        cached = ai_cache.get_translation(book, sent_i, text, engine=engine)
-        if cached is not None:
-            return jsonify({"translation": cached, "cached": True})
-
-    # ⚠ 這一條打的是站方那把 ~/.gemini_key,跟 /ai-demo/api/discuss 是同一把
-    # (llm_chat._key() 直接 return gemini_client._key())——沒有這道檢查,刷這個
-    # 端點就能把全站 AI 討論一起打掛。
-    blocked = _quota_block()
-    if blocked:
-        return blocked
-
-    try:
-        translation = gemini_client.translate(text, target_lang, context=context)
-    except Exception as e:
-        return jsonify({"error": f"Gemini 呼叫失敗：{e.__class__.__name__}: {e}"}), 502
-
-    if cacheable:
-        ai_cache.put_translation(book, sent_i, text, translation, engine=engine)
-    return jsonify({"translation": translation, "cached": False,
-                    "remaining_today": _quota_bump(_W_CACHED)})
+    """260810 退役：站方 Gemini（Vertex）通用語言翻譯——站方 Gemini 金鑰已吊銷，
+    整條路徑改由 BYOK（/ai-demo/api/prepare_or_translate，走 OpenRouter）取代。
+    見 app/retired.py。"""
+    return retired.gone("Gemini translate")
 
 
 @bp.route("/ai-demo/api/prepare_or_translate", methods=["POST"])
@@ -334,7 +289,7 @@ def api_prepare_or_translate():
     if not text:
         return jsonify({"error": "請提供要翻譯的文字"}), 400
     target_lang = (data.get("target_lang") or "en").strip()
-    if target_lang not in gemini_client.LANG_NAMES:
+    if target_lang not in prompts.LANG_NAMES:
         return jsonify({"error": f"不支援的目標語言：{target_lang}"}), 400
     context = (data.get("context") or "").strip()[:200]
     model_id = (data.get("model") or "").strip()[:200] or None
@@ -349,26 +304,24 @@ def api_prepare_or_translate():
 @bp.route("/ai-demo/api/prepare_own_translate", methods=["POST"])
 @login_required
 def api_prepare_own_translate():
-    """260805c：「用戶自帶 Gemini 免費層金鑰」翻譯路徑的第一步——跟上面的
-    OpenRouter 版是同一個安全模型（伺服器不碰金鑰），差別只是回傳 Gemini
-    generateContent 形狀而非 OpenAI chat/completions 形狀。"""
-    data = request.get_json(silent=True) or {}
-    text = (data.get("text") or "").strip()[:2000]
-    if not text:
-        return jsonify({"error": "請提供要翻譯的文字"}), 400
-    target_lang = (data.get("target_lang") or "en").strip()
-    if target_lang not in gemini_client.LANG_NAMES:
-        return jsonify({"error": f"不支援的目標語言：{target_lang}"}), 400
-    context = (data.get("context") or "").strip()[:200]
-    spec = gemini_byok.prepare_own_translate_request(text, target_lang, context=context)
-    return jsonify(spec)
+    """260810 退役：「用戶自帶 Gemini 免費層金鑰」翻譯路徑——整條 own:gemini
+    金鑰路徑已刪除，改用 OpenRouter BYOK（/ai-demo/api/prepare_or_translate）。
+    見 app/retired.py。"""
+    return retired.gone("Own-key Gemini translate")
 
 
 @bp.route("/ai-demo/api/models", methods=["GET"])
 @login_required
 def api_models():
     """給 /preferences 三層模型選擇器用的模型目錄——瘦身版（不含 raw JSON 那些
-    benchmark/description 大欄位，前端本地過濾用不到）。260804f §2 線框設計。"""
+    benchmark/description 大欄位，前端本地過濾用不到）。260804f §2 線框設計。
+
+    260810 補：濾掉 :batch 變體——OpenRouter 的 Batch API 模式，本站所有呼叫端
+    （kosaCallOpenRouter）走的是同步 chat/completions，選了 :batch 一律打不通
+    （撞到「This model is only available through the Batch API」）。這裡是唯一
+    一個所有選擇器（主設定頁完整清單、圓桌邀請、未來的模組編輯器）共用的出口，
+    在這裡濾掉就不用每個前端呼叫端各自記得排除一次。:free/:extended/:thinking
+    這類變體正常能用（is_free 篩選還依賴 :free 這個後綴存在），不受影響。"""
     models = model_catalog.list_models()
     slim = [
         {
@@ -377,6 +330,7 @@ def api_models():
             "is_free": bool(m["is_free"]),
         }
         for m in models
+        if not m["id"].endswith(":batch")
     ]
     return jsonify({"models": slim, "sync": model_catalog.sync_status()})
 
@@ -395,29 +349,13 @@ def api_iast2ipa():
         return jsonify({"error": str(e)}), 400
 
 
-@bp.route("/ai-demo/api/tts_cloud", methods=["POST"])
+@bp.route("/ai-demo/api/prepare_own_tts", methods=["POST"])
 @login_required
-def api_tts_cloud():
-    """260805 補：AI 討論面板的進階朗讀——瀏覽器 speechSynthesis 唸起來生硬，
-    用戶要求換雲端 TTS。用站方自己的 Gemini 免費金鑰（零計費，不是新服務、
-    不用另申請）。不快取：每則 AI 回覆文字都不同，沒有重用意義（跟 Vāgdhenu/
-    MITRA 那種「同一頌重複播放」的快取場景不同）。"""
-    data = request.get_json(silent=True) or {}
-    text = (data.get("text") or "").strip()[:2000]
-    if not text:
-        return jsonify({"error": "請提供要朗讀的文字"}), 400
-    # 同 api_translate_gemini:共用站方那把 Gemini 金鑰。而且這條路徑刻意不快取
-    # (見上方 docstring),每次都是一次真實呼叫,故算 _W_UNCACHED。
-    blocked = _quota_block()
-    if blocked:
-        return blocked
-    try:
-        wav_bytes = gemini_client.synthesize_speech(text)
-        b64 = base64.b64encode(wav_bytes).decode("ascii")
-    except Exception as e:
-        return jsonify({"error": f"雲端朗讀失敗：{e.__class__.__name__}: {e}"}), 502
-    return jsonify({"audio_wav_base64": b64,
-                    "remaining_today": _quota_bump(_W_UNCACHED)})
+def api_prepare_own_tts():
+    """260810 退役：自帶 Gemini 金鑰的雲端朗讀路徑——own:gemini 整條刪除，
+    read.html speakText() 現在一律直接退回瀏覽器原生朗讀（speechSynthesis），
+    不再嘗試打這個端點。見 app/retired.py。"""
+    return retired.gone("Own-key Gemini TTS")
 
 
 @bp.route("/ai-demo/api/matcha", methods=["POST"])

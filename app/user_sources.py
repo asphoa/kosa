@@ -144,6 +144,19 @@ MAX_RESULT_BYTES = 32 * 1024 * 1024
 _EXTRACT_SEM = threading.BoundedSemaphore(EXTRACT_CONCURRENCY)
 _WORKER_PATH = os.path.abspath(_ew.__file__)
 
+# ---- 判斷②：掃描版PDF的版面/文種分類（260829）----
+#
+# 渲染頁面圖那一步沿用上面 _EXTRACT_SEM（同樣是解析不可信PDF，資源風險同
+# 一等級，見 render_sample_pages() docstring）。但接下來呼叫 Gemini 的網路
+# 請求是另一種風險形狀——不吃本機記憶體/CPU，吃的是「同時有幾個 waitress
+# 執行緒卡在等網路回應」。全站只有4個執行緒，這裡另開一個獨立、較寬鬆的
+# 號誌：允許2個同時進行的分類呼叫（網路I/O等待，不是CPU/記憶體密集，給
+# 比 EXTRACT_CONCURRENCY 更高的並行度合理），但仍然遠低於4，留給其他站上
+# 流量餘裕，不會被「同時來了幾個掃描件上傳」一次佔滿。
+CLASSIFY_CONCURRENCY = max(1, int(os.environ.get("KOSA_CLASSIFY_CONCURRENCY", 2)))
+CLASSIFY_QUEUE_WAIT_SECONDS = 20
+_CLASSIFY_SEM = threading.BoundedSemaphore(CLASSIFY_CONCURRENCY)
+
 # 給使用者看的訊息一律講人話，不吐內部實作細節（不說「解壓比超過閾值」「被
 # RLIMIT_AS 殺掉」之類）。PDF 跟 docx 共用其中幾句，所以措辭要對兩種格式都成立。
 _UNSAFE_ARCHIVE_MSG = ("檔案內部結構異常，無法安全處理。"
@@ -158,17 +171,28 @@ _NO_TEXT_LAYER_MSG = "此 PDF 無可用文字層（掃描版）。目前無法�
 _TOO_HEAVY_MSG = ("這個檔案處理起來過於龐大或複雜，已超過單檔的處理上限。"
                   "請改用頁數較少的版本，或拆分後分次上傳。")
 _BUSY_MSG = "伺服器正在處理另一份上傳，請稍候幾秒後重試。"
+_ENCRYPTED_MSG = "此 PDF 受密碼保護。請先在原始軟體中解除密碼保護後重新上傳。"
+_RENDER_FAILED_MSG = "無法讀取此 PDF 的頁面內容以進行版面判斷，請確認檔案未損壞。"
 
 _REASON_MSG = {
     _ew.REASON_UNSAFE_ARCHIVE: _UNSAFE_ARCHIVE_MSG,
     _ew.REASON_BAD_DOCX: _BAD_DOCX_MSG,
     _ew.REASON_TOO_MANY_PAGES: _TOO_MANY_PAGES_MSG,
     _ew.REASON_NO_TEXT_LAYER: _NO_TEXT_LAYER_MSG,
+    _ew.REASON_ENCRYPTED: _ENCRYPTED_MSG,
+    _ew.REASON_RENDER_FAILED: _RENDER_FAILED_MSG,
 }
 
 
-def _fail(msg: str, busy: bool = False) -> dict:
-    return {"ok": False, "page_lens": None, "full_text": "", "error": msg, "busy": busy}
+def _fail(msg: str, busy: bool = False, reason: str = None) -> dict:
+    return {"ok": False, "page_lens": None, "full_text": "", "error": msg,
+            "busy": busy, "reason": reason}
+
+
+# 曝露給 views_sources.py 用——判斷②（掃描版版面分類）只在「無文字層」這個
+# specific 原因時才觸發，其餘拒收原因（頁數超標、檔案本身壞掉…）不該白白
+# 燒一次渲染+AI呼叫，呼叫端拿這個常數做比對，不用另外 import extract_worker。
+NO_TEXT_LAYER_REASON = _ew.REASON_NO_TEXT_LAYER
 
 
 def _run_worker(path: Path, kind: str) -> dict:
@@ -262,10 +286,14 @@ def _run_worker_locked(path: Path, kind: str) -> dict:
 
     if result.get("status") != "ok":
         reason = result.get("reason")
-        return _fail(_REASON_MSG.get(reason, _UNSAFE_ARCHIVE_MSG))
+        return _fail(_REASON_MSG.get(reason, _UNSAFE_ARCHIVE_MSG), reason=reason)
+    # pages/total_pages 只有 render_sample_pages() 這條路徑會用到，文字抽取
+    # 呼叫端（extract_pdf/extract_docx）不讀這兩個鍵，維持向下相容——同一個
+    # worker 分派函式服務兩種不同形狀的結果，不新開一條平行的父行程邏輯。
     return {"ok": True, "page_lens": result.get("page_lens"),
             "full_text": result.get("full_text", ""), "error": None,
-            "busy": False, "rlimits": result.get("rlimits")}
+            "busy": False, "rlimits": result.get("rlimits"),
+            "pages": result.get("pages"), "total_pages": result.get("total_pages")}
 
 
 def _tail(path: str, n: int = 2000) -> str:
@@ -297,6 +325,50 @@ def extract_docx(path: Path) -> dict:
     仍然是一個估出來的數字。判斷是：預檢留着當便宜的第一道閘門（錯誤訊息精準），
     RLIMIT_AS 當不依賴任何係數估算的底線。兩層漏的東西不一樣，不算疊床架屋。"""
     return _run_worker(path, "docx")
+
+
+def render_sample_pages(path: Path) -> dict:
+    """回傳 {ok, pages, total_pages, error, busy}。pages 是
+    [{"page_number", "jpeg_b64", "ink_ratio"}, ...]。
+
+    KOSA 判斷②（版面/文種判斷）的第一步：抽樣渲染代表性頁面成圖，供
+    gemini_layout_client.classify_layout() 送去雲端模型判斷。跟
+    extract_pdf() 共用同一個受限子行程機制與 _EXTRACT_SEM 併發號誌——
+    渲染同樣是在解析不可信的 PDF，資源風險與文字抽取同一等級，沒有理由
+    另開一條不受這道號誌管控的路徑。"""
+    return _run_worker(path, "pdf_render_sample")
+
+
+def classify_scanned_pdf(path: Path) -> dict:
+    """判斷②的完整流程：抽樣渲染→送 Gemini 分類。回傳
+    {"ok", "classification", "error"}。
+
+    "ok": False 涵蓋兩種不同層次的失敗（渲染失敗、AI呼叫基礎設施失敗），
+    呼叫端（views_sources.py）統一當「這次無法分類，退回原本的拒收訊息」
+    處理——不區分是哪一層失敗，因為對使用者而言補救動作一樣（稍後再試），
+    區分反而洩漏內部實作。"classification" 只有 "ok": True 時才非 None，
+    且其內容本身可能是 status="uncertain"/"unreadable"/"unsupported"——
+    那是模型的正常判斷結果，不是這個函式的錯誤，呼叫端要自己看
+    classification["status"] 決定要不要顯示更進一步的提示。"""
+    render = render_sample_pages(path)
+    if not render["ok"]:
+        return {"ok": False, "classification": None, "error": render["error"]}
+    pages = render.get("pages") or []
+
+    if not _CLASSIFY_SEM.acquire(timeout=CLASSIFY_QUEUE_WAIT_SECONDS):
+        log.warning("layout classify: queue full, skipping AI classification")
+        return {"ok": False, "classification": None, "error": _BUSY_MSG}
+    try:
+        from . import gemini_layout_client as _glc
+        try:
+            result = _glc.classify_layout(pages)
+        except _glc.LayoutClassificationFailed as e:
+            log.warning("layout classify failed: %s", e)
+            return {"ok": False, "classification": None,
+                    "error": "版面判斷暫時無法使用，請稍後再試或聯絡站方。"}
+    finally:
+        _CLASSIFY_SEM.release()
+    return {"ok": True, "classification": result, "error": None}
 
 
 def build_chunks(full_text: str, page_lens) -> list:

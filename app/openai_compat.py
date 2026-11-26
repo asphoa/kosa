@@ -10,29 +10,25 @@ API。伺服器唯一該做、也擅長做的事，是組裝好的請求——�
 
 所以這個模組的產出是給前端 fetch() 直接用的 JSON body，不是譯文本身。
 """
-from . import gemini_client, model_catalog, llm_chat
+from . import prompts, llm_chat
 
 CHAT_COMPLETIONS_URL = "https://openrouter.ai/api/v1/chat/completions"
 
-# 沒特別選過模型時的預設——沿用 260804b 實測結論裡的「省錢主力」，不是隨便挑的
-# （見 260804c §1.2 推薦卡：deepseek-v4 系最便宜、日常問答首選）。用前綴而非
-# 寫死完整 id，原因跟推薦卡完全一致：具名版本會下架/改號，前綴 + 目錄裡找
-# 「最新一個匹配」比寫死一個字串更耐用。
-_DEFAULT_MODEL_PREFIX = "deepseek/deepseek-v4"
-
-
 def _resolve_model(model_id: str = None) -> str:
-    """model_id 是用戶指定的完整 OpenRouter 模型 id；沒給就用預設前綴在目錄裡解析出
-    最新一個匹配。目錄查無資料（例如冷啟動還沒同步過）就直接回傳前綴本身讓
-    OpenRouter 自己嘗試解析——不因為快取暫時是空的就整個功能不可用。"""
+    """model_id 是用戶指定的完整 OpenRouter 模型 id——**必填**，沒有任何站方
+    「猜一個預設」的行為。
+
+    260811 Task 1.4：拿掉「沒指定就用 deepseek 前綴在目錄裡解析出最新一個匹配」
+    這條隱性預設——那是 260804b 實測結論當時挑的省錢主力，本質是一種站方
+    替用戶選模型的推薦/分級機制，跟本輪一起刪除的
+    RECOMMENDED_CARDS／AI_FUNCTIONS[*].hintPrefix 同一類東西（見
+    templates/preferences.html 260811 改動）：使用者必須在偏好設置裡明確選過
+    一個主力模型（或針對這個功能單獨指定），伺服器不再替他決定。
+    每個呼叫端（prepare_*）都要接住這裡拋出的 ValueError，轉成
+    400 {"error": "MODEL_REQUIRED"}，不能讓它裸露成 500。"""
     if model_id:
         return model_id
-    models = model_catalog.list_models()
-    candidates = sorted(
-        (m["id"] for m in models if m["id"].startswith(_DEFAULT_MODEL_PREFIX)
-         and not m["id"].startswith("~")),
-    )
-    return candidates[-1] if candidates else _DEFAULT_MODEL_PREFIX
+    raise ValueError("MODEL_REQUIRED")
 
 
 def prepare_translate_request(text: str, target_lang: str, context: str = "",
@@ -40,7 +36,7 @@ def prepare_translate_request(text: str, target_lang: str, context: str = "",
     """回傳一份可以直接 fetch() 到 OpenRouter chat/completions 的請求規格：
     {url, model, body}。body 裡沒有 Authorization——那是瀏覽器自己用它存的
     金鑰加上去的，伺服器連這一步都不參與。"""
-    system_prompt, user_content = gemini_client.build_translate_prompt(text, target_lang, context)
+    system_prompt, user_content = prompts.build_translate_prompt(text, target_lang, context)
     model = _resolve_model(model_id)
     return {
         "url": CHAT_COMPLETIONS_URL,
@@ -70,7 +66,7 @@ def prepare_roundtable_request(transcript: list, system_prompt: str, model_id: s
             "model": model,
             "messages": [{"role": "system", "content": system_prompt}, *transcript],
             "temperature": 0.4,
-            "max_tokens": 500,
+            "max_tokens": 2000,
         },
     }
 
@@ -97,12 +93,13 @@ def prepare_discuss_request(history: list, context_block: str, ui_lang: str = "e
 
 
 def prepare_discuss_request_scope(history: list, context_block: str, ui_lang: str,
-                                   has_gold: bool, has_source: bool, model_id: str = None) -> dict:
-    """260806c CP4-2：prepare_discuss_request 的範圍版姊妹函式——章/整書/跨書
+                                   has_gold: bool, has_source: bool, model_id: str = None,
+                                   has_digest: bool = False) -> dict:
+    """260806c CP4-2／CP8-3：prepare_discuss_request 的範圍版姊妹函式——章/整書/跨書
     線程的 BYOK 討論走這個，system prompt 換用 llm_chat.build_scope_system_prompt
     （三態金標紀律），其餘（模型解析、溫度、max_tokens）跟 verse 版一致，不另設
     一套經濟學。verse 線程繼續呼叫 prepare_discuss_request，兩者不共用函式。"""
-    system_prompt = llm_chat.build_scope_system_prompt(context_block, ui_lang, has_gold, has_source)
+    system_prompt = llm_chat.build_scope_system_prompt(context_block, ui_lang, has_gold, has_source, has_digest)
     model = _resolve_model(model_id)
     return {
         "url": CHAT_COMPLETIONS_URL,
@@ -130,7 +127,7 @@ CITE_DISCIPLINE = (
     "precise-sounding citation to appear more authoritative than you are."
 )
 
-_UI_LANG_NAMES = dict(gemini_client.LANG_NAMES)
+_UI_LANG_NAMES = dict(prompts.LANG_NAMES)
 
 
 def build_action_prompt(action: dict, text: str, context: str = "", ui_lang: str = "en"):
@@ -172,7 +169,10 @@ def prepare_action_request(action: dict, text: str, context: str = "",
     的事，不需要用戶自己操心 prompt 工程。
 
     model_id 優先序（呼叫端已經做過 resolve_engine，這裡只是最後一道保險）：
-    傳入的 model_id → action 自帶的 engine_spec（去掉 'or:' 前綴）→ 站方預設前綴。"""
+    傳入的 model_id → action 自帶的 engine_spec（去掉 'or:' 前綴）。260811：兩者
+    都沒有時不再退回任何站方預設前綴——_resolve_model(None) 直接拋
+    ValueError("MODEL_REQUIRED")，呼叫端（views_actions.prepare_action）接住
+    轉成 400。"""
     system_prompt, user_content, params = build_action_prompt(action, text, context, ui_lang)
 
     resolved = model_id

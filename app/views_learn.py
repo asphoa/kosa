@@ -1,10 +1,11 @@
 """學生學習前台 pāṭha · /learn/
 
-服務由 `眞假/paatha/build.py --into static/learn` 烤出的靜態學生站
+服務由 `~/Claude/paatha-site/build.py --into static/learn` 烤出的靜態學生站
 （四角教學法課頁、結晶課命名儀式、學生版 reader 三色濾鏡、帶走頁）。
 
 增量、不破壞既有路由；與 kosa 學者前台同機同棧、共用部署。
-源碼與設計：眞假/paatha/、40_網站與平台/260625-學生學習網站-設計提案.md。
+源碼與設計：~/Claude/paatha-site/（260811 遷出 Obsidian vault）、
+000_Claude/40_網站與平台/260625-學生學習網站-設計提案.md。
 """
 from pathlib import Path
 

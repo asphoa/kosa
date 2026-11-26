@@ -5,12 +5,14 @@
       "title": {
         "zh": "吠陀",
         "en": "Vedic",
-        "th": "พระเวท"
+        "th": "พระเวท",
+        "hans": "吠陀"
       },
       "lede": {
         "zh": "帶重音（pitch accent）的吠陀本集——站上現有 DCS 語料偏古典梵語，缺重音吠陀文本；此欄目引入開放授權的梨俱／阿闥婆／夜柔吠陀，作站上第一批帶調値的文本。",
         "en": "Pitch-accented Vedic saṃhitās — the site's DCS corpus is largely Classical Sanskrit and lacks accented Vedic text. This section brings in openly-licensed Ṛg-, Atharva-, and Yajur-Veda as the site's first accented texts.",
-        "th": "พระเวทพร้อมเครื่องหมายเสียงสูงต่ำ — คลังข้อมูล DCS ปัจจุบันเน้นสันสกฤตคลาสสิกและยังขาดตัวบทพระเวทที่มีเครื่องหมายเสียง ส่วนนี้จะนำฤคเวท อาถรรพเวท และยชุรเวทที่มีสัญญาอนุญาตแบบเปิดเข้ามาเป็นตัวบทชุดแรกที่มีเครื่องหมายเสียง"
+        "th": "พระเวทพร้อมเครื่องหมายเสียงสูงต่ำ — คลังข้อมูล DCS ปัจจุบันเน้นสันสกฤตคลาสสิกและยังขาดตัวบทพระเวทที่มีเครื่องหมายเสียง ส่วนนี้จะนำฤคเวท อาถรรพเวท และยชุรเวทที่มีสัญญาอนุญาตแบบเปิดเข้ามาเป็นตัวบทชุดแรกที่มีเครื่องหมายเสียง",
+        "hans": "带重音（pitch accent）的吠陀本集——站上现有 DCS 语料偏古典梵语，缺重音吠陀文本；此栏目引入开放授权的梨俱／阿闼婆／夜柔吠陀，作站上第一批带调値的文本。"
       },
       "resources": [
         {
@@ -19,12 +21,14 @@
           "blurb": {
             "zh": "梨俱吠陀（含格律復原本）＋阿闥婆吠陀兩傳本，帶 pitch accent；Casaretto 吠陀形態注層與 Geldner／Grassmann／Griffith／Renou 等 7 種梵→德/法/英譯本。",
             "en": "Ṛgveda (incl. metrically-restored) + both Atharvaveda recensions with pitch accents; the Casaretto Vedic morphology layer and seven translations (Geldner, Grassmann, Griffith, Renou…) into German/French/English.",
-            "th": "ฤคเวท (รวมฉบับฟื้นฟูฉันทลักษณ์) และอาถรรพเวททั้งสองสาย พร้อมเครื่องหมายเสียง ชั้นวิเคราะห์รูปคำแบบ Casaretto และคำแปล 7 สำนวนเป็นเยอรมัน/ฝรั่งเศส/อังกฤษ"
+            "th": "ฤคเวท (รวมฉบับฟื้นฟูฉันทลักษณ์) และอาถรรพเวททั้งสองสาย พร้อมเครื่องหมายเสียง ชั้นวิเคราะห์รูปคำแบบ Casaretto และคำแปล 7 สำนวนเป็นเยอรมัน/ฝรั่งเศส/อังกฤษ",
+            "hans": "梨俱吠陀（含格律复原本）＋阿闼婆吠陀两传本，带 pitch accent；Casaretto 吠陀形态注层与 Geldner／Grassmann／Griffith／Renou 等 7 种梵→德/法/英译本。"
           },
           "brings": {
             "zh": "站上第一批帶調値的文本，並附多譯本對照面板。",
             "en": "The site's first pitch-accented texts, with a multi-translation compare panel.",
-            "th": "ตัวบทชุดแรกที่มีเครื่องหมายเสียงบนเว็บ พร้อมแผงเทียบคำแปลหลายสำนวน"
+            "th": "ตัวบทชุดแรกที่มีเครื่องหมายเสียงบนเว็บ พร้อมแผงเทียบคำแปลหลายสำนวน",
+            "hans": "站上第一批带调値的文本，并附多译本对照面板。"
           },
           "license": "形態 CC BY 4.0 · 校勘/譯本 CC BY-NC-SA 4.0",
           "url": "https://vedaweb.uni-koeln.de",
@@ -36,12 +40,14 @@
           "blurb": {
             "zh": "VedaWeb 未收的帶重音文本——黑夜柔吠陀諸支（Kāṭhaka-, Maitrāyaṇī-Saṃhitā）與 Taittirīya 材料。",
             "en": "Accented texts VedaWeb lacks — the Black Yajurveda branches (Kāṭhaka-, Maitrāyaṇī-Saṃhitā) and Taittirīya material.",
-            "th": "ตัวบทมีเครื่องหมายเสียงที่ VedaWeb ไม่มี — สายกฤษณยชุรเวท (Kāṭhaka-, Maitrāyaṇī-Saṃhitā) และเอกสาร Taittirīya"
+            "th": "ตัวบทมีเครื่องหมายเสียงที่ VedaWeb ไม่มี — สายกฤษณยชุรเวท (Kāṭhaka-, Maitrāyaṇī-Saṃhitā) และเอกสาร Taittirīya",
+            "hans": "VedaWeb 未收的带重音文本——黑夜柔吠陀诸支（Kāṭhaka-, Maitrāyaṇī-Saṃhitā）与 Taittirīya 材料。"
           },
           "brings": {
             "zh": "把吠陀書架從梨俱／阿闥婆擴到夜柔吠陀散文與真言。",
             "en": "Extends the Vedic shelf from Ṛg/Atharva into Yajurveda prose and mantra.",
-            "th": "ขยายชั้นพระเวทจากฤค/อาถรรพ ไปสู่ร้อยแก้วและมนตร์ยชุรเวท"
+            "th": "ขยายชั้นพระเวทจากฤค/อาถรรพ ไปสู่ร้อยแก้วและมนตร์ยชุรเวท",
+            "hans": "把吠陀书架从梨俱／阿闼婆扩到夜柔吠陀散文与真言。"
           },
           "license": "CC BY-NC-SA 3.0",
           "url": "https://titus.uni-frankfurt.de/indexe.htm",
@@ -53,12 +59,14 @@
       "title": {
         "zh": "佛典",
         "en": "Buddhist",
-        "th": "คัมภีร์พุทธ"
+        "th": "คัมภีร์พุทธ",
+        "hans": "佛典"
       },
       "lede": {
         "zh": "巴利藏、漢文大藏與跨傳統平行語料——站上目前無巴利、無漢文佛典；此欄目引入開放授權的佛教文本，並打通梵—巴—藏—漢的對讀。",
         "en": "The Pali canon, the Chinese Buddhist canon, and cross-tradition parallels — the site currently has no Pali and no Chinese Buddhist texts. This section brings in openly-licensed Buddhist corpora and wires up Sanskrit–Pali–Tibetan–Chinese parallel reading.",
-        "th": "พระไตรปิฎกบาลี พระไตรปิฎกจีน และตัวบทคู่ขนานข้ามสาย — ปัจจุบันเว็บยังไม่มีบาลีและคัมภีร์พุทธจีน ส่วนนี้จะนำคลังพุทธที่มีสัญญาอนุญาตแบบเปิดเข้ามา และเชื่อมการอ่านคู่ขนานสันสกฤต–บาลี–ทิเบต–จีน"
+        "th": "พระไตรปิฎกบาลี พระไตรปิฎกจีน และตัวบทคู่ขนานข้ามสาย — ปัจจุบันเว็บยังไม่มีบาลีและคัมภีร์พุทธจีน ส่วนนี้จะนำคลังพุทธที่มีสัญญาอนุญาตแบบเปิดเข้ามา และเชื่อมการอ่านคู่ขนานสันสกฤต–บาลี–ทิเบต–จีน",
+        "hans": "巴利藏、汉文大藏与跨传统平行语料——站上目前无巴利、无汉文佛典；此栏目引入开放授权的佛教文本，并打通梵—巴—藏—汉的对读。"
       },
       "resources": [
         {
@@ -67,12 +75,14 @@
           "blurb": {
             "zh": "巴利藏根本文＋段落對齊的多語譯本（含泰語）＋梵-藏-漢-巴-英跨傳統平行圖譜。全 CC0 公版。",
             "en": "Root Pali + segment-aligned translations in many languages (incl. Thai) + a Skt–Tib–Chinese–Pali–English cross-tradition parallels graph. All CC0 / public domain.",
-            "th": "บาลีต้นฉบับ + คำแปลจัดเรียงตามท่อน (รวมภาษาไทย) + แผนผังคู่ขนานข้ามสายสันสกฤต–ทิเบต–จีน–บาลี–อังกฤษ ทั้งหมดเป็น CC0/สาธารณสมบัติ"
+            "th": "บาลีต้นฉบับ + คำแปลจัดเรียงตามท่อน (รวมภาษาไทย) + แผนผังคู่ขนานข้ามสายสันสกฤต–ทิเบต–จีน–บาลี–อังกฤษ ทั้งหมดเป็น CC0/สาธารณสมบัติ",
+            "hans": "巴利藏根本文＋段落对齐的多语译本（含泰语）＋梵-藏-汉-巴-英跨传统平行图谱。全 CC0 公版。"
           },
           "brings": {
             "zh": "站上第一個巴利閱讀模塊，及一張跨傳統對讀底座（也接通漢傳佛經與音韻項目）。首批試點：慈經、聖求經三語段落對齊讀本已上線。",
             "en": "The site's first Pali reader, plus a cross-tradition alignment backbone (also feeds the Chinese-Buddhist and phonology projects). First pilot: the Mettasutta and Ariyapariyesanā live as trilingual segment-aligned readers.",
-            "th": "โมดูลอ่านบาลีชุดแรกของเว็บ พร้อมโครงสร้างเทียบข้ามสาย (ป้อนโครงการพุทธจีนและสัทศาสตร์ด้วย) ชุดนำร่องแรก: เมตตสูตรและอริยปริเยสนา พร้อมอ่านสามภาษาแบบจัดเรียงตามท่อน"
+            "th": "โมดูลอ่านบาลีชุดแรกของเว็บ พร้อมโครงสร้างเทียบข้ามสาย (ป้อนโครงการพุทธจีนและสัทศาสตร์ด้วย) ชุดนำร่องแรก: เมตตสูตรและอริยปริเยสนา พร้อมอ่านสามภาษาแบบจัดเรียงตามท่อน",
+            "hans": "站上第一个巴利阅读模块，及一张跨传统对读底座（也接通汉传佛经与音韵项目）。首批试点：慈经、圣求经三语段落对齐读本已上线。"
           },
           "license": "CC0 / 公版",
           "url": "https://suttacentral.net",
@@ -85,12 +95,14 @@
           "blurb": {
             "zh": "上座部巴利經典的英譯層——Thanissaro（dhammatalks）與 Access to Insight，作 SuttaCentral 之外的第二英譯。",
             "en": "An English-translation layer for the Theravāda Pali suttas — Ṭhānissaro (dhammatalks) and Access to Insight, as a second rendering alongside SuttaCentral.",
-            "th": "ชั้นคำแปลอังกฤษของพระสูตรบาลีเถรวาท — ท่านฐานิสสโร (dhammatalks) และ Access to Insight เป็นสำนวนที่สองคู่กับ SuttaCentral"
+            "th": "ชั้นคำแปลอังกฤษของพระสูตรบาลีเถรวาท — ท่านฐานิสสโร (dhammatalks) และ Access to Insight เป็นสำนวนที่สองคู่กับ SuttaCentral",
+            "hans": "上座部巴利经典的英译层——Thanissaro（dhammatalks）与 Access to Insight，作 SuttaCentral 之外的第二英译。"
           },
           "brings": {
             "zh": "為巴利讀本補充學者英譯（登錄門控，嚴格非商用）。",
             "en": "Adds scholarly English renderings to the Pali reader (login-gated, strictly non-commercial).",
-            "th": "เพิ่มคำแปลอังกฤษเชิงวิชาการให้ห้องอ่านบาลี (ต้องเข้าสู่ระบบ, ห้ามใช้เชิงพาณิชย์)"
+            "th": "เพิ่มคำแปลอังกฤษเชิงวิชาการให้ห้องอ่านบาลี (ต้องเข้าสู่ระบบ, ห้ามใช้เชิงพาณิชย์)",
+            "hans": "为巴利读本补充学者英译（登录门控，严格非商用）。"
           },
           "license": "CC BY-NC 4.0 · 自由流通",
           "url": "https://www.dhammatalks.org",
@@ -102,12 +114,14 @@
           "blurb": {
             "zh": "漢文大藏經（大正藏＋卍續藏）TEI 全文；核心站先取悉曇／蘭札→IAST 咒字轉寫表（2,241 條）。",
             "en": "The Chinese Buddhist canon (Taishō + Xuzangjing) in full-text TEI; the core site first takes its Siddhaṃ/Rañjana→IAST mantra-glyph table (2,241 rows).",
-            "th": "พระไตรปิฎกจีน (ไทโช + ซวี่จั้งจิง) รูปแบบ TEI เต็ม; เว็บหลักจะนำตารางถอดอักษรสิทธัม/รัญชนา→IAST (2,241 รายการ) มาก่อน"
+            "th": "พระไตรปิฎกจีน (ไทโช + ซวี่จั้งจิง) รูปแบบ TEI เต็ม; เว็บหลักจะนำตารางถอดอักษรสิทธัม/รัญชนา→IAST (2,241 รายการ) มาก่อน",
+            "hans": "汉文大藏经（大正藏＋卍续藏）TEI 全文；核心站先取悉昙／兰札→IAST 咒字转写表（2,241 条）。"
           },
           "brings": {
             "zh": "給隔壁「佛經文言→白話」「歷史音韻」項目供全藏底本；核心站得悉曇咒字注音能力。",
             "en": "Supplies the full canon to the adjacent Buddhist-vernacular and phonology projects; gives the core site Siddhaṃ mantra romanization.",
-            "th": "ป้อนพระไตรปิฎกเต็มให้โครงการแปลพุทธจีนและสัทศาสตร์ข้างเคียง; ให้เว็บหลักถอดเสียงอักษรมนตร์สิทธัม"
+            "th": "ป้อนพระไตรปิฎกเต็มให้โครงการแปลพุทธจีนและสัทศาสตร์ข้างเคียง; ให้เว็บหลักถอดเสียงอักษรมนตร์สิทธัม",
+            "hans": "给隔壁「佛经文言→白话」「历史音韵」项目供全藏底本；核心站得悉昙咒字注音能力。"
           },
           "license": "CC BY-NC-SA 3.0（台）",
           "url": "https://cbeta.org",
@@ -119,12 +133,14 @@
           "blurb": {
             "zh": "約 174 萬條梵-漢-藏平行句對（機器對齊，需抽樣校驗）；與站上已用的 MITRA-E 嵌入同源。",
             "en": "~1.74M Sanskrit–Chinese–Tibetan parallel sentence pairs (machine-aligned, needs sampling QA); sibling to the MITRA-E embeddings the site already uses.",
-            "th": "คู่ประโยคคู่ขนานสันสกฤต–จีน–ทิเบตราว 1.74 ล้านคู่ (จัดเรียงด้วยเครื่อง ต้องสุ่มตรวจ); เป็นพี่น้องกับเอมเบดดิ้ง MITRA-E ที่เว็บใช้อยู่"
+            "th": "คู่ประโยคคู่ขนานสันสกฤต–จีน–ทิเบตราว 1.74 ล้านคู่ (จัดเรียงด้วยเครื่อง ต้องสุ่มตรวจ); เป็นพี่น้องกับเอมเบดดิ้ง MITRA-E ที่เว็บใช้อยู่",
+            "hans": "约 174 万条梵-汉-藏平行句对（机器对齐，需抽样校验）；与站上已用的 MITRA-E 嵌入同源。"
           },
           "brings": {
             "zh": "大體量平行語料，補 SuttaCentral 手工平行之不足，橋接漢傳項目。",
             "en": "A bulk parallel corpus complementing SuttaCentral's hand-curated parallels; bridges the Chinese-canon projects.",
-            "th": "คลังคู่ขนานขนาดใหญ่ เสริมคู่ขนานที่ SuttaCentral คัดด้วยมือ และเชื่อมโครงการพระไตรปิฎกจีน"
+            "th": "คลังคู่ขนานขนาดใหญ่ เสริมคู่ขนานที่ SuttaCentral คัดด้วยมือ และเชื่อมโครงการพระไตรปิฎกจีน",
+            "hans": "大体量平行语料，补 SuttaCentral 手工平行之不足，桥接汉传项目。"
           },
           "license": "CC BY 4.0",
           "url": "https://dharmamitra.org",
@@ -136,12 +152,14 @@
       "title": {
         "zh": "文法",
         "en": "Grammar",
-        "th": "ไวยากรณ์"
+        "th": "ไวยากรณ์",
+        "hans": "文法"
       },
       "lede": {
         "zh": "波你尼語法體系——不同於「詞形操練」的表層變格變位，此欄目引入 sūtra 層的規則推導，作進階語法參考。",
         "en": "The Pāṇinian grammatical system — distinct from the surface inflection of the Drill, this section brings in sūtra-level rule derivation as an advanced grammar reference.",
-        "th": "ระบบไวยากรณ์ปาณินิ — ต่างจากการผันรูปพื้นผิวใน \"ฝึกผันรูป\" ส่วนนี้จะนำการอนุมานตามกฎระดับสูตรเข้ามาเป็นแหล่งอ้างอิงไวยากรณ์ขั้นสูง"
+        "th": "ระบบไวยากรณ์ปาณินิ — ต่างจากการผันรูปพื้นผิวใน \"ฝึกผันรูป\" ส่วนนี้จะนำการอนุมานตามกฎระดับสูตรเข้ามาเป็นแหล่งอ้างอิงไวยากรณ์ขั้นสูง",
+        "hans": "波你尼语法体系——不同于「词形操练」的表层变格变位，此栏目引入 sūtra 层的规则推导，作进阶语法参考。"
       },
       "resources": [
         {
@@ -150,12 +168,14 @@
           "blurb": {
             "zh": "取 Kale 1931 年第 7 版《高等梵語文法》（作者身故後出版，公有領域）為引用骨架，184 條語法點以泰語重新撰寫、逐字核對印本原文，涵蓋連音、變格、複合詞、動詞變位、句法、構詞法六大範疇。",
             "en": "184 grammar points using M. R. Kale's 1931 A Higher Sanskrit Grammar (7th ed., published posthumously, public domain) as a citation scaffold — original Thai exposition, verified word-for-word against the print, covering sandhi, declension, compounds, verb conjugation, syntax, and word formation.",
-            "th": "ไวยากรณ์ 184 ข้อ อ้างอิงโครงเลขมาตราจาก M. R. Kale, A Higher Sanskrit Grammar พิมพ์ครั้งที่ 7 ปี ค.ศ. 1931 (ตีพิมพ์หลังผู้แต่งถึงแก่กรรม เป็นสาธารณสมบัติ) — เรียบเรียงเป็นภาษาไทยต้นฉบับ ตรวจสอบกับต้นฉบับพิมพ์ทีละคำ ครอบคลุมสนธิ การผันนาม สมาส การผันกริยา วากยสัมพันธ์ และการสร้างคำ"
+            "th": "ไวยากรณ์ 184 ข้อ อ้างอิงโครงเลขมาตราจาก M. R. Kale, A Higher Sanskrit Grammar พิมพ์ครั้งที่ 7 ปี ค.ศ. 1931 (ตีพิมพ์หลังผู้แต่งถึงแก่กรรม เป็นสาธารณสมบัติ) — เรียบเรียงเป็นภาษาไทยต้นฉบับ ตรวจสอบกับต้นฉบับพิมพ์ทีละคำ ครอบคลุมสนธิ การผันนาม สมาส การผันกริยา วากยสัมพันธ์ และการสร้างคำ",
+            "hans": "取 Kale 1931 年第 7 版《高等梵语文法》（作者身故后出版，公有领域）为引用骨架，184 条语法点以泰语重新撰写、逐字核对印本原文，涵盖连音、变格、复合词、动词变位、句法、构词法六大范畴。"
           },
           "brings": {
             "zh": "完整梵語文法參考頁，並在逐詞閱讀器裏對觸發到的詞即時顯示相關語法提示。",
             "en": "A full grammar reference page, plus live grammar hints in the word-by-word reader wherever a matching rule fires.",
-            "th": "หน้าไวยากรณ์อ้างอิงฉบับเต็ม พร้อมคำแนะนำไวยากรณ์ที่ขึ้นทันทีในตัวอ่านแบบคำต่อคำเมื่อคำนั้นตรงกับกฎ"
+            "th": "หน้าไวยากรณ์อ้างอิงฉบับเต็ม พร้อมคำแนะนำไวยากรณ์ที่ขึ้นทันทีในตัวอ่านแบบคำต่อคำเมื่อคำนั้นตรงกับกฎ",
+            "hans": "完整梵语文法参考页，并在逐词阅读器里对触发到的词即时显示相关语法提示。"
           },
           "license": "CC BY-NC-SA 4.0（泰語闡述部分；1931 原文公有領域）",
           "internal_url": "/grammar/kale",
@@ -167,12 +187,14 @@
           "blurb": {
             "zh": "波你尼派生引擎（MIT 開源）——給定詞根／詞幹，逐步生成 prakriyā 並標出每步援引的 sūtra。本地離線烤成靜態 JSON。",
             "en": "A Pāṇinian derivation engine (MIT open source) — for a given root/stem, generates the step-by-step prakriyā, citing the sūtra invoked at each step. Baked offline to static JSON.",
-            "th": "เครื่องอนุมานปาณินิ (โอเพนซอร์ส MIT) — จากธาตุ/สเต็ม สร้างขั้นตอน prakriyā ทีละขั้นพร้อมอ้างสูตรที่ใช้ในแต่ละขั้น อบเป็น JSON แบบสถิตออฟไลน์"
+            "th": "เครื่องอนุมานปาณินิ (โอเพนซอร์ส MIT) — จากธาตุ/สเต็ม สร้างขั้นตอน prakriyā ทีละขั้นพร้อมอ้างสูตรที่ใช้ในแต่ละขั้น อบเป็น JSON แบบสถิตออฟไลน์",
+            "hans": "波你尼派生引擎（MIT 开源）——给定词根／词干，逐步生成 prakriyā 并标出每步援引的 sūtra。本地脱机烤成静态 JSON。"
           },
           "brings": {
             "zh": "新增 sūtra 級語法推導視圖，並可作「詞形操練」的派生進階題型。",
             "en": "Adds a sūtra-level derivation view, and a derivational advanced mode for the Drill.",
-            "th": "เพิ่มมุมมองการอนุมานระดับสูตร และโหมดขั้นสูงเชิงอนุมานสำหรับการฝึกผันรูป"
+            "th": "เพิ่มมุมมองการอนุมานระดับสูตร และโหมดขั้นสูงเชิงอนุมานสำหรับการฝึกผันรูป",
+            "hans": "添加 sūtra 级语法推导视图，并可作「词形操练」的派生进阶题型。"
           },
           "license": "MIT",
           "url": "https://github.com/ambuda-org/vidyut",

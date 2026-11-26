@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% block title %}{{ meta.title }} · {{ SITE_TITLE }}{% endblock %}
 {% block body %}
+<style>
+  .facsimile-link { display: inline-block; margin: 1.5em 0; padding: .15em .7em; font-size: .85em; scroll-margin-top: 5rem; border: 1px solid currentColor; border-radius: 4px; text-decoration: none; }
+  .facsimile-link:hover { text-decoration: underline; }
+</style>
 <div class="wrap">
   <a class="back" href="{{ url_for('main.library') }}">{{ t('back_to_library') }}</a>
   <div class="reader">

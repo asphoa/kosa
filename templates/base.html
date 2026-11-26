@@ -12,7 +12,11 @@
   <title>{% block title %}{{ SITE_TITLE }}{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Serif+Thai:wght@400;600&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet">
+  {# 260807 字型整改（260807b 二階段）：Gentium Plus→Noto Serif、Inter→Noto Sans。
+     全站雙 register：正文/UI＝sans（Noto Sans + Sans KR + Sans Thai），
+     標題/梵語源文本/書名＝serif（--font-serif：Noto Serif + Serif KR + Serif
+     Devanagari/Thai）。Serif KR 與 Sans KR 並載是刻意的，各屬一個 register。 #}
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+KR:wght@400;600;700&family=Noto+Sans+Thai:wght@400;600&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Serif+Thai:wght@400;600&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
 </head>
 <body>
@@ -25,13 +29,27 @@
         <span class="sub">{{ SITE_SUBTITLE }}</span>
       </div>
       <div class="lang-bar">
-        {% for L in lang_switch() %}<a href="{{ L.url }}" class="lang-link {{ 'active' if L.active }}" hreflang="{{ L.code }}">{{ L.name }}</a>{% endfor %}
+        {# 260814：中文(zh/hans)收進一個下拉，其餘語言維持原本的平行連結；
+           分組依據來自 i18n.lang_switch() 的 group 欄位，不在模板裡判斷語言代碼。 #}
+        {% set zh_variants = [] %}
+        {% set other_langs = [] %}
+        {% for L in lang_switch() %}
+          {% if L.group == 'zh' %}{% set _ = zh_variants.append(L) %}{% else %}{% set _ = other_langs.append(L) %}{% endif %}
+        {% endfor %}
+        {% set zh_active = zh_variants | selectattr('active') | list | first %}
+        <div class="nav-group lang-group{{ ' active' if zh_active }}">
+          <button type="button" class="nav-group-toggle lang-group-toggle{{ ' active' if zh_active }}">中文</button>
+          <div class="nav-dropdown lang-dropdown"><div class="nav-dropdown-inner">
+            {% for L in zh_variants %}<a href="{{ L.url }}" class="{{ 'active' if L.active }}" hreflang="{{ L.code }}">{{ L.name }}</a>{% endfor %}
+          </div></div>
+        </div>
+        {% for L in other_langs %}<a href="{{ L.url }}" class="lang-link {{ 'active' if L.active }}" hreflang="{{ L.code }}">{{ L.name }}</a>{% endfor %}
       </div>
       <nav class="nav">
       {% if current_user %}
         <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if request.endpoint=='main.dashboard' }}">{{ t('nav_progress') }}</a>
 
-        {% set _research_active = request.endpoint in ['main.library','main.reader','main.book_download','main.dictionaries','main.dict_download','main.reader_tool','main.hindi'] or (request.endpoint and (request.endpoint.startswith('search.') or request.endpoint.startswith('refs.') or request.endpoint.startswith('vidyut.') or request.endpoint.startswith('loanwords.') or request.endpoint.startswith('tools.'))) or request.endpoint in ['hub.vedic','hub.buddhist','hub.grammar','hub.grammar_kale','hub.grammar_kale_chapter','hub.pali_index','hub.pali_reader'] %}
+        {% set _research_active = request.endpoint in ['main.library','main.reader','main.book_download','main.dictionaries','main.dict_download','main.reader_tool','main.hindi'] or (request.endpoint and (request.endpoint.startswith('search.') or request.endpoint.startswith('refs.') or request.endpoint.startswith('quoteid.') or request.endpoint.startswith('vidyut.') or request.endpoint.startswith('loanwords.') or request.endpoint.startswith('tools.'))) or request.endpoint in ['hub.vedic','hub.buddhist','hub.grammar','hub.grammar_kale','hub.grammar_kale_chapter','hub.pali_index','hub.pali_reader'] %}
         <div class="nav-group">
           <button type="button" class="nav-group-toggle{{ ' active' if _research_active }}">{{ t('nav_grp_research') }}</button>
           <div class="nav-dropdown"><div class="nav-dropdown-inner">
@@ -39,11 +57,13 @@
             {% if can_see('dictionaries') %}<a href="{{ url_for('main.dictionaries') }}" class="{{ 'active' if request.endpoint in ['main.dictionaries','main.dict_download'] }}">{{ t('nav_dictionaries') }}</a>{% endif %}
             {% if can_see('reader') %}<a href="{{ url_for('main.reader_tool') }}" class="{{ 'active' if request.endpoint=='main.reader_tool' }}">{{ t('nav_reader') }}</a>{% endif %}
             {% if can_see('search') %}<a href="{{ url_for('search.page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('search.') }}">{{ t('nav_search') }}</a>{% endif %}
-            {# 260803 晚：refs 版位留在這裏（Search 之後），但**不**開放給一般登入用戶——
-               can_see('refs') 已由 access.RESTRICTED_SECTIONS 接管，只對 admin 與被逐一
-               授予內容權限的帳號渲染。這個 if 是必須的：路由本身已 404，若這裏照舊渲染，
-               student 就會看到一條指向 404 的連結，等於洩露該功能存在。見 views_refs.py 頂部。 #}
+            {# 260807 晚：refs 已對一般登入用戶開放（10 部書裏 4 本公有領域可查，
+               6 本在版權的仍在檢索結果裏被過濾掉，見 views_refs.py 頂部）。
+               can_see('refs') 不再由 access.RESTRICTED_SECTIONS 攔——那個集合
+               260807 起已不含 'refs'，走一般 CONTENT_GATING 判斷，與 search 同級。
+               這個 if 仍保留是跟其餘導航項統一寫法，不是版權門控殘留。 #}
             {% if can_see('refs') %}<a href="{{ url_for('refs.page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('refs.') }}">{{ t('nav_refs') }}</a>{% endif %}
+            <a href="{{ url_for('quoteid.page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('quoteid.') }}">{{ t('nav_qid') }}</a>
             {% if can_see('vidyut') %}<a href="{{ url_for('vidyut.page') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('vidyut.') }}">{{ t('nav_vidyut') }}</a>{% endif %}
             {% if can_see('loanwords') %}<a href="{{ url_for('loanwords.browse') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('loanwords.') }}">{{ t('nav_loanwords') }}</a>{% endif %}
             {# 主題欄目：外部開放語料的預留入口（吠陀 / 佛典 / 文法）#}
@@ -93,6 +113,8 @@
             <a href="{{ url_for('admin.inbox') }}" class="{{ 'active' if request.endpoint=='admin.inbox' }}">{{ t('nav_inbox') }}{% if unread_feedback_count %}<span class="badge review nav-badge">{{ unread_feedback_count }}</span>{% endif %}</a>
             <a href="{{ url_for('admin.sources') }}" class="{{ 'active' if request.endpoint=='admin.sources' }}">{{ t('admin_sources_title') }}</a>
             <a href="{{ url_for('admin.audit_log') }}" class="{{ 'active' if request.endpoint=='admin.audit_log' }}">{{ t('audit_log_title') }}</a>
+            {# 純個人工具，刻意不走 i18n（只有創始者本人會看到這個入口）。#}
+            <a href="{{ url_for('agent.index') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('agent.') }}">codex agent</a>
             <a href="{{ url_for('reports.content_status') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('reports.') }}">{{ t('nav_reports') }}</a>
             {# 成本頁 2026-08-04 起搬進管理選單——不只是限制可見性，導航位置本身也歸在 admin 底下。#}
             <a href="{{ url_for('main.cost') }}" class="{{ 'active' if _cost_active }}">{{ t('nav_cost') }}</a>
@@ -100,7 +122,16 @@
         </div>
         {% endif %}
 
-        <a href="{{ url_for('main.my_content') }}" class="{{ 'active' if request.endpoint=='main.my_content' }}">{{ t('nav_mycontent') }}</a>
+        {% set _mycontent_active = request.endpoint in ['main.my_content','main.my_sources','main.my_discussions'] %}
+        <div class="nav-group">
+          <button type="button" class="nav-group-toggle{{ ' active' if _mycontent_active }}">{{ t('nav_mycontent') }}</button>
+          <div class="nav-dropdown"><div class="nav-dropdown-inner">
+            <a href="{{ url_for('main.my_content') }}" class="{{ 'active' if request.endpoint=='main.my_content' }}">{{ t('mycontent_nav_overview') }}</a>
+            <a href="{{ url_for('main.my_sources') }}" class="{{ 'active' if request.endpoint=='main.my_sources' }}">{{ t('mysources_h') }}</a>
+            <a href="{{ url_for('main.my_discussions') }}" class="{{ 'active' if request.endpoint=='main.my_discussions' }}">{{ t('mydiscuss_h') }}</a>
+          </div></div>
+        </div>
+        <a href="{{ url_for('main.modules') }}" class="{{ 'active' if request.endpoint=='main.modules' }}">{{ t('nav_modules') }}</a>
         <a href="{{ url_for('messages.inbox') }}" class="{{ 'active' if request.endpoint=='messages.inbox' }}">{{ t('nav_messages') }}{% if unread_msg_count %}<span class="badge review nav-badge">{{ unread_msg_count }}</span>{% endif %}</a>
         <a href="{{ url_for('main.preferences') }}" class="nav-prefs{{ ' active' if request.endpoint=='main.preferences' }}" title="{{ t('nav_prefs') }}">⚙</a>
         <span class="who">{{ current_user['username'] }}</span>

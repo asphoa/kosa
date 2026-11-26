@@ -205,7 +205,7 @@
                   afmt: '{{FrontSide}}<hr id=answer>{{Back}}', bqfmt: '', bafmt: '', did: null }],
         flds: [{ name: 'Front', ord: 0, sticky: false, rtl: false, font: 'Arial', size: 20, media: [] },
                { name: 'Back', ord: 1, sticky: false, rtl: false, font: 'Arial', size: 20, media: [] }],
-        css: ".card{font-family:'Gentium Plus',Georgia,serif;font-size:22px;text-align:center;color:#2b2722;background:#faf7f0}" +
+        css: ".card{font-family:'Noto Serif',Georgia,serif;font-size:22px;text-align:center;color:#2b2722;background:#faf7f0}" +
              ".morph{display:inline-block;background:#f0e6d6;color:#5c3e24;font-size:14px;padding:2px 10px;border-radius:99px;margin:6px 0}" +
              ".gloss{font-size:16px;text-align:left;margin-top:10px;line-height:1.6}" +
              ".ctx{font-size:15px;font-style:italic;color:#6f675b;margin-top:10px}.src{font-size:12px;color:#8a8175;margin-top:6px}",
@@ -338,7 +338,7 @@
       var st = document.createElement('style');
       st.id = 'srsnav-css';
       st.textContent =
-        '#srsnav{font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif}' +
+        '#srsnav{font-family:"Noto Sans","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC",sans-serif}' +
         /* 語言切換併入 sticky 導航條右側（不再單佔頂部一條） */
         '#srsnav .snv-lang{margin-left:auto;display:flex;gap:.2rem;align-items:baseline;font-size:.82rem}' +
         '#srsnav .snv-lang a{color:#8A6D3B;text-decoration:none;padding:.12rem .55rem;border-radius:.4rem;line-height:1.4;cursor:pointer}' +
@@ -348,7 +348,7 @@
         '#srsnav .snv-hd{border-bottom:1px solid #E2D7C0;background:linear-gradient(180deg,#FFFDF7,#FBF6EB);position:sticky;top:0;z-index:50}' +
         '#srsnav .snv-bar{max-width:1120px;margin:0 auto;padding:.7rem 1.5rem;display:flex;align-items:baseline;gap:1.4rem;flex-wrap:wrap;row-gap:.15rem}' +
         '#srsnav .snv-brand{text-decoration:none;white-space:nowrap}' +
-        '#srsnav .snv-logo{font-size:1.35rem;font-weight:700;letter-spacing:.02em;color:#2E2A23;font-family:"Gentium Plus",Georgia,serif}' +
+        '#srsnav .snv-logo{font-size:1.35rem;font-weight:700;letter-spacing:.02em;color:#2E2A23;font-family:"Noto Serif",Georgia,serif}' +
         '#srsnav .snv-sub{font-size:.82rem;color:#7A715F;margin-left:.6rem}' +
         '#srsnav nav{flex-basis:100%;display:flex;align-items:baseline;gap:.85rem;flex-wrap:wrap;row-gap:.15rem}' +
         '#srsnav nav a{text-decoration:none;font-size:.9rem;white-space:nowrap;color:#4A4337;cursor:pointer}' +

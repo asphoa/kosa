@@ -59,6 +59,7 @@ def build_context_for_thread(conn, thread, site_tier: bool = False):
         "ok": True, "context": context, "fidelity": fidelity,
         "has_gold": fidelity == "F1",
         "has_source": any(it["kind"] == "source" for it in items),
+        "has_digest": fidelity == "F3",
     }
 
 
@@ -129,6 +130,10 @@ def api_list_scope_items(thread_id):
         if d["kind"] == "source":
             src = db.get_user_source(kconn, thread["user_id"], d["source_id"])
             d["source_deleted"] = src is None
+        elif d["kind"] == "canon":
+            # 260806c CP8-2：前端章目錄/聚焦 UI 要知道哪個 item 是「大範圍骨架」——
+            # 跟 assemble_scope_context 判斷要不要走 F3 骨架用同一個函式，不建第二套口徑。
+            d["is_large"] = llm_chat._is_large_canon_item(d)  # noqa: SLF001（站內模組間既有慣例）
         out_items.append(d)
     kconn.close()
     return jsonify({

@@ -6,3 +6,5 @@ waitress==3.0.2
 pypdf==6.14.2
 pdfminer.six==20260107
 python-docx==1.2.0
+google-auth==2.49.1
+PyMuPDF==1.24.14

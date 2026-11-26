@@ -300,6 +300,50 @@ def is_admin(user) -> bool:
     return is_creator(user) or is_env_admin(user) or is_db_admin(user)
 
 
+def agent_allowed(user) -> bool:
+    """能否使用 local:<tool> 本機橋接（Mac worker 執行 codex／claude／agy）——
+    260811 T3.8 新增，取代 app/engines.py::engine_spec_ok() 原本寫死的
+    `is_creator(user)` 呼叫。
+
+    純粹的開放**機制**，不是這一輪要做的開放**決策**：`KOSA_AGENT_ACCESS`
+    未設時（`config.AGENT_ACCESS_MODE` 預設值 `"creator"`）這個函式回傳的
+    值，對任何 user 都逐字節等於原本的 `is_creator(user)`——這是刻意驗證過
+    的性質（見 `tests/test_agent_access_rollout.py`），因為這個函式接手的
+    是一個原本直接把 `is_creator` 燒進 `engine_spec_ok()` 的地方，換掉那一
+    行呼叫不該連帶換掉今天的實際存取範圍。
+
+    三種模式（`config.AGENT_ACCESS_MODE`，由 `KOSA_AGENT_ACCESS` 決定）：
+      "creator" → 只有 creator。
+      "list"    → creator ∪ `config.AGENT_USER_WHITELIST`
+                  （`KOSA_AGENT_USERS`，同 `KOSA_ADMINS` 的解析規則）。
+      "all"     → 任何登入使用者。
+      其他未知值 → 一律當成 "creator"（fail-closed——存取門檻這種安全相關
+                  判斷，遇到看不懂的設定值該收緊不該放寬）。
+
+    creator 在三種模式下都恆為 True，且判斷順序上**先**判 is_creator()、
+    不看 AGENT_ACCESS_MODE 是什麼——同 `is_admin()` 對 creator 的既有先例
+    （creator 不依賴任何白名單或模式配置，見本檔案 `is_admin()` 對這一點
+    的討論）：即使 `KOSA_AGENT_USERS` 被誤清空或 `KOSA_AGENT_ACCESS` 被設成
+    不支援的值，creator 本人也不該被鎖在自己開的功能外面。
+
+    ⚠ 這裡刻意**不**呼叫 `is_admin(user)`——被 `KOSA_ADMINS` 或
+    `users.is_admin` 認定的一般 admin，在 "creator" 模式下**不能**用
+    local:<tool>，這是延續 T3.4 之前 `engine_spec_ok()` 原本只認
+    `is_creator()`（不是 `is_admin()`）的既有邊界：本機橋接燒的是站長個人
+    的訂閱額度／本機算力，不是任何一種 admin 都能動用的站務資源，這條線
+    T3.8 不打算鬆動，見 app/engines.py engine_spec_ok() 的既有 docstring。"""
+    if user is None:
+        return False
+    if is_creator(user):
+        return True
+    mode = config.AGENT_ACCESS_MODE
+    if mode == "all":
+        return True
+    if mode == "list":
+        return bool(_identities(user) & config.AGENT_USER_WHITELIST)
+    return False  # mode == "creator"（含任何未知值，fail-closed）
+
+
 def projects_of(user) -> frozenset:
     """該用戶所屬的 worker 專案 id 集合（username 或 email 命中皆算）。
 
@@ -460,22 +504,24 @@ def admin_only(view):
 
 
 def restricted_content_only(view):
-    """整個板塊本身即在版權**內容**的路由（目前：/refs 三條）。判斷＝has_restricted_access()。
+    """整個板塊本身即在版權**內容**的路由（目前：0 條，260807 晚 /refs 改走書級判斷後
+    閒置，機制保留給未來真正整塊在版權、無 slug 可逐項判斷的新板塊）。
+    判斷＝has_restricted_access()。
 
     與 `admin_only` 只差一處，而那一處正是本裝飾器存在的理由：`admin_only` 寫死
     `is_admin()`，會把後台按下「給完整」的老師一併擋在門外——而那個旗標的全部
-    意義就是「這個人可以看在版權內容」。/refs 檢索命中的正是 Mayrhofer EWAia、
-    Salomon、Renou 這批在版權參考書的正文片段（逐本依據見 inventory.REFS_BOOKS），
-    屬於內容，故走內容判斷；掛 admin_only 會讓「授權老師」這件事對 /refs 失效。
+    意義就是「這個人可以看在版權內容」。掛 admin_only 會讓「授權老師」這件事
+    對這類板塊失效。
 
     反向也要守住：**不要**把這個裝飾器掛到 /admin 或 /reports/content 上。
     「內容判斷用 has_restricted_access、站務判斷用 is_admin」是這整套設計唯一的
     分界線（見 `_admin_gate` 的警告），掛錯裝飾器等於把分界線抹掉。
 
-    為什麼 /refs 是**板塊級**而非逐項（沒走 can_view_item）：檢索一次跨十本書返回
-    片段，請求裏沒有、也不可能有一個 slug 供逐項判斷；且十本中六本在版權，
-    另四本雖已 PD 也隨板塊一併鎖定。因此 worker 的專案分權在這裏無從施力——
-    worker 與 student 一樣 404，這是機制使然，不是漏掛。
+    ⚠ /refs 的歷史沿革：2026-08-03 晚起曾掛本裝飾器整塊鎖死十本參考書，理由是
+    「檢索一次跨十本書返回片段，沒有單一 slug 可逐項判斷」。260807 重新核對
+    inventory.REFS_BOOKS 發現十本裏其實四本本身已公有領域，前提不成立，改在
+    views_refs.py 內部逐本過濾（`_visible_books()`），三條路由現改掛
+    `auth.login_required`。見 views_refs.py 頂部與 80_reports/260807c/d。
 
     匿名一律 404（不跳登錄頁），與 `admin_only` 同一理由：連存在性都不泄露。
     這裏顯式判 `user is None`，不依賴 `has_restricted_access(None)` 的回退——

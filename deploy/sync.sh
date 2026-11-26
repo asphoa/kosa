@@ -43,7 +43,7 @@ case "$TARGET" in
     RSYNC+=(--rsync-path="sudo rsync")
     ;;
   *)
-    echo "未知目標: $TARGET（可選 ovh|do|oracle）"; exit 1
+    echo "未知目標: ${TARGET}（可選 ovh|do|oracle）"; exit 1
     ;;
 esac
 
@@ -64,7 +64,7 @@ sync_code() {
   local prev_tag
   prev_tag=$(cd "$APP_DIR" && git describe --tags --match 'deploy-*' --abbrev=0 2>/dev/null || echo "（無，這是第一次打標籤）")
   (cd "$APP_DIR" && git tag "$tag")
-  echo "▶ 已打部署標籤 $tag（上一個：$prev_tag）——回滾步驟見 RUNBOOK.md「回滾」一節"
+  echo "▶ 已打部署標籤 ${tag}（上一個：${prev_tag}）——回滾步驟見 RUNBOOK.md「回滾」一節"
 
   echo "▶ 同步應用代碼 → /opt/kosa/app/"
   # 注意：'/data/' 前導斜線錨定到倉庫根，只排除 kosa-site/data/（賬號庫、憑證，絕不上傳）。
@@ -73,7 +73,7 @@ sync_code() {
     --exclude '.venv/' --exclude '.git/' --exclude '__pycache__/' \
     --exclude '/data/' --exclude '.DS_Store' --exclude '.claude/' \
     --exclude 'static/reader/data' --exclude 'static/reader/audio_cache' \
-    --exclude 'deploy/.secret_key.txt' --exclude 'deploy/kosa.env' \
+    --exclude 'deploy/.secret_key.txt' --exclude 'deploy/kosa.env*' --exclude '/app/cost_data.local.json' \
     "$APP_DIR/" "$REMOTE:/opt/kosa/app/"
 
   # ⚠ 2026-08-03：chown + restart 以前只是最後印一行「記得手動執行」的提示，

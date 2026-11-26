@@ -1,0 +1,430 @@
+{% extends "base.html" %}
+{% block title %}{{ t('modules_h1') }} · {{ SITE_TITLE }}{% endblock %}
+{% block body %}
+{#- 260811 Phase 2 T2.4：通用「模組」管理頁——列表/建立/編輯/刪除，全走
+   app/views_modules.py 的 JSON API。殼層文字（h1/hint/新增按鈕）走伺服器端
+   i18n（t()），清單/表單裡動態渲染的內容走頁面自己的 JS T 字典——同
+   static/reader/read.html 既有的分工（高頻互動內容不值得每個狀態都跑一趟
+   Jinja）。base.html 已經引入 static/js/csrf.js（給 window.fetch 打補丁自動
+   附 CSRF header），這裡的 fetch() 呼叫不用另外處理 token。 -#}
+<div class="pref-page">
+  <h1 class="pref-h1">{{ t('modules_h1') }}</h1>
+  <p class="pref-hint">{{ t('modules_hint') }}</p>
+
+  <section class="pref-card">
+    <div class="mod-toolbar">
+      <button type="button" class="btn" id="modNewBtn">{{ t('modules_new_btn') }}</button>
+    </div>
+    <div id="modList" class="mod-list"></div>
+  </section>
+
+  <section class="pref-card" id="modFormCard" style="display:none">
+    <h2 class="pref-sec-h" id="modFormTitle"></h2>
+
+    <div class="mod-field">
+      <label id="modLabTemplate"></label>
+      <select id="modTemplateSel" class="pref-sel"></select>
+    </div>
+
+    <div class="mod-field">
+      <label id="modLabName"></label>
+      <input type="text" id="modName" maxlength="24">
+    </div>
+
+    <div class="mod-field">
+      <label id="modLabInstruction"></label>
+      <textarea id="modInstruction" rows="6" maxlength="8000"></textarea>
+    </div>
+
+    <div class="mod-field">
+      <label id="modLabTrigger"></label>
+      <select id="modTrigger" class="pref-sel">
+        <option value="verse" id="modOptVerse"></option>
+        <option value="scope" id="modOptScope"></option>
+        <option value="word" id="modOptWord"></option>
+        <option value="general" id="modOptGeneral"></option>
+      </select>
+    </div>
+
+    <div class="mod-field mod-check">
+      <label><input type="checkbox" id="modAttachContext" checked> <span id="modLabAttachContext"></span></label>
+    </div>
+    <div class="mod-field mod-check">
+      <label><input type="checkbox" id="modAttachCite" checked> <span id="modLabAttachCite"></span></label>
+    </div>
+    <div class="mod-field mod-check">
+      <label><input type="checkbox" id="modPinned"> <span id="modLabPinned"></span></label>
+    </div>
+
+    <div class="mod-field">
+      <label id="modLabParticipants"></label>
+      <div id="modPList" class="mod-plist"></div>
+      <div class="mod-quickadd" id="modQuickAdd"></div>
+      <div class="mod-custom-add">
+        <input type="text" id="modCustomModel" placeholder="">
+        <button type="button" class="btn-xs" id="modCustomAddBtn">+</button>
+      </div>
+    </div>
+
+    <p class="mod-err" id="modErr" style="display:none"></p>
+
+    <div class="mod-formbtns">
+      <button type="button" class="btn" id="modSaveBtn"></button>
+      <button type="button" class="btn-xs" id="modCancelBtn"></button>
+    </div>
+  </section>
+</div>
+
+<style>
+.mod-toolbar { display:flex; justify-content:flex-end; margin-bottom:.6rem; }
+.mod-list { display:flex; flex-direction:column; gap:.6rem; }
+.mod-card { border:1px solid var(--border,#ddd); border-radius:8px; padding:.7rem .9rem; }
+.mod-card-head { display:flex; align-items:center; justify-content:space-between; gap:.5rem; flex-wrap:wrap; }
+.mod-card-name { font-weight:600; }
+.mod-badge { font-size:.72rem; padding:.1rem .45rem; border-radius:999px; background:var(--surface-2,#eee); color:var(--muted,#666); margin-left:.4rem; }
+.mod-card-participants { margin-top:.35rem; display:flex; flex-wrap:wrap; gap:.3rem; }
+.mod-p-chip { font-size:.76rem; padding:.12rem .5rem; border-radius:999px; background:var(--surface-2,#eee); }
+.mod-card-actions { display:flex; gap:.4rem; margin-top:.5rem; }
+.mod-field { margin-bottom:.8rem; }
+.mod-field label { display:block; font-weight:600; margin-bottom:.25rem; font-size:.88rem; }
+.mod-field input[type=text], .mod-field textarea, .mod-field select.pref-sel { width:100%; box-sizing:border-box; }
+.mod-field textarea { font-family:inherit; }
+.mod-check label { font-weight:400; display:flex; align-items:center; gap:.4rem; }
+.mod-plist { display:flex; flex-direction:column; gap:.35rem; margin-bottom:.5rem; }
+.mod-p-row { display:flex; align-items:center; gap:.4rem; }
+.mod-p-row input[type=text] { flex:1; }
+.mod-p-eng { font-size:.76rem; color:var(--muted,#666); white-space:nowrap; }
+.mod-quickadd { display:flex; flex-wrap:wrap; gap:.35rem; margin-bottom:.4rem; }
+.mod-custom-add { display:flex; gap:.35rem; }
+.mod-custom-add input { flex:1; }
+.mod-err { color:#8c3026; font-size:.85rem; }
+.mod-formbtns { display:flex; gap:.5rem; margin-top:.6rem; }
+.mod-empty { color:var(--muted,#666); font-size:.9rem; }
+</style>
+
+<script src="{{ url_for('static', filename='reader/model_picker.js') }}"></script>
+<script>
+(function(){
+  var UI = {{ (lang or 'en')|tojson }};
+  var T = {
+    empty: {zh:'還沒有任何模組。', en:'No modules yet.', th:'ยังไม่มีโมดูล'},
+    edit: {zh:'編輯', en:'Edit', th:'แก้ไข'},
+    del: {zh:'刪除', en:'Delete', th:'ลบ'},
+    delConfirm: {zh:'確定要刪除這個模組嗎？此動作無法復原。', en:'Delete this module? This cannot be undone.', th:'ลบโมดูลนี้หรือไม่ ไม่สามารถย้อนกลับได้'},
+    pin: {zh:'釘選', en:'Pin', th:'ปักหมุด'},
+    unpin: {zh:'取消釘選', en:'Unpin', th:'ยกเลิกปักหมุด'},
+    pinnedBadge: {zh:'已釘選', en:'Pinned', th:'ปักหมุดแล้ว'},
+    save: {zh:'儲存', en:'Save', th:'บันทึก'},
+    cancel: {zh:'取消', en:'Cancel', th:'ยกเลิก'},
+    formTitleNew: {zh:'新增模組', en:'New module', th:'สร้างโมดูลใหม่'},
+    formTitleEdit: {zh:'編輯模組', en:'Edit module', th:'แก้ไขโมดูล'},
+    fieldName: {zh:'名稱（會顯示成按鈕文字）', en:'Name (shown as the trigger button label)', th:'ชื่อ (แสดงเป็นข้อความปุ่ม)'},
+    fieldInstruction: {zh:'指令（送給模型的 system prompt 核心）', en:'Instruction (the system-prompt core sent to the model)', th:'คำสั่ง (แกนของ system prompt ที่ส่งให้โมเดล)'},
+    fieldTrigger: {zh:'觸發方式', en:'Trigger', th:'ทริกเกอร์'},
+    triggerVerse: {zh:'單句／段落旁的按鈕', en:'Button next to a verse/passage', th:'ปุ่มข้างข้อความ/บท'},
+    triggerScope: {zh:'跨章／整書／跨書範圍討論', en:'Chapter/book/cross-book scope discussion', th:'การอภิปรายขอบเขตข้ามบท/ทั้งเล่ม/ข้ามเล่ม'},
+    triggerWord: {zh:'單字彈窗（尚未接上介面，先建起來留給下一輪）', en:'Word popup (not wired to the UI yet — reserved for a later pass)', th:'ป็อปอัปคำศัพท์ (ยังไม่เชื่อมกับ UI — สำรองไว้ใช้ภายหลัง)'},
+    triggerGeneral: {zh:'自由文字（尚未接上介面，先建起來留給下一輪）', en:'Free text (not wired to the UI yet — reserved for a later pass)', th:'ข้อความอิสระ (ยังไม่เชื่อมกับ UI — สำรองไว้ใช้ภายหลัง)'},
+    fieldTemplate: {zh:'從範本開始（可選）', en:'Start from a template (optional)', th:'เริ่มจากเทมเพลต (ไม่บังคับ)'},
+    templateNone: {zh:'（空白，不套用範本）', en:'(blank — no template)', th:'(ว่างเปล่า ไม่ใช้เทมเพลต)'},
+    fieldAttachContext: {zh:'附掛站方上下文（原文／翻譯／書名章節）', en:'Attach site context (source text / translation / chapter)', th:'แนบบริบทของเว็บ (ต้นฉบับ/คำแปล/บทที่)'},
+    fieldAttachCite: {zh:'附加引用誠實條款（禁止編造精確引用）', en:'Attach the citation-honesty clause (forbids fabricated precise citations)', th:'แนบข้อกำหนดความซื่อสัตย์ในการอ้างอิง (ห้ามกุการอ้างอิงที่แม่นยำ)'},
+    fieldPinned: {zh:'釘選到閱讀器面板（最多顯示 3 個）', en:'Pin to the reader panel (up to 3 shown)', th:'ปักหมุดในแผงตัวอ่าน (แสดงได้สูงสุด 3)'},
+    fieldParticipants: {zh:'參與者（1–5 位）', en:'Participants (1–5)', th:'ผู้ร่วม (1–5 คน)'},
+    participantRemove: {zh:'移除', en:'Remove', th:'ลบ'},
+    engineDefault: {zh:'跟隨我的主力模型', en:'Follow my default model', th:'ใช้โมเดลหลักของฉัน'},
+    engineCustomPh: {zh:'或輸入完整 OpenRouter 模型 id…', en:'…or enter a full OpenRouter model id', th:'…หรือใส่ id โมเดลของ OpenRouter'},
+    errName: {zh:'請填名稱', en:'Name is required', th:'กรุณากรอกชื่อ'},
+    errInstruction: {zh:'請填指令', en:'Instruction is required', th:'กรุณากรอกคำสั่ง'},
+    errParticipants: {zh:'至少要一位參與者', en:'At least one participant is required', th:'ต้องมีผู้ร่วมอย่างน้อยหนึ่งคน'},
+    errGeneric: {zh:'發生錯誤', en:'Something went wrong', th:'เกิดข้อผิดพลาด'},
+    saving: {zh:'儲存中…', en:'Saving…', th:'กำลังบันทึก…'},
+    fromTemplate: {zh:'來自範本', en:'from template', th:'จากเทมเพลต'},
+  };
+  function tr(key){ var m = T[key]; return m ? (m[UI] || m.en) : key; }
+
+  // 260811：只顯示模型 id 本身（去掉 'or:' 前綴），不另外維護一份「供應商→
+  // 好看名字」的對照表——app/roundtable.py 的 derive_display_name() 與
+  // static/reader/read.html 的 rtDeriveDisplayName() 已經各自有一份幾乎
+  // 一樣的對照（260810 之前就存在的既定重複，不在本輪任務範圍內收斂），
+  // 這裡刻意不加第三份，用原始 id 換取「零重複」。
+  //
+  // 260811 T3.7：local:<tool> 例外——跟 static/reader/read.html 的
+  // LOCAL_TOOL_LABELS 同一份對照，各自維護一份（同下面 QUICKADD_BASE 的
+  // 既有先例）。認不得的工具代號退而顯示 'Local: <tool>'。
+  var LOCAL_TOOL_LABELS = {codex: 'Codex (local)', claude: 'Claude (local)', agy: 'Gemini (agy, local)'};
+  function engineLabel(spec){
+    if (!spec) return tr('engineDefault');
+    if (spec.indexOf('local:') === 0) {
+      var t = spec.slice(6);
+      return LOCAL_TOOL_LABELS[t] || ('Local: ' + t);
+    }
+    return spec.indexOf('or:') === 0 ? spec.slice(3) : spec;
+  }
+
+  // 快速加入清單——跟 static/reader/read.html 的 RT_QUICKADD_BASE 同一份
+  // 前綴，各自維護一份是既有先例（該檔案自己的註解：「兩邊都是各自站內
+  // 小範圍複用，暫不強行合併成共用模組」）。
+  // 260813c：DeepSeek 暫時拿掉，理由跟 read.html 那邊同一則註解——OpenRouter
+  // 上 DeepSeek 現在沒有免費版，付費版又容易撞上帳號的 Data Training 隱私
+  // 設定（「Allow paid endpoints that train on request data」關閉時全數
+  // endpoint 被篩掉）。displayLabel() 的 deepseek/ 分支不動，只是不再主動
+  // 推薦這個選項。
+  var QUICKADD_BASE = [
+    {label: 'Claude', prefix: 'anthropic/claude-sonnet'},
+    {label: 'GPT', prefix: 'openai/gpt-5'},
+    {label: 'Gemini (OR)', prefix: 'google/gemini'},
+  ];
+  var agentCaps = null;
+  // 260811 T3.7：回應形狀從單一布林 local_codex 改成陣列 local_tools——
+  // 見 app/views_roundtable.py api_agent_capability() 的說明。
+  async function loadAgentCaps(){
+    if (agentCaps) return agentCaps;
+    try {
+      var r = await fetch('/ai-demo/api/agent/capability', {headers:{Accept:'application/json'}});
+      agentCaps = r.ok ? await r.json() : {local_tools:[]};
+    } catch(e){ agentCaps = {local_tools:[]}; }
+    return agentCaps;
+  }
+
+  var TEMPLATES = [];
+  var MODULES = [];
+  var editingId = null;   // null = 建立新模組；否則是正在編輯的模組 id
+  var formParticipants = []; // [{name, engine_spec}]
+
+  function esc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+  }); }
+
+  function dq(id){ return document.getElementById(id); }
+
+  function applyStaticLabels(){
+    dq('modLabTemplate').textContent = tr('fieldTemplate');
+    dq('modLabName').textContent = tr('fieldName');
+    dq('modLabInstruction').textContent = tr('fieldInstruction');
+    dq('modLabTrigger').textContent = tr('fieldTrigger');
+    dq('modOptVerse').textContent = tr('triggerVerse');
+    dq('modOptScope').textContent = tr('triggerScope');
+    dq('modOptWord').textContent = tr('triggerWord');
+    dq('modOptGeneral').textContent = tr('triggerGeneral');
+    dq('modLabAttachContext').textContent = tr('fieldAttachContext');
+    dq('modLabAttachCite').textContent = tr('fieldAttachCite');
+    dq('modLabPinned').textContent = tr('fieldPinned');
+    dq('modLabParticipants').textContent = tr('fieldParticipants');
+    dq('modSaveBtn').textContent = tr('save');
+    dq('modCancelBtn').textContent = tr('cancel');
+    dq('modCustomModel').placeholder = tr('engineCustomPh');
+  }
+
+  async function loadTemplates(){
+    try {
+      var r = await fetch('/api/module-templates', {headers:{Accept:'application/json'}});
+      var d = r.ok ? await r.json() : {templates:[]};
+      TEMPLATES = d.templates || [];
+    } catch(e){ TEMPLATES = []; }
+    var sel = dq('modTemplateSel');
+    sel.innerHTML = '<option value="">' + esc(tr('templateNone')) + '</option>' +
+      TEMPLATES.map(function(t){
+        var name = (t.name && (t.name[UI] || t.name.en)) || t.key;
+        return '<option value="' + esc(t.key) + '">' + esc(name) + '</option>';
+      }).join('');
+  }
+
+  dq('modTemplateSel').addEventListener('change', function(){
+    var key = this.value;
+    if (!key) return;
+    var t = TEMPLATES.find(function(x){ return x.key === key; });
+    if (!t) return;
+    dq('modName').value = (t.name && (t.name[UI] || t.name.en)) || t.key;
+    dq('modInstruction').value = t.instruction || '';
+    dq('modTrigger').value = t.trigger_kind || 'verse';
+    dq('modAttachCite').checked = !!t.attach_cite;
+  });
+
+  async function loadModules(){
+    var r = await fetch('/api/modules', {headers:{Accept:'application/json'}});
+    var d = r.ok ? await r.json() : {modules:[]};
+    MODULES = d.modules || [];
+    renderList();
+  }
+
+  function renderList(){
+    var box = dq('modList');
+    if (!MODULES.length) {
+      box.innerHTML = '<p class="mod-empty">' + esc(tr('empty')) + '</p>';
+      return;
+    }
+    box.innerHTML = MODULES.map(function(m){
+      var triggerLabel = {verse: tr('triggerVerse'), scope: tr('triggerScope'),
+        word: tr('triggerWord'), general: tr('triggerGeneral')}[m.trigger_kind] || m.trigger_kind;
+      var pchips = m.participants.map(function(p){
+        return '<span class="mod-p-chip">' + esc(p.name) + ' · ' + esc(engineLabel(p.engine_spec)) + '</span>';
+      }).join('');
+      var tmplBadge = m.template_key ? '<span class="mod-badge">' + esc(tr('fromTemplate')) + ': ' + esc(m.template_key) + '</span>' : '';
+      var pinnedBadge = m.pinned ? '<span class="mod-badge">' + esc(tr('pinnedBadge')) + '</span>' : '';
+      return '<div class="mod-card" data-id="' + m.id + '">' +
+        '<div class="mod-card-head">' +
+          '<span><span class="mod-card-name">' + esc(m.name) + '</span>' +
+          '<span class="mod-badge">' + esc(triggerLabel) + '</span>' + tmplBadge + pinnedBadge + '</span>' +
+        '</div>' +
+        '<div class="mod-card-participants">' + pchips + '</div>' +
+        '<div class="mod-card-actions">' +
+          '<button type="button" class="btn-xs" data-act="edit">' + esc(tr('edit')) + '</button>' +
+          '<button type="button" class="btn-xs" data-act="pin">' + esc(m.pinned ? tr('unpin') : tr('pin')) + '</button>' +
+          '<button type="button" class="btn-xs danger" data-act="del">' + esc(tr('del')) + '</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  dq('modList').addEventListener('click', async function(e){
+    var btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    var card = e.target.closest('.mod-card');
+    var id = parseInt(card.dataset.id, 10);
+    var m = MODULES.find(function(x){ return x.id === id; });
+    if (!m) return;
+    if (btn.dataset.act === 'edit') { openForm(m); return; }
+    if (btn.dataset.act === 'pin') {
+      await fetch('/api/modules/' + id, {
+        method: 'PUT', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({pinned: !m.pinned}),
+      });
+      await loadModules();
+      return;
+    }
+    if (btn.dataset.act === 'del') {
+      if (!confirm(tr('delConfirm'))) return;
+      await fetch('/api/modules/' + id, {method: 'DELETE'});
+      await loadModules();
+      return;
+    }
+  });
+
+  function renderParticipants(){
+    dq('modPList').innerHTML = formParticipants.map(function(p, idx){
+      return '<div class="mod-p-row" data-idx="' + idx + '">' +
+        '<input type="text" class="mod-p-name" value="' + esc(p.name) + '">' +
+        '<span class="mod-p-eng">' + esc(engineLabel(p.engine_spec)) + '</span>' +
+        '<button type="button" class="btn-xs" data-rm="' + idx + '">✕</button>' +
+      '</div>';
+    }).join('');
+  }
+  dq('modPList').addEventListener('input', function(e){
+    var row = e.target.closest('.mod-p-row'); if (!row) return;
+    var idx = parseInt(row.dataset.idx, 10);
+    if (formParticipants[idx]) formParticipants[idx].name = e.target.value;
+  });
+  dq('modPList').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-rm]'); if (!b) return;
+    formParticipants.splice(parseInt(b.dataset.rm, 10), 1);
+    renderParticipants();
+  });
+
+  async function renderQuickAdd(){
+    var box = dq('modQuickAdd');
+    var caps = await loadAgentCaps();
+    var list = QUICKADD_BASE.concat([{label: tr('engineDefault'), spec: null}]);
+    var localTools = (caps && caps.local_tools) || [];
+    localTools.forEach(function(t){
+      list.push({label: LOCAL_TOOL_LABELS[t] || ('Local: ' + t), spec: 'local:' + t});
+    });
+    var full = formParticipants.length >= 5;
+    box.innerHTML = list.map(function(q, i){
+      return '<button type="button" class="btn-xs" data-qi="' + i + '" ' + (full ? 'disabled' : '') + '>+ ' + esc(q.label) + '</button>';
+    }).join('');
+    box.onclick = async function(e){
+      var b = e.target.closest('button[data-qi]'); if (!b || b.disabled) return;
+      if (formParticipants.length >= 5) return;
+      var q = list[parseInt(b.dataset.qi, 10)];
+      if (q.spec !== undefined) {
+        formParticipants.push({name: q.label, engine_spec: q.spec});
+        renderParticipants(); renderQuickAdd();
+        return;
+      }
+      b.disabled = true;
+      var old = b.textContent; b.textContent = tr('saving');
+      var cat = await kosaLoadModelCatalog();
+      var m = kosaResolveModelPrefix(cat.models || [], q.prefix);
+      if (m) formParticipants.push({name: q.label, engine_spec: 'or:' + m.id});
+      renderParticipants(); renderQuickAdd();
+    };
+  }
+  dq('modCustomAddBtn').addEventListener('click', function(){
+    var inp = dq('modCustomModel');
+    var id = (inp.value || '').trim();
+    if (!id || formParticipants.length >= 5) return;
+    formParticipants.push({name: id.split('/').pop(), engine_spec: 'or:' + id});
+    inp.value = '';
+    renderParticipants(); renderQuickAdd();
+  });
+
+  function openForm(m){
+    editingId = m ? m.id : null;
+    dq('modFormTitle').textContent = m ? tr('formTitleEdit') : tr('formTitleNew');
+    dq('modName').value = m ? m.name : '';
+    dq('modInstruction').value = m ? m.instruction : '';
+    dq('modTrigger').value = m ? m.trigger_kind : 'verse';
+    dq('modAttachContext').checked = m ? !!m.attach_context : true;
+    dq('modAttachCite').checked = m ? !!m.attach_cite : true;
+    dq('modPinned').checked = m ? !!m.pinned : false;
+    dq('modTemplateSel').value = '';
+    formParticipants = m ? m.participants.map(function(p){ return {name: p.name, engine_spec: p.engine_spec}; }) : [];
+    renderParticipants(); renderQuickAdd();
+    dq('modErr').style.display = 'none';
+    dq('modFormCard').style.display = '';
+    dq('modFormCard').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  function closeForm(){
+    dq('modFormCard').style.display = 'none';
+    editingId = null;
+  }
+
+  dq('modNewBtn').addEventListener('click', function(){ openForm(null); });
+  dq('modCancelBtn').addEventListener('click', closeForm);
+
+  dq('modSaveBtn').addEventListener('click', async function(){
+    var name = dq('modName').value.trim();
+    var instruction = dq('modInstruction').value.trim();
+    var errBox = dq('modErr');
+    errBox.style.display = 'none';
+    if (!name) { errBox.textContent = tr('errName'); errBox.style.display = ''; return; }
+    if (!instruction) { errBox.textContent = tr('errInstruction'); errBox.style.display = ''; return; }
+    if (!formParticipants.length) { errBox.textContent = tr('errParticipants'); errBox.style.display = ''; return; }
+
+    var body = {
+      name: name, instruction: instruction, trigger_kind: dq('modTrigger').value,
+      attach_context: dq('modAttachContext').checked, attach_cite: dq('modAttachCite').checked,
+      pinned: dq('modPinned').checked,
+      participants: formParticipants.map(function(p){ return {name: p.name, engine_spec: p.engine_spec}; }),
+    };
+    if (!editingId && dq('modTemplateSel').value) body.template_key = dq('modTemplateSel').value;
+
+    dq('modSaveBtn').disabled = true;
+    var oldLabel = dq('modSaveBtn').textContent;
+    dq('modSaveBtn').textContent = tr('saving');
+    try {
+      var url = editingId ? ('/api/modules/' + editingId) : '/api/modules';
+      var r = await fetch(url, {
+        method: editingId ? 'PUT' : 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body),
+      });
+      var d = await r.json();
+      if (!r.ok || !d.ok) throw new Error(d.message || d.error || ('HTTP ' + r.status));
+      closeForm();
+      await loadModules();
+    } catch (e) {
+      errBox.textContent = (tr('errGeneric') + '：' + e.message);
+      errBox.style.display = '';
+    }
+    dq('modSaveBtn').disabled = false;
+    dq('modSaveBtn').textContent = oldLabel;
+  });
+
+  applyStaticLabels();
+  loadTemplates();
+  loadModules();
+})();
+</script>
+{% endblock %}

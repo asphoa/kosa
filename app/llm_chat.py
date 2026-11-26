@@ -6,19 +6,25 @@
 訊息組裝（歷史多輪）、與呼叫介面都是新的，所以獨立成檔，不是加函式進
 gemini_client.py。
 
-首發引擎＝gemini-flash-lite-latest（複用現有 key）。DeepSeek 僅在介面層列為
-「可配置的次選」，本檔案先不接——260804a §2.4／§5.3 明講「是否開自動 fallback
-是花錢決定，留給用戶配置，AI 不默認接通」，這裡維持這條紀律：默認只有
-一個引擎，不做自動切換。
+首發引擎＝gemini-flash-lite-latest。DeepSeek 僅在介面層列為「可配置的次選」，
+本檔案先不接——260804a §2.4／§5.3 明講「是否開自動 fallback 是花錢決定，留給
+用戶配置，AI 不默認接通」，這裡維持這條紀律：默認只有一個引擎，不做自動切換。
+
+260808：_generate() 認證跟著 gemini_client.translate() 一起搬去 Vertex AI OAuth
+（見 gemini_client.VERTEX_GENERATE_URL 開頭的說明）——這條路徑用的是站方自己的
+計費項目，不是免費層，也不是學生自帶的 BYOK 金鑰（那條走 gemini_byok.py，完全
+獨立、瀏覽器端直連，不經過這個函式）。
 """
 import json
-import urllib.error
-import urllib.request
 from pathlib import Path
 
-from . import gemini_client
-
-CHAT_ENGINE = "gemini_flash_lite"
+# 260810：CHAT_ENGINE 常量已刪除——它只標記站方 site:gemini 討論路徑的 engine
+# 欄位值（views_discuss.api_discuss/views_roundtable.api_call），兩者已整條
+# 410（見 app/retired.py），沒有活的消費者。
+#
+# 260811：_generate()／generate_chapter_digest()／get_or_generate_digest()／
+# F3_GATE_A_PASSED 一併刪除（F3 摘要樹骨架，Gate A 第一輪 FAIL 後從未上線過，
+# 授權範圍擴大到含這塊）——gemini_client.py 因此徹底刪除，見該檔案原本的說明。
 
 # 260804a §2.3：角色從譯者換成導師；§2.3.2 的「以金標為錨」是這個功能相對
 # 「隨便找個 chatbot 問」的核心價值——把 LLM 最常見的「自信重新亂切複合詞」
@@ -38,70 +44,42 @@ Ground rules:
 _LANG_NAMES = {"zh": "Chinese", "en": "English", "th": "Thai"}
 
 
-def _key() -> str:
-    return gemini_client._key()  # noqa: SLF001 (deliberate reuse, same key file)
-
-
 def build_system_prompt(context_block: str, ui_lang: str) -> str:
     lang_name = _LANG_NAMES.get(ui_lang, "English")
     return _SYSTEM_TEMPLATE.format(context_block=context_block, lang_name=lang_name)
 
 
-def _generate(system_prompt: str, contents: list, max_output_tokens: int = 1000, timeout: int = 60) -> str:
-    """260805b §7.3：chat()／chat_custom() 的 HTTP 呼叫塊逐字重複，圓桌（roundtable.py）
-    是第三個消費者，順手抽出來消重——三處行為零變化，只是不再各寫一份走鐘。"""
-    body = json.dumps({
-        "system_instruction": {"parts": [{"text": system_prompt}]},
-        "contents": contents,
-        "generationConfig": {"temperature": 0.4, "maxOutputTokens": max_output_tokens},
-    }).encode("utf-8")
-    req = urllib.request.Request(
-        f"{gemini_client.BASE_URL}?key={_key()}", data=body,
-        headers={"Content-Type": "application/json"}, method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            out = json.loads(r.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        detail = e.read().decode("utf-8", "replace")[:300]
-        if e.code == 429:
-            raise RuntimeError("QUOTA_EXCEEDED") from e
-        raise RuntimeError(f"HTTP {e.code}: {detail}") from e
-    try:
-        return out["candidates"][0]["content"]["parts"][0]["text"].strip()
-    except (KeyError, IndexError) as e:
-        reason = (out.get("candidates") or [{}])[0].get("finishReason", "unknown")
-        raise RuntimeError(f"Gemini 未返回可用回覆（finishReason={reason}）") from e
+# 260808：截斷警告文案。附在回覆正文末尾——這是「即使所有旗標都被漏讀也還在」
+# 的那一層。訊息重載（dLoadThread）、複製（dcopy）、匯出成筆記（dnote）、釘選
+# （ai_pins）走的都是 content 字串本身，只有正文裡的這一行能保證跟著它們走。
+# byok.js 有一份同義的 JS 常量（kosaTruncationNotice）——跨語言沒法共用一份，
+# 但兩邊都只是「顯示給人看」，沒有任何程式碼去比對這個字串，所以措辭走鐘也
+# 不會壞掉功能（刻意不用它當判斷依據，判斷一律看 truncated 旗標）。
+# TRUNCATION_SENTINEL 是這行警告裡「兩種語言、兩份實作都必須逐字一致」的那一小段
+# ——伺服器端 commit 用它反查瀏覽器送上來的正文（見 views_discuss.api_discuss_commit）。
+# ⚠ 改這個字串必須同步改 byok.js 的 KOSA_TRUNC_SENTINEL，否則反查會失效。失效的
+# 後果是退回「只信前端旗標」，不是功能壞掉——反查是第二道保險，不是主判據。
+TRUNCATION_SENTINEL = "⚠️ 回覆在此被模型的輸出長度上限截斷"
+TRUNCATION_NOTICE = (
+    "\n\n" + TRUNCATION_SENTINEL + "，以上內容並不完整。"
+    "／Reply was cut off at the model's output-length limit — the text above is incomplete."
+)
 
 
-def openai_to_gemini_contents(openai_messages):
-    """OpenAI 相容格式（role: user/assistant）→ Gemini 格式（role: user/model）。
-    260805c 補：從 roundtable.py 挪過來——單 AI 討論、圓桌站方路徑、以及新的
-    「自帶 Gemini 金鑰」路徑（gemini_byok.py）三處都要同一份轉換，單一真相源。"""
-    out = []
-    for m in openai_messages:
-        role = "model" if m["role"] == "assistant" else "user"
-        out.append({"role": role, "parts": [{"text": m["content"]}]})
-    return out
+def mark_truncated(text: str) -> str:
+    """在回覆正文末尾附上截斷警告；已經附過的不重複附（BYOK 路徑由瀏覽器附，
+    伺服器端 commit 不該再疊一次）。"""
+    if TRUNCATION_SENTINEL in (text or ""):
+        return text
+    return (text or "") + TRUNCATION_NOTICE
 
 
-def chat(history, context_block: str, ui_lang: str, timeout: int = 60) -> str:
-    """history：[{role:'user'|'assistant', content:str}, ...]，呼叫端已按
-    260804a §2.4 的歷史截斷策略（近 6 輪）修剪過。回傳 AI 這一輪的回覆文字。
-    失敗時拋出例外，由呼叫端轉成 502／429。"""
-    system_prompt = build_system_prompt(context_block, ui_lang)
-    contents = openai_to_gemini_contents(history)
-    return _generate(system_prompt, contents, max_output_tokens=1000, timeout=timeout)
-
-
-def chat_scope(history, context_block: str, ui_lang: str, has_gold: bool, has_source: bool,
-               timeout: int = 60) -> str:
-    """260806c CP4-2：chat() 的範圍版姊妹函式——章/整書/跨書線程用這個，verse
-    線程繼續呼叫 chat()，兩條路徑完全不共用這個函式（紅線①：verse 輸出不因
-    本次改動變化半個字節）。"""
-    system_prompt = build_scope_system_prompt(context_block, ui_lang, has_gold, has_source)
-    contents = openai_to_gemini_contents(history)
-    return _generate(system_prompt, contents, max_output_tokens=1000, timeout=timeout)
+# 260810：openai_to_gemini_contents()／chat()／chat_scope() 已刪除——三者
+# 全部只服務站方 site:gemini 討論路徑（views_discuss.api_discuss，已整條
+# 410），沒有活的消費者。
+#
+# 260811：_generate()（原本 chat 系四包裝＋generate_chapter_digest 共用的
+# Vertex HTTP 呼叫塊）一併刪除——見上方檔案開頭說明。
 
 
 # ---- 上下文組裝（260804a §2.2：後端拼裝，前端只傳座標）----
@@ -175,6 +153,11 @@ def assemble_context(book_id: str, sent_i: int) -> str:
 CHARS_PER_TOKEN_F1 = 2.44   # 含金標（[VERSE]/[DEVANAGARI]/[GOLD]/[TRANSLATION]）
 CHARS_PER_TOKEN_F2 = 3.00   # 原文＋譯文，無金標；用戶來源文字密度視同此檔
 
+F3_CHAPTER_THRESHOLD_TOKENS = 3_000  # 260806c CP8-1：canon item 超過這個 F2 估值才當「大範圍」
+# 走骨架＋摘要；低於它的（單章或用戶手動聚焦進來的小範圍）直接當 F2 直讀塊——
+# 用這個門檻取代另建一套「誰是骨架/誰是聚焦」的旗標：聚焦章本來就是使用者透過
+# 既有 add_scope_item 加進來的小範圍 item，天然落在門檻以下，不需要碰 scope_items.focus
+# 欄位語意（該欄位留給 8-2 之後如果要做更細的 UI 才用，這裡不提前決定它的最終形狀）。
 F1_BUDGET_TOKENS = 16_000
 # 260806c CP0-2 補充發現：用校準後的真實比率量測，Nala 全書 F2 實測 69,119 token
 # ——超過 260806a 原估的 64K 上限（那個數字是校準前的佔位值，出自未經 countTokens
@@ -202,12 +185,38 @@ def _canon_item_chars(book_id: str, s: int, n: int, fidelity: str) -> int:
     return total
 
 
+_chapters_cache = {}
+
+
+def _load_chapters(book_id: str):
+    """跟 _load_book 同款快取；沒有章節結構（單篇/無 chapters.json）的書回 []——
+    F3 骨架天然無法對這種書成立（沒有章可列），呼叫端據空列表自然拒絕降級。"""
+    if book_id in _chapters_cache:
+        return _chapters_cache[book_id]
+    path = _READER_DATA / f"{book_id}.chapters.json"
+    if not path.exists():
+        _chapters_cache[book_id] = []
+        return []
+    data = json.loads(path.read_text(encoding="utf-8"))
+    chapters = data if isinstance(data, list) else []
+    _chapters_cache[book_id] = chapters
+    return chapters
+
+
+def _is_large_canon_item(it: dict) -> bool:
+    """260806c CP8-1：F3 骨架/直讀的分界——item 本身在 F2 口徑下超過
+    F3_CHAPTER_THRESHOLD_TOKENS 才當「大範圍」走骨架＋摘要；聚焦章（用戶透過
+    既有 add_scope_item 加進來的單章小範圍）天然落在門檻以下，直接當 F2 直讀塊，
+    不需要另一套「誰是骨架/誰是聚焦」的旗標。"""
+    return _canon_item_chars(it["book_id"], it["s"], it["n"], "F2") / CHARS_PER_TOKEN_F2 > F3_CHAPTER_THRESHOLD_TOKENS
+
+
 def estimate_scope_tokens(items: list, fidelity: str = "F2") -> int:
     """260806c CP2-1：純函式，字符數÷校準係數，不打 API、不讀 user_sources 之外的
-    任何東西。items：scope_items 行轉出的字典列表，每個至少帶
-    {kind, book_id?, s, n}；source 項的 n 本身就是字符數（schema 定義），
-    直接用，不需要另外讀 extracted.txt 或 user_sources.est_tokens——那個欄位是
-    整份文獻的估值，範圍可能只選了其中一段，字符數才是這裡唯一準的口徑。"""
+    任何東西。items：scope_items 行轉出的字典列表，每個至少帶 {kind, book_id?, s, n}；
+    source 項的 n 本身就是字符數（schema 定義），直接用，不需要另外讀 extracted.txt
+    或 user_sources.est_tokens——那個欄位是整份文獻的估值，範圍可能只選了其中一段，
+    字符數才是這裡唯一準的口徑。"""
     canon_chars = sum(
         _canon_item_chars(it["book_id"], it["s"], it["n"], fidelity)
         for it in items if it["kind"] == "canon"
@@ -215,6 +224,14 @@ def estimate_scope_tokens(items: list, fidelity: str = "F2") -> int:
     source_chars = sum(it["n"] for it in items if it["kind"] == "source")
     canon_ratio = CHARS_PER_TOKEN_F1 if fidelity == "F1" else CHARS_PER_TOKEN_F2
     return int(canon_chars / canon_ratio) + int(source_chars / CHARS_PER_TOKEN_F2)
+
+
+# 260806c CP8-4：F3（摘要樹）原本規劃要過 Gate A（5 章人眼驗貨）才上線；
+# 260808 第一輪驗貨（GPT-5.4-pro 代裁，Harivaṃśa 前 5 章）FAIL——摘要會編造
+# 連接性細節、混淆不同情節、提前解決還沒解決的懸念。260811：F3 骨架
+# （generate_chapter_digest／get_or_generate_digest／_f3_skeleton_block／
+# F3_GATE_A_PASSED 旗標）隨 Gemini 整條路徑一併刪除，不再嘗試修嚴重測——
+# resolve_scope_fidelity 現在對超出 F2 預算的範圍一律直接拒絕，只有 F1/F2。
 
 
 def resolve_scope_fidelity(items: list, site_tier: bool = False):
@@ -250,6 +267,11 @@ def _source_block(item, ui_lang: str) -> str:
     if not text:
         return f"[SOURCE: {item['label']}]\n(來源已由用戶刪除 / source deleted by user)"
     return f"[SOURCE: {item['label']}]\n{text}"
+
+
+# 260811：章摘要生成（_DIGEST_SYSTEM_PROMPT／_chapter_f2_text／
+# generate_chapter_digest／get_or_generate_digest／_f3_skeleton_block）
+# 隨 F3 骨架一併刪除——見上方 resolve_scope_fidelity 前的說明。
 
 
 def assemble_scope_context(items: list, fidelity: str) -> str:
@@ -317,6 +339,18 @@ _SCOPE_SOURCE_NOTE = (
     "authority as the gold-annotated canon. When citing it, note the page/label it "
     "came from."
 )
+# 260806c CP8-3：誠實標色的 prompt 端——摘要塊（[DIGEST ...]）本身是 AI 生成的壓縮，
+# 不是原文；要求討論模型在轉述時明確區分「原文說」跟「摘要顯示」，不能把壓縮過的
+# 內容當原文逐字引用。
+_SCOPE_DIGEST_NOTE = (
+    "\n\nSome material below is marked [DIGEST ...] — an AI-generated one-paragraph "
+    "compression of a chapter, not the original text, produced for navigation in a "
+    "large book's table of contents. When discussing it, say plainly that you are "
+    "relaying a digest, not the primary text (e.g. \"the digest for this chapter "
+    "says...\" rather than stating it as what the text itself says). If the learner "
+    "needs the actual verses, tell them the moderator can load that chapter directly "
+    "via the chapter list."
+)
 
 _SCOPE_SYSTEM_TEMPLATE = """You are an expert tutor in classical Sanskrit and Pāli, helping a learner who already has some grounding in the language. You can discuss sandhi, compound analysis (samāsa), syntax, metre (chandas), and the intellectual/historical context of the passage(s) below.
 
@@ -330,32 +364,25 @@ Ground rules:
 5. When you refer to a specific line above, cite its exact bracketed tag verbatim, e.g. "[VERSE 12]" — do not paraphrase it into prose (not "verse 12" or "the twelfth verse"). This lets the reader jump straight to it."""
 
 
-def build_scope_system_prompt(context_block: str, ui_lang: str, has_gold: bool, has_source: bool) -> str:
-    """260806c CP2-3：範圍版 system prompt 三態——has_gold 決定規則 1 的措辭，
-    has_source 決定要不要附非權威聲明。"""
+def build_scope_system_prompt(context_block: str, ui_lang: str, has_gold: bool, has_source: bool,
+                               has_digest: bool = False) -> str:
+    """260806c CP2-3／CP8-3：範圍版 system prompt——has_gold 決定規則 1 的措辭，
+    has_source/has_digest 決定要不要附非權威聲明／摘要誠實聲明（兩者可同時成立：
+    一個 F3 跨書線程可能同時有大書骨架跟用戶文獻）。"""
     lang_name = _LANG_NAMES.get(ui_lang, "English")
     gold_note = _SCOPE_GOLD_PRESENT_NOTE if has_gold else _SCOPE_GOLD_ABSENT_NOTE
     prompt = _SCOPE_SYSTEM_TEMPLATE.format(
         context_block=context_block, lang_name=lang_name, gold_note=gold_note)
     if has_source:
         prompt += _SCOPE_SOURCE_NOTE
+    if has_digest:
+        prompt += _SCOPE_DIGEST_NOTE
     return prompt
 
 
-def chat_custom(user_content: str, system_prompt: str, timeout: int = 60) -> str:
-    """260804f §4.5：自訂 AI 動作的單發執行——跟 chat() 不同，system prompt 是
-    呼叫端（openai_compat.prepare_action_request 同款組裝邏輯）已經組好的完整
-    字串，不套用 chat() 內建的「梵語導師」模板。單發，不是多輪（結果進面板
-    當第一則訊息後，追問才走 chat() 的多輪路徑）。"""
-    return _generate(system_prompt, [{"role": "user", "parts": [{"text": user_content}]}],
-                      max_output_tokens=1200, timeout=timeout)
-
-
-def generate_roundtable(system_prompt: str, contents: list, timeout: int = 60) -> str:
-    """260805b §7.1：圓桌站方席位（site:gemini）點名——contents 已經是
-    roundtable.serialize_transcript() 轉好的 Gemini role 格式（user/model）。"""
-    return _generate(system_prompt, contents, max_output_tokens=500, timeout=timeout)
-
+# 260810：chat_custom()／generate_roundtable() 已刪除——前者只服務自訂動作的
+# 站方引擎執行路徑（views_actions.run_action，已整條 410），後者只服務圓桌
+# 站方席位點名（views_roundtable.api_call，已整條 410），沒有活的消費者。
 
 def truncate_history(history, keep_rounds=6):
     """260804a §2.4：保留最近 N 輪（一輪=一組 user+assistant），更早輪次丟棄。"""

@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from flask import Flask, g, request, make_response, render_template
 from . import (config, db, auth, csrf, i18n, access, roles, inventory,
-               discussions, ai_cache)
+               discussions, ai_cache, bridge_db)
 
 
 def create_app():
@@ -42,6 +42,7 @@ def create_app():
     db.init_db()
     discussions.init_db()
     ai_cache.init_db()
+    bridge_db.init_db()
 
     # ⚠ 260806c CP3-3 發現：CSRF 的 _check() 會存取 request.form 來取送出的
     # token（app/csrf.py:_submitted_token），這個存取本身就觸發 Werkzeug 對
@@ -199,6 +200,11 @@ def create_app():
     from .views_srs import bp as srs_bp
     from .views_search import bp as search_bp
     from .views_refs import bp as refs_bp
+    from .views_wordusage import bp as wordusage_bp
+    from .views_quoteid import bp as quoteid_bp
+    from .views_grammar_ref import bp as grammarref_bp
+    from .views_parallels import bp as parallels_bp
+    from .views_senserank import bp as senserank_bp
     from .views_drill import bp as drill_bp
     from .views_learn import bp as learn_bp
     from .views_progress import bp as progress_bp
@@ -215,8 +221,12 @@ def create_app():
     from .views_feedback import bp as feedback_bp
     from .views_actions import bp as actions_bp
     from .views_roundtable import bp as roundtable_bp
+    from .views_modules import bp as modules_bp
     from .views_sources import bp as sources_bp
     from .views_scope import bp as scope_bp
+    from .views_agent import bp as agent_bp
+    from .views_agent_bridge import bp as agent_bridge_bp
+    from .views_bridge_workers import bp as bridge_workers_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
     app.register_blueprint(admin_bp)
@@ -224,6 +234,11 @@ def create_app():
     app.register_blueprint(srs_bp)
     app.register_blueprint(search_bp)
     app.register_blueprint(refs_bp)
+    app.register_blueprint(wordusage_bp)
+    app.register_blueprint(quoteid_bp)
+    app.register_blueprint(grammarref_bp)
+    app.register_blueprint(parallels_bp)
+    app.register_blueprint(senserank_bp)
     app.register_blueprint(drill_bp)
     app.register_blueprint(learn_bp)
     app.register_blueprint(progress_bp)
@@ -240,8 +255,12 @@ def create_app():
     app.register_blueprint(feedback_bp)
     app.register_blueprint(actions_bp)
     app.register_blueprint(roundtable_bp)
+    app.register_blueprint(modules_bp)
     app.register_blueprint(sources_bp)
     app.register_blueprint(scope_bp)
+    app.register_blueprint(agent_bp)
+    app.register_blueprint(agent_bridge_bp)
+    app.register_blueprint(bridge_workers_bp)
 
     @app.template_filter("filesize")
     def _filesize_filter(size):

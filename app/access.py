@@ -88,30 +88,32 @@ SECTION_KEYS = [k for k, _ in SECTIONS]
 DEFAULT_VISIBILITY = "members"
 
 # ------------------------------------------------------------
-#  板塊級版權硬鎖（2026-08-03 晚）
+#  板塊級版權硬鎖（2026-08-03 晚起；260807 晚 refs 移出，改走書級判斷）
 # ------------------------------------------------------------
 # 這裏列的板塊**整個**都是在版權內容，且沒有 slug 可供逐項判斷，故只能整塊鎖。
 # 與 ② 層那個可配置的 public/members 分級**不是**一回事：它恒生效、不看
 # CONTENT_GATING、不受 /admin/visibility 影響，語義等同 ① 層的版權硬鎖。
 #
-#   refs：/refs 參考書語義檢索。10 部書中 6 部 all-rights-reserved
-#         （Mayrhofer EWAia I/II、Salomon、Renou…，見 inventory.REFS_BOOKS），
-#         檢索直接返回正文片段且無長度上限。
+# 🔴 260807 晚：refs 已移出這個集合。260709a 審計的前提原是「10 部參考書
+# 整塊都是版權內容」，但重新核對 inventory.REFS_BOOKS 發現其實只有 6 本
+# 真的 all-rights-reserved（Mayrhofer EWAia I/II、Salomon、Renou、
+# Wackernagel AiG II,2、Kale 校訂本），另外 4 本（Lanman 1884、Wackernagel
+# AiG I/II,1/III）本身已公有領域，此前只是隨板塊一併連坐鎖住——前提不成立，
+# 板塊級硬鎖不再適用。改為**書級**判斷（跟詞典/整書同一套模式）：一般登入
+# 用戶可查那 4 本 PD 書，另 6 本仍只對 has_restricted_access() 的帳號開放，
+# 判斷邏輯搬進 views_refs.py 本身逐本過濾檢索結果，不再靠這裏的板塊級
+# before_request 兜底。片段長度上限仍未實現，是那 6 本繼續留鎖的直接理由，
+# 見 80_reports/260807c、260807d 兩份報告。
 #
-# 這個集合**同時**餵給兩處，這是它存在的全部理由——讓「路由攔不攔」與
-# 「導航顯不顯」不可能各說各話：
-#   ① can_see()：導航入口對無權者直接不渲染。少了這一步，student 會看到一條
-#      指向 404 的連結，等於換個方式告訴他這個功能存在——正是 404-not-403
-#      那條原則要避免的事。
-#   ② enforce_restricted_item()：before_request 兜底，蓋住整個藍圖。路由上的
-#      `roles.restricted_content_only` 才是主守衛，這裏是防「將來往 refs 藍圖
-#      加了新路由卻忘了掛裝飾器」。兩者判斷同一個 has_restricted_access()，
-#      判準不可能分叉，只可能覆蓋面不同——而多一層只會更嚴。
-RESTRICTED_SECTIONS = frozenset({"refs"})
+# 這個集合目前為空，機制保留：將來若真的出現「整塊都是版權內容、無法逐項
+# 判斷」的新板塊，同樣加進來即可，餵給下面同一組 can_see()／
+# enforce_restricted_item()。
+RESTRICTED_SECTIONS = frozenset()
 
 # endpoint（精確名）→ 板塊
 _ENDPOINT_SECTION = {
     "main.library": "library", "main.reader": "library", "main.book_download": "library",
+    "main.facsimile": "library", "main.facsimile_image": "library",
     "main.study_book": "library", "main.study_book_file": "library",
     "main.reader_lib_index": "readinglib",
     "main.dictionaries": "dictionaries", "main.dict_download": "dictionaries",
@@ -232,6 +234,8 @@ def enforce():
 # endpoint → (view_args 裏放 slug 的參數名, 受限清單 kind)
 _ITEM_GUARD = {
     "main.reader":           ("slug", "book"),        # /library/<slug>
+    "main.facsimile":        ("slug", "book"),        # /library/<slug>/page/<n>
+    "main.facsimile_image":  ("slug", "book"),        # /library/<slug>/page/<n>/image
     "main.book_download":    ("slug", "book"),        # /library/<slug>/download
     "main.study_book":       ("slug", "html_book"),   # /library/study/<slug>/
     "main.study_book_file":  ("slug", "html_book"),   # /library/study/<slug>/<file>
@@ -285,9 +289,8 @@ def enforce_restricted_item():
     """
     user = g.get("user")
 
-    # 板塊級硬鎖（/refs）：主守衛是路由上的 roles.restricted_content_only，
-    # 這裏是兜底，蓋住整個藍圖——將來往 refs 加新路由忘了掛裝飾器也不會裸奔。
-    # 判斷與裝飾器同一個 has_restricted_access()，不是第二套身份系統。
+    # 板塊級硬鎖兜底（260807 起 RESTRICTED_SECTIONS 通常為空——refs 已改走
+    # 書級判斷，見上方定義處說明）。機制保留給未來真正整塊在版權的板塊。
     if section_for(request.endpoint, request.path) in RESTRICTED_SECTIONS:
         if user is None or not roles.has_restricted_access(user):
             abort(404)
@@ -317,11 +320,25 @@ def enforce_restricted_item():
 
 # 精確 endpoint 白名單：登入/註冊/登出本身，以及登錄態探測（未登錄者本就要能呼叫）。
 # main.health：健康檢查探針供 Caddy／外部監控輪詢，不能要求先登入。
-_LOGIN_WALL_ENDPOINTS = frozenset({"auth.login", "auth.register", "auth.logout", "srs.whoami", "main.health", "main.credits"})
+# agent_bridge.poll / agent_bridge.result（2026-08-08）：kosa ⇄ Mac codex agent
+# 橋接的 worker 端點。調用方是無人值守腳本，天生沒有登入 session、也不該有——
+# 它走的是完全獨立的 Bearer token 鑑權（見 app/views_agent_bridge.py），這裡
+# 只是不讓「全站登入牆」這一層更早攔截，不是替它關掉鑑權；沒帶對 token 一樣會
+# 在 views_agent_bridge._guard() 被 401 擋下，本白名單只解決「先被導向 /login
+# 而不是先被判 401」的順序問題。
+_LOGIN_WALL_ENDPOINTS = frozenset({
+    "auth.login", "auth.register", "auth.logout", "srs.whoami", "main.health", "main.credits",
+    "agent_bridge.poll", "agent_bridge.result",
+})
 
 # 路徑前綴白名單：渲染**任何**頁面（含登錄/註冊頁本身）都需要的共用靜態資源。
 # 不含 /static/reader/、/static/learn/ 等內容目錄——那些正是這層要攔的東西。
-_LOGIN_WALL_PATH_PREFIXES = ("/static/css/", "/static/js/", "/static/img/")
+# /static/audio/ceremony/：260813 加，om 落地頁（匿名可見，Caddy 直服，本來就在
+# 登入牆之外）按 Enter 播放的典禮唱誦音檔，訪客本來就還沒登入，音檔若被登入牆攔下
+# 會靜默播放失敗（<audio> 收到 302 轉去 /login 的 HTML，不是音檔）。刻意只白名單這一個
+# 子目錄，不是整個 /static/audio/，避免以後別的音檔內容被誤放行。典禮結束後這段
+# 首頁播放邏輯會被撤掉，屆時這條白名單也一併移除。
+_LOGIN_WALL_PATH_PREFIXES = ("/static/css/", "/static/js/", "/static/img/", "/static/audio/ceremony/")
 
 
 def enforce_login_wall():

@@ -19,7 +19,7 @@ from . import config, markdown_render
 bp = Blueprint("tools", __name__)
 
 TOOLS_DIR = config.CONTENT_DIR / "tools"
-_LANG_SUFFIX = {"zh": "", "en": ".en", "th": ".th"}
+_LANG_SUFFIX = {"zh": "", "hans": ".hans", "en": ".en", "th": ".th"}
 
 _CATALOG = None
 
@@ -50,6 +50,8 @@ def index():
         tools.append({
             "slug": tdef.get("slug", ""),
             "youtube_id": tdef.get("youtube_id", ""),
+            "external_url": tdef.get("external_url", ""),
+            "cover": tdef.get("cover", ""),
             "title": _pick(tdef.get("title"), lang),
             "blurb": _pick(tdef.get("blurb"), lang),
             "duration": tdef.get("duration", ""),
