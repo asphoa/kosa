@@ -1,3 +1,13 @@
+# Kośa — Sanskrit / Buddhist / Pali learning platform
+
+**Live site:** https://kosa.asphodelus.me
+
+Kośa is an open learning platform for Sanskrit (with Buddhist and Pali material), built and maintained by Jiayue Kang (PhD student in Sanskrit & Indology, Silpakorn University, Bangkok) as part of an AI-assisted Sanskrit curriculum for Thai university undergraduates. It combines digitised dictionaries, a corpus reader with grammatical analysis, grammar drills with Anki import/export, semantic (vector) search over texts, and AI tutoring — in Thai, English and Chinese.
+
+This public repository is the code of the live site. Copyrighted book texts, lecture transcripts and server addresses are not included; the site's own deployment keeps them separately.
+
+---
+
 # Kosa 網站
 
 梵語 OCR 語料庫 + 詞典項目的私有展示站。登錄後可見進度儀表盤與文獻庫。
