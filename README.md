@@ -4,6 +4,8 @@
 
 Kośa is an open learning platform for Sanskrit (with Buddhist and Pali material), built and maintained by Jiayue Kang (PhD student in Sanskrit & Indology, Silpakorn University, Bangkok) as part of an AI-assisted Sanskrit curriculum for Thai university undergraduates. It combines digitised dictionaries, a corpus reader with grammatical analysis, grammar drills with Anki import/export, semantic (vector) search over texts, and AI tutoring — in Thai, English and Chinese.
 
+Since August 2026 it has been used in university Sanskrit courses in Thailand, with about 37 registered student accounts.
+
 This public repository is the code of the live site. Copyrighted book texts, lecture transcripts and server addresses are not included; the site's own deployment keeps them separately.
 
 ---
